@@ -177,7 +177,7 @@ section{display:flex;flex-direction:column;gap:18px;padding-top:20px}
 .branches button[aria-pressed="true"]{background:var(--navy);color:var(--bg)}
 .branches.need{border-color:var(--stop);box-shadow:0 0 0 3px color-mix(in srgb,var(--stop) 30%,transparent)}
 input.need{border-color:var(--stop)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--stop) 30%,transparent)}
-.pick #nameSave,.pick #newCodeSave,.pick #sinelYes{background:var(--flag);color:var(--flag-ink);border:0}
+.pick #nameSave,.pick #newCodeSave,.pick #sinelYes,.pick #pushOn{background:var(--flag);color:var(--flag-ink);border:0}
 .namebtn{background:rgba(255,255,255,.16);color:inherit;border:0;border-radius:999px;font:600 .8rem var(--body);padding:2px 10px;margin-inline-start:8px;cursor:pointer}
 .needmsg{color:var(--stop);font-weight:700;font-size:.9rem;margin-top:6px}
 .bfilter{margin:0}
@@ -416,6 +416,8 @@ textarea{min-height:64px;resize:vertical}
 @keyframes leave{to{opacity:0;transform:translateX(-24px)}}
 .pick{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 .pick .sinelic{width:40px;height:40px;color:var(--flag)}
+.pick #sinelPush{padding:6px;border:0;background:none;font:600 .9rem var(--body);color:var(--muted);text-decoration:underline;text-underline-offset:3px}   /* (טל) התראה לפני עבודה */
+.pushok{color:var(--ok);font-weight:800;margin:0}
 .pick a.sinelgo{display:flex;align-items:center;justify-content:center;gap:8px;padding:16px;font:800 1.05rem var(--body);border-radius:12px;background:var(--flag);color:var(--flag-ink);text-decoration:none}
 .pick>div{border-radius:20px;padding:22px;box-shadow:0 20px 50px rgba(10,20,40,.25)}
 #splash{position:fixed;inset:0;z-index:100;background:#2161ad;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff;font:400 1.4rem var(--display)}
@@ -447,6 +449,7 @@ textarea{min-height:64px;resize:vertical}
       <button type="button" id="mnName" hidden title="שינוי שם"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span id="mnNameT"></span><span aria-hidden="true" style="opacity:.6">✎</span></button>
       <button type="button" id="mnShare"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span>שליחת האפליקציה</span></button>
       <button type="button" id="mnCode" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4"/><path d="m10.4 12.6 9.1-9.1M16.5 6.5l2.5 2.5M14.3 8.7l1.8 1.8"/></svg><span>קוד מדריכים</span></button>
+      <button type="button" id="mnPush" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg><span>התראה לפני עבודה</span></button>
       <button type="button" id="mnTheme"><span id="mnThemeI" aria-hidden="true"></span><span id="mnThemeT"></span></button>
     </div>
   </nav>
@@ -628,12 +631,24 @@ textarea{min-height:64px;resize:vertical}
   <a class="sinelgo" id="sinelGo" href="#">פתח את סינל</a>
   <p class="inote" style="margin:-4px 0 0;text-align:center">נפתח בחנות — שם לוחצים "פתיחה"</p>
   <button type="button" id="sinelSkip">כבר החתמתי · כניסה</button>
+  <button type="button" id="sinelPush" hidden>תזכורת בטלפון חצי שעה לפני העבודה</button>
   </div>
   <div id="sinelSure" hidden style="display:contents">   <!-- (רון) "כבר החתמתי" שואל קודם אם בטוח -->
     <p class="inote" style="margin:0;text-align:center;font-weight:700">בטוח שהחתמת כניסה בסינל?</p>
     <button type="button" id="sinelYes">כן, החתמתי · כניסה</button>
     <button type="button" id="sinelNo">עוד לא</button>
   </div>
+</div></div>
+<div class="pick" id="pushPick" hidden role="dialog" aria-modal="true" aria-labelledby="pushTitle"><div>   <!-- (טל) התראת פוש לפני עבודה -->
+  <svg class="sinelic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg>
+  <h2 id="pushTitle">התראה לפני העבודה</h2>
+  <p class="inote" style="margin:0">חצי שעה לפני שהעבודה שלך מתחילה (לפי סידור העבודה) תגיע התראה לטלפון. לחיצה עליה פותחת את סינל.</p>
+  <p class="pushok" id="pushState" hidden>✓ ההתראות פועלות בטלפון הזה</p>
+  <div class="needmsg" id="pushMsg" hidden></div>
+  <button type="button" id="pushOn">הפעלת ההתראות</button>
+  <button type="button" id="pushTest" hidden>שלחו לי התראת ניסיון</button>
+  <button type="button" id="pushOff" hidden>כיבוי ההתראות</button>
+  <button type="button" class="ghost" id="pushClose">סגירה</button>
 </div></div>
 <div class="pick" id="codePick" hidden role="dialog" aria-modal="true" aria-labelledby="codeTitle"><div>
   <h2 id="codeTitle">קוד מדריכים</h2>
@@ -883,7 +898,7 @@ function stPost(body){ var api=stGet("att_api"); if(!api) return Promise.reject(
 function curWho(){ return ($("who").value||stGet("who")).replace(/\s+/g," ").trim(); }
 function stDrop(){ try{ ["att_tok","att_ok","att_cache","att_hcache","att_roster"].forEach(function(k){ localStorage.removeItem(k); }); localStorage.setItem("att_open","0"); }catch(e){} }   // טוקן לא בתוקף — גם המידע השמור על החניכים נמחק מהטלפון
 function stRefresh(){ updateAttTab(); updateStatsTab(); updateHoursTab(); updCodeMenu(); ["attFrame","hoursFrame"].forEach(function(id){ var f=$(id); if(f) f.dataset.who=""; }); }   // המסכים המוטמעים ייטענו מחדש
-function updCodeMenu(){ try{ $("mnCode").hidden = !(staffOK() && isCodeAdmin(curWho())); }catch(e){} }
+function updCodeMenu(){ try{ $("mnCode").hidden = !(staffOK() && isCodeAdmin(curWho())); }catch(e){} try{ $("mnPush").hidden = !pushWho_(); }catch(e){} }
 // בכל פתיחה (רק למי שנראה כמו איש צוות): האם הטוקן עדיין בתוקף
 function stCheck(){
   var who=curWho(), had=stTok(), was=stGet("att_open"), api=stGet("att_api");
@@ -1663,7 +1678,7 @@ window.addEventListener("appinstalled", ()=>{ $("install").hidden=true; });
 var SINEL_AND = "intent://#Intent;package=harmony.smart.co.il.synel;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;end";   // נפתחת חנות Play עם "פתיחה"
 var SINEL_IOS = "https://apps.apple.com/app/id1487604051";
 function sinelStep_(sure){ $("sinelAsk").hidden=!!sure; $("sinelSure").hidden=!sure; }
-function sinelHref_(){ $("sinelGo").href = /iPhone|iPad|iPod/i.test(navigator.userAgent||"") ? SINEL_IOS : SINEL_AND; sinelStep_(false); }
+function sinelHref_(){ $("sinelGo").href = /iPhone|iPad|iPod/i.test(navigator.userAgent||"") ? SINEL_IOS : SINEL_AND; sinelStep_(false); try{ $("sinelPush").hidden = !pushWho_() || pushOnHere_(); }catch(e){} }
 function sinelDay_(){ var d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
 function sinelDue(){
   try{
@@ -1708,6 +1723,90 @@ $("sinelNo").addEventListener("click", function(){ sinelStep_(false); });
 setTimeout(sinelCheck, 900);
 document.addEventListener("visibilitychange", function(){ if(document.visibilityState==="visible") setTimeout(sinelCheck, 600); });   // יום חדש כשהאפליקציה הייתה ברקע
 if("serviceWorker" in navigator && location.protocol==="https:"){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
+// ===== (טל) התראה בטלפון חצי שעה לפני העבודה =====
+// השרת (מחבר הנוכחות) בודק כל 10 דקות מי מתחיל לעבוד בעוד ~חצי שעה לפי גיליון השעות, ושולח פוש לכל המכשירים שלו.
+// ההתראה עצמה ריקה; sw.js מציג "עוד חצי שעה מתחילה העבודה" ולחיצה פותחת את סינל בחנות. מדריכים/רכזים עם קוד בלבד.
+function pushWho_(){ try{ var who=curWho(); return !!stTok() && (looksStaff(who) || attIsCoord(who)); }catch(e){ return false; } }
+function pushOnHere_(){ return stGet("push_on")!=="" && (typeof Notification==="undefined" || Notification.permission==="granted"); }
+function pushIOS_(){ return /iPhone|iPad|iPod/i.test(navigator.userAgent||""); }
+function pushCan_(){ return "serviceWorker" in navigator && "PushManager" in window && typeof Notification!=="undefined"; }
+function pushKeyBytes_(s){ s=String(s).replace(/-/g,"+").replace(/_/g,"/"); while(s.length%4) s+="="; var r=atob(s), u=new Uint8Array(r.length); for(var i=0;i<r.length;i++) u[i]=r.charCodeAt(i); return u; }
+function pushSameKey_(sub, key){ try{ var a=new Uint8Array(sub.options.applicationServerKey), b=pushKeyBytes_(key); if(a.length!==b.length) return false; for(var i=0;i<a.length;i++) if(a[i]!==b[i]) return false; return true; }catch(e){ return true; } }
+function pushReg_(){ return navigator.serviceWorker.getRegistration().then(function(r){ return r || navigator.serviceWorker.register("sw.js"); }).then(function(){ return navigator.serviceWorker.ready; }); }
+function pushDev_(){ var u=navigator.userAgent||""; return /iPhone|iPad|iPod/i.test(u) ? "iPhone" : /Android/i.test(u) ? "Android" : "מחשב"; }
+function pushSave_(sub){
+  return stPost({action:"pushSub", tok:stTok(), who:curWho(), endpoint:sub.endpoint, ua:pushDev_()}).then(function(j){
+    if(!(j && j.ok)) throw new Error((j && j.error) || "server");
+    try{ localStorage.setItem("push_on", curWho()); localStorage.setItem("push_ep", sub.endpoint); }catch(e){}
+  });
+}
+function pushMsg_(t){ $("pushMsg").textContent=t||""; $("pushMsg").hidden=!t; }
+function pushUI_(){
+  var on=pushOnHere_();
+  $("pushState").hidden=!on; $("pushOn").hidden=on; $("pushTest").hidden=!on; $("pushOff").hidden=!on;
+}
+function pushOpen(){ document.documentElement.classList.remove("sideopen"); pushMsg_(""); pushUI_(); $("pushPick").hidden=false; }
+function pushEnable(){
+  if(!pushCan_()){
+    pushMsg_(pushIOS_() && !navigator.standalone ? "באייפון זה עובד רק מהאפליקציה שעל מסך הבית: בספארי לוחצים שיתוף ← \"הוספה למסך הבית\", פותחים משם ומפעילים כאן."
+                                                 : "בטלפון או בדפדפן הזה אי אפשר לקבל התראות.");
+    return;
+  }
+  var b=$("pushOn"), old=b.textContent; b.disabled=true; b.textContent="מפעיל…"; pushMsg_("");
+  var done=function(m){ b.disabled=false; b.textContent=old; pushMsg_(m); pushUI_(); };
+  Notification.requestPermission().then(function(p){
+    if(p!=="granted") throw { msg: "ההתראות לא אושרו. אפשר לאשר בהגדרות הטלפון ← התראות, ולנסות שוב." };
+    return Promise.all([ stPost({action:"pushKey", tok:stTok()}), pushReg_() ]);
+  }).then(function(r){
+    var j=r[0], reg=r[1]; if(!(j && j.ok && j.key)) throw { msg: "אין חיבור לשרת. נסו שוב." };
+    return reg.pushManager.getSubscription().then(function(s){
+      if(s && pushSameKey_(s, j.key)) return s;
+      return (s ? s.unsubscribe() : Promise.resolve()).then(function(){ return reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey:pushKeyBytes_(j.key) }); });
+    });
+  }).then(pushSave_).then(function(){
+    done(""); snack("ההתראות הופעלו ✓"); try{ $("sinelPush").hidden=true; }catch(e){}
+  }).catch(function(e){ done((e && e.msg) || "לא הצליח להפעיל. נסו שוב."); });
+}
+function pushDisable(){
+  try{ localStorage.removeItem("push_on"); }catch(e){}
+  pushUI_();
+  pushReg_().then(function(reg){ return reg.pushManager.getSubscription(); }).then(function(s){
+    if(!s) return;
+    var ep=s.endpoint; s.unsubscribe().catch(function(){});
+    return stPost({action:"pushUnsub", tok:stTok(), endpoint:ep});
+  }).catch(function(){});
+  snack("ההתראות כובו");
+}
+function pushTest(){
+  var b=$("pushTest"), old=b.textContent; b.disabled=true; b.textContent="שולח…"; pushMsg_("");
+  pushReg_().then(function(reg){ return reg.pushManager.getSubscription(); }).then(function(s){
+    if(!s) throw { msg:"ההתראות כבויות בטלפון הזה — הפעילו מחדש." };
+    return stPost({action:"pushTest", tok:stTok(), endpoint:s.endpoint});
+  }).then(function(j){
+    b.disabled=false; b.textContent=old;
+    if(j && j.ok) snack("נשלחה — אמורה להגיע עוד רגע");
+    else { if(j && j.error==="not subscribed" || j && j.error==="gone"){ try{ localStorage.removeItem("push_on"); }catch(e){} pushUI_(); }
+           pushMsg_("לא נשלחה ("+((j && j.error) || "שגיאה")+"). נסו להפעיל מחדש."); }
+  }).catch(function(e){ b.disabled=false; b.textContent=old; pushMsg_((e && e.msg) || "אין חיבור. נסו שוב."); });
+}
+// פעם ביום (או כשהשם השתנה): לוודא שהשרת יודע על המכשיר הזה — כתובת הפוש יכולה להתחלף
+function pushRefresh_(){
+  try{
+    if(!pushOnHere_() || !pushCan_() || !pushWho_()) return;
+    var mark=curWho()+"|"+new Date().toDateString(); if(stGet("push_chk")===mark) return;
+    navigator.serviceWorker.getRegistration().then(function(reg){ return reg && reg.pushManager.getSubscription(); }).then(function(s){
+      if(!s){ localStorage.removeItem("push_on"); return; }   // המנוי נמחק (למשל הרשאה בוטלה)
+      return pushSave_(s).then(function(){ localStorage.setItem("push_chk", mark); });
+    }).catch(function(){});
+  }catch(e){}
+}
+$("mnPush").addEventListener("click", pushOpen);
+$("sinelPush").addEventListener("click", pushOpen);
+$("pushOn").addEventListener("click", pushEnable);
+$("pushOff").addEventListener("click", pushDisable);
+$("pushTest").addEventListener("click", pushTest);
+$("pushClose").addEventListener("click", function(){ $("pushPick").hidden=true; });
+setTimeout(pushRefresh_, 4000);
 
 renderTypes();
 function render(){ renderRecent(); renderChips(); renderBoats(); renderStats(); renderAdmin(); renderFuel(); validate(); }
