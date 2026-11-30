@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261130-1940">
+<meta name="build" content="20261130-1951">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=4"></script>
@@ -821,6 +821,14 @@ nav::before{font:800 var(--fs-head) var(--ff)!important}
 #bioLock p{margin:0 0 18px;font:600 var(--fs-sub) var(--ff);color:var(--muted)}
 #bioLock #bioMsg{min-height:1.4em;margin-top:10px;font:700 var(--fs-sub) var(--ff);color:var(--stop)}
 #bioLock #bioAlt{align-self:center;margin-top:4px;font-size:var(--fs-foot)!important;color:var(--muted)}
+/* (רון 30/11) "להוסיף למסך הבית?" — כרטיס זכוכית צף מעל סרגל הלשוניות, בכל מסך */
+#install.ifloat{position:fixed;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:8;margin:0;padding:12px 14px;border-radius:20px;
+  background:var(--g2,var(--surface))!important;-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);box-shadow:0 14px 40px rgba(10,20,40,.2)!important;
+  font-size:var(--fs-sub);font-weight:600}
+#install.ifloat[hidden]{display:none!important}
+html.ifmodal #install.ifloat,html.sideopen #install.ifloat{display:none!important}
+@media (prefers-reduced-motion:no-preference){#install.ifloat:not([hidden]){animation:instUp .5s cubic-bezier(.22,1,.36,1)}@keyframes instUp{from{opacity:0;transform:translateY(16px)}}}
+@media (min-width:900px){#install.ifloat{left:auto;right:auto;inset-inline-end:auto;inset-inline-start:20px;bottom:20px;max-width:420px}}
 </style>
 </head>
 <body>
@@ -2181,6 +2189,8 @@ setTimeout(()=>{
 $("installBtn").addEventListener("click", async ()=>{ if(!deferredPrompt) return; deferredPrompt.prompt(); try{ await deferredPrompt.userChoice; }catch(e){} deferredPrompt=null; $("install").hidden=true; });
 $("installX").addEventListener("click", ()=>{ store.set("installX", String(Date.now())); $("install").hidden=true; });
 window.addEventListener("appinstalled", ()=>{ $("install").hidden=true; });
+// (רון 30/11) ההצעה להוסיף למסך הבית הייתה רק במסך "דיווח" — מדריכים נכנסים ישר ל"מדריכים" ולא ראו אותה. עכשיו היא צפה מעל הסרגל בכל מסך
+(function(){ var c=$("install"); if(!c) return; document.body.appendChild(c); c.classList.add("ifloat"); })();
 // (טל) סינל: ביום עבודה, מדריך/רכז (עם קוד מדריכים) מתבקש להחתים שעון ב-HARMONY SMART.
 // (רון) בכל כניסה לאפליקציה, עד שלוחצים "כן, החתמתי" — ואז לא מזכירים יותר באותו יום.
 // אתר לא יכול לפתוח את סינל ישירות (אין לה קישור כמו לוואטסאפ) — הכפתור פותח את הדף שלה בחנות, ושם לוחצים "פתיחה". ילדים (בלי קוד) לא רואים אותו.
