@@ -807,6 +807,22 @@ header h1{font:800 var(--fs-title) var(--ff)!important}
 .hcalnav .nav,.datebar .nav{min-width:44px!important;min-height:44px!important}
 .cchip.warn,.cbs b,.dwh,.hcd .plus,.tchip.miss,.age.old{color:var(--warn-ink)!important}
 .hcaltot .pd,.hcaltot .pd b{color:var(--ok-ink)!important}
+/* (טל 30/11) יום ביומן מינימליסטי + בלי ⋯ */
+#hh_cal .hcaltot{display:none!important}
+.hcdet .hcdh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 8px}
+.hcdet .hcdt{font:700 var(--fs-head) var(--ff);color:var(--ink)}
+.hcplus{width:44px;height:44px;flex:none;border:0;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--flag) 16%,transparent);color:var(--warn-ink);font:300 30px/1 var(--ff);cursor:pointer;padding:0 0 3px}
+.hcdet .abox{margin:0}
+.arow.wpc .dl{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.arow.wpc .dl b{font:700 var(--fs-call) var(--ff)!important;color:var(--ink)}
+.arow.wpc.noact .tdname{cursor:default}
+.arow.wpc.noact .tdname::after{display:none}
+.ab.edit{color:var(--navy);border:1.5px solid color-mix(in srgb,var(--navy) 45%,transparent);border-radius:10px;background:transparent}
+.arow.tapx{cursor:pointer}
+.arow.tapx::after{content:"‹";align-self:center;font-size:1.375rem;font-weight:600;color:var(--muted);padding-inline-start:4px;transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.arow.tapx.op::after{transform:rotate(-90deg);order:1}
+.arow.tapx.op .nm{order:0}
+.arow.tapx.op .abtns{order:2}
 </style>
 </head>
 <body>
@@ -1275,7 +1291,7 @@ function renderHoursCal(){
   var el=$("hh_cal"); if(!el) return;
   rescueSub_(el);
   var mk=hstate.calMonth||hstate.month, me=norm(state.who), rows=calRows_(mk);
-  var H='<div class="hcal"><div class="hcalnav"><button class="nav" id="hc_prev">‹</button><b>'+esc(monthLabel(mk))+'</b><button class="nav" id="hc_next">›</button></div>';
+  var H='<div class="hcal"><div class="hcalnav"><button class="nav" id="hc_prev" aria-label="חודש קודם">‹</button><b>'+esc(HMON[+mk.slice(5,7)-1]||monthLabel(mk))+'</b><button class="nav" id="hc_next" aria-label="חודש הבא">›</button></div>';   // (טל) בלי השנה
   if(rows===undefined || rows==="loading" || rows==="err"){
     if(rows===undefined) calLoad_(mk);
     H += rows==="err" ? '<div class="hcalmsg">לא נטען (אין חיבור). <button class="linkbtn" id="hc_retry">נסו שוב</button></div>' : '<div class="hcalmsg"><span class="spin"></span></div>';
@@ -1303,14 +1319,42 @@ function renderHoursCal(){
   var sel=hstate.calSel, D='';
   if(sel && monthOf(sel)===mk){
     var sl=by[sel]||[];
-    D = '<div class="hcdet"><b class="hcdt">יום '+esc(HDAY[toDate_(sel).getDay()])+' '+esc(sel)+'</b>'+
-      (sl.length ? sl.map(function(r,i){ var s=toHHMM(r.start), e=toHHMM(r.end); return '<div class="hcjob"><span>'+esc(norm(r.act)||"עבודה")+(s&&e?' · <span dir="ltr" style="white-space:nowrap">'+esc(s)+'–'+esc(e)+'</span>':'')+' · <b>'+esc(r2(hn(r)))+' שע׳</b></span>'+(r.proj?'<span class="hcproj">מתוכנן</span>':'<button class="linkbtn" data-ce="'+i+'">✏️ שנה</button>')+'</div>'; }).join('')+
-                   (sl.length>1 ? '<div style="color:var(--muted);font-weight:700">סה״כ ביום: '+r2(sl.reduce(function(t,r){ return t+hn(r); },0))+' שע׳</div>' : '')
-                 : '<div style="color:var(--muted)">לא רשומות שעות ביום הזה</div>')+
-      '<button class="ghostbtn" id="hc_add" style="justify-content:center">'+(sl.length?'➕ הוסף עוד עבודה ביום הזה':'➕ הוסף עבודה ביום הזה')+'</button>'+calMyDay_(sel)+'</div>';
+    // (טל 30/11) רק התאריך + ＋ קטן להוספת עבודה, ומתחת שורה מינימליסטית לכל עבודה (בלי כפילות שעות, בלי "הקבוצות שלי ביום הזה")
+    var dd=toDate_(sel);
+    D = '<div class="hcdet"><div class="hcdh"><b class="hcdt">'+dd.getDate()+'/'+(dd.getMonth()+1)+'</b><button type="button" class="hcplus" id="hc_add" aria-label="הוספת עבודה ביום הזה">+</button></div>'+calDayList_(sel, sl)+'</div>';
   }
   el.innerHTML='<div class="hcal2'+(D?' two':'')+'">'+H+'</div>'+(D?'<div class="hcalR">'+D+'</div>':'')+'</div>';   // (מחשב) היומן משמאל, היום שנבחר מימין
   calBind_(el, mk, by);
+}
+// (טל 30/11) יום ביומן: שורה אחת לכל עבודה — קבוצה (עם השעות שלה) או עבודה אחרת. לחיצה על השורה פותחת: שינוי · החלפה · דחייה
+function calDayList_(ds, sl){
+  var dt=toDate_(ds), dn=DAYS[dt.getDay()], today0=new Date(); today0.setHours(0,0,0,0);
+  var canReq=state.isCoord || dt>=today0, me=norm(state.who), used={}, out='';
+  var hn=function(r){ var n=parseFloat(r.total); return isNaN(n)?0:n; }, r2=function(n){ return Math.round(n*100)/100; };
+  var rqOf=function(act){ return (state.reqs||[]).filter(function(q){ return norm(q.act)===norm(act) && q.date===ds && /^(ממתין|פתוח|אושר|הושלם|ביטול ממתין|בוטל)$/.test(q.status); })[0]; };
+  var tm=function(a,b){ return a&&b ? ' · <span dir="ltr" style="white-space:nowrap">'+esc(a)+'–'+esc(b)+'</span>' : ''; };
+  var row=function(k, label, chips, acts){ var op=!!(acts && state.wtOpen && state.wtOpen[k]);
+    return '<div class="arow wpc'+(acts?'':' noact')+(op?' op':'')+'"><button type="button" class="tdname" data-wtk="'+esc(k)+'" aria-expanded="'+op+'"><span class="dl"><b>'+label+'</b>'+(chips?'<span class="cchips">'+chips+'</span>':'')+'</span></button>'+
+      (acts?'<div class="tddet"'+(op?'':' hidden')+'><div class="wpacts">'+acts+'</div></div>':'')+'</div>'; };
+  var myG=groupsOfInst(state.who).filter(function(g){ return g.day===dn && giOf(g)>-1; });
+  myG.forEach(function(g){
+    var gi=giOf(g), t=groupSlot(g), act=subAct(g), sa=norm(schedAct(g)), hi=-1;
+    (sl||[]).forEach(function(r,i){ if(hi>-1 || used[i]) return; var a=norm(r.act);
+      if(a===norm(schedActFor(g, me)) || a.indexOf(sa)===0 || (a.indexOf(sa)>-1 && t && toHHMM(r.start)===t.start && toHHMM(r.end)===t.end)) hi=i; });
+    if(hi>-1) used[hi]=1;
+    var r=hi>-1 ? sl[hi] : null, rq=rqOf(act);
+    if(!r && !canReq && !rq) return;
+    var acts=(r && !r.proj ? '<button class="ab edit" data-ce="'+hi+'">✏️ שינוי</button>' : '')+(canReq&&!rq ? '<button class="ab sub" data-msub="'+gi+'">🔄 החלפה</button><button class="ab post" data-mpost="'+gi+'">📅 דחייה</button>' : '');
+    out+=row('m'+gi+'_'+ds, esc(BRN[g.branch]||g.branch)+(r ? tm(toHHMM(r.start), toHHMM(r.end))+' · '+r2(hn(r))+' שע׳' : (t ? tm(t.start, t.end) : '')), rq ? reqChip_(rq, true) : '', acts);
+  });
+  hstate.calJobs=[];
+  (sl||[]).forEach(function(r,i){ if(used[i]) return;
+    var act=norm(r.act)||"עבודה", s0=toHHMM(r.start), e0=toHHMM(r.end), rq=rqOf(act);
+    var k=hstate.calJobs.push({__act:act, __job:(s0&&e0?{start:s0, end:e0}:null), instructor:state.who, day:dn, branch:"", dateCols:[{date:ds}], students:[]})-1;
+    var acts=(!r.proj ? '<button class="ab edit" data-ce="'+i+'">✏️ שינוי</button>' : '')+(canReq&&!rq ? '<button class="ab sub" data-jsub="'+k+'">🔄 החלפה</button><button class="ab post" data-jpost="'+k+'">📅 דחייה</button>' : '');
+    out+=row('j'+i+'_'+ds, esc(act)+tm(s0, e0)+' · '+r2(hn(r))+' שע׳', rq ? reqChip_(rq, true) : '', acts);
+  });
+  return out ? '<div class="abox">'+out+'</div>' : '';
 }
 // (טל) לחיצה על יום ב"השעות שלי" → הקבוצות שלי באותו יום, עם החלפה / דחייה לתאריך הזה (ואם כבר יש בקשה — הסטטוס + ✕ בטל)
 function calMyDay_(ds){
@@ -3739,11 +3783,11 @@ boot();
 // (רון 30/11, מינימליסטי — טל: "עמוס מדי") בכל שורת קבוצה רואים רק "נוכחות". החלפה / דחייה / שינוי מדריך — מאחורי ⋯
 (function(){
   function dress(root){ (root||document).querySelectorAll(".arow").forEach(function(row){
-    if(row._dressed || row.classList.contains("wpc")) return; var bt=row.querySelector(".abtns"), extra=row.querySelector(".ab.sub,.ab.post,.pen"); if(!extra) return; row._dressed=1;
-    if(!bt){ bt=document.createElement("div"); bt.className="abtns"; row.appendChild(bt); }
-    var m=document.createElement("button"); m.type="button"; m.className="ab more"; m.setAttribute("aria-label","עוד פעולות"); m.setAttribute("aria-expanded","false"); m.textContent="⋯";
-    bt.appendChild(m); }); }
-  document.addEventListener("click", function(e){ var t=e.target.closest && e.target.closest("[data-wtk]"); if(!t) return; var row=t.closest(".wpc"), op=!row.classList.contains("op"), k=t.dataset.wtk;
+    if(row._dressed || row.classList.contains("wpc")) return; var extra=row.querySelector(".ab.sub,.ab.post,.pen"); if(!extra) return; row._dressed=1;
+    row.classList.add("tapx"); row.setAttribute("aria-expanded","false"); }); }   // (טל 30/11) בלי ⋯ — לוחצים על הקבוצה עצמה
+  document.addEventListener("click", function(e){ var row=e.target.closest && e.target.closest(".arow.tapx"); if(!row || e.target.closest("button,a,input,select,textarea,label")) return;
+    var op=!row.classList.contains("op"); row.classList.toggle("op", op); row.setAttribute("aria-expanded", op); if(window.sfx) sfx(op?"open":"close"); });
+  document.addEventListener("click", function(e){ var t=e.target.closest && e.target.closest("[data-wtk]"); if(!t) return; var row=t.closest(".wpc"); if(!row || !row.querySelector(".tddet")) return; var op=!row.classList.contains("op"), k=t.dataset.wtk;
     state.wtOpen=state.wtOpen||{}; state.wtOpen[k]=op; row.classList.toggle("op", op); t.setAttribute("aria-expanded", op); row.querySelector(".tddet").hidden=!op; if(window.sfx) sfx(op?"open":"close"); });
   document.addEventListener("click", function(e){ var m=e.target.closest && e.target.closest(".ab.more"); if(!m) return; var row=m.closest(".arow"), op=!row.classList.contains("op");
     row.classList.toggle("op", op); m.setAttribute("aria-expanded", op); if(window.sfx) sfx(op?"open":"close"); });
