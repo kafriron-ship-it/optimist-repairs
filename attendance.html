@@ -7,6 +7,8 @@
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <script src="icons.js?v=7"></script>
 <script src="sfx.js?v=1" defer></script>
+<script>window.SEGPILL_SEL=".wpdays,.seg2,.types";</script>
+<script src="segpill.js?v=1" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- (רון 30/11) הגופן נטען בלי לעכב את הציור הראשון — מסך הטעינה של אנדרואיד נעלם מהר יותר -->
@@ -3749,7 +3751,7 @@ boot();
   // ---- בורר: טיפת זכוכית מחליקה ונמתחת מהאפשרות הקודמת לחדשה ----
   var GROUPS=".types,.branches,.seg2,.seg";
   document.addEventListener("click", function(e){
-    if(!on() || calm) return; var b=e.target.closest && e.target.closest("button"), g=b && b.closest(GROUPS); if(!g || g.id==="fseg") return;
+    if(!on() || calm) return; var b=e.target.closest && e.target.closest("button"), g=b && b.closest(GROUPS); if(!g || g.id==="fseg" || g.classList.contains("pilled")) return;   // (רון 30/11) בוררים — הבועה של segpill.js
     var old=g.querySelector('[aria-pressed="true"]'); if(!old || old===b) return;
     var o=old.getBoundingClientRect(), key=g.className.split(" ")[0], idx=[].indexOf.call(g.children,b);
     setTimeout(function(){

@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261130-2300">
+<meta name="build" content="20261130-2315">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=7"></script>
 <script src="sfx.js?v=1" defer></script>
+<script src="segpill.js?v=1" defer></script>
 <link rel="manifest" href="manifest.json">
 <script>
 // One app for many clubs: the link ends with ?org=<code>, and the phone remembers the club.
@@ -2625,7 +2626,7 @@ if(API.startsWith("http")){
   // ---- בורר: טיפת זכוכית מחליקה ונמתחת מהאפשרות הקודמת לחדשה ----
   var GROUPS=".types,.branches,.seg2,.seg";
   document.addEventListener("click", function(e){
-    if(!on() || calm) return; var b=e.target.closest && e.target.closest("button"), g=b && b.closest(GROUPS); if(!g || g.id==="fseg") return;   // (טל 30/11) בבורר "תקלות" העמוד מתחלף — בלי טיפה שנגררת
+    if(!on() || calm) return; var b=e.target.closest && e.target.closest("button"), g=b && b.closest(GROUPS); if(!g || g.id==="fseg" || g.classList.contains("pilled")) return;   // (רון 30/11) בוררים — הבועה של segpill.js   // (טל 30/11) בבורר "תקלות" העמוד מתחלף — בלי טיפה שנגררת
     var old=g.querySelector('[aria-pressed="true"]'); if(!old || old===b) return;
     var o=old.getBoundingClientRect(), key=g.className.split(" ")[0], idx=[].indexOf.call(g.children,b);
     setTimeout(function(){
