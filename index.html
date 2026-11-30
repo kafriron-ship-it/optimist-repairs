@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261130-1951">
+<meta name="build" content="20261130-1957">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=4"></script>
@@ -829,10 +829,12 @@ nav::before{font:800 var(--fs-head) var(--ff)!important}
 html.ifmodal #install.ifloat,html.sideopen #install.ifloat{display:none!important}
 @media (prefers-reduced-motion:no-preference){#install.ifloat:not([hidden]){animation:instUp .5s cubic-bezier(.22,1,.36,1)}@keyframes instUp{from{opacity:0;transform:translateY(16px)}}}
 @media (min-width:900px){#install.ifloat{left:auto;right:auto;inset-inline-end:auto;inset-inline-start:20px;bottom:20px;max-width:420px}}
+/* (רון 30/11) פתיחה אחת בלבד: בטעינה מחדש לעדכון הלוגו מופיע מוכן (בלי אנימציית כניסה) ורק נעלם */
+#splash.instant:not(.out) .spl-logo,#splash.instant:not(.out) svg,#splash.instant .spl-oars path,#splash.instant .spl-hull{animation:none!important}
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><div class="spl-logo"><svg viewBox="2 7 36 26"><g class="spl-oars" transform="translate(-.55 0)"><path class="o1" d="M11.7 9 L14.5 9 L13.4 15.5 L12.4 15.5 Z"/><path class="o2" d="M16.7 9 L19.5 9 L18.4 15.5 L17.4 15.5 Z"/><path class="o3" d="M21.7 9 L24.5 9 L23.4 15.5 L22.4 15.5 Z"/><path class="o4" d="M26.7 9 L29.5 9 L28.4 15.5 L27.4 15.5 Z"/><path class="o5" d="M12.6 24.5 L13.6 24.5 L14.4 31 L11.6 31 Z"/><path class="o6" d="M17.6 24.5 L18.6 24.5 L19.4 31 L16.6 31 Z"/><path class="o7" d="M22.6 24.5 L23.6 24.5 L24.4 31 L21.6 31 Z"/><path class="o8" d="M27.6 24.5 L28.6 24.5 L29.4 31 L26.6 31 Z"/></g><path class="spl-hull" d="M3 20 Q20 16.6 37 20 Q20 23.4 3 20 Z"/></svg></div></div><script>window.__splT0=(window.performance&&performance.now())||0;</script>
+<div id="splash" aria-hidden="true"><div class="spl-logo"><svg viewBox="2 7 36 26"><g class="spl-oars" transform="translate(-.55 0)"><path class="o1" d="M11.7 9 L14.5 9 L13.4 15.5 L12.4 15.5 Z"/><path class="o2" d="M16.7 9 L19.5 9 L18.4 15.5 L17.4 15.5 Z"/><path class="o3" d="M21.7 9 L24.5 9 L23.4 15.5 L22.4 15.5 Z"/><path class="o4" d="M26.7 9 L29.5 9 L28.4 15.5 L27.4 15.5 Z"/><path class="o5" d="M12.6 24.5 L13.6 24.5 L14.4 31 L11.6 31 Z"/><path class="o6" d="M17.6 24.5 L18.6 24.5 L19.4 31 L16.6 31 Z"/><path class="o7" d="M22.6 24.5 L23.6 24.5 L24.4 31 L21.6 31 Z"/><path class="o8" d="M27.6 24.5 L28.6 24.5 L29.4 31 L26.6 31 Z"/></g><path class="spl-hull" d="M3 20 Q20 16.6 37 20 Q20 23.4 3 20 Z"/></svg></div></div><script>window.__splT0=(window.performance&&performance.now())||0;/* (רון 30/11) אחרי טעינה מחדש לגרסה חדשה — בלי פתיחה שנייה: הלוגו כבר מוכן ורק נעלם */try{var k=+sessionStorage.getItem("splSkip")||0;sessionStorage.removeItem("splSkip");if(k&&Date.now()-k<20000){document.getElementById("splash").classList.add("instant");window.__splInstant=1;}}catch(e){}</script>
 <div id="bioLock" hidden><div class="bl-card"><div class="bl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 4.6A9 9 0 0 1 20.5 11"/><path d="M3.8 8.5A9 9 0 0 0 3 12.3"/><path d="M6.3 19.6c.9-1.9 1.4-4.1 1.4-6.4a4.3 4.3 0 0 1 8.6 0c0 .9 0 1.8-.1 2.6"/><path d="M12 13.2c0 3-.7 5.8-2 8.1"/><path d="M15.7 18.7c-.3 1-.7 2-1.2 2.9"/><path d="M20.6 15.2c-.2 1.5-.5 2.9-1 4.2"/><path d="M9.8 8.2A4.3 4.3 0 0 1 16 9"/></svg></div><h2>מרכז המדריכים נעול</h2><p>פותחים בטביעת אצבע או בזיהוי פנים</p><button type="button" class="primary" id="bioGo">פתיחה</button><div id="bioMsg" role="status"></div><button type="button" class="linkish" id="bioAlt">לא עובד? כניסה מחדש עם קוד המדריכים</button></div></div>
 
 <div class="wrap">
@@ -1171,8 +1173,8 @@ function observeThumbs(){
   els.forEach(el=>thumbObs.observe(el));
 }
 // (רון 30/11) הפתיחה מסיימת את האנימציה שלה (~1.2 שניות) ואז "צוללת" לאפליקציה — גם אם הנתונים הגיעו מהר
-function hideSplash(){ const el = document.getElementById("splash"); if(!el || el._q) return; el._q = 1;
-  const wait = Math.max(0, (calm() ? 250 : 1700) - (performance.now() - (window.__splT0||0)));
+function hideSplash(){ const el = document.getElementById("splash"); if(!el || el._q || window.__updReload) return; el._q = 1;
+  const wait = Math.max(0, (calm() || window.__splInstant ? 250 : 1700) - (performance.now() - (window.__splT0||0)));
   setTimeout(()=>{ el.classList.add("out"); setTimeout(()=>el.remove(), calm() ? 350 : 1350); }, wait); }
 setTimeout(hideSplash, 3000);
 const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1232,11 +1234,13 @@ function checkUpdate_(onResume){
   fetch(location.pathname+"?u="+Date.now(), {cache:"no-store"}).then(r=>r.ok ? r.text() : "").then(t=>{
     const m=/<meta name="build" content="([^"]+)"/.exec(t||""); if(!m || m[1]===BUILD) return;
     if(onResume && ($("boat") && $("boat").value)) return;   // באמצע דיווח — לא מרעננים
-    try{ if(sessionStorage.getItem("upd_to")===m[1]) return; sessionStorage.setItem("upd_to", m[1]); }catch(e){}
-    location.replace(location.pathname+"?v="+encodeURIComponent(m[1])+location.hash);
+    try{ if(sessionStorage.getItem("upd_to")===m[1]) return; sessionStorage.setItem("upd_to", m[1]); sessionStorage.setItem("splSkip", String(Date.now())); }catch(e){}
+    const go=()=>location.replace(location.pathname+"?v="+encodeURIComponent(m[1])+location.hash), sp=document.getElementById("splash");
+    if(!onResume && sp && !sp.classList.contains("out")){ window.__updReload=1; setTimeout(go, Math.max(0, 1500-(performance.now()-(window.__splT0||0)))); }   // (רון 30/11) קודם מסיימים את הפתיחה, ואז מתחלפים לגרסה החדשה בלי פתיחה שנייה
+    else go();
   }).catch(()=>{});
 }
-setTimeout(()=>checkUpdate_(false), 1200);
+setTimeout(()=>checkUpdate_(false), 200);
 document.addEventListener("visibilitychange", ()=>{ if(document.hidden){ hiddenAt_=Date.now(); return; } if(hiddenAt_ && Date.now()-hiddenAt_>60000) checkUpdate_(true); });
 // (רון) מסך ברירת מחדל: מדריכים → מרכז מדריכים (לפני ההשקה מי שעוד לא רואה אותו → נוכחות חניכים); כל השאר (חניכים) → דיווח כרגיל
 function homeTab(){ try{ if(hoursTabAllowed()) return "hours"; if(!hoursLaunched() && attTabAllowed()) return "att"; }catch(e){} return "report"; }
