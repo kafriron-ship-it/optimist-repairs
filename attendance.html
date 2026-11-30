@@ -776,6 +776,7 @@ header h1{font:800 var(--fs-title) var(--ff)!important}
 .bdask .bdx{background:none;border:0;color:var(--muted);font-size:1rem;padding:6px 8px;cursor:pointer}
 .bdask .bdrow{margin-top:10px}
 .bdask .bdrow[hidden]{display:none!important}
+.hcproj{font:700 var(--fs-foot) var(--ff);color:var(--plan)}
 </style>
 </head>
 <body>
@@ -1234,7 +1235,7 @@ function calRows_(mk){ if(mk===hstate.month) return hstate.rows||[]; return (hst
 function calLoad_(mk){
   hstate.calRows=hstate.calRows||{}; hstate.calRows[mk]="loading";
   api({action:"hoursRead", month:mk}).then(function(j){
-    hstate.calRows[mk] = (j&&j.ok&&j.rows) ? j.rows : "err";
+    hstate.calRows[mk] = (j&&j.ok&&j.rows) ? j.rows.concat(projRows_(mk, j.rows)) : "err";   // (רון 30/11) גם ביומן: השעות הקבועות עד סוף יוני
   }).catch(function(){ hstate.calRows[mk]="err"; }).then(function(){ if((hstate.calMonth||hstate.month)===mk) renderHoursCal(); });
 }
 function calGo_(d){
@@ -1275,7 +1276,7 @@ function renderHoursCal(){
   if(sel && monthOf(sel)===mk){
     var sl=by[sel]||[];
     D = '<div class="hcdet"><b class="hcdt">יום '+esc(HDAY[toDate_(sel).getDay()])+' '+esc(sel)+'</b>'+
-      (sl.length ? sl.map(function(r,i){ var s=toHHMM(r.start), e=toHHMM(r.end); return '<div class="hcjob"><span>'+esc(norm(r.act)||"עבודה")+(s&&e?' · <span dir="ltr" style="white-space:nowrap">'+esc(s)+'–'+esc(e)+'</span>':'')+' · <b>'+esc(r2(hn(r)))+' שע׳</b></span><button class="linkbtn" data-ce="'+i+'">✏️ שנה</button></div>'; }).join('')+
+      (sl.length ? sl.map(function(r,i){ var s=toHHMM(r.start), e=toHHMM(r.end); return '<div class="hcjob"><span>'+esc(norm(r.act)||"עבודה")+(s&&e?' · <span dir="ltr" style="white-space:nowrap">'+esc(s)+'–'+esc(e)+'</span>':'')+' · <b>'+esc(r2(hn(r)))+' שע׳</b></span>'+(r.proj?'<span class="hcproj">מתוכנן</span>':'<button class="linkbtn" data-ce="'+i+'">✏️ שנה</button>')+'</div>'; }).join('')+
                    (sl.length>1 ? '<div style="color:var(--muted);font-weight:700">סה״כ ביום: '+r2(sl.reduce(function(t,r){ return t+hn(r); },0))+' שע׳</div>' : '')
                  : '<div style="color:var(--muted)">לא רשומות שעות ביום הזה</div>')+
       '<button class="ghostbtn" id="hc_add" style="justify-content:center">'+(sl.length?'➕ הוסף עוד עבודה ביום הזה':'➕ הוסף עבודה ביום הזה')+'</button>'+calMyDay_(sel)+'</div>';
