@@ -603,6 +603,9 @@ html:where([data-glass])::before{content:"";position:fixed;inset:0;z-index:-1;ba
   @keyframes lgsheet{0%{transform:translateY(70%) scale(.92);filter:blur(6px);opacity:.3}50%{filter:blur(0);opacity:1}100%{transform:none}}
   @keyframes lgsweep{from{--ra:200deg}to{--ra:560deg}}
 }
+/* (טל) כותרות הכרטיסים במסך הבית — אותו גופן, אותו גודל, אותו צבע (קודם: כתום / ורוד / כחול / שחור בגדלים שונים) */
+.clubbar .cbl,.hhtog .hht{font:800 1rem 'Assistant',sans-serif!important;color:var(--ink)!important}
+.clubbar .cbl{flex:0 0 auto;max-width:calc(100% - 3.6rem)}.clubbar .cbs b{white-space:nowrap}.clubbar .cbs{white-space:normal;min-width:0;flex:1 1 0;text-align:end;line-height:1.25}   /* הכותרת תמיד מלאה; אם אין מקום — הסיכום נשבר לשתי שורות (החץ נשאר בצד) */
 </style>
 </head>
 <body>
