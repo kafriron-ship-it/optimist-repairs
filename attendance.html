@@ -736,6 +736,20 @@ header h1{font:800 var(--fs-title) var(--ff)!important}
 .wasent{display:flex;align-items:center;gap:8px;min-height:40px;margin-top:6px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,#25D366 16%,transparent);color:var(--ink);font-weight:700;font-size:var(--fs-sub)}
 .wasent .wabtn2{margin-inline-start:auto;color:var(--muted);font-weight:600;font-size:var(--fs-foot);text-decoration:underline}
 #waoffer.wadone{background:color-mix(in srgb,#25D366 10%,var(--surface))!important}
+/* (רון 30/11) התראות — יום הולדת / החלפה / דחייה / "היום" / וואטסאפ — באותו פורמט של שאר הכרטיסים הצפים:
+   רקע לבן/זכוכית, פינות 20, צל רך, בלי מסגרת צבעונית/מקווקוות. המשמעות נשארת באייקון הקטן בצבע. */
+#main>.clubwrap,.bdmine,.bdask,.todaycard,.rem,.call,#waoffer{background:var(--surface)!important;border:0!important;border-radius:20px!important;box-shadow:var(--sh)!important;color:var(--ink)!important}
+.bdmine,.bdask,.todaycard,.rem,.call,#waoffer{padding:14px 16px!important;margin:0 0 14px!important}
+.bdmine.now{box-shadow:var(--sh)!important}
+.bdmine .si,.bdask .si{color:#db5c97}
+.bdsoon{font:600 var(--fs-call) var(--ff)!important;color:var(--ink)}
+.todaycard .tdh{font:700 var(--fs-head) var(--ff)!important;color:var(--ink)!important;display:flex;align-items:center;gap:8px}
+.todaycard .tdh .si{color:var(--flag)}
+.rem{font:700 var(--fs-call) var(--ff)!important;min-height:52px}
+.rem .si{color:var(--navy)}
+.rem.urgent .si{color:var(--stop)}
+.rem.tap::after{content:"‹";margin-inline-start:auto;padding-inline-start:8px;font-size:1.375rem;font-weight:600;color:var(--muted)}
+.call .lab{color:var(--muted)!important}.call .ph{color:var(--ink)!important}
 </style>
 </head>
 <body>
