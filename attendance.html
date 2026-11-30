@@ -796,6 +796,17 @@ header h1{font:800 var(--fs-title) var(--ff)!important}
 .arow.wpc .wpacts .ab{flex:1 1 calc(33% - 6px);min-width:0;justify-content:center;display:inline-flex!important}
 .arow.wpc .wpacts .pen{display:inline-flex!important;flex-basis:100%;justify-content:center;padding:6px;margin:0}
 @media (prefers-reduced-motion:no-preference){.arow.wpc.op .tddet{animation:tdin .32s cubic-bezier(.22,1,.36,1)}}
+/* ===== (רון 30/11) Apple HIG: יעד לחיצה 44×44, ניגודיות טקסט ===== */
+:root{--warn-ink:#a6520c;--ok-ink:#12634b}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--warn-ink:var(--flag);--ok-ink:var(--ok)}}
+:root[data-theme="dark"]{--warn-ink:var(--flag);--ok-ink:var(--ok)}
+.ab,.tdatt,.ghostbtn,.linkbtn,.hhtog,.bdtog,.bdx,.todaybtn{min-height:44px}
+.linkbtn{display:inline-flex!important;align-items:center}
+.ab.more,.bdx{min-width:44px;min-height:44px!important}
+.hcd.today .n{color:var(--warn-ink)!important}
+.hcalnav .nav,.datebar .nav{min-width:44px!important;min-height:44px!important}
+.cchip.warn,.cbs b,.dwh,.hcd .plus,.tchip.miss,.age.old{color:var(--warn-ink)!important}
+.hcaltot .pd,.hcaltot .pd b{color:var(--ok-ink)!important}
 </style>
 </head>
 <body>
@@ -3739,6 +3750,9 @@ boot();
   function go(){ dress(document); new MutationObserver(function(){ dress(document); }).observe(document.body, {childList:true, subtree:true}); }
   if(document.body) go(); else document.addEventListener("DOMContentLoaded", go);
 })();
+</script>
+<script>/* (רון 30/11) Liquid Glass: הגלילה כאן מכווצת את סרגל הלשוניות באפליקציה */
+(function(){ if(window.parent===window) return; var raf=0; window.addEventListener("scroll", function(){ if(raf) return; raf=requestAnimationFrame(function(){ raf=0; try{ window.parent.postMessage({type:"fscroll", y:window.scrollY||0}, location.origin); }catch(e){} }); }, {passive:true}); })();
 </script>
 </body>
 </html>
