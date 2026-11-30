@@ -783,6 +783,19 @@ header h1{font:800 var(--fs-title) var(--ff)!important}
 /* (רון 30/11) "השעות שלי" שוב כרטיס נפרד — אותו כרטיס כמו שאר הכרטיסים */
 #main>#homehours .hhome{background:var(--surface)!important;border:0!important;border-radius:20px!important;box-shadow:var(--sh)!important;padding:14px 16px!important;margin:0!important}
 #main>#homehours+.hlist{margin-top:14px}
+/* (טל 30/11) סידור עבודה — כמו "היום במועדון": רק שמות, לחיצה פותחת */
+.arow.wpc{display:block;padding:0 12px}
+.arow.wpc .tdname{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;background:none;border:0;padding:6px 0;color:var(--ink);text-align:start;cursor:pointer}
+.arow.wpc .tdname b{font:700 var(--fs-head) var(--ff);color:var(--ink)}
+.arow.wpc .tdname::after{content:"‹";font-size:1.375rem;font-weight:600;color:var(--muted);transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.arow.wpc.op .tdname::after{transform:rotate(-90deg)}
+.arow.wpc .tddet{padding:0 0 12px}
+.arow.wpc .tddet[hidden]{display:none!important}
+.arow.wpc .tdnm{display:flex;flex-direction:column;gap:2px}
+.arow.wpc .wpacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.arow.wpc .wpacts .ab{flex:1 1 calc(33% - 6px);min-width:0;justify-content:center;display:inline-flex!important}
+.arow.wpc .wpacts .pen{display:inline-flex!important;flex-basis:100%;justify-content:center;padding:6px;margin:0}
+@media (prefers-reduced-motion:no-preference){.arow.wpc.op .tddet{animation:tdin .32s cubic-bezier(.22,1,.36,1)}}
 </style>
 </head>
 <body>
@@ -1375,11 +1388,13 @@ function calDayRow_(g, ds, past, canReq){
   var chips=rq ? reqChip_(rq, true) : '';
   if(past && hasDate && !(rq&&rq.status==="בוטל")) chips += marked ? '<span class="cchip ok">✓ נוכחות '+marked+'/'+g.students.length+'</span>' : '<span class="cchip warn">⏰ נוכחות לא מולאה</span>';
   var sub=[]; if(t) sub.push("⁦"+t.start+"–"+t.end+"⁩"); sub.push(groupInfoLine(g));
-  return '<div class="arow"><div class="nm"><b>'+(nm==="קבוצה"?'❓ בלי מדריך':esc(nm))+(g.branch==="jaffa"?' <span class="wpbr">יפו</span>':'')+
-      (gi>-1?'<button class="pen" data-dinst="'+gi+'" title="פרטי הקבוצה">✏️ מדריך</button>':'')+'</b>'+
-      '<span>'+esc(sub.join(" · "))+'</span>'+(chips?'<div class="cchips">'+chips+'</div>':'')+'</div>'+
-    '<div class="abtns">'+(gi>-1?'<button class="ab att" data-datt="'+gi+'">📋 נוכחות</button>':'')+
-      (canReq&&gi>-1?'<button class="ab sub" data-dsub="'+gi+'">🔄 החלפה</button><button class="ab post" data-dpost="'+gi+'">📅 דחייה</button>':'')+'</div></div>';
+  // (טל 30/11: "שבסידור עבודה יהיה אותו דבר" כמו "היום במועדון") — רק השם; לחיצה פותחת פרטים, סטטוס וכפתורים
+  var wk='w'+gi+'_'+ds, wop=!!(state.wtOpen&&state.wtOpen[wk]);
+  return '<div class="arow wpc'+(wop?' op':'')+'"><button type="button" class="tdname" data-wtk="'+esc(wk)+'" aria-expanded="'+wop+'"><b>'+(nm==="קבוצה"?'❓ בלי מדריך':esc(nm))+(g.branch==="jaffa"?' <span class="wpbr">יפו</span>':'')+'</b></button>'+
+    '<div class="tddet"'+(wop?'':' hidden')+'><div class="tdnm"><span>'+esc(sub.join(" · "))+'</span>'+(chips?'<div class="cchips">'+chips+'</div>':'')+'</div>'+
+    '<div class="wpacts">'+(gi>-1?'<button class="ab att" data-datt="'+gi+'">📋 נוכחות</button>':'')+
+      (canReq&&gi>-1?'<button class="ab sub" data-dsub="'+gi+'">🔄 החלפה</button><button class="ab post" data-dpost="'+gi+'">📅 דחייה</button>':'')+
+      (gi>-1?'<button class="pen" data-dinst="'+gi+'" title="פרטי הקבוצה">✏️ מדריך</button>':'')+'</div></div></div>';
 }
 // טופס החלפה/דחייה/✏️ נפתח מתחת לשורה ביומן; כשהיומן מצטייר מחדש — הטופס חוזר למקומו (ריק) כדי שלא יימחק
 function rescueSub_(container){ var sp=$("subpanel"); if(sp && container && container.contains(sp)){ sp.innerHTML=""; var su=$("subui"); if(su && su.parentNode) su.parentNode.insertBefore(sp, su.nextSibling); } }
@@ -3713,10 +3728,12 @@ boot();
 // (רון 30/11, מינימליסטי — טל: "עמוס מדי") בכל שורת קבוצה רואים רק "נוכחות". החלפה / דחייה / שינוי מדריך — מאחורי ⋯
 (function(){
   function dress(root){ (root||document).querySelectorAll(".arow").forEach(function(row){
-    if(row._dressed) return; var bt=row.querySelector(".abtns"), extra=row.querySelector(".ab.sub,.ab.post,.pen"); if(!extra) return; row._dressed=1;
+    if(row._dressed || row.classList.contains("wpc")) return; var bt=row.querySelector(".abtns"), extra=row.querySelector(".ab.sub,.ab.post,.pen"); if(!extra) return; row._dressed=1;
     if(!bt){ bt=document.createElement("div"); bt.className="abtns"; row.appendChild(bt); }
     var m=document.createElement("button"); m.type="button"; m.className="ab more"; m.setAttribute("aria-label","עוד פעולות"); m.setAttribute("aria-expanded","false"); m.textContent="⋯";
     bt.appendChild(m); }); }
+  document.addEventListener("click", function(e){ var t=e.target.closest && e.target.closest("[data-wtk]"); if(!t) return; var row=t.closest(".wpc"), op=!row.classList.contains("op"), k=t.dataset.wtk;
+    state.wtOpen=state.wtOpen||{}; state.wtOpen[k]=op; row.classList.toggle("op", op); t.setAttribute("aria-expanded", op); row.querySelector(".tddet").hidden=!op; if(window.sfx) sfx(op?"open":"close"); });
   document.addEventListener("click", function(e){ var m=e.target.closest && e.target.closest(".ab.more"); if(!m) return; var row=m.closest(".arow"), op=!row.classList.contains("op");
     row.classList.toggle("op", op); m.setAttribute("aria-expanded", op); if(window.sfx) sfx(op?"open":"close"); });
   function go(){ dress(document); new MutationObserver(function(){ dress(document); }).observe(document.body, {childList:true, subtree:true}); }
