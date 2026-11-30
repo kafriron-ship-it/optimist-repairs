@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261130-1411">
+<meta name="build" content="20261130-1420">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>תקלות סירות</title>
-<script src="icons.js?v=1"></script>
+<script src="icons.js?v=3"></script>
 <link rel="manifest" href="manifest.json">
 <script>
 // One app for many clubs: the link ends with ?org=<code>, and the phone remembers the club.
@@ -731,6 +731,13 @@ html.frametab #attFrame,html.frametab #hoursFrame{-webkit-mask-image:linear-grad
   html.frametab .wrap{padding-bottom:0!important}
   html.frametab #view-att,html.frametab #view-hours{padding-top:6px}
 }
+/* (רון 30/11) סמלי סירות בסגנון אפל: גוף מלא, מפרש בגוון רך, קו דק */
+svg.bi{fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.types button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:7px 2px 6px!important;line-height:1.15}
+.types button svg.bi{width:28px;height:28px}
+.types button span{font-size:.88rem}
+.ttag svg.bi{width:16px;height:16px;vertical-align:-3px;margin-inline-end:3px}
+.chip svg.bi{width:18px;height:18px;vertical-align:-4px;margin-inline-end:4px}
 </style>
 </head>
 <body>
@@ -1207,6 +1214,9 @@ function higTitle_(t){
   S.textContent=(t==="hours"||t==="att") ? "יום "+DN[d.getDay()]+", "+d.getDate()+" "+MN[d.getMonth()] : (($("clubName")||{}).textContent||"");
   higMe_();
 }
+// (רון 30/11) סמל לפי סוג הסירה (סגנון אפל): אופטימיסט · RS Feva · RS Toura · סירת מנוע; סוג אחר — IMOCA 60
+function boatIco(t){ var B=window.BOAT_SVG||{}, k=/אופטימיסט|opti/i.test(t)?"opti":/feva/i.test(t)?"feva":/toura/i.test(t)?"toura":/מנוע|rib|motor/i.test(t)?"rib":"imoca";
+  return B[k] ? '<svg class="bi" viewBox="0 0 24 24" aria-hidden="true">'+B[k]+'</svg>' : ""; }
 // (טל) ☰ תפריט בצד. במחשב: צמוד, ☰ מסתיר/מחזיר (נזכר בין כניסות). בטלפון: ☰ פותח מעל המסך, בחירה / לחיצה בחוץ סוגרת
 (function(){ const r=document.documentElement, mb=$("menuBtn"), mq=matchMedia("(min-width:900px)"); if(!mb) return;
   r.classList.toggle("sidex", store.get("side_closed")==="1");
@@ -1337,7 +1347,7 @@ const norm = s => String(s ?? "").trim().replace(/\s+/g," ");
 const normBoat = b => { const s = norm(b); return /^\d+$/.test(s) ? String(Number(s)) : s; };
 function openFor(boat){ const b = normBoat(boat); return new Set(repReports().filter(r=>r.status==="open" && typeOf(r)===curType && normBoat(r.boat)===b).map(r=>norm(r.part))); }
 function renderTypes(){
-  $("types").innerHTML = TYPES.map(t=>`<button type="button" data-t="${esc(t)}" aria-pressed="${t===curType}">${esc(t)}</button>`).join("");
+  $("types").innerHTML = TYPES.map(t=>`<button type="button" data-t="${esc(t)}" aria-pressed="${t===curType}">${boatIco(t)}<span>${esc(t)}</span></button>`).join("");
   const motor = byName(curType), b = $("boat");
   $("boatLabel").textContent = motor ? "שם הסירה" : "מספר סירה";
   $("boatHint").dataset.def = $("boatHint").textContent = motor ? "כותבים את השם, או בוחרים מהרשימה" : "מקלידים את המספר, או בוחרים מהרשימה";
@@ -1850,7 +1860,7 @@ function renderBoats(){
   const tl = TYPES.filter(t=>tc[t]);
   if(typeFilter!=="all" && !tc[typeFilter] && boatFilter==="open") typeFilter = "all";
   $("tfilter").hidden = tl.length < 2 && typeFilter==="all";
-  $("tfilter").innerHTML = [["all","הכול"], ...tl.map(t=>[t, isMotor(t)?"מנוע":t])].map(([k,l])=>`<button type="button" class="chip" data-tf="${esc(k)}" aria-pressed="${typeFilter===k}">${esc(l)}${k!=="all"?` <span class="badge">${tc[k]}</span>`:""}</button>`).join("");
+  $("tfilter").innerHTML = [["all","הכול"], ...tl.map(t=>[t, isMotor(t)?"מנוע":t])].map(([k,l])=>`<button type="button" class="chip" data-tf="${esc(k)}" aria-pressed="${typeFilter===k}">${k!=="all"?boatIco(k):""}${esc(l)}${k!=="all"?` <span class="badge">${tc[k]}</span>`:""}</button>`).join("");
   const list = [], seen = new Set();
   for(const r of reports){
     if(boatFilter==="open" && r.status!=="open") continue;
@@ -1898,7 +1908,7 @@ function renderBoats(){
     const pill = groupBy==="part" ? "" : c.stop ? `<span class="pill">לא יוצאת</span>` : (!c.open ? `<span class="pill ok">מוכנה</span>` : "");
     return head + `<div class="bc ${c.stop?"stop":""}">
       <button type="button" class="bh" data-card="${esc(c.key)}" aria-expanded="${exp}">
-        <span class="bhtxt"><span class="bh1"><span class="nm2">${esc(title)}</span>${(multiType||c.t!==TYPES[0])?`<span class="ttag">${esc(c.t)}</span>`:""}${pill}${age}</span>
+        <span class="bhtxt"><span class="bh1"><span class="nm2">${esc(title)}</span>${(multiType||c.t!==TYPES[0])?`<span class="ttag">${boatIco(c.t)}${esc(c.t)}</span>`:""}${pill}${age}</span>
         <span class="bh2${c.open?"":" done"}">${esc(meta)}</span></span>
         <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       </button>
