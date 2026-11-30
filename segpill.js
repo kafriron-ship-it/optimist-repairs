@@ -2,24 +2,26 @@
    חלק מהבורר (לא שכבה צפה) — לכן לא נגררת כשהעמוד מתחלף. ממשיכה מהמקום הקודם גם כשהבורר מצטייר מחדש. */
 (function(){
   if (window.__segpill) return; window.__segpill = 1;
-  var SEL = window.SEGPILL_SEL || ".types,.branches,.seg2,.seg,.looks,.bfilter,.filters,#tfilter";   // (רון 1/12) בכל בורר של בחירה אחת — גם המסננים
+  var SEL = window.SEGPILL_SEL || ".types,.branches,.seg2,.seg,.looks,.bfilter,.filters,#tfilter,nav[role=tablist]";   // (רון 1/12) גם סרגל הלשוניות למטה   // (רון 1/12) בכל בורר של בחירה אחת — גם המסננים
   var calm = false; try{ calm = matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
   var st = document.createElement("style");
-  st.textContent = ".pilled{position:relative;isolation:isolate}.pilled>button{position:relative;z-index:1}" +
+  st.textContent = ".pilled:not(nav){position:relative}.pilled{isolation:isolate}.pilled>button{position:relative;z-index:1}" +
     ".pilled>.segpill{position:absolute;z-index:0;left:0;top:0;width:0;height:0;pointer-events:none;box-sizing:border-box;border:1px solid transparent;opacity:0;transition:opacity .2s ease}" +
-    ".pilled.pilled.pilled>button[aria-pressed=\"true\"],.pilled.pilled.pilled>button.on{background:transparent!important;box-shadow:none!important;border-color:transparent!important}"+
+    ".pilled.pilled.pilled>button[aria-pressed=\"true\"],.pilled.pilled.pilled>button[aria-selected=\"true\"],.pilled.pilled.pilled>button.on{background:transparent!important;box-shadow:none!important;border-color:transparent!important}"+
     /* (רון 1/12) בזמן התנועה הבועה היא טיפת זכוכית מעל האפשרויות (כמו פעם), ובסוף נוחתת ונהיית הבחירה */
     ".pilled>.segpill.glassy{z-index:2;background:rgba(255,255,255,.22)!important;background-image:none!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.6),inset 0 -6px 12px rgba(255,255,255,.18),0 8px 22px rgba(20,40,80,.22)!important;-webkit-backdrop-filter:saturate(170%) brightness(1.08);backdrop-filter:saturate(170%) brightness(1.08)}"+
     "@media (prefers-color-scheme:dark){:root:not([data-theme=\"light\"]) .pilled>.segpill.glassy{background:rgba(255,255,255,.12)!important}}:root[data-theme=\"dark\"] .pilled>.segpill.glassy{background:rgba(255,255,255,.12)!important}";
   document.head.appendChild(st);
   var last = new Map(), busy = false;
-  function selOf(g){ return [].filter.call(g.querySelectorAll(':scope>button[aria-pressed="true"],:scope>button.on'), function(b){ return b.offsetWidth > 0; })[0] || null; }   // רק כפתור שמוצג
-  function keyOf(g){ if (g.id) return "#" + g.id; var c = String(g.className || "").split(/\s+/).filter(function(x){ return x && x !== "pilled"; })[0] || "g";
+  function selOf(g){ return [].filter.call(g.querySelectorAll(':scope>button[aria-pressed="true"],:scope>button[aria-selected="true"],:scope>button.on'), function(b){ return b.offsetWidth > 0; })[0] || null; }   // רק כפתור שמוצג
+  function keyOf(g){ if (g.id) return "#" + g.id; var c = String(g.className || "").split(/\s+/).filter(function(x){ return x && x !== "pilled"; })[0];
+    if (!c) return g.tagName;
     return "." + c + ":" + [].indexOf.call(document.querySelectorAll("." + c), g); }
   // המראה של הכפתור הנבחר (רקע, צל, פינות) — הבועה לובשת אותו
-  function lookOf(g, b){ busy = true; g.classList.remove("pilled"); var cs = getComputedStyle(b);
+  // (רון 1/12) בלי מעבר (transition) בזמן המדידה — אחרת נמדד הצבע של תחילת המעבר (שקוף) והבועה לא נראית עד הלחיצה הראשונה
+  function lookOf(g, b){ busy = true; var tr = b.style.transition; b.style.transition = "none"; g.classList.remove("pilled"); var cs = getComputedStyle(b);
     var L = { bi: cs.backgroundImage, bc: cs.backgroundColor, bo: cs.backgroundOrigin, bcl: cs.backgroundClip, sh: cs.boxShadow, br: cs.borderRadius };
-    g.classList.add("pilled"); busy = false; return L; }
+    g.classList.add("pilled"); void b.offsetWidth; b.style.transition = tr; busy = false; return L; }
   function place(g, animate){
     var b = selOf(g), p = g.querySelector(":scope>.segpill");
     if (!b || !b.offsetWidth){ if (p) p.style.opacity = "0"; return; }
@@ -39,12 +41,16 @@
         an.onfinish=land; an.oncancel=land; p._gt=setTimeout(land, 800); }catch(e){ p.classList.remove("glassy"); }
     }
   }
-  function scan(animate){ document.querySelectorAll(SEL).forEach(function(g){ if (g.closest("[hidden]")) return; if (!g.classList.contains("pilled")) g.classList.add("pilled"); place(g, animate); }); }
+  // גודל הבורר השתנה (למשל סרגל הלשוניות מתכווץ בגלילה, "תקלות" נפתח) — הבועה עוברת למקום בלי אנימציה
+  var ro = window.ResizeObserver ? new ResizeObserver(function(es){ es.forEach(function(e){ var g = e.target.classList.contains("pilled") ? e.target : e.target.parentNode; if (g && g.classList && g.classList.contains("pilled")) place(g, false); }); }) : null;
+  function scan(animate){ document.querySelectorAll(SEL).forEach(function(g){ if (g.closest("[hidden]")) return; if (!g.classList.contains("pilled")) g.classList.add("pilled");
+    if (ro && !g._ro){ g._ro = 1; ro.observe(g); [].forEach.call(g.querySelectorAll(":scope>button"), function(b){ ro.observe(b); }); }
+    place(g, animate); }); }
   var raf = 0, pend = false;
   function later(){ if (busy) return; pend = true; if (raf) return; raf = requestAnimationFrame(function(){ raf = 0; if (pend){ pend = false; scan(true); } }); }
   function go(){
     scan(false);
-    new MutationObserver(later).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-pressed", "class", "hidden"] });
+    new MutationObserver(later).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-pressed", "aria-selected", "class", "hidden"] });
     window.addEventListener("resize", function(){ last.clear(); scan(false); }, { passive: true });
     // בהיר / כהה התחלף — מודדים שוב את המראה של הבחירה
     var relook = function(){ document.querySelectorAll(".pilled").forEach(function(g){ g._look = null; }); scan(false); };
