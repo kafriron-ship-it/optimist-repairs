@@ -1301,7 +1301,7 @@ function calMyDay_(ds){
   // (רון) גם עבודה שלא שייכת לקבוצה (למשל "ריכוז" של רכז) — החלפה / דחייה לפי השעות של היום הזה
   var me=norm(state.who), mk=monthOf(ds), hrs=calRows_(mk); hrs=(hrs&&hrs.filter)?hrs:[];
   hstate.calJobs=[];
-  var jobsHtml = hrs.filter(function(r){ return norm(r.inst)===me && r.date===ds && norm(r.act) && !myG.some(function(g){ var a=norm(r.act); return a===norm(schedActFor(g, me)) || a.indexOf(norm(schedAct(g)))===0; }); }).map(function(r){
+  var jobsHtml = hrs.filter(function(r){ return norm(r.inst)===me && r.date===ds && norm(r.act) && !myG.some(function(g){ var a=norm(r.act); var sa=norm(schedAct(g)), t=groupSlot(g); return a===norm(schedActFor(g, me)) || a.indexOf(sa)===0 || (a.indexOf(sa)>-1 && !!t && toHHMM(r.start)===t.start && toHHMM(r.end)===t.end); }); }).map(function(r){   /* (רון 30/11) "רון כפרי · שני · יפו" באותן שעות = אותה קבוצה — לא להציג פעמיים */
     var act=norm(r.act), s0=toHHMM(r.start), e0=toHHMM(r.end);
     var rq=(state.reqs||[]).filter(function(q){ return norm(q.act)===act && q.date===ds && /^(ממתין|פתוח|אושר|הושלם|ביטול ממתין|בוטל)$/.test(q.status); })[0];
     if(!canReq && !rq) return '';
