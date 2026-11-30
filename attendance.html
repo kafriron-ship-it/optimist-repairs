@@ -661,6 +661,15 @@ html:where([data-glass])::before{content:"";position:fixed;inset:0;z-index:-1;ba
 .hlist .clubbar .cbc::after{content:"‹";font-size:1.45rem;font-weight:600;color:var(--muted);display:inline-block;transition:transform .3s cubic-bezier(.22,1,.36,1)}
 .hlist .clubbar[aria-expanded="true"] .cbc::after{transform:rotate(-90deg)}
 .hlist .clubbody,.hlist .wgbody{border-top:1px solid var(--line)}
+/* (רון 30/11) כשהמסך מוטמע באפליקציה: רקע שקוף (הרקע של האפליקציה נראה דרכו — בלי "ריבוע"), בלי פס גלילה, ומקום בתחתית לסרגל הלשוניות */
+:root{color-scheme:dark}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){color-scheme:light}}
+:root[data-theme="dark"]{color-scheme:dark}:root[data-theme="light"]{color-scheme:light}
+html.embed,html.embed body{background:transparent!important}
+html.embed::before{display:none!important}
+html.embed{scrollbar-width:none}
+html.embed::-webkit-scrollbar,html.embed body::-webkit-scrollbar{display:none;width:0;height:0}
+@media (max-width:899px){ html.embed .bd{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))} }
 </style>
 </head>
 <body>
@@ -1044,10 +1053,11 @@ function loadHomeHours(){
   hstate.month = monthKey(new Date()); hstate.inst = norm(state.who);
   // מציגים מיד את השעות שנשמרו בטלפון (רק שלי), והשרת מרענן ברקע
   if(!(hstate.rows||[]).length){ try{ var hc=JSON.parse(localStorage.getItem("att_hcache")||"null");
-    if(hc && hc.m===hstate.month && hc.who===hstate.inst){ hstate.rows=hc.rows||[]; hstate.sched=hc.sched||[]; if(hstate.sched.length) hstate.schedOk=true; renderHomeHours(); } }catch(e){} }
+    if(hc && hc.m===hstate.month && hc.who===hstate.inst){ hstate.hhLoaded=true; hstate.rows=hc.rows||[]; hstate.sched=hc.sched||[]; if(hstate.sched.length) hstate.schedOk=true; renderHomeHours(); } }catch(e){} }
   Promise.all([ api({action:"hoursRead", month:hstate.month}), api({action:"schedRead"}) ]).then(function(res){
     if(!$("hov").hidden) return;   // בינתיים נפתח הפירוט — לא לדרוס אותו
     hstate.rows = (res[0]&&res[0].ok&&res[0].rows) ? res[0].rows : [];
+    if(res[0]&&res[0].ok) hstate.hhLoaded = true;
     hstate.sched = (res[1]&&res[1].rows) ? res[1].rows : []; if(res[1]&&res[1].rows) hstate.schedOk=true;
     try{ var me=hstate.inst, own=function(r){ return norm(r.inst)===me; };
       localStorage.setItem("att_hcache", JSON.stringify({m:hstate.month, who:me, rows:hstate.rows.filter(own), sched:hstate.sched.filter(own)})); }catch(e){}
@@ -1070,7 +1080,8 @@ function renderHomeHours(){
   var closed=hstate.hhClosed, sumD=r2(done.reduce(function(t,r){ return t+hn(r); },0)), sumP=r2(plan.reduce(function(t,r){ return t+hn(r); },0));
   var h='<div class="hhome'+(closed?' closed':'')+'"><div class="hh"><button class="hhtog" id="hh_tog" aria-expanded="'+(!closed)+'"><span class="hht">🕐 השעות שלי · '+esc(HMON[new Date().getMonth()])+'</span>'+
     '<span class="cbc">'+(closed?'▾':'▴')+'</span></button>'+(hoursAdmin()?'<button class="linkbtn" id="hh_more">פירוט ›</button>':'')+'</div>';   // (טל) "פירוט" — רק לרכזים
-  if(closed) h += '<button class="hhnums" id="hh_nums" aria-label="פתיחת יומן השעות"><span class="n ok"><b>'+sumD+'</b><i>עבדתי</i></span><span class="sep"></span><span class="n pl"><b>'+sumP+'</b><i>מתוכנן</i></span><span class="chv">‹</span></button>';
+  var wait = !hstate.hhLoaded && !mine.length;   // השעות עוד בדרך מהשרת — לא להראות "0" בינתיים
+  if(closed) h += '<button class="hhnums" id="hh_nums" aria-label="פתיחת יומן השעות"><span class="n ok"><b>'+(wait?'…':sumD)+'</b><i>עבדתי</i></span><span class="sep"></span><span class="n pl"><b>'+(wait?'…':sumP)+'</b><i>מתוכנן</i></span><span class="chv">‹</span></button>';
   if(hstate.flash){ toast(hstate.flash, "ok"); hstate.flash=""; }
   if(hstate.addMsg && Date.now()<hstate.addMsgT){ toast(hstate.addMsg, "ok"); hstate.addMsg=""; }
   if(!closed) h += '<div id="hh_cal"></div>';
