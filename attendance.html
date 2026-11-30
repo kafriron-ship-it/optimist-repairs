@@ -1165,7 +1165,7 @@ function clubToday(groups, todayName){
   // לשונית קטנה (סגורה כברירת מחדל) — נפתחת בלחיצה, כדי שלא יעמיס על המסך
   var open=!!state.clubOpen, miss=isToday ? list.length-done : 0;
   var sum = list.length+' קבוצות'+(isToday ? ' · נוכחות <span dir="ltr">'+done+'/'+list.length+'</span>' : '');
-  var bar='<button class="clubbar'+(open?' open':'')+'" id="clubbar" aria-expanded="'+open+'"><span class="cbl">'+label+'</span><span class="cbs">'+sum+(miss?' · <b>'+miss+' לא מולאו</b>':'')+'</span><span class="cbc">'+(open?'▴':'▾')+'</span></button>';
+  var bar='<button class="clubbar'+(open?' open':'')+'" id="clubbar" aria-expanded="'+open+'"><span class="cbl">'+label+'</span><span class="cbs"></span><span class="cbc">'+(open?'▴':'▾')+'</span></button>';   // (טל 1/12) בלי "N קבוצות · נוכחות · לא מולאו" בפס — רק "היום במועדון"
   return '<div class="clubwrap">'+bar+(open?'<div class="clubbody">'+rows.join('')+'</div>':'')+'</div>';
 }
 function byDay(list){
@@ -1608,7 +1608,7 @@ function renderAddForm(){
   var today=todayDmy(), yest=dmyShift(-1);
   if(a.pickDate===undefined) a.pickDate=false;
   var scs = a.date ? schedListFor(a.date) : [];
-  var acts = scs.filter(function(x){ return x.act; }).map(function(x){ return {v:x.act, l:"📅 "+x.act}; }).concat(HACTS.map(function(x){ return {v:hActLabel(x), l:x}; }));
+  var acts = scs.filter(function(x){ return x.act; }).map(function(x){ return {v:x.act, l:"📅 "+x.act}; }).concat(HACTS.filter(function(x){ return !scs.some(function(y){ return norm(y.act)===norm(hActLabel(x)); }); }).map(function(x){ return {v:hActLabel(x), l:x}; }));   // (טל 1/12) בלי כפילות (למשל "ריכוז" קבוע + "ריכוז")
   var chip=function(on, attr, label){ return '<button type="button" class="hchip'+(on?' on':'')+'" '+attr+'>'+label+'</button>'; };
   var H='<div class="addf"><div class="addh"><b>'+(a.orig?'✏️ שינוי עבודה':'➕ הוספת עבודה')+'</b><button class="linkbtn" id="af_x">ביטול</button></div>';
   H+='<div class="addstep">1. מתי?</div><div class="hchips">'+
@@ -2769,7 +2769,7 @@ function rejectReq(id){
 function isoOf(dmy){ var p=String(dmy||"").split("/"); if(p.length<3) return ""; return "20"+p[2]+"-"+pad2(+p[1])+"-"+pad2(+p[0]); }
 function dmyOf(iso){ var p=String(iso||"").split("-"); if(p.length<3) return ""; return (+p[2])+"/"+(+p[1])+"/"+p[0].slice(2); }
 function todayDmy(){ var d=new Date(); return d.getDate()+"/"+(d.getMonth()+1)+"/"+String(d.getFullYear()).slice(2); }
-var HACTS=["🔄 החלפה","⛵ יום עבודה על סירות","🧰 ציוד"];
+var HACTS=["🔄 החלפה","⛵ יום עבודה על סירות","🧰 ציוד","📋 ריכוז","⚠ אחראי בטיחות"];   // (טל 1/12) + ריכוז, אחראי בטיחות
 function hActLabel(a){ return String(a).replace(/^[^֐-׿A-Za-z0-9]+\s*/,""); }   // בלי האימוג'י
 function openDayForm(date, row){
   hstate.editRow = row || null;   // כמה עבודות ביום: שומרים איזו עבודה עורכים
