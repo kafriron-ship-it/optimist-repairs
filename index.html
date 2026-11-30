@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261130-2345">
+<meta name="build" content="20261130-2355">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=7"></script>
@@ -893,7 +893,19 @@ html.ttmin #hibar{opacity:1;transform:none}
 @media (min-width:900px){#hibar{display:none}}
 @media (prefers-reduced-motion:reduce){nav button[data-tab],nav button[data-tab] .ts,#hibar{transition:none!important}}
 /* (טל 30/11) "תקלות" = דיווח · תיקונים · נתונים בעמוד אחד */
-/* (רון 30/11, טל: "בוא ננסה") דיווח ותיקונים חזרו ללשוניות נפרדות למטה — הבורר למעלה מוסתר */
+/* (טל 30/11 23:49) בטלפון: "מדריכים" נשאר מימין, ו"תקלות" — לחיצה עליו הופכת אותו ל"דיווח" + "תיקונים" (+ "נתונים" לרכז). בלי מדריכים (חניך) — רק דיווח ותיקונים */
+#tab-faults .badge:empty{display:none}
+html:not(.fgrp) #tab-faults{display:none!important}
+@media (min-width:900px){#tab-faults{display:none!important}}
+@media (max-width:899px){
+  html.fgrp:not(.fopen) #tab-report,html.fgrp:not(.fopen) #tab-boats,html.fgrp:not(.fopen) #tab-stats{display:none!important}
+  html.fgrp.fopen #tab-faults{display:none!important}
+  html.fgrp.fopen.fanim #tab-report,html.fgrp.fopen.fanim #tab-boats,html.fgrp.fopen.fanim #tab-stats{animation:fxin .42s cubic-bezier(.22,1,.36,1) both}
+  html.fgrp.fopen.fanim #tab-boats{animation-delay:.05s}html.fgrp.fopen.fanim #tab-stats{animation-delay:.1s}
+  html.fgrp.fanim:not(.fopen) #tab-faults{animation:fxin .36s cubic-bezier(.22,1,.36,1) both}
+}
+@keyframes fxin{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){html.fanim nav button{animation:none!important}}
 .fseg{display:flex;margin:2px 0 14px;width:100%}
 .fseg[hidden]{display:none!important}
 .fseg button{flex:1;min-height:44px}
@@ -926,6 +938,7 @@ nav button#tab-report .badge:empty{display:none}
   <nav role="tablist">
     <button role="tab" id="tab-report" data-tab="report" aria-selected="true"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 17.5h8l-1.2 1.9 1.4 2.1H6.5a4 4 0 0 1-4-4z"/><path d="M13.2 17.5h8.3a4 4 0 0 1-4 4h-4.5l-1.2-2.1z"/><path d="M11 15V3"/><path d="M11 3.6 18.6 15H11"/></svg>דיווח</button>
     <button role="tab" id="tab-boats" data-tab="boats" aria-selected="false"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.3 5.2L3.5 17.4a1.9 1.9 0 0 0 2.7 2.7l5.9-5.9a4 4 0 0 0 5.2-5.3l-2.5 2.5-2.3-.4-.4-2.3z"/></svg>תיקונים <span class="badge" id="boatsBadge">0</span></button>
+    <button role="tab" id="tab-faults" data-tab="faults" aria-selected="false" aria-label="תקלות — דיווח ותיקונים" hidden><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 17.5h8l-1.2 1.9 1.4 2.1H6.5a4 4 0 0 1-4-4z"/><path d="M13.2 17.5h8.3a4 4 0 0 1-4 4h-4.5l-1.2-2.1z"/><path d="M11 15V3"/><path d="M11 3.6 18.6 15H11"/></svg>תקלות<span class="badge" id="faultBadge"></span></button>
     <button role="tab" id="tab-stats" data-tab="stats" aria-selected="false"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5h17"/><path d="M6.5 17v-5M11 17V6.5M15.5 17v-8M20 17v-3"/></svg>נתונים</button>
     <button role="tab" id="tab-att" data-tab="att" aria-selected="false" hidden><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 4.5V3h6v1.5"/><path d="m9 13 2.2 2.2L15.5 11"/></svg>נוכחות חניכים</button>
     <button role="tab" id="tab-hours" data-tab="hours" aria-selected="false" hidden><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.6 12 3.5l8.5 7.1"/><path d="M5.6 9v10.4a1 1 0 0 0 1 1h10.8a1 1 0 0 0 1-1V9"/><path d="M10 20.4v-5.6h4v5.6"/></svg>מרכז מדריכים</button>
@@ -1293,7 +1306,11 @@ function showTab(t){
   showTab.cur = t;
   try{ higTitle_(t); }catch(e){}   // (רון) כותרת גדולה בשם המסך (סגנון אפל)
   try{ $("hibarT").textContent=$("higTitle").textContent||HIG_TITLE[t]||""; document.documentElement.classList.remove("tbmin","ttmin"); }catch(e){}   // (רון 30/11) Liquid Glass
-  try{ $("fseg").hidden=true;   // (רון 30/11) חזרה ללשוניות נפרדות: דיווח · תיקונים · נתונים
+  try{ $("fseg").hidden=true;
+    const R=document.documentElement, fg=!$("tab-hours").hidden, fo=(t==="report"||t==="boats"||t==="stats");   // (טל 30/11) "תקלות" נפתח לדיווח + תיקונים
+    $("tab-faults").hidden=!fg; if(fo) window.__lastF=t;
+    if(R.classList.contains("fopen")!==fo && showTab.cur){ R.classList.remove("fanim"); void R.offsetWidth; R.classList.add("fanim"); clearTimeout(showTab.fa); showTab.fa=setTimeout(function(){ R.classList.remove("fanim"); }, 700); }
+    R.classList.toggle("fgrp", fg); R.classList.toggle("fopen", fo);
     document.documentElement.classList.toggle("onetab", [].filter.call(document.querySelectorAll("nav button[data-tab]"), function(b){ return !b.hidden; }).length<=1); }catch(e){}
   try{ bioGuard(t); }catch(e){}   // (רון 30/11) נעילה בטביעת אצבע
   try{ syncIfModal_(); }catch(e){}
@@ -1332,7 +1349,7 @@ function homeTab(){ try{ if(hoursTabAllowed()) return "hours"; if(!hoursLaunched
 var tabPicked = false;
 // הרשימה מהשרת מגיעה אחרי הטעינה — אם עוד לא בחרו טאב ולא התחילו למלא דיווח, עוברים למסך הבית
 function maybeHome(){ try{ if(tabPicked || location.hash.length>1 || $("view-report").hidden || $("boat").value || selected.size) return; var h=homeTab(); if(h!=="report") showTab(h); }catch(e){} }
-document.querySelectorAll("nav button[data-tab]").forEach(b=>b.addEventListener("click",()=>{ tabPicked = true; location.hash = b.dataset.tab; showTab(b.dataset.tab); }));
+document.querySelectorAll("nav button[data-tab]").forEach(b=>b.addEventListener("click",()=>{ tabPicked = true; const t = b.dataset.tab==="faults" ? (window.__lastF||"report") : b.dataset.tab; location.hash = t; showTab(t); }));
 $("fseg").addEventListener("click", e=>{ const b=e.target.closest("[data-ft]"); if(!b) return; tabPicked = true; location.hash = b.dataset.ft; showTab(b.dataset.ft); });
 // (רון) מראה: "זכוכית" מדליק/מכבה את הזכוכית; "בהיר"/"כהה" מחליפים ביניהם (עם זכוכית או בלי). נשמר במכשיר; גם מסכי הנוכחות/השעות מתעדכנים מיד.
 (function(){
@@ -1365,7 +1382,7 @@ $("fseg").addEventListener("click", e=>{ const b=e.target.closest("[data-ft]"); 
   setInterval(pin, 2000);
 })();
 // (רון 30/11) סגנון אפל בטלפון: שם קצר לכל לשונית, כותרת גדולה בשם המסך, כפתור פרופיל שפותח את ההגדרות (שם, שיתוף, קוד, התראות, מראה, משוב)
-var HIG_SHORT={report:"דיווח", boats:"תיקונים", stats:"נתונים", att:"נוכחות", hours:"מדריכים"};   // (רון) הלשונית של מרכז המדריכים = "מדריכים"
+var HIG_SHORT={report:"דיווח", boats:"תיקונים", stats:"נתונים", att:"נוכחות", hours:"מדריכים", faults:"תקלות"};   // (רון) הלשונית של מרכז המדריכים = "מדריכים"
 var HIG_TITLE={report:"דיווח תקלה", boats:"תיקונים", stats:"נתונים", att:"נוכחות", hours:"היום"};
 (function(){
   document.querySelectorAll("nav button[data-tab]").forEach(function(b){
@@ -1603,7 +1620,7 @@ var HOURS_WHO=["רון כפרי","טל הררי","ירדן סדן","עידו ח�
 var HOURS_LAUNCH=new Date(2026,10,30).getTime();   // (רון 30/11) נפתח לכל המדריכים כבר עכשיו (במקום 1/12)
 function hoursLaunched(){ return Date.now() >= HOURS_LAUNCH; }
 function hoursTabAllowed(){ try{ if(!staffOK()) return false; if(hoursLaunched() && attTabAllowed()) return true; var who=($("who").value||localStorage.getItem("who")||"").replace(/\s+/g," ").trim(); return HOURS_WHO.some(function(c){ return attWords(c).every(function(w){ return attWords(who).indexOf(w)>-1; }); }); }catch(e){ return false; } }
-function updateHoursTab(){ try{ $("tab-hours").hidden = !hoursTabAllowed(); if($("tab-hours").hidden && location.hash==="#hours") showTab("report"); }catch(e){} }
+function updateHoursTab(){ try{ $("tab-hours").hidden = !hoursTabAllowed(); $("tab-faults").hidden = $("tab-hours").hidden; document.documentElement.classList.toggle("fgrp", !$("tab-hours").hidden); if($("tab-hours").hidden && location.hash==="#hours") showTab("report"); }catch(e){} }
 updateAttTab(); updateStatsTab(); updateHoursTab(); ensureRoster(); updCodeMenu(); stCheck();
 window.addEventListener("hashchange",()=>showTab(location.hash.slice(1)));
 showTab(location.hash.slice(1));

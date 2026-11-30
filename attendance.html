@@ -1396,6 +1396,8 @@ function hoursReqForm_(ds, r){
   };
 }
 // (טל 30/11) יום ביומן: שורה אחת לכל עבודה — קבוצה (עם השעות שלה) או עבודה אחרת. לחיצה על השורה פותחת: שינוי · החלפה · דחייה
+// (רון 30/11) כפתור התחזית מוגדר כאן (בסקריפט הראשי) — מסך הבית מצטייר לפני שהסקריפט של התחזית בסוף הדף נטען
+function wxBtn_(branch, ds, start, end, link){ return '<button type="button" class="'+(link?'wxlink':'ab wx')+'" data-wx="'+esc([branch,ds,start,end].join("|"))+'">🌤 תחזית</button>'; }
 function calDayList_(ds, sl){
   var dt=toDate_(ds), dn=DAYS[dt.getDay()], today0=new Date(); today0.setHours(0,0,0,0);
   var canReq=state.isCoord || dt>=today0, me=norm(state.who), used={}, out='';
@@ -3966,7 +3968,6 @@ document.addEventListener("click", function(e){
 // (טל 30/11) תחזית לפעילות: לוחצים "תחזית" ומקבלים בריף מזג אוויר לשעות העבודה במקום (Open-Meteo, בלי מפתח). נשמר 30 דק׳
 var WX_LOC={jaffa:{lat:32.0545, lon:34.7504, sea:1}, ta:{lat:32.0857, lon:34.7686, sea:1}};
 var wxCache_={};
-function wxBtn_(branch, ds, start, end, link){ return '<button type="button" class="'+(link?'wxlink':'ab wx')+'" data-wx="'+esc([branch,ds,start,end].join("|"))+'">🌤 תחזית</button>'; }
 function wxFetch_(loc, iso){
   var k=loc.lat+","+loc.lon+","+iso; if(wxCache_[k] && Date.now()-wxCache_[k].t<30*60e3) return wxCache_[k].p;
   var q="latitude="+loc.lat+"&longitude="+loc.lon+"&timezone=Asia%2FJerusalem&start_date="+iso+"&end_date="+iso;
