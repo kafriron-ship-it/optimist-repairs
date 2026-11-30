@@ -2,18 +2,18 @@
    חלק מהבורר (לא שכבה צפה) — לכן לא נגררת כשהעמוד מתחלף. ממשיכה מהמקום הקודם גם כשהבורר מצטייר מחדש. */
 (function(){
   if (window.__segpill) return; window.__segpill = 1;
-  var SEL = window.SEGPILL_SEL || ".types,.branches,.seg2,.seg,.looks,.bfilter,.filters,#tfilter,nav[role=tablist]";   // (רון 1/12) גם סרגל הלשוניות למטה   // (רון 1/12) בכל בורר של בחירה אחת — גם המסננים
+  var SEL = window.SEGPILL_SEL || ".types,.branches,.seg2,.seg,.looks,.bfilter,.filters,#tfilter,nav[role=tablist],.msw";   // (רון 1/12) גם סרגל הלשוניות למטה   // (רון 1/12) בכל בורר של בחירה אחת — גם המסננים
   var calm = false; try{ calm = matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
   var st = document.createElement("style");
-  st.textContent = ".pilled:not(nav){position:relative}.pilled{isolation:isolate}.pilled>button{position:relative;z-index:1}" +
+  st.textContent = ".pilled:not(nav){position:relative}.pilled{isolation:isolate}.pilled>button,.pilled>.segopt{position:relative;z-index:1}" +
     ".pilled>.segpill{position:absolute;z-index:0;left:0;top:0;width:0;height:0;pointer-events:none;box-sizing:border-box;border:1px solid transparent;opacity:0;transition:opacity .2s ease}" +
-    ".pilled.pilled.pilled>button[aria-pressed=\"true\"],.pilled.pilled.pilled>button[aria-selected=\"true\"],.pilled.pilled.pilled>button.on{background:transparent!important;box-shadow:none!important;border-color:transparent!important}"+
+    ".pilled.pilled.pilled>button[aria-pressed=\"true\"],.pilled.pilled.pilled>button[aria-selected=\"true\"],.pilled.pilled.pilled>button.on,.pilled.pilled.pilled>.segopt.on{background:transparent!important;box-shadow:none!important;border-color:transparent!important}"+
     /* (רון 1/12) בזמן התנועה הבועה היא טיפת זכוכית מעל האפשרויות (כמו פעם), ובסוף נוחתת ונהיית הבחירה */
     ".pilled>.segpill.glassy{z-index:2;background:rgba(255,255,255,.22)!important;background-image:none!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.6),inset 0 -6px 12px rgba(255,255,255,.18),0 8px 22px rgba(20,40,80,.22)!important;-webkit-backdrop-filter:saturate(170%) brightness(1.08);backdrop-filter:saturate(170%) brightness(1.08)}"+
     "@media (prefers-color-scheme:dark){:root:not([data-theme=\"light\"]) .pilled>.segpill.glassy{background:rgba(255,255,255,.12)!important}}:root[data-theme=\"dark\"] .pilled>.segpill.glassy{background:rgba(255,255,255,.12)!important}";
   document.head.appendChild(st);
   var last = new Map(), busy = false;
-  function selOf(g){ return [].filter.call(g.querySelectorAll(':scope>button[aria-pressed="true"],:scope>button[aria-selected="true"],:scope>button.on'), function(b){ return b.offsetWidth > 0; })[0] || null; }   // רק כפתור שמוצג
+  function selOf(g){ return [].filter.call(g.querySelectorAll(':scope>button[aria-pressed="true"],:scope>button[aria-selected="true"],:scope>button.on,:scope>.segopt.on'), function(b){ return b.offsetWidth > 0; })[0] || null; }   // רק כפתור שמוצג
   function keyOf(g){ if (g.id) return "#" + g.id; var c = String(g.className || "").split(/\s+/).filter(function(x){ return x && x !== "pilled"; })[0];
     if (!c) return g.tagName;
     return "." + c + ":" + [].indexOf.call(document.querySelectorAll("." + c), g); }
@@ -46,7 +46,7 @@
   // גודל הבורר השתנה (למשל סרגל הלשוניות מתכווץ בגלילה, "תקלות" נפתח) — הבועה עוברת למקום בלי אנימציה
   var ro = window.ResizeObserver ? new ResizeObserver(function(es){ es.forEach(function(e){ var g = e.target.classList.contains("pilled") ? e.target : e.target.parentNode; if (g && g.classList && g.classList.contains("pilled")) place(g, false); }); }) : null;
   function scan(animate){ document.querySelectorAll(SEL).forEach(function(g){ if (g.closest("[hidden]")) return; if (!g.classList.contains("pilled")) g.classList.add("pilled");
-    if (ro && !g._ro){ g._ro = 1; ro.observe(g); [].forEach.call(g.querySelectorAll(":scope>button"), function(b){ ro.observe(b); }); }
+    if (ro && !g._ro){ g._ro = 1; ro.observe(g); [].forEach.call(g.querySelectorAll(":scope>button,:scope>.segopt"), function(b){ ro.observe(b); }); }
     place(g, animate); }); }
   var raf = 0, pend = false;
   function later(){ if (busy) return; pend = true; if (raf) return; raf = requestAnimationFrame(function(){ raf = 0; if (pend){ pend = false; scan(true); } }); }

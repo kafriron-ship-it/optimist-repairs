@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261201-0117">
+<meta name="build" content="20261201-0128">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=7"></script>
 <script src="sfx.js?v=1" defer></script>
-<script src="segpill.js?v=5" defer></script>
+<script src="segpill.js?v=6" defer></script>
 <link rel="manifest" href="manifest.json">
 <script>
 // One app for many clubs: the link ends with ?org=<code>, and the phone remembers the club.
@@ -817,6 +817,12 @@ nav::before{font:800 var(--fs-head) var(--ff)!important}
 /* (רון 30/11) מסך נעילה בטביעת אצבע — מעל מרכז המדריכים, מתחת לסרגל הלשוניות */
 #bioLock{position:fixed;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;padding:24px 20px 120px;background:var(--mesh,var(--bg))}
 #bioLock[hidden]{display:none!important}
+/* (רון 1/12) מתג כבוי / פועל בחלון הפרופיל — הבועה מחליקה ביניהם */
+.msw{display:inline-flex!important;margin-inline-start:auto!important;flex:none!important;width:auto!important;min-width:0!important;padding:3px!important;gap:2px;border-radius:999px;background:color-mix(in srgb,var(--navy) 9%,transparent)}
+.msw .segopt{display:inline-flex!important;align-items:center;justify-content:center;flex:none!important;min-width:34px;min-height:26px;padding:0 7px!important;margin:0!important;border-radius:999px;font:700 .6875rem/1 var(--ff)!important;color:var(--muted)!important;white-space:nowrap;transition:color .2s}
+.msw .segopt.on{color:var(--navy)!important}
+.mesheet .navx>button>span:not(.msw):not(.segopt){min-width:0;line-height:1.25}
+.msw .segopt.on{background:var(--surface);box-shadow:0 1px 4px rgba(20,40,80,.16)}
 #bioLock .bl-card{width:min(100%,360px);display:flex;flex-direction:column;text-align:center;padding:28px 22px;border-radius:28px;background:var(--g2,var(--surface));-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);box-shadow:0 20px 50px rgba(10,20,40,.18)}
 #bioLock .bl-ic{width:64px;height:64px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;color:var(--navy);background:color-mix(in srgb,var(--navy) 14%,transparent)}
 #bioLock .bl-ic svg{width:34px;height:34px}
@@ -927,7 +933,7 @@ nav button#tab-report .badge:empty{display:none}
 <body>
 <div id="splash" aria-hidden="true"><div class="spl-logo"><svg viewBox="2 7 36 26"><g class="spl-oars" transform="translate(-.55 0)"><path class="o1" d="M11.7 9 L14.5 9 L13.4 15.5 L12.4 15.5 Z"/><path class="o2" d="M16.7 9 L19.5 9 L18.4 15.5 L17.4 15.5 Z"/><path class="o3" d="M21.7 9 L24.5 9 L23.4 15.5 L22.4 15.5 Z"/><path class="o4" d="M26.7 9 L29.5 9 L28.4 15.5 L27.4 15.5 Z"/><path class="o5" d="M12.6 24.5 L13.6 24.5 L14.4 31 L11.6 31 Z"/><path class="o6" d="M17.6 24.5 L18.6 24.5 L19.4 31 L16.6 31 Z"/><path class="o7" d="M22.6 24.5 L23.6 24.5 L24.4 31 L21.6 31 Z"/><path class="o8" d="M27.6 24.5 L28.6 24.5 L29.4 31 L26.6 31 Z"/></g><path class="spl-hull" d="M3 20 Q20 16.6 37 20 Q20 23.4 3 20 Z"/></svg></div></div><script>window.__splT0=(window.performance&&performance.now())||0;/* (רון 30/11) אחרי טעינה מחדש לגרסה חדשה — בלי פתיחה שנייה: הלוגו כבר מוכן ורק נעלם */try{var k=+sessionStorage.getItem("splSkip")||0;sessionStorage.removeItem("splSkip");if(k&&Date.now()-k<20000){document.getElementById("splash").classList.add("instant");window.__splInstant=1;}}catch(e){}</script>
 <div id="hibar" aria-hidden="true"><span id="hibarT"></span></div>
-<div id="bioLock" hidden><div class="bl-card"><div class="bl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 4.6A9 9 0 0 1 20.5 11"/><path d="M3.8 8.5A9 9 0 0 0 3 12.3"/><path d="M6.3 19.6c.9-1.9 1.4-4.1 1.4-6.4a4.3 4.3 0 0 1 8.6 0c0 .9 0 1.8-.1 2.6"/><path d="M12 13.2c0 3-.7 5.8-2 8.1"/><path d="M15.7 18.7c-.3 1-.7 2-1.2 2.9"/><path d="M20.6 15.2c-.2 1.5-.5 2.9-1 4.2"/><path d="M9.8 8.2A4.3 4.3 0 0 1 16 9"/></svg></div><h2>מרכז המדריכים נעול</h2><p>פותחים בטביעת אצבע או בזיהוי פנים</p><button type="button" class="primary" id="bioGo">פתיחה</button><div id="bioMsg" role="status"></div><button type="button" class="linkish" id="bioAlt">לא עובד? כניסה מחדש עם קוד המדריכים</button></div></div>
+<div id="bioLock" hidden><div class="bl-card"><div class="bl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 4.6A9 9 0 0 1 20.5 11"/><path d="M3.8 8.5A9 9 0 0 0 3 12.3"/><path d="M6.3 19.6c.9-1.9 1.4-4.1 1.4-6.4a4.3 4.3 0 0 1 8.6 0c0 .9 0 1.8-.1 2.6"/><path d="M12 13.2c0 3-.7 5.8-2 8.1"/><path d="M15.7 18.7c-.3 1-.7 2-1.2 2.9"/><path d="M20.6 15.2c-.2 1.5-.5 2.9-1 4.2"/><path d="M9.8 8.2A4.3 4.3 0 0 1 16 9"/></svg></div><h2>מרכז המדריכים נעול</h2><p>פותחים בטביעת אצבע, בזיהוי פנים או בקוד של הטלפון</p><button type="button" class="primary" id="bioGo">פתיחה</button><div id="bioMsg" role="status"></div><button type="button" class="linkish" id="bioAlt">לא עובד? כניסה מחדש עם קוד המדריכים</button></div></div>
 
 <div class="wrap">
 <header>
@@ -947,7 +953,7 @@ nav button#tab-report .badge:empty{display:none}
       <button type="button" id="mnShare"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span>שליחת האפליקציה</span></button>
       <button type="button" id="mnCode" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4"/><path d="m10.4 12.6 9.1-9.1M16.5 6.5l2.5 2.5M14.3 8.7l1.8 1.8"/></svg><span>קוד מדריכים</span></button>
       <button type="button" id="mnPush" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg><span>התראה לפני עבודה</span></button>
-      <button type="button" id="mnBio" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 4.6A9 9 0 0 1 20.5 11"/><path d="M3.8 8.5A9 9 0 0 0 3 12.3"/><path d="M6.3 19.6c.9-1.9 1.4-4.1 1.4-6.4a4.3 4.3 0 0 1 8.6 0c0 .9 0 1.8-.1 2.6"/><path d="M12 13.2c0 3-.7 5.8-2 8.1"/><path d="M15.7 18.7c-.3 1-.7 2-1.2 2.9"/><path d="M20.6 15.2c-.2 1.5-.5 2.9-1 4.2"/><path d="M9.8 8.2A4.3 4.3 0 0 1 16 9"/></svg><span>נעילה בטביעת אצבע · כבויה</span></button>
+      <button type="button" id="mnBio" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 4.6A9 9 0 0 1 20.5 11"/><path d="M3.8 8.5A9 9 0 0 0 3 12.3"/><path d="M6.3 19.6c.9-1.9 1.4-4.1 1.4-6.4a4.3 4.3 0 0 1 8.6 0c0 .9 0 1.8-.1 2.6"/><path d="M12 13.2c0 3-.7 5.8-2 8.1"/><path d="M15.7 18.7c-.3 1-.7 2-1.2 2.9"/><path d="M20.6 15.2c-.2 1.5-.5 2.9-1 4.2"/><path d="M9.8 8.2A4.3 4.3 0 0 1 16 9"/></svg><span>נעילה בטביעת אצבע</span><span class="msw" aria-hidden="true"><span class="segopt on">כבוי</span><span class="segopt">פועל</span></span></button>
       <button type="button" id="mnSfx" aria-pressed="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>צלילים · פועלים</span></button>
       <div class="looks" role="group" aria-label="מראה">
         <button type="button" data-look="glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 14 9l5.5 2-5.5 2-2 5.5-2-5.5L4.5 11 10 9z"/><path d="M19 3.5v3M17.5 5h3"/></svg>זכוכית</button>
@@ -1449,7 +1455,11 @@ function syncIfModal_(){ var open=false; try{ var f=[...document.querySelectorAl
 window.addEventListener("message", function(e){ if(e.origin===location.origin && e.data && e.data.type==="modal") syncIfModal_(); });
 // (רון 30/11) צלילים: פועלים / כבויים — נשמר בטלפון
 (function(){ var b=$("mnSfx"); if(!b) return; var ON='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>', OFF='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></svg>';
-  function paint(){ var v=!window.sfxOn || sfxOn(); b.innerHTML=(v?ON:OFF)+'<span>צלילים · '+(v?'פועלים':'כבויים')+'</span>'; b.setAttribute("aria-pressed", v); }
+  function paint(){ var v=!window.sfxOn || sfxOn(), o=b.querySelectorAll(".msw .segopt");
+    if(o.length!==2){ b.innerHTML=(v?ON:OFF)+'<span>צלילים</span><span class="msw" aria-hidden="true"><span class="segopt">כבוי</span><span class="segopt">פועל</span></span>'; o=b.querySelectorAll(".msw .segopt"); }
+    else { var ic=b.querySelector("svg"); if(ic) ic.outerHTML=(v?ON:OFF); }
+    o[0].classList.toggle("on", !v); o[1].classList.toggle("on", v);   // (רון 1/12) כבוי / פועל — עם הבועה (לא מציירים מחדש, כדי שהבועה תחליק)
+    b.setAttribute("aria-pressed", v); b.setAttribute("role", "switch"); b.setAttribute("aria-checked", v); }
   paint(); b.addEventListener("click", function(){ var v=!(window.sfxOn && sfxOn()); if(window.sfxSet) sfxSet(v); paint(); }); })();
 // (רון 30/11) נעילה בטביעת אצבע / Face ID (לא חובה — מדליקים בחלון הפרופיל): מרכז המדריכים והנוכחות נפתחים רק אחרי זיהוי של הטלפון.
 // הכול מקומי בטלפון (WebAuthn של הטלפון, בלי שינוי בשרת). אחרי 3 דקות ברקע — ננעל שוב. לא עובד? נכנסים מחדש עם קוד המדריכים.
@@ -1460,20 +1470,29 @@ function bioRand_(n){ var a=new Uint8Array(n); crypto.getRandomValues(a); return
 function bioOn(){ return stGet("bioOn")==="1" && !!stGet("bioId"); }
 function bioLocked(){ return bioOn() && !bioOK_; }
 function bioPaint(){ var b=$("mnBio"); if(!b) return; var staff=false; try{ staff=staffOK() && (hoursTabAllowed() || attTabAllowed()); }catch(e){}
-  b.hidden = !(bioAvail_ && staff) && !bioOn(); b.querySelector("span").textContent = "נעילה בטביעת אצבע · "+(bioOn() ? "פועלת" : "כבויה"); b.setAttribute("aria-pressed", bioOn()); }
+  b.hidden = !(bioAvail_ && staff) && !bioOn(); var on=bioOn(); b.setAttribute("aria-pressed", on); b.setAttribute("role", "switch"); b.setAttribute("aria-checked", on);
+  var o=b.querySelectorAll(".msw .segopt"); if(o.length===2){ o[0].classList.toggle("on", !on); o[1].classList.toggle("on", on); } }   // (רון 1/12) כבוי / פועל — עם הבועה
 try{ if(window.PublicKeyCredential && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(function(v){ bioAvail_=!!v; bioPaint(); }).catch(function(){}); }catch(e){}
-function bioGuard(t){ var lk=$("bioLock"); if(!lk) return; var need=(t==="hours"||t==="att") && bioLocked(); if(need && lk.hidden) $("bioMsg").textContent=""; lk.hidden=!need; }
+function bioGuard(t){ var lk=$("bioLock"); if(!lk) return; var need=(t==="hours"||t==="att") && bioLocked(); if(need && lk.hidden){ $("bioMsg").textContent=""; bioAutoSoon_(); } lk.hidden=!need; }
+// (רון 1/12) כשהנעילה מופיעה — מבקשים מיד טביעת אצבע (בלי לשאול "לפתוח?"). אין טביעת אצבע — הטלפון מציע את הקוד שלו (PIN / תבנית / סיסמה)
+var bioAutoT_=0;
+function bioAutoSoon_(){ clearTimeout(bioAutoT_); var n=0;
+  (function wait(){ var sp=document.getElementById("splash"), splashOn=!!sp && !sp.classList.contains("out");
+    if((splashOn || document.hidden) && n++<40){ bioAutoT_=setTimeout(wait, 150); return; }   // אחרי הפתיח, וכשהאפליקציה מוצגת
+    bioAutoT_=setTimeout(function(){ if(bioLocked() && !$("bioLock").hidden) bioUnlock(true); }, 250); })(); }
 async function bioCreate_(){ var who=curWho()||"מדריך";
   var c=await navigator.credentials.create({publicKey:{rp:{name:"מרכז דניאל לחתירה"}, user:{id:bioRand_(16), name:who, displayName:who}, challenge:bioRand_(32),
     pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}], authenticatorSelection:{authenticatorAttachment:"platform", userVerification:"required", residentKey:"discouraged"}, timeout:60000, attestation:"none"}});
   if(!c) throw new Error("no credential"); localStorage.setItem("bioId", b64u_(c.rawId)); localStorage.setItem("bioOn","1"); bioOK_=Date.now(); }
 async function bioCheck_(){ var a=await navigator.credentials.get({publicKey:{challenge:bioRand_(32), allowCredentials:[{type:"public-key", id:unb64u_(stGet("bioId"))}], userVerification:"required", timeout:60000}});
   if(!a) throw new Error("no assertion"); bioOK_=Date.now(); }
-async function bioUnlock(){ if(bioBusy_ || !bioLocked()) return; bioBusy_=true; $("bioMsg").textContent="";
+async function bioUnlock(auto){ if(bioBusy_ || !bioLocked()) return; bioBusy_=true; $("bioMsg").textContent="";
   try{ await bioCheck_(); bioGuard(showTab.cur); if(window.sfx) sfx("ok"); }
-  catch(e){ if(window.sfx) sfx("err"); $("bioMsg").textContent = /NotAllowed|Abort/.test(String(e&&e.name)) ? "לא נפתח. לוחצים \"פתיחה\" ומנסים שוב." : "טביעת האצבע לא זמינה בטלפון הזה כרגע."; }
+  catch(e){ var na=/NotAllowed|Abort/.test(String(e&&e.name));
+    if(auto===true && na){ $("bioMsg").textContent=""; }   // פתיחה אוטומטית שלא עברה (ביטול / הדפדפן דורש לחיצה) — נשאר הכפתור "פתיחה", בלי הודעת שגיאה
+    else { if(window.sfx) sfx("err"); $("bioMsg").textContent = na ? "לא נפתח. לוחצים \"פתיחה\" ומנסים שוב." : "טביעת האצבע לא זמינה בטלפון הזה כרגע."; } }
   finally{ bioBusy_=false; } }
-$("bioGo").addEventListener("click", bioUnlock);
+$("bioGo").addEventListener("click", function(){ bioUnlock(false); });
 $("bioAlt").addEventListener("click", function(){ if(!confirm("להיכנס מחדש עם קוד המדריכים? הנעילה בטביעת אצבע תכבה.")) return;
   try{ localStorage.removeItem("bioOn"); localStorage.removeItem("bioId"); }catch(e){} bioOK_=0; $("bioLock").hidden=true; stDrop(); stRefresh(); askName(true); });
 $("mnBio").addEventListener("click", async function(){ if(bioBusy_) return; bioBusy_=true;
@@ -1482,9 +1501,10 @@ $("mnBio").addEventListener("click", async function(){ if(bioBusy_) return; bioB
   catch(e){ toast("לא הצלחתי — נסו שוב", true); }
   finally{ bioBusy_=false; bioPaint(); } });
 // לחיצה על הלשונית כשהיא נעולה — מבקשים טביעת אצבע מיד (יש לחיצה של המשתמש)
-document.querySelectorAll('nav button[data-tab="hours"],nav button[data-tab="att"]').forEach(function(b){ b.addEventListener("click", function(){ if(bioLocked()) setTimeout(bioUnlock, 60); }); });
+document.querySelectorAll('nav button[data-tab="hours"],nav button[data-tab="att"]').forEach(function(b){ b.addEventListener("click", function(){ if(bioLocked()){ clearTimeout(bioAutoT_); setTimeout(function(){ bioUnlock(false); }, 60); } }); });
 document.addEventListener("visibilitychange", function(){ if(document.hidden){ bioHid_=Date.now(); return; }
-  if(bioOK_ && bioHid_ && Date.now()-bioHid_ > BIO_IDLE){ bioOK_=0; bioGuard(showTab.cur); } });
+  if(bioOK_ && bioHid_ && Date.now()-bioHid_ > BIO_IDLE){ bioOK_=0; bioGuard(showTab.cur); }
+  else if(bioLocked() && !$("bioLock").hidden && !bioBusy_) bioAutoSoon_(); });   // חזרה לאפליקציה כשהיא עדיין נעולה — שוב מבקשים מיד
 bioPaint(); bioGuard(showTab.cur);
 // (רון 30/11, מינימליסטי) "משהו אחר?" — השדה נפתח רק בלחיצה
 (function(){ var o=$("otherOpen"), r=$("otherRow"); if(!o||!r) return; o.addEventListener("click", function(){ r.hidden=false; o.hidden=true; try{ $("other").focus(); }catch(e){} }); })();
