@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261130-2123">
+<meta name="build" content="20261130-2131">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=4"></script>
@@ -834,6 +834,18 @@ html.ifmodal #install.ifloat,html.sideopen #install.ifloat{display:none!importan
 /* (רון 30/11, מינימליסטי) כרטיס "להוסיף למסך הבית?" בשורה אחת; כותרת בלי שורת משנה כשאין */
 #install.ifloat{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px 8px 14px}
 #higSub:empty{display:none}
+/* (רון 30/11) "דיווח" ו"תיקונים" מינימליסטיים */
+.srlbl{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#boatHint:empty{display:none}
+#otherOpen{align-self:flex-start;padding:4px 2px;margin-top:2px}
+.reqwrap #reqOpen{display:none!important}
+.footlogo{display:none!important}
+#prog{display:none!important}
+.ttag{background:none!important;padding:0!important;color:var(--muted)!important}
+.ttag svg.bi{width:18px;height:18px;margin:0}
+.age{font-weight:700!important}
+.age:not(.old){color:var(--muted)!important}
+#customs:empty,#issues:empty{display:none!important}
 </style>
 </head>
 <body>
@@ -901,29 +913,30 @@ html.ifmodal #install.ifloat,html.sideopen #install.ifloat{display:none!importan
   <div class="install" id="install" hidden><span id="installText">להוסיף את האפליקציה למסך הבית?</span><span style="display:flex;gap:4px;align-items:center"><button type="button" class="ghost" id="installBtn">הוסף</button><button type="button" class="x" id="installX" aria-label="סגור">✕</button></span></div>
   <div class="sentcard" id="sentCard" hidden role="status"><div class="sc-ic" id="sentIc">✓</div><b id="sentHead">הדיווח נשלח</b><span id="sentTxt"></span><button type="button" class="primary" id="sentMore">➕ דיווח נוסף</button></div>
   <div>
-    <span class="label step">1. איזו סירה?</span>
+    <span class="label step">איזו סירה?</span>
     <div class="types" id="types" role="group" aria-label="סוג סירה"></div>
   </div>
   <div>
-    <label class="label" for="boat" id="boatLabel">מספר סירה</label>
+    <label class="label srlbl" for="boat" id="boatLabel">מספר סירה</label>
     <!-- (רון) מקלידים את המספר — והרשימה מתקצרת תוך כדי הקלדה. אפשר גם פשוט לבחור מהרשימה -->
     <div class="boatin">
       <input id="boat" type="text" inputmode="numeric" maxlength="4" placeholder="הקלידו מספר" autocomplete="off" enterkeyhint="done">
       <button type="button" class="boatx" id="boatX" aria-label="נקה" hidden>✕</button>
     </div>
-    <div class="inote" id="boatHint" style="margin:6px 2px 10px">מקלידים את המספר, או בוחרים מהרשימה</div>
+    <div class="inote" id="boatHint" style="margin:6px 2px 10px"></div>
     <div class="recent" id="recent"></div>
     <div class="needmsg" id="needBoat" hidden>צריך לבחור סירה</div>
   </div>
 
   <div>
-    <span class="label step">2. מה שבור? (אפשר כמה)</span>
+    <span class="label step">מה שבור?</span>
     <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="psearch" type="search" placeholder="חיפוש חלק, למשל: חרב, טילר, פקק" autocomplete="off" enterkeyhint="search" aria-label="חיפוש חלק"></div>
     <div class="nomatch" id="nomatch" hidden></div>
     <div id="partGroups"></div>
     <div class="needmsg" id="needPart" hidden>צריך לסמן מה שבור (או לכתוב ב"משהו אחר")</div>
-    <div style="display:flex;gap:8px">
-      <input id="other" type="text" placeholder="משהו אחר? כתוב ולחץ הוסף" maxlength="60" enterkeyhint="done">
+    <button type="button" class="linkish" id="otherOpen">משהו אחר?</button>
+    <div id="otherRow" hidden style="display:flex;gap:8px">
+      <input id="other" type="text" placeholder="מה עוד שבור?" maxlength="60" enterkeyhint="done">
       <button type="button" class="ghost" id="addOther" style="flex:none">הוסף</button>
     </div>
     <div class="chips" id="customs" style="margin-top:8px"></div>
@@ -932,9 +945,8 @@ html.ifmodal #install.ifloat,html.sideopen #install.ifloat{display:none!importan
   </div>
 
   <div style="display:flex;flex-direction:column;gap:10px">
-  <span class="label step" style="margin:0">3. תמונה והערה (לא חובה)</span>
   <div class="photo-row">
-    <label class="ghost" for="photo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> צלם או העלה תמונה (לא חובה)</label>
+    <label class="ghost" for="photo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> צירוף תמונה</label>
     <input type="file" id="photo" accept="image/*">
     <div class="pv" id="pv" hidden><img id="pvImg" alt="תמונה שצורפה"><button type="button" id="pvX" aria-label="הסר תמונה">✕</button></div>
   </div>
@@ -953,7 +965,7 @@ html.ifmodal #install.ifloat,html.sideopen #install.ifloat{display:none!importan
 
   <input id="who" type="hidden">
   <div id="branchBox">
-    <span class="label step">4. סניף</span>
+    <span class="label step">סניף</span>
     <div class="branches" id="branches" role="group" aria-label="סניף"></div>
     <div class="needmsg" id="needBranch" hidden>צריך לבחור סניף</div>
   </div>
@@ -1369,6 +1381,8 @@ document.querySelectorAll('nav button[data-tab="hours"],nav button[data-tab="att
 document.addEventListener("visibilitychange", function(){ if(document.hidden){ bioHid_=Date.now(); return; }
   if(bioOK_ && bioHid_ && Date.now()-bioHid_ > BIO_IDLE){ bioOK_=0; bioGuard(showTab.cur); } });
 bioPaint(); bioGuard(showTab.cur);
+// (רון 30/11, מינימליסטי) "משהו אחר?" — השדה נפתח רק בלחיצה
+(function(){ var o=$("otherOpen"), r=$("otherRow"); if(!o||!r) return; o.addEventListener("click", function(){ r.hidden=false; o.hidden=true; try{ $("other").focus(); }catch(e){} }); })();
 // (טל) ☰ תפריט בצד. במחשב: צמוד, ☰ מסתיר/מחזיר (נזכר בין כניסות). בטלפון: ☰ פותח מעל המסך, בחירה / לחיצה בחוץ סוגרת
 (function(){ const r=document.documentElement, mb=$("menuBtn"), mq=matchMedia("(min-width:900px)"); if(!mb) return;
   r.classList.toggle("sidex", store.get("side_closed")==="1");
@@ -1502,7 +1516,7 @@ function renderTypes(){
   $("types").innerHTML = TYPES.map(t=>`<button type="button" data-t="${esc(t)}" aria-pressed="${t===curType}">${boatIco(t)}<span>${esc(t)}</span></button>`).join("");
   const motor = byName(curType), b = $("boat");
   $("boatLabel").textContent = motor ? "שם הסירה" : "מספר סירה";
-  $("boatHint").dataset.def = $("boatHint").textContent = motor ? "כותבים את השם, או בוחרים מהרשימה" : "מקלידים את המספר, או בוחרים מהרשימה";
+  $("boatHint").dataset.def = $("boatHint").textContent = "";   // (רון 30/11, מינימליסטי) בלי שורת הסבר — רק אזהרה כשסירה לא ברשימה
   b.inputMode = motor ? "text" : "numeric"; b.maxLength = motor ? 20 : 4; b.placeholder = motor ? "הקלידו שם" : "הקלידו מספר"; b.classList.toggle("name", motor);
   $("recent").classList.toggle("wide", motor);
   $("editParts").textContent = "ערוך שמות חלקים (" + curType + ")";
@@ -2056,11 +2070,11 @@ function renderBoats(){
     const lead = groupBy==="boat" || byName(c.t) ? "" : (items.length===1 ? "סירה " : "סירות ");
     const meta = c.open ? lead + items.slice(0,3).join(groupBy==="boat" ? " · " : ", ") + (items.length>3 ? " +"+(items.length-3) : "") : "הכול תוקן ✓";
     const days = c.open ? Math.floor((new Date().setHours(0,0,0,0) - new Date(c.oldest).setHours(0,0,0,0))/864e5) : -1;
-    const age = days<0 ? "" : `<span class="age${days>=7?" old":""}">${days===0?"מהיום":days===1?"מאתמול":"מחכה "+days+" ימים"}</span>`;
+    const age = days<0 ? "" : `<span class="age${days>=7?" old":""}">${days===0?"היום":days===1?"אתמול":days+" ימים"}</span>`;
     const pill = groupBy==="part" ? "" : c.stop ? `<span class="pill">לא יוצאת</span>` : (!c.open ? `<span class="pill ok">מוכנה</span>` : "");
     return head + `<div class="bc ${c.stop?"stop":""}">
       <button type="button" class="bh" data-card="${esc(c.key)}" aria-expanded="${exp}">
-        <span class="bhtxt"><span class="bh1"><span class="nm2">${esc(title)}</span>${(multiType||c.t!==TYPES[0])?`<span class="ttag">${boatIco(c.t)}${esc(c.t)}</span>`:""}${pill}${age}</span>
+        <span class="bhtxt"><span class="bh1"><span class="nm2">${esc(title)}</span>${(multiType||c.t!==TYPES[0])?`<span class="ttag" title="${esc(c.t)}" aria-label="${esc(c.t)}">${boatIco(c.t)}</span>`:""}${pill}${age}</span>
         <span class="bh2${c.open?"":" done"}">${esc(meta)}</span></span>
         <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       </button>
