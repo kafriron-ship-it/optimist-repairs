@@ -1076,6 +1076,17 @@ function missAttHTML(mine){
 function homeRow(g, k, full){
   var gi=giOf(g), t=groupSlot(g), nd=nextDateOf(g), isToday=nd && daysAgo_(nd.date)===0;
   var miss=unfilledRecent(g).length, cs=groupSubStatus(g), bds=groupBdays(g);
+  if(full){   // (טל 30/11: "גם בקבוצות שלי, אותו דבר — הפורמט של הסידור עבודה") שורה קצרה; לחיצה פותחת פרטים וכל הכפתורים
+    var wk='h'+gi, op=!!(state.wtOpen&&state.wtOpen[wk]);
+    var title=esc(BRN[g.branch]||g.branch)+(t?' · <span dir="ltr" style="white-space:nowrap">'+esc(t.start)+'–'+esc(t.end)+'</span>':'');
+    var chips=(miss?'<span class="tchip miss">⏰ נוכחות לא מולאה</span>':'')+(cs?'<span class="scchip sc-'+cs+'">'+esc(SUBLBL[cs])+'</span>':'');
+    var info=[groupInfoLine(g)]; if(nd && !isToday) info.push("הבא: "+nd.date.replace(/\/\d+$/,""));
+    return '<div class="arow wpc'+(op?' op':'')+'"><button type="button" class="tdname" data-wtk="'+wk+'" aria-expanded="'+op+'"><span class="dl"><b>'+title+'</b>'+(chips?'<span class="cchips">'+chips+'</span>':'')+'</span></button>'+
+      '<div class="tddet"'+(op?'':' hidden')+'><div class="tdnm"><span>'+esc(info.join(" · "))+'</span>'+
+        (bds.length?'<span class="bdline">🎂 '+bds.map(function(x){ return esc(norm(x.name).split(" ")[0])+(x.b.age?' ('+x.b.age+')':'')+' '+esc(bdayWhen(x.b)); }).join(' · ')+'</span>':'')+
+        (cs?(function(){ var nx=nextReqOf_(g); return nx ? '<span>'+undoBtn_(nx)+'</span>' : ''; })():'')+'</div>'+
+      '<div class="wpacts"><button class="ab att" data-hatt="'+gi+'">📋 נוכחות</button><button class="ab sub" data-hsub="'+k+'">🔄 החלפה</button><button class="ab post" data-hpost="'+k+'">📅 דחייה</button></div></div></div>';
+  }
   var sub=[BRN[g.branch]||g.branch]; if(t) sub.push("\u2066"+t.start+"–"+t.end+"\u2069");   // ⁦…⁩ = שעות משמאל לימין גם בתוך עברית
   if(nd && !isToday) sub.push("הבא: "+nd.date.replace(/\/\d+$/,""));
   return '<div class="arow"><div class="nm"><b>'+esc(cleanInst(g.instructor))+
