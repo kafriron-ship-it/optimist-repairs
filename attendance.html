@@ -640,6 +640,27 @@ html:where([data-glass])::before{content:"";position:fixed;inset:0;z-index:-1;ba
 #sumbox{border:0!important;border-radius:16px!important;background:var(--surface);box-shadow:var(--sh)}
 #sumbox>div:first-child{flex-wrap:wrap}
 #sumxls,#sumcopy{width:auto!important;border-radius:999px!important}
+/* ===== (רון 30/11) מסך הבית לפי אפל: בלי "שלום", השעות בשני מספרים, וכל השאר ברשימה אחת עם שורות ===== */
+.embed .who{display:none}
+.hhnums{display:flex;align-items:center;gap:16px;width:100%;margin-top:10px;padding:4px 2px 2px;border:0;background:none;color:var(--ink);cursor:pointer;text-align:start}
+.hhnums .n{display:flex;flex-direction:column;align-items:flex-start}
+.hhnums .n b{font:800 1.9rem/1 'Assistant',sans-serif}
+.hhnums .n i{font:600 .82rem 'Assistant',sans-serif;font-style:normal;color:var(--muted);margin-top:4px}
+.hhnums .n.ok b{color:var(--ok)}.hhnums .n.pl b{color:var(--plan)}
+.hhnums .sep{width:1px;align-self:stretch;background:var(--line)}
+.hhnums .chv{margin-inline-start:auto;color:var(--muted);font-size:1.5rem;font-weight:600}
+.hlist{background:var(--surface);border-radius:20px;box-shadow:var(--sh);overflow:hidden;margin-top:14px}
+.hlist:empty{display:none}
+.hlist .clubwrap{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;margin:0!important}
+.hlist>*+*{border-top:1px solid var(--line)}
+.hlist .clubbar{padding:12px 14px;min-height:54px}
+.hlist .clubbar .cbl{font:600 1.04rem 'Assistant',sans-serif!important;color:var(--ink)!important;display:flex;align-items:center;gap:12px}
+.hlist .clubbar .cbl .si{width:30px;height:30px;padding:6px;border-radius:9px;color:#fff;background:var(--navy);flex:none;box-sizing:border-box}
+.hlist #bdbar .cbl .si{background:var(--pink,#db5c97)}.hlist #mybar .cbl .si{background:var(--ok)}.hlist #hl_add .cbl .si{background:var(--flag)}
+.hlist .clubbar .cbc{font-size:0;padding:0 4px}
+.hlist .clubbar .cbc::after{content:"‹";font-size:1.45rem;font-weight:600;color:var(--muted);display:inline-block;transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.hlist .clubbar[aria-expanded="true"] .cbc::after{transform:rotate(-90deg)}
+.hlist .clubbody,.hlist .wgbody{border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -969,15 +990,16 @@ function renderHome(groups){
       return '<div class="tdrow'+(canAtt?'':' tdoff')+'"><div class="tdnm"><b>'+esc(cleanInst(g.instructor))+'</b><span>'+esc(BRN[g.branch]||g.branch)+(t?' · \u2066'+t.start+'–'+t.end+'\u2069':'')+'</span>'+(chip?'<div class="cchips">'+chip+'</div>':'')+'</div>'+
         (canAtt ? '<button class="tdatt" data-hatt="'+giOf(g)+'">📋 נוכחות</button>' : '')+'</div>';
     }).join('')+'</div>';
-  h += bdayWeekHTML(groups);   // (רכז) 🎂 ימי הולדת השבוע
-  if(state.isCoord) h += '<div id="wpinline">'+workPlanHTML()+'</div>';   // (טל) 🗓 סידור עבודה — רק לרכזים, מתחת לימי ההולדת ומעל השעות
+  // (רון 30/11, לפי אפל) קודם מה שחשוב היום, אחר כך השעות שלי בקצרה, ואז רשימה אחת של כל השאר
   h += '<div id="homehours">'+((hstate.rows||[]).length ? '' : skel(1))+'</div>';   // עד שהשעות נטענות — כרטיס אפור
-  h += '<div id="subpanel"></div>';
+  h += '<div class="hlist">';
+  if(state.isCoord) h += '<div id="wpinline">'+workPlanHTML()+'</div>';   // (טל) 🗓 סידור עבודה — רק לרכזים
+  h += bdayWeekHTML(groups);   // (רכז) 🎂 ימי הולדת השבוע
   var mineOwn = mine.filter(function(g){ return !subOnly(g) || state.isCoord; });   // קבוצה שאני רק מחליף בה היום — רק בכרטיס "היום"
   // (טל) "הקבוצות שלי" מקופל — נפתח בלחיצה. (רכז: "כל הקבוצות" ירד — הכול בסידור העבודה, והכפתורים בלחיצה על יום ביומן)
   if(mineOwn.length){
     var myOpen=!!state.myOpen;
-    h += '<div class="clubwrap" style="margin-top:12px"><button class="clubbar" id="mybar" aria-expanded="'+myOpen+'"><span class="cbl" style="color:var(--ink)">⛵ הקבוצות שלי</span><span class="cbs">'+mineOwn.length+' קבוצות</span><span class="cbc">'+(myOpen?'▴':'▾')+'</span></button>';
+    h += '<div class="clubwrap"><button class="clubbar" id="mybar" aria-expanded="'+myOpen+'"><span class="cbl" style="color:var(--ink)">⛵ הקבוצות שלי</span><span class="cbs">'+mineOwn.length+' קבוצות</span><span class="cbc">'+(myOpen?'▴':'▾')+'</span></button>';
     if(myOpen){
       h += '<div class="clubbody mybody">';
       byDay(mineOwn).forEach(function(d){
@@ -988,8 +1010,12 @@ function renderHome(groups){
     }
     h += '</div>';
   }
+  if(hoursOK()) h += '<div class="clubwrap"><button class="clubbar" id="hl_add"><span class="cbl">➕ הוספת עבודה</span><span class="cbc">▾</span></button></div>';
+  h += '</div>';   // .hlist
+  h += '<div id="subpanel"></div>';
   if(!mineOwn.length && !state.isCoord) h += '<div class="msg">לא מצאנו קבוצה על השם שלך.</div>';
   $("main").innerHTML = h;
+  if($("hl_add")) $("hl_add").onclick=function(){ hstate.hhClosed=false; try{ localStorage.setItem("att_hh_closed2","0"); }catch(e){} hstate.add={date:todayDmy(), act:"", start:"", end:"", slot:""}; renderHomeHours(); if($("hh_form")) $("hh_form").scrollIntoView({behavior:"smooth",block:"start"}); };
   document.querySelectorAll("[data-hatt]").forEach(function(b){ b.onclick=function(){ var gi=+b.dataset.hatt; if(gi<0) return; state.gi=gi; state.diFor=-1; state.view="att"; render(); window.scrollTo(0,0); }; });
   document.querySelectorAll("[data-hmiss]").forEach(function(b){ b.onclick=function(){   // נפתח ישר על התאריך שלא סומן
     var p=b.dataset.hmiss.split("|"), gi=+p[0], g=state.groups[gi]; if(!g) return;
@@ -1040,10 +1066,11 @@ function renderHomeHours(){
   var done=mine.filter(function(r){ return toDate_(r.date)<=today0; }), plan=mine.filter(function(r){ return toDate_(r.date)>today0; });
   var sug = norm(hstate.inst)===me ? schedSuggestions() : [];
   // (טל) אפשר לצמצם את כל כרטיס השעות (נזכר בטלפון). פתוח: היומן תמיד פתוח, והסיכום שורה אחת בראש היומן
-  if(hstate.hhClosed===undefined){ try{ hstate.hhClosed = localStorage.getItem("att_hh_closed")==="1"; }catch(e){ hstate.hhClosed=false; } }
+  if(hstate.hhClosed===undefined){ try{ hstate.hhClosed = localStorage.getItem("att_hh_closed2")!=="0"; }catch(e){ hstate.hhClosed=true; } }   // (רון 30/11) ברירת מחדל: מצומצם — שני מספרים; היומן נפתח בלחיצה
   var closed=hstate.hhClosed, sumD=r2(done.reduce(function(t,r){ return t+hn(r); },0)), sumP=r2(plan.reduce(function(t,r){ return t+hn(r); },0));
   var h='<div class="hhome'+(closed?' closed':'')+'"><div class="hh"><button class="hhtog" id="hh_tog" aria-expanded="'+(!closed)+'"><span class="hht">🕐 השעות שלי · '+esc(HMON[new Date().getMonth()])+'</span>'+
-    (closed?'<span class="hhs" title="עבדתי '+sumD+(sumP?' · מתוכנן '+sumP:'')+' שע׳">'+sumD+' שע׳</span>':'')+'<span class="cbc">'+(closed?'▾':'▴')+'</span></button>'+(hoursAdmin()?'<button class="linkbtn" id="hh_more">פירוט ›</button>':'')+'</div>';   // (טל) "פירוט" — רק לרכזים
+    '<span class="cbc">'+(closed?'▾':'▴')+'</span></button>'+(hoursAdmin()?'<button class="linkbtn" id="hh_more">פירוט ›</button>':'')+'</div>';   // (טל) "פירוט" — רק לרכזים
+  if(closed) h += '<button class="hhnums" id="hh_nums" aria-label="פתיחת יומן השעות"><span class="n ok"><b>'+sumD+'</b><i>עבדתי</i></span><span class="sep"></span><span class="n pl"><b>'+sumP+'</b><i>מתוכנן</i></span><span class="chv">‹</span></button>';
   if(hstate.flash){ toast(hstate.flash, "ok"); hstate.flash=""; }
   if(hstate.addMsg && Date.now()<hstate.addMsgT){ toast(hstate.addMsg, "ok"); hstate.addMsg=""; }
   if(!closed) h += '<div id="hh_cal"></div>';
@@ -1052,7 +1079,8 @@ function renderHomeHours(){
   h += '</div>';
   box.innerHTML=h;
   if($("hh_more")) $("hh_more").onclick=function(){ openHours(); };
-  $("hh_tog").onclick=function(){ hstate.hhClosed=!hstate.hhClosed; try{ localStorage.setItem("att_hh_closed", hstate.hhClosed?"1":"0"); }catch(e){} renderHomeHours(); };
+  $("hh_tog").onclick=function(){ hstate.hhClosed=!hstate.hhClosed; try{ localStorage.setItem("att_hh_closed2", hstate.hhClosed?"1":"0"); }catch(e){} renderHomeHours(); };
+  if($("hh_nums")) $("hh_nums").onclick=function(){ $("hh_tog").click(); };
   if($("hh_cal")) renderHoursCal();
   if($("hh_add")) $("hh_add").onclick=function(){ hstate.add={date:todayDmy(), act:"", start:"", end:"", slot:""}; renderHomeHours(); $("hh_form").scrollIntoView({behavior:"smooth",block:"start"}); };
   if($("hh_form")) renderAddForm();
