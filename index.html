@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#2161ad">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
 <meta name="build" content="20261129-2250">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <title>תקלות סירות</title>
@@ -530,6 +530,61 @@ input[type=text]:focus,input[type=search]:focus,input[type=password]:focus,texta
 @keyframes msheet{from{opacity:0;transform:translateY(36px) scale(.97)}}
 @keyframes mslide{from{transform:translateY(100%)}}
 @keyframes mnav{from{opacity:0;transform:translateX(18px)}}
+/* ===== (רון) אפקט זכוכית כמו של אפל — שכבה אחת, אפשר להסיר בבת אחת ===== */
+/* רקע צבעוני רך קבוע מאחור; כרטיסים שקופים למחצה (בלי טשטוש — הרקע חלק, אז זה נראה אותו דבר וחוסך סוללה);
+   טשטוש אמיתי רק במה שצף מעל תוכן: כותרת, תפריט, חלונות, כפתור המשוב */
+:root{--head-ink:#163a66;--g:rgba(255,255,255,.58);--g2:rgba(255,255,255,.74);--gb:rgba(255,255,255,.75);
+  --gh:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35);
+  --gs:0 1px 1px rgba(20,40,80,.04),0 8px 24px rgba(20,40,80,.08);--blur:blur(22px) saturate(180%);
+  --mesh:radial-gradient(60% 45% at 12% 8%,#c9defc 0,transparent 70%),radial-gradient(50% 40% at 95% 22%,#ffdcc0 0,transparent 70%),radial-gradient(60% 45% at 80% 92%,#dcd3ff 0,transparent 70%),radial-gradient(50% 40% at 5% 75%,#c7f0e4 0,transparent 70%),#edf2f9}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--head-ink:#e8eef7;--g:rgba(24,38,60,.55);--g2:rgba(26,40,64,.78);--gb:rgba(255,255,255,.09);
+  --gh:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(255,255,255,.03);--gs:0 8px 24px rgba(0,0,0,.35);
+  --mesh:radial-gradient(60% 45% at 12% 8%,#16345e 0,transparent 70%),radial-gradient(50% 40% at 95% 22%,#3a2614 0,transparent 70%),radial-gradient(60% 45% at 80% 92%,#2a2150 0,transparent 70%),radial-gradient(50% 40% at 5% 75%,#0f3a35 0,transparent 70%),#08101b}}
+:root[data-theme="dark"]{--head-ink:#e8eef7;--g:rgba(24,38,60,.55);--g2:rgba(26,40,64,.78);--gb:rgba(255,255,255,.09);
+  --gh:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(255,255,255,.03);--gs:0 8px 24px rgba(0,0,0,.35);
+  --mesh:radial-gradient(60% 45% at 12% 8%,#16345e 0,transparent 70%),radial-gradient(50% 40% at 95% 22%,#3a2614 0,transparent 70%),radial-gradient(60% 45% at 80% 92%,#2a2150 0,transparent 70%),radial-gradient(50% 40% at 5% 75%,#0f3a35 0,transparent 70%),#08101b}
+html::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--mesh);pointer-events:none}
+body{background:transparent}
+/* כותרת: זכוכית בהירה שהתוכן עובר מתחתיה */
+body::before{background:var(--g2);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+header{background:transparent;box-shadow:var(--gh),0 6px 22px rgba(20,40,80,.10);border:1px solid var(--gb);border-top:0;isolation:isolate}
+header::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--g2);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);pointer-events:none}   /* הטשטוש על שכבה נפרדת — אחרת התפריט וכפתור המשוב (fixed) נתקעים בתוך הכותרת */
+.brand h1{color:var(--head-ink)}
+#menuBtn{background:var(--g);border:1px solid var(--gb);box-shadow:var(--gh),var(--gs);color:var(--head-ink);border-radius:50%}
+/* תפריט: לוח זכוכית */
+nav{background:var(--g2);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border-left:1px solid var(--gb);color:var(--ink)}
+nav::before{color:var(--muted)}
+nav button[aria-selected="true"]{background:color-mix(in srgb,var(--navy) 14%,transparent);color:var(--navy)}
+nav button:hover,nav .navx button:hover{background:color-mix(in srgb,var(--navy) 8%,transparent)}
+.navx{border-top-color:var(--line)}
+html.sideopen #navScrim{background:rgba(10,20,40,.25)}
+/* כרטיסים: זכוכית חלבית עם קו אור עליון */
+.bc,.tile,.hero,.bars,.list,.boatcard,.fpanel,.more,.irow,.toggle,.skel,.install,.sentcard,.fuelrow,.empty{background:var(--g);border:1px solid var(--gb);box-shadow:var(--gh),var(--gs)}
+.bc.stop,.boatcard.stop{box-shadow:inset 4px 0 0 var(--stop),var(--gh),var(--gs)}
+.sentcard{box-shadow:inset 0 0 0 2px var(--ok),var(--gs)}
+.sentcard.err{box-shadow:inset 0 0 0 2px var(--stop),var(--gs)}
+.fuelrow{background:linear-gradient(0deg,color-mix(in srgb,var(--flag) 14%,transparent),color-mix(in srgb,var(--flag) 14%,transparent)),var(--g)}
+.rows,.row,.bhead,.issue,.prow{border-color:color-mix(in srgb,var(--line) 70%,transparent)}
+/* בוררים: מסילת זכוכית, הבחירה = "עדשה" לבנה צפה כמו באייפון */
+.types,.branches,.seg2,.seg{background:color-mix(in srgb,var(--chip) 55%,transparent);border:1px solid var(--gb);box-shadow:inset 0 1px 3px rgba(20,40,80,.08)}
+.types,.branches,.seg2{border-radius:999px}
+.types button,.branches button,.seg2 button{border-radius:999px}
+.types button[aria-pressed="true"],.branches button[aria-pressed="true"],.seg2 button[aria-pressed="true"],.seg button[aria-pressed="true"]{background:var(--g2);color:var(--navy);box-shadow:var(--gh),0 3px 10px rgba(20,40,80,.14);font-weight:800}
+/* מספרי סירות, חלקים, כפתורים */
+.recent button,.chip,.ghost,.fbtn,.undo,.delboat,.iph,.fuelrow button,.pick button{background:var(--g);border:1px solid var(--gb);box-shadow:var(--gh),var(--gs)}
+.recent button[aria-pressed="true"],.chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 16px color-mix(in srgb,var(--navy) 40%,transparent)}
+.chip,.ghost,.fbtn{border-radius:999px}
+.primary,.pick #nameSave,.pick #newCodeSave,.pick #sinelYes,.pick #pushOn,.pick a.sinelgo{border-radius:999px;background:linear-gradient(180deg,color-mix(in srgb,var(--flag) 82%,#fff),var(--flag));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 20px color-mix(in srgb,var(--flag) 38%,transparent);border:0}
+.fixbtn{border-radius:999px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+input[type=text],input[type=search],input[type=password],textarea,#boat{background:var(--g);border:1px solid var(--gb);box-shadow:var(--gh),var(--gs)}
+.search input[type=search]{border-radius:999px}
+.ttag,.bn,.cmt,.req{background:color-mix(in srgb,var(--chip) 70%,transparent)}
+/* חלונות וכפתור המשוב: זכוכית אמיתית מעל התוכן */
+.pick{background:rgba(10,20,40,.28);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.pick>div,#fbModal .fbcard,#shareModal .fbcard,.fbnudge{background:var(--g2);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:1px solid var(--gb);box-shadow:var(--gh),0 20px 50px rgba(10,20,40,.22)}
+#fbBtn{background:linear-gradient(180deg,color-mix(in srgb,var(--flag) 80%,#fff),var(--flag));box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 8px 22px color-mix(in srgb,var(--flag) 45%,transparent)}
+.pick #sinelPush{box-shadow:none;background:none;border:0}
+.snack{background:var(--g2);color:var(--ink);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--gb)}
 </style>
 </head>
 <body>
