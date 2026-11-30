@@ -29,9 +29,11 @@
     if (!g._look) g._look = lookOf(g, b);
     if (p._lk !== g._look){ var L = p._lk = g._look;   // (רון 1/12) גם כשהבורר מצטייר מחדש והבועה נוצרת שוב — היא מקבלת את המראה (אחרת נשארה שקופה)
       p.style.backgroundImage = L.bi; p.style.backgroundColor = L.bc; p.style.backgroundOrigin = L.bo; p.style.backgroundClip = L.bcl; p.style.boxShadow = L.sh; p.style.borderRadius = L.br; }
-    var r = { l: b.offsetLeft, t: b.offsetTop, w: b.offsetWidth, h: b.offsetHeight }, k = keyOf(g), o = last.get(k); last.set(k, r);
-    var f = function(x){ return { left: x.l + "px", top: x.t + "px", width: x.w + "px", height: x.h + "px" }; };
-    var s = f(r); p.style.left = s.left; p.style.top = s.top; p.style.width = s.width; p.style.height = s.height; p.style.opacity = "1";
+    // (רון 1/12) בבורר מימין לשמאל הבועה נמדדת מהקצה הימני — כך היא נשארת על הכפתור גם כשהבורר מתרחב (סרגל הלשוניות)
+    var rtl = getComputedStyle(g).direction === "rtl", side = rtl ? "right" : "left";
+    var r = { l: rtl ? g.clientWidth - b.offsetLeft - b.offsetWidth : b.offsetLeft, t: b.offsetTop, w: b.offsetWidth, h: b.offsetHeight }, k = keyOf(g), o = last.get(k); last.set(k, r);
+    var f = function(x){ var o2 = { top: x.t + "px", width: x.w + "px", height: x.h + "px" }; o2[side] = x.l + "px"; return o2; };
+    var s = f(r); p.style[rtl ? "left" : "right"] = "auto"; p.style[side] = s[side]; p.style.top = s.top; p.style.width = s.width; p.style.height = s.height; p.style.opacity = "1";
     if (animate && o && !calm && p.animate && (Math.abs(o.l - r.l) > 1 || Math.abs(o.t - r.t) > 1)){
       var mw = Math.max(o.w, r.w) + Math.abs(r.l - o.l) * .55, mid = { l: (o.l + r.l) / 2 + (Math.max(o.w, r.w) - mw) / 2, t: (o.t + r.t) / 2 + Math.min(o.h, r.h) * .08, w: mw, h: Math.min(o.h, r.h) * .84 };
       var m = f(mid); m.offset = .45;

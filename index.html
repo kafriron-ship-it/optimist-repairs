@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261201-0107">
+<meta name="build" content="20261201-0117">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=7"></script>
 <script src="sfx.js?v=1" defer></script>
-<script src="segpill.js?v=4" defer></script>
+<script src="segpill.js?v=5" defer></script>
 <link rel="manifest" href="manifest.json">
 <script>
 // One app for many clubs: the link ends with ?org=<code>, and the phone remembers the club.
@@ -900,11 +900,11 @@ html:not(.fgrp) #tab-faults{display:none!important}
 @media (max-width:899px){
   html.fgrp:not(.fopen) #tab-report,html.fgrp:not(.fopen) #tab-boats,html.fgrp:not(.fopen) #tab-stats{display:none!important}
   html.fgrp.fopen #tab-faults{display:none!important}
-  html.fgrp.fopen.fanim #tab-report,html.fgrp.fopen.fanim #tab-boats,html.fgrp.fopen.fanim #tab-stats{animation:fxin .42s cubic-bezier(.22,1,.36,1) both}
-  html.fgrp.fopen.fanim #tab-boats{animation-delay:.05s}html.fgrp.fopen.fanim #tab-stats{animation-delay:.1s}
-  html.fgrp.fanim:not(.fopen) #tab-faults{animation:fxin .36s cubic-bezier(.22,1,.36,1) both}
+  html.fgrp.fopen.fanim #tab-report,html.fgrp.fopen.fanim #tab-boats,html.fgrp.fopen.fanim #tab-stats{animation:fxin .38s ease both!important}
+  html.fgrp.fopen.fanim #tab-boats{animation-delay:.06s!important}html.fgrp.fopen.fanim #tab-stats{animation-delay:.12s!important}
+  html.fgrp.fanim:not(.fopen) #tab-faults{animation:fxin .32s ease both!important}
 }
-@keyframes fxin{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes fxin{from{opacity:0}to{opacity:1}}   /* (רון 1/12) רק נכנסים בעדינות — הסרגל עצמו מתרחב */
 @media (prefers-reduced-motion:reduce){html.fanim nav button{animation:none!important}}
 .fseg{display:flex;margin:2px 0 14px;width:100%}
 .fseg[hidden]{display:none!important}
@@ -1309,8 +1309,24 @@ function showTab(t){
   try{ $("fseg").hidden=true;
     const R=document.documentElement, fg=!$("tab-hours").hidden, fo=(t==="report"||t==="boats"||t==="stats");   // (טל 30/11) "תקלות" נפתח לדיווח + תיקונים
     $("tab-faults").hidden=!fg; if(fo) window.__lastF=t;
-    if(R.classList.contains("fopen")!==fo && showTab.cur){ R.classList.remove("fanim"); void R.offsetWidth; R.classList.add("fanim"); clearTimeout(showTab.fa); showTab.fa=setTimeout(function(){ R.classList.remove("fanim"); }, 700); }
-    R.classList.toggle("fgrp", fg); R.classList.toggle("fopen", fo);
+    // (רון 1/12) מדריכים ↔ תקלות: קודם הבועה מחליקה בסרגל הנוכחי (אל "תקלות" / אל "מדריכים"), ואז הסרגל נפתח / נסגר בהדרגה סביבה — בלי קפיצה
+    const first=!showTab.did; showTab.did=1;   // בטעינה הראשונה — בלי אנימציה
+    const nv=document.querySelector("nav"), chg=R.classList.contains("fopen")!==fo && !first;
+    let calm=false; try{ calm=matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(_){}
+    const smooth=chg && nv && innerWidth<900 && R.classList.contains("fgrp") && fg && !calm;
+    const apply=function(){
+      const w0=smooth ? nv.getBoundingClientRect().width : 0;
+      if(chg){ R.classList.remove("fanim"); void R.offsetWidth; R.classList.add("fanim"); clearTimeout(showTab.fa); showTab.fa=setTimeout(function(){ R.classList.remove("fanim"); }, 700); }
+      R.classList.toggle("fgrp", fg); R.classList.toggle("fopen", fo);
+      document.querySelectorAll("nav button[data-tab]").forEach(function(b){ b.setAttribute("aria-selected", b.dataset.tab===showTab.cur); });
+      if(w0){ const w1=nv.getBoundingClientRect().width, S=nv.style;
+        if(Math.abs(w1-w0)>2){ clearTimeout(showTab.nw); S.removeProperty("transition"); S.setProperty("width", w0+"px", "important"); S.setProperty("overflow", "hidden", "important"); void nv.offsetWidth;
+          S.setProperty("transition", "width .42s cubic-bezier(.22,1,.36,1)", "important"); S.setProperty("width", w1+"px", "important");
+          showTab.nw=setTimeout(function(){ S.removeProperty("width"); S.removeProperty("overflow"); S.removeProperty("transition"); }, 470); } }
+    };
+    clearTimeout(showTab.ap);
+    if(smooth){ const vis=fo ? "faults" : t; document.querySelectorAll("nav button[data-tab]").forEach(function(b){ b.setAttribute("aria-selected", b.dataset.tab===vis); }); showTab.ap=setTimeout(apply, 300); }
+    else apply();
     document.documentElement.classList.toggle("onetab", [].filter.call(document.querySelectorAll("nav button[data-tab]"), function(b){ return !b.hidden; }).length<=1); }catch(e){}
   try{ bioGuard(t); }catch(e){}   // (רון 30/11) נעילה בטביעת אצבע
   try{ syncIfModal_(); }catch(e){}
