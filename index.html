@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261201-0131">
+<meta name="build" content="20261201-0136">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=7"></script>
@@ -952,7 +952,7 @@ nav button#tab-report .badge:empty{display:none}
       <button type="button" id="mnName" hidden title="שינוי שם"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span id="mnNameT"></span><span aria-hidden="true" style="opacity:.6">✎</span></button>
       <button type="button" id="mnShare"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span>שליחת האפליקציה</span></button>
       <button type="button" id="mnCode" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4"/><path d="m10.4 12.6 9.1-9.1M16.5 6.5l2.5 2.5M14.3 8.7l1.8 1.8"/></svg><span>קוד מדריכים</span></button>
-      <button type="button" id="mnPush" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg><span>התראה לפני עבודה</span></button>
+      <button type="button" id="mnPush" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg><span>התראה לפני עבודה</span><span class="msw" aria-hidden="true"><span class="segopt on">כבוי</span><span class="segopt">פועל</span></span></button>
       <button type="button" id="mnBio" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 4.6A9 9 0 0 1 20.5 11"/><path d="M3.8 8.5A9 9 0 0 0 3 12.3"/><path d="M6.3 19.6c.9-1.9 1.4-4.1 1.4-6.4a4.3 4.3 0 0 1 8.6 0c0 .9 0 1.8-.1 2.6"/><path d="M12 13.2c0 3-.7 5.8-2 8.1"/><path d="M15.7 18.7c-.3 1-.7 2-1.2 2.9"/><path d="M20.6 15.2c-.2 1.5-.5 2.9-1 4.2"/><path d="M9.8 8.2A4.3 4.3 0 0 1 16 9"/></svg><span>נעילה בטביעת אצבע</span><span class="msw" aria-hidden="true"><span class="segopt on">כבוי</span><span class="segopt">פועל</span></span></button>
       <button type="button" id="mnSfx" aria-pressed="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>צלילים · פועלים</span></button>
       <div class="looks" role="group" aria-label="מראה">
@@ -1429,7 +1429,7 @@ var HIG_TITLE={report:"דיווח תקלה", boats:"תיקונים", stats:"נת
     if(navx) $("meSlot").appendChild(navx); sh.hidden=false; }
   me.addEventListener("click", open);
   $("meClose").addEventListener("click", close);
-  sh.addEventListener("click", function(e){ if(e.target===sh) return close(); var b=e.target.closest("button"); if(!b || b.closest(".looks") || b.id==="meClose" || b.id==="mnSfx" || b.id==="mnBio") return;
+  sh.addEventListener("click", function(e){ if(e.target===sh) return close(); var b=e.target.closest("button"); if(!b || b.closest(".looks") || b.id==="meClose" || b.id==="mnSfx" || b.id==="mnBio" || b.id==="mnPush") return;
     if(b.id==="meFb"){ close(); $("fbBtn").click(); return; }
     if(b.id==="meHead"){ close(); $("mnName").click(); return; }   // (רון 30/11) השם כתוב פעם אחת — לוחצים עליו כדי לשנות
     setTimeout(close, 0); });   // שם / שיתוף / קוד / התראות — החלון שלהם נפתח במקום ההגדרות
@@ -1597,7 +1597,7 @@ function stPost(body){ var api=stGet("att_api"); if(!api) return Promise.reject(
 function curWho(){ return ($("who").value||stGet("who")).replace(/\s+/g," ").trim(); }
 function stDrop(){ try{ ["att_tok","att_ok","att_cache","att_hcache","att_roster"].forEach(function(k){ localStorage.removeItem(k); }); localStorage.setItem("att_open","0"); }catch(e){} }   // טוקן לא בתוקף — גם המידע השמור על החניכים נמחק מהטלפון
 function stRefresh(){ updateAttTab(); updateStatsTab(); updateHoursTab(); updCodeMenu(); ["attFrame","hoursFrame"].forEach(function(id){ var f=$(id); if(f) f.dataset.who=""; }); }   // המסכים המוטמעים ייטענו מחדש
-function updCodeMenu(){ try{ $("mnCode").hidden = !(staffOK() && isCodeAdmin(curWho())); }catch(e){} try{ bioPaint(); }catch(e){} try{ $("mnPush").hidden = !pushWho_(); }catch(e){} }
+function updCodeMenu(){ try{ $("mnCode").hidden = !(staffOK() && isCodeAdmin(curWho())); }catch(e){} try{ bioPaint(); }catch(e){} try{ $("mnPush").hidden = !pushWho_(); pushPaint_(); }catch(e){} }
 // בכל פתיחה (רק למי שנראה כמו איש צוות): האם הטוקן עדיין בתוקף
 function stCheck(){
   var who=curWho(), had=stTok(), was=stGet("att_open"), api=stGet("att_api");
@@ -2122,8 +2122,8 @@ $("exportXlsx").addEventListener("click", async ()=>{
 
 /* ---------- undo bar, comments, deletes ---------- */
 let snackUndo = null;
-function snack(msg, undo){
-  $("snackMsg").textContent = msg; $("snackUndo").hidden = !undo; snackUndo = undo || null; $("snack").hidden = false;
+function snack(msg, undo, label){
+  $("snackMsg").textContent = msg; $("snackUndo").hidden = !undo; $("snackUndo").textContent = label || "בטל"; snackUndo = undo || null; $("snack").hidden = false;
   clearTimeout(snack._t); snack._t = setTimeout(()=>{ $("snack").hidden = true; snackUndo = null; }, 5500);
 }
 $("snackUndo").addEventListener("click", ()=>{ const u = snackUndo; snackUndo = null; $("snack").hidden = true; if(u) u(); });
@@ -2445,16 +2445,23 @@ function pushMsg_(t){ $("pushMsg").textContent=t||""; $("pushMsg").hidden=!t; }
 function pushUI_(){
   var on=pushOnHere_();
   $("pushState").hidden=!on; $("pushOn").hidden=on; $("pushTest").hidden=!on; $("pushOff").hidden=!on;
+  pushPaint_();
 }
+// (רון 1/12) השורה בחלון הפרופיל = מתג כבוי / פועל עם הבועה
+function pushPaint_(){ var b=$("mnPush"); if(!b) return; var on=pushOnHere_(), o=b.querySelectorAll(".msw .segopt");
+  if(o.length===2){ o[0].classList.toggle("on", !on); o[1].classList.toggle("on", on); }
+  b.setAttribute("role", "switch"); b.setAttribute("aria-checked", on); }
 function pushOpen(){ document.documentElement.classList.remove("sideopen"); pushMsg_(""); pushUI_(); $("pushPick").hidden=false; }
-function pushEnable(){
+function pushEnable(cb){
+  var fin=function(m){ if(typeof cb==="function") cb(m||""); };   // (רון 1/12) מהמתג בחלון הפרופיל — מחזירים אם הצליח
   if(!pushCan_()){
-    pushMsg_(pushIOS_() && !navigator.standalone ? "באייפון זה עובד רק מהאפליקציה שעל מסך הבית: בספארי לוחצים שיתוף ← \"הוספה למסך הבית\", פותחים משם ומפעילים כאן."
-                                                 : "בטלפון או בדפדפן הזה אי אפשר לקבל התראות.");
+    var nm=pushIOS_() && !navigator.standalone ? "באייפון זה עובד רק מהאפליקציה שעל מסך הבית: בספארי לוחצים שיתוף ← \"הוספה למסך הבית\", פותחים משם ומפעילים כאן."
+                                                 : "בטלפון או בדפדפן הזה אי אפשר לקבל התראות.";
+    pushMsg_(nm); fin(nm);
     return;
   }
   var b=$("pushOn"), old=b.textContent, stp="הרשאה"; b.disabled=true; b.textContent="מפעיל…"; pushMsg_("");
-  var done=function(m){ b.disabled=false; b.textContent=old; pushMsg_(m); pushUI_(); };
+  var done=function(m){ b.disabled=false; b.textContent=old; pushMsg_(m); pushUI_(); fin(m); };
   // (רון) מנוי לפוש — אם נכשל, מנסים פעם נוספת אחרי ניקוי המנוי הישן
   var sub=function(reg, key){ return reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey:pushKeyBytes_(key) }); };
   Notification.requestPermission().then(function(p){
@@ -2470,7 +2477,7 @@ function pushEnable(){
           .then(function(){ return new Promise(function(ok){ setTimeout(ok, 900); }); }).then(function(){ return sub(reg, j.key); }); });
     });
   }).then(function(s){ stp="שמירה בשרת"; return pushSave_(s); }).then(function(){
-    done(""); snack("ההתראות הופעלו ✓"); try{ $("sinelPush").hidden=true; }catch(e){}
+    done(""); snack("ההתראות הופעלו ✓", typeof cb==="function" ? pushOpen : null, "התראת ניסיון"); try{ $("sinelPush").hidden=true; }catch(e){}
   }).catch(function(e){
     if(e && e.msg) return done(e.msg);
     var why=((e && e.name && e.name!=="Error" ? e.name+": " : "")+((e && e.message) || String(e||""))).slice(0,120);
@@ -2513,7 +2520,12 @@ function pushRefresh_(){
     }).catch(function(){});
   }catch(e){}
 }
-$("mnPush").addEventListener("click", pushOpen);
+// (רון 1/12) לחיצה על השורה מדליקה / מכבה ישר. לא הצליח — נפתח החלון עם ההסבר (ושם גם "שלחו לי התראת ניסיון")
+$("mnPush").addEventListener("click", function(){ var row=this; if(row._busy) return;
+  if(pushOnHere_()){ pushDisable(); return; }
+  row._busy=1; row.style.opacity=".6";
+  pushEnable(function(msg){ row._busy=0; row.style.opacity=""; pushPaint_();
+    if(msg){ try{ $("meSheet").click(); }catch(e){} $("pushPick").hidden=false; pushUI_(); pushMsg_(msg); } }); });
 $("sinelPush").addEventListener("click", pushOpen);
 $("pushOn").addEventListener("click", pushEnable);
 $("pushOff").addEventListener("click", pushDisable);
