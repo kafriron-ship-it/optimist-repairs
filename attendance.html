@@ -577,6 +577,28 @@ html:where([data-glass])::before{content:"";position:fixed;inset:0;z-index:-1;ba
 :where([data-glass]) .ov{background:rgba(5,10,20,.32);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 :where([data-glass]) .ov .box{background:var(--g2);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:1px solid var(--gb);border-bottom:0;box-shadow:var(--gh),0 -10px 40px rgba(0,0,0,.18)}
 :where([data-glass]) .toast{background:var(--g2);color:var(--ink);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid var(--gb)}
+/* ===== (רון) זכוכית נוזלית (Liquid Glass של אפל) — רק במראה "זכוכית" ===== */
+:root:where([data-glass]){--rim:linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.08) 30%,rgba(255,255,255,.02) 55%,rgba(255,255,255,.18));--spring:cubic-bezier(.34,1.56,.64,1)}
+@media (prefers-color-scheme: light){:root:where([data-glass]):not([data-theme="dark"]){--rim:linear-gradient(135deg,rgba(255,255,255,.98),rgba(255,255,255,.35) 28%,rgba(255,255,255,.08) 55%,rgba(255,255,255,.6))}}
+:where([data-glass]) :is(.clubwrap,.wpday,.card,.abox,.cell,.notes,.addf,.sk,.hcd,.asin:not(.pri),.ghostbtn,.hchip,.actname,.gsel .dayhdr,.ov .x,.ab.inf,.hcalnav .nav,.datebar .nav,.wpwk .nav){border:1.5px solid transparent;background:linear-gradient(var(--g),var(--g)) padding-box,var(--rim) border-box}
+:where([data-glass]) .hchip.on{border-color:var(--flag);background:linear-gradient(color-mix(in srgb,var(--flag) 14%,transparent),color-mix(in srgb,var(--flag) 14%,transparent)) padding-box,var(--rim) border-box}
+:where([data-glass]) .ov .box{backdrop-filter:var(--lgf,blur(30px) saturate(180%));border:1.5px solid transparent;border-bottom:0;background:linear-gradient(var(--g2),var(--g2)) padding-box,var(--rim) border-box;border-top-left-radius:32px;border-top-right-radius:32px}
+.lglit{position:fixed;z-index:9999;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--x) var(--y),rgba(255,255,255,.55),rgba(255,255,255,.18) 40%,transparent 72%);mix-blend-mode:screen;transition:opacity .55s ease}
+.lglit.on{opacity:1;transition:opacity .08s ease}
+:root:not([data-glass]) .lglit{display:none}
+@media (prefers-reduced-motion:no-preference){
+  :where([data-glass]) :is(.hcd,.hchip,.ghostbtn,.hcalnav .nav,.datebar .nav,.wpwk .nav,.ab,.tdatt,.ov .x){transition:transform .6s var(--spring),background-color .25s ease,box-shadow .3s ease}
+  :where([data-glass]) :is(.hcd,.hchip,.ghostbtn,.hcalnav .nav,.datebar .nav,.wpwk .nav,.ab,.ov .x):active{transform:scale(1.08);transition-duration:.18s}
+  :where([data-glass]) .tdatt:active{transform:scale(1.04);transition-duration:.18s}
+}
+/* (רון) כשיש שבירת אור (כרום/אנדרואיד): זכוכית שקופה יותר, כמו Liquid Glass — רואים את התוכן מתעקם בשוליים */
+html.lgx:where([data-glass]){--gl:rgba(255,255,255,.38)}
+@media (prefers-color-scheme: dark){html.lgx:where([data-glass]):not([data-theme="light"]){--gl:rgba(20,32,52,.42)}}
+html.lgx:where([data-glass]) header::before{background:var(--gl)}
+html.lgx:where([data-glass]) header h1{text-shadow:0 0 12px var(--bg),0 0 3px var(--bg)}
+html.lgx:where([data-glass]) .pick>div{background:linear-gradient(var(--gl),var(--gl)) padding-box,var(--rim) border-box}
+html.lgx:where([data-glass]) .ov .box{background:linear-gradient(var(--gl),var(--gl)) padding-box,var(--rim) border-box}
+html.lgx:where([data-glass]) nav{background:linear-gradient(var(--gl),var(--gl)) padding-box,var(--rim) border-box}
 </style>
 </head>
 <body>
@@ -3265,6 +3287,57 @@ boot();
     }).observe(document.body, {childList:true, subtree:true, attributes:true, attributeFilter:["class"]});
   }
   if(document.body) go(); else document.addEventListener("DOMContentLoaded", go);
+})();
+</script>
+<script>
+// (רון) זכוכית נוזלית: אור שמתפשט מהאצבע בלחיצה; בכרום/אנדרואיד גם שבירת אור בשולי הזכוכית (באייפון — טשטוש רגיל, ספארי לא תומך)
+(function(){
+  var R=document.documentElement, on=function(){ return R.hasAttribute("data-glass"); };
+  var lit=document.createElement("div"), cur=null; lit.className="lglit"; lit.setAttribute("aria-hidden","true");
+  function ready(f){ if(document.body) f(); else document.addEventListener("DOMContentLoaded", f); }
+  ready(function(){ document.body.appendChild(lit); });
+  function place(el,x,y){ var r=el.getBoundingClientRect(); lit.style.cssText="left:"+r.left+"px;top:"+r.top+"px;width:"+r.width+"px;height:"+r.height+"px;border-radius:"+getComputedStyle(el).borderRadius+";--x:"+(x-r.left)+"px;--y:"+(y-r.top)+"px"; }
+  document.addEventListener("pointerdown", function(e){ if(!on()) return; var el=e.target.closest && e.target.closest("button,a.sinelgo,.hcd"); if(!el) return; cur=el; place(el,e.clientX,e.clientY); lit.classList.add("on"); }, {passive:true, capture:true});
+  document.addEventListener("pointermove", function(e){ if(cur) place(cur,e.clientX,e.clientY); }, {passive:true});
+  function up(){ if(!cur) return; cur=null; lit.classList.remove("on"); }
+  ["pointerup","pointercancel","scroll"].forEach(function(t){ document.addEventListener(t, up, {passive:true, capture:true}); });
+
+  // ---- שבירת אור (lensing): מפת הזזה לפי המרחק מהשוליים, כמו עדשה. רק בכרום (שם backdrop-filter מקבל פילטר SVG) ----
+  var CHR = !!navigator.userAgentData && !/iPhone|iPad|iPod/.test(navigator.userAgent||"");
+  try{ if(matchMedia("(prefers-reduced-transparency: reduce)").matches) CHR=false; }catch(e){}
+  if(!CHR || !window.ResizeObserver) return;
+  var NS="http://www.w3.org/2000/svg", svg, n=0;
+  function lensMap(w,h,rad,band){
+    var s=.5, W=Math.max(2,Math.round(w*s)), H=Math.max(2,Math.round(h*s)), c=document.createElement("canvas"); c.width=W; c.height=H;
+    var g=c.getContext("2d"), im=g.createImageData(W,H), d=im.data, hx=w/2, hy=h/2, r=Math.min(rad,hx,hy);
+    for(var j=0;j<H;j++) for(var i=0;i<W;i++){
+      var px=(i+.5)/s-hx, py=(j+.5)/s-hy, qx=Math.abs(px)-(hx-r), qy=Math.abs(py)-(hy-r), nx, ny, dist;
+      if(qx>0 && qy>0){ var l=Math.sqrt(qx*qx+qy*qy)||1; dist=r-l; nx=qx/l; ny=qy/l; }
+      else if(qx>qy){ dist=r-qx; nx=1; ny=0; } else { dist=r-qy; nx=0; ny=1; }
+      nx*=px<0?-1:1; ny*=py<0?-1:1;
+      var t=Math.max(0,Math.min(1,1-dist/band)); t=t*t*(3-2*t);
+      var k=(j*W+i)*4; d[k]=128-nx*t*127; d[k+1]=128-ny*t*127; d[k+2]=128; d[k+3]=255;
+    }
+    g.putImageData(im,0,0); return c.toDataURL();
+  }
+  function lens(el, band, shift, blur){
+    var w=el.offsetWidth, h=el.offsetHeight; if(w<8 || h<8) return;
+    if(el._lgw===w && el._lgh===h) return; el._lgw=w; el._lgh=h;
+    if(!svg){ svg=document.createElementNS(NS,"svg"); svg.setAttribute("aria-hidden","true"); svg.style.cssText="position:absolute;width:0;height:0;overflow:hidden"; document.body.appendChild(svg); }
+    var id=el._lgid; if(!id){ id=el._lgid="lg"+(++n); var f=document.createElementNS(NS,"filter"); f.id=id; f.setAttribute("color-interpolation-filters","sRGB");
+      f.innerHTML='<feImage preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" xChannelSelector="R" yChannelSelector="G"/>'; svg.appendChild(f); }
+    var f2=document.getElementById(id), fi=f2.firstChild, dm=fi.nextSibling, rad=parseFloat(getComputedStyle(el).borderTopLeftRadius)||20;
+    ["x","y"].forEach(function(a){ f2.setAttribute(a,"0"); fi.setAttribute(a,"0"); });
+    f2.setAttribute("filterUnits","userSpaceOnUse"); f2.setAttribute("width",w); f2.setAttribute("height",h);
+    fi.setAttribute("width",w); fi.setAttribute("height",h); fi.setAttribute("href", lensMap(w,h,rad,band));
+    dm.setAttribute("scale", shift*2);
+    el.style.setProperty("--lgf", "url(#"+id+") blur("+blur+"px) saturate(180%)");
+  }
+  R.classList.add("lgx");   // יש שבירת אור — הזכוכית יכולה להיות שקופה יותר
+  var LENS=[["header",26,22,2],["nav",28,20,4],[".pick>div",32,24,4],["#fbBtn",18,12,1],[".ov .box",32,24,4]];
+  var ro=new ResizeObserver(function(es){ es.forEach(function(e){ var el=e.target; lens(el, el._lgb[0], el._lgb[1], el._lgb[2]); }); });
+  function scan(){ LENS.forEach(function(L){ document.querySelectorAll(L[0]).forEach(function(el){ if(el._lgb) return; el._lgb=[L[1],L[2],L[3]]; ro.observe(el); }); }); }
+  ready(function(){ scan(); setTimeout(scan, 1500); });
 })();
 </script>
 </body>
