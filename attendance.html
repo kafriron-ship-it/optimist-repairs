@@ -835,6 +835,15 @@ header h1{font:800 var(--fs-title) var(--ff)!important}
 .gnamef input{flex:1;min-width:0;font-size:1rem!important}
 .gnamef button{min-height:44px;width:auto!important;flex:none;padding:0 14px!important}
 .arow.wpc .wpacts .pen.gname{flex-basis:100%}
+/* (טל 30/11) תחזית לפעילות */
+.wxlink{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 2px;background:none;border:0;color:var(--navy);font:700 var(--fs-sub) var(--ff);cursor:pointer;align-self:flex-start}
+.ab.wx{color:var(--navy);border:1.5px solid color-mix(in srgb,var(--navy) 45%,transparent);border-radius:10px;background:transparent}
+.arow.wpc .wpacts .ab.wx{flex-basis:100%}
+.wxbox{display:flex;flex-direction:column;gap:3px;margin-top:8px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--navy) 8%,var(--surface));font:600 var(--fs-sub) var(--ff);color:var(--ink);flex-basis:100%}
+.wxbox .wxl{font:700 var(--fs-call) var(--ff)}
+.wxbox .wxm{color:var(--muted);font-size:var(--fs-foot)}
+.wxrow{flex-basis:100%;padding:0 2px}
+.tdc .tddet{flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -1098,6 +1107,7 @@ function homeRow(g, k, full){
         (bds.length?'<span class="bdline">🎂 '+bds.map(function(x){ return esc(norm(x.name).split(" ")[0])+(x.b.age?' ('+x.b.age+')':'')+' '+esc(bdayWhen(x.b)); }).join(' · ')+'</span>':'')+
         (cs?(function(){ var nx=nextReqOf_(g); return nx ? '<span>'+undoBtn_(nx)+'</span>' : ''; })():'')+'</div>'+
       '<div class="wpacts"><button class="ab att" data-hatt="'+gi+'">📋 נוכחות</button><button class="ab sub" data-hsub="'+k+'">🔄 החלפה</button><button class="ab post" data-hpost="'+k+'">📅 דחייה</button>'+
+      (nd&&t?wxBtn_(g.branch, nd.date, t.start, t.end):'')+
       (state.ginfoOk?'<button class="pen gname" data-gname="'+gi+'">✏️ '+(typ?'שינוי שם הקבוצה':'לתת שם לקבוצה')+'</button>':'')+'</div></div></div>';
   }
   var sub=[BRN[g.branch]||g.branch]; if(t) sub.push("\u2066"+t.start+"–"+t.end+"\u2069");   // ⁦…⁩ = שעות משמאל לימין גם בתוך עברית
@@ -1136,7 +1146,7 @@ function clubToday(groups, todayName){
     var k=giOf(g), op=!!(state.tdOpen&&state.tdOpen[k]);
     return '<div class="tdc'+(op?' op':'')+'"><button class="tdname" data-tdk="'+k+'" aria-expanded="'+op+'"><b>'+esc(cleanInst(g.instructor))+'</b></button>'+
       '<div class="tddet"'+(op?'':' hidden')+'><div class="tdnm"><span>'+esc(BRN[g.branch]||g.branch)+(t?' · ⁦'+t.start+'–'+t.end+'⁩':'')+(isToday?'':' · '+esc(d))+'</span>'+(chips?'<div class="cchips">'+chips+'</div>':'')+'</div>'+
-      '<button class="tdatt sm" data-hatt="'+k+'">📋 נוכחות</button></div></div>';
+      '<button class="tdatt sm" data-hatt="'+k+'">📋 נוכחות</button>'+(t?'<div class="wxrow">'+wxBtn_(g.branch, d||todayDmy(), t.start, t.end, true)+'</div>':'')+'</div></div>';
   });
   // לשונית קטנה (סגורה כברירת מחדל) — נפתחת בלחיצה, כדי שלא יעמיס על המסך
   var open=!!state.clubOpen, miss=isToday ? list.length-done : 0;
@@ -1192,7 +1202,7 @@ function renderHome(groups){
       else if(rq && /^(ממתין|פתוח)$/.test(rq.status)) chip='<span class="cchip warn">🔄 מחכה למחליף</span>';
       else if(rq && rq.status==="ביטול ממתין") chip='<span class="cchip warn">📅 בקשת דחייה ממתינה</span>';
       if(chip && rq) chip += undoBtn_(rq);   // (טל) ✕ בטל
-      return '<div class="tdrow'+(canAtt?'':' tdoff')+'"><div class="tdnm"><b>'+esc(groupType(g)||cleanInst(g.instructor))+'</b><span>'+esc(BRN[g.branch]||g.branch)+(t?' · \u2066'+t.start+'–'+t.end+'\u2069':'')+'</span>'+(chip?'<div class="cchips">'+chip+'</div>':'')+'</div>'+
+      return '<div class="tdrow'+(canAtt?'':' tdoff')+'"><div class="tdnm"><b>'+esc(groupType(g)||cleanInst(g.instructor))+'</b><span>'+esc(BRN[g.branch]||g.branch)+(t?' · \u2066'+t.start+'–'+t.end+'\u2069':'')+'</span>'+(chip?'<div class="cchips">'+chip+'</div>':'')+(t?wxBtn_(g.branch, todayDmy(), t.start, t.end, true):'')+'</div>'+
         (canAtt ? '<button class="tdatt" data-hatt="'+giOf(g)+'">📋 נוכחות</button>' : '')+'</div>';
     }).join('')+'</div>';
   // (רון 30/11, לפי אפל) קודם מה שחשוב היום, אחר כך השעות שלי בקצרה, ואז רשימה אחת של כל השאר
@@ -1390,7 +1400,8 @@ function calDayList_(ds, sl){
     if(hi>-1) used[hi]=1;
     var r=hi>-1 ? sl[hi] : null, rq=rqOf(act);
     if(!r && !canReq && !rq) return;
-    var acts=(r && !r.proj ? '<button class="ab edit" data-ce="'+hi+'">'+(hoursAdmin()?'✏️ שינוי':'✏️ בקשת שינוי')+'</button>' : '')+(canReq&&!rq ? '<button class="ab sub" data-msub="'+gi+'">🔄 החלפה</button><button class="ab post" data-mpost="'+gi+'">📅 דחייה</button>' : '');
+    var acts=(r && !r.proj ? '<button class="ab edit" data-ce="'+hi+'">'+(hoursAdmin()?'✏️ שינוי':'✏️ בקשת שינוי')+'</button>' : '')+(canReq&&!rq ? '<button class="ab sub" data-msub="'+gi+'">🔄 החלפה</button><button class="ab post" data-mpost="'+gi+'">📅 דחייה</button>' : '')+
+      (t && dt>=today0 ? wxBtn_(g.branch, ds, t.start, t.end) : '');
     out+=row('m'+gi+'_'+ds, esc(groupType(g)||BRN[g.branch]||g.branch)+(r ? tm(toHHMM(r.start), toHHMM(r.end))+' · '+r2(hn(r))+' שע׳' : (t ? tm(t.start, t.end) : '')), rq ? reqChip_(rq, true) : '', acts);
   });
   hstate.calJobs=[];
@@ -3861,6 +3872,51 @@ document.addEventListener("click", function(e){
       toast(v?"✓ השם נשמר":"✓ השם נמחק", "ok"); render();
     }).catch(function(){ btn.disabled=false; btn.textContent="שמור"; toast("לא נשמר — נסו שוב", "bad"); }); };
   inp.addEventListener("keydown", function(ev){ if(ev.key==="Enter"){ ev.preventDefault(); f.querySelectorAll("button")[0].click(); } });
+});
+</script>
+<script>
+// (טל 30/11) תחזית לפעילות: לוחצים "תחזית" ומקבלים בריף מזג אוויר לשעות העבודה במקום (Open-Meteo, בלי מפתח). נשמר 30 דק׳
+var WX_LOC={jaffa:{lat:32.0545, lon:34.7504, sea:1}, ta:{lat:32.0857, lon:34.7686, sea:1}};
+var wxCache_={};
+function wxBtn_(branch, ds, start, end, link){ return '<button type="button" class="'+(link?'wxlink':'ab wx')+'" data-wx="'+esc([branch,ds,start,end].join("|"))+'">🌤 תחזית</button>'; }
+function wxFetch_(loc, iso){
+  var k=loc.lat+","+loc.lon+","+iso; if(wxCache_[k] && Date.now()-wxCache_[k].t<30*60e3) return wxCache_[k].p;
+  var q="latitude="+loc.lat+"&longitude="+loc.lon+"&timezone=Asia%2FJerusalem&start_date="+iso+"&end_date="+iso;
+  var p=Promise.all([
+    fetch("https://api.open-meteo.com/v1/forecast?"+q+"&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m,temperature_2m,precipitation_probability&wind_speed_unit=kn").then(function(r){ return r.json(); }),
+    loc.sea ? fetch("https://marine-api.open-meteo.com/v1/marine?"+q+"&hourly=wave_height").then(function(r){ return r.json(); }).catch(function(){ return null; }) : Promise.resolve(null)
+  ]);
+  wxCache_[k]={t:Date.now(), p:p}; p.catch(function(){ delete wxCache_[k]; }); return p;
+}
+function wxHtml_(branch, ds, start, end){
+  var dt=toDate_(ds), t0=new Date(); t0.setHours(0,0,0,0);
+  if(dt<t0) return Promise.resolve('<span class="wxm">התאריך הזה כבר עבר</span>');
+  if((dt-t0)/864e5>15) return Promise.resolve('<span class="wxm">אין עדיין תחזית — היא מגיעה עד שבועיים קדימה</span>');
+  var loc=WX_LOC[branch]||WX_LOC.jaffa, iso=dt.getFullYear()+"-"+pad2(dt.getMonth()+1)+"-"+pad2(dt.getDate());
+  var h0=parseInt(start,10), h1=parseInt(end,10); if(isNaN(h0)) h0=10; if(isNaN(h1)||h1<=h0) h1=h0+4;
+  return wxFetch_(loc, iso).then(function(res){
+    var f=res[0], m=res[1]; if(!f || !f.hourly) throw new Error("no data");
+    var ix=[]; f.hourly.time.forEach(function(x,i){ var h=+x.slice(11,13); if(h>=h0 && h<h1) ix.push(i); }); if(!ix.length) throw new Error("no hours");
+    var H=f.hourly, ws=ix.map(function(i){ return H.wind_speed_10m[i]; }), gs=ix.map(function(i){ return H.wind_gusts_10m[i]; }), tp=ix.map(function(i){ return H.temperature_2m[i]; }), pp=ix.map(function(i){ return H.precipitation_probability[i]||0; });
+    var sx=0, sy=0; ix.forEach(function(i){ var a=H.wind_direction_10m[i]*Math.PI/180; sx+=Math.sin(a); sy+=Math.cos(a); });
+    var DIR=["צפון","צפון-מזרח","מזרח","דרום-מזרח","דרום","דרום-מערב","מערב","צפון-מערב"], dir=DIR[Math.round(((Math.atan2(sx,sy)*180/Math.PI)+360)%360/45)%8];
+    var mn=function(a){ return Math.round(Math.min.apply(null,a)); }, mx=function(a){ return Math.round(Math.max.apply(null,a)); };
+    var w1=mn(ws), w2=mx(ws), lvl=w2<7?"רוח חלשה":w2<=14?"רוח בינונית":w2<=20?"רוח חזקה":"רוח חזקה מאוד";
+    var wave=null; if(m && m.hourly && m.hourly.wave_height){ var wv=[]; m.hourly.time.forEach(function(x,i){ var h=+x.slice(11,13); if(h>=h0 && h<h1 && m.hourly.wave_height[i]!=null) wv.push(m.hourly.wave_height[i]); }); if(wv.length) wave=Math.max.apply(null,wv); }
+    return '<b class="wxl">'+lvl+'</b>'+
+      '<span>רוח '+(w1===w2?w2:w1+'–'+w2)+' קשר · משבים עד '+mx(gs)+' · מ'+dir+'</span>'+
+      (wave!=null?'<span>גלים עד '+(Math.round(wave*10)/10)+' מ׳</span>':'')+
+      '<span>'+(mn(tp)===mx(tp)?mx(tp):mn(tp)+'–'+mx(tp))+'° · סיכוי לגשם '+mx(pp)+'%</span>'+
+      '<span class="wxm">לשעות ⁦'+pad2(h0)+':00–'+pad2(h1)+':00⁩ · Open-Meteo</span>';
+  });
+}
+document.addEventListener("click", function(e){
+  var b=e.target.closest && e.target.closest("[data-wx]"); if(!b) return;
+  var host=b.closest(".wpc,.tdrow,.tdc")||b.parentNode, old=host.querySelector(".wxbox");
+  if(old){ old.remove(); b.classList.remove("on"); return; }
+  var p=b.dataset.wx.split("|"), box=document.createElement("div"); box.className="wxbox"; box.innerHTML='<span class="wxm">טוען תחזית…</span>';
+  var anchor=b.closest(".tddet,.tdnm,.wxrow")||b.parentNode; anchor.appendChild(box); b.classList.add("on");
+  wxHtml_(p[0], p[1], p[2], p[3]).then(function(h){ box.innerHTML=h; }).catch(function(){ box.innerHTML='<span class="wxm">לא הצלחתי לטעון תחזית. בדקו אינטרנט ונסו שוב.</span>'; });
 });
 </script>
 </body>

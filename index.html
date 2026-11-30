@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261130-2250">
+<meta name="build" content="20261130-2300">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=7"></script>
@@ -900,6 +900,15 @@ nav button#tab-report .badge:empty{display:none}
 @media (max-width:899px){html.onetab nav{display:none!important}}
 /* (טל 30/11) בורר "תקלות": מעבר רך של הבחירה, בלי טיפה שנגררת למטה */
 .fseg button{transition:background-color .25s ease,color .2s ease,box-shadow .25s ease!important}
+/* (טל 30/11) ידית גרירה שעובדת; בלי כפתור "סגירה" בחלון הפרופיל */
+@media (max-width:899px){
+  .pick>div::before{content:none!important}
+  .pick>div>.grab{position:absolute;top:0;left:0;right:0;height:30px;touch-action:none;cursor:grab;z-index:3}
+  .pick>div>.grab::before{content:"";position:absolute;top:9px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:color-mix(in srgb,var(--ink) 22%,transparent)}
+  .pick>div:not(.candrag){padding-top:22px!important}
+  .mesheet #meClose{display:none!important}
+}
+@media (min-width:900px){.pick>div>.grab{display:none}}
 </style>
 </head>
 <body>
@@ -1282,7 +1291,7 @@ function showTab(t){
   if(showTab.cur && showTab.cur!==t){ const nv=$("view-"+t); nv.classList.remove("vup"); void nv.offsetWidth; nv.classList.add("vup"); }   // (טל) המסך החדש עולה מלמטה
   showTab.cur = t;
   try{ higTitle_(t); }catch(e){}   // (רון) כותרת גדולה בשם המסך (סגנון אפל)
-  try{ $("hibarT").textContent=HIG_TITLE[t]||""; document.documentElement.classList.remove("tbmin","ttmin"); }catch(e){}   // (רון 30/11) Liquid Glass
+  try{ $("hibarT").textContent=$("higTitle").textContent||HIG_TITLE[t]||""; document.documentElement.classList.remove("tbmin","ttmin"); }catch(e){}   // (רון 30/11) Liquid Glass
   try{ var FT=(t==="report"||t==="boats"||t==="stats"); $("fseg").hidden=!FT; $("fsegStats").hidden=!statsTabAllowed();   // (טל 30/11) עמוד "תקלות" אחד
     if(FT){ window.__lastF=t; $("tab-report").setAttribute("aria-selected","true"); $("fseg").querySelectorAll("[data-ft]").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.ft===t); }); }
     document.documentElement.classList.toggle("onetab", [].filter.call(document.querySelectorAll("nav button[data-tab]"), function(b){ return !b.hidden && b.id!=="tab-boats" && b.id!=="tab-stats"; }).length<=1); }catch(e){}
@@ -1393,7 +1402,8 @@ function higTitle_(t){
   var T=$("higTitle"), S=$("higSub"); if(!T) return;
   T.textContent=HIG_TITLE[t]||"";
   var d=new Date(), DN=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"], MN=["בינואר","בפברואר","במרץ","באפריל","במאי","ביוני","ביולי","באוגוסט","בספטמבר","באוקטובר","בנובמבר","בדצמבר"];
-  S.textContent=(t==="hours"||t==="att") ? "יום "+DN[d.getDay()]+", "+d.getDate()+" "+MN[d.getMonth()] : "";   // (רון 30/11, מינימליסטי) בשאר המסכים — רק הכותרת
+  if(t==="hours"||t==="att") T.textContent="יום "+DN[d.getDay()];   // (טל 30/11) "יום שני" ולמטה התאריך — לא "היום"
+  S.textContent=(t==="hours"||t==="att") ? d.getDate()+" "+MN[d.getMonth()] : "";   // (רון 30/11, מינימליסטי) בשאר המסכים — רק הכותרת
   higMe_();
 }
 // (רון 30/11) סמל לפי סוג הסירה (סגנון אפל): אופטימיסט · RS Feva · RS Toura · סירת מנוע; סוג אחר — IMOCA 60
@@ -1462,6 +1472,24 @@ bioPaint(); bioGuard(showTab.cur);
   function set(x,y){ gx=x; gy=y; if(!raf) raf=requestAnimationFrame(function(){ raf=0; R.style.setProperty("--gx", gx.toFixed(3)); R.style.setProperty("--gy", gy.toFixed(3)); }); }
   window.addEventListener("deviceorientation", function(e){ if(e.gamma==null) return; set(Math.max(-1,Math.min(1,e.gamma/30)), Math.max(-1,Math.min(1,((e.beta||45)-45)/30))); }, {passive:true});
   window.addEventListener("pointermove", function(e){ if(e.pointerType!=="mouse") return; set(e.clientX/innerWidth*2-1, e.clientY/innerHeight*2-1); }, {passive:true});
+})();
+// (טל 30/11) ידית הגרירה עובדת: גוררים את הגיליון למטה וזה נסגר (במקום כפתור "סגירה"). רק בחלונות שיש להם סגירה
+(function(){
+  function closer(sh){ var p=sh.parentElement; if(p && p.id==="meSheet") return document.getElementById("meClose");
+    return [].filter.call(sh.querySelectorAll("button"), function(b){ return /^(ביטול|סגירה|סגור|לא עכשיו|אחר כך)$/.test(b.textContent.trim()) || /(Cancel|Close|Skip)$/.test(b.id||""); })[0] || null; }
+  function mark(){ document.querySelectorAll(".pick>div").forEach(function(sh){ var ok=!!closer(sh), g=sh.querySelector(":scope>.grab");
+    if(ok && !g){ g=document.createElement("div"); g.className="grab"; g.setAttribute("aria-hidden","true"); sh.insertBefore(g, sh.firstChild); }
+    sh.classList.toggle("candrag", ok); }); }
+  var drag=null;
+  document.addEventListener("pointerdown", function(e){ var g=e.target.closest && e.target.closest(".grab"); if(!g) return; var sh=g.parentElement;
+    drag={sh:sh, y0:e.clientY, t0:Date.now(), dy:0, id:e.pointerId}; sh.style.transition="none"; sh.style.animation="none"; try{ g.setPointerCapture(e.pointerId); }catch(_){} e.preventDefault(); }, true);
+  document.addEventListener("pointermove", function(e){ if(!drag || e.pointerId!==drag.id) return; drag.dy=Math.max(0, e.clientY-drag.y0); drag.sh.style.transform="translateY("+drag.dy+"px)"; }, true);
+  function end(e){ if(!drag || (e && e.pointerId!==drag.id)) return; var d=drag; drag=null; var v=d.dy/Math.max(1, Date.now()-d.t0);
+    if(d.dy>80 || (d.dy>20 && v>0.5)){ d.sh.style.transition="transform .22s cubic-bezier(.4,0,1,1)"; d.sh.style.transform="translateY(110%)";
+      setTimeout(function(){ var c=closer(d.sh); if(c) c.click(); setTimeout(function(){ d.sh.style.transform=""; d.sh.style.transition=""; d.sh.style.animation=""; }, 60); }, 210); }
+    else { d.sh.style.transition="transform .3s cubic-bezier(.22,1,.36,1)"; d.sh.style.transform=""; setTimeout(function(){ d.sh.style.transition=""; d.sh.style.animation=""; }, 320); } }
+  document.addEventListener("pointerup", end, true); document.addEventListener("pointercancel", end, true);
+  new MutationObserver(function(){ mark(); }).observe(document.body, {attributes:true, subtree:true, attributeFilter:["hidden"]}); mark();
 })();
 // (טל) ☰ תפריט בצד. במחשב: צמוד, ☰ מסתיר/מחזיר (נזכר בין כניסות). בטלפון: ☰ פותח מעל המסך, בחירה / לחיצה בחוץ סוגרת
 (function(){ const r=document.documentElement, mb=$("menuBtn"), mq=matchMedia("(min-width:900px)"); if(!mb) return;
