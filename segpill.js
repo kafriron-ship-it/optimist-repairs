@@ -2,7 +2,7 @@
    חלק מהבורר (לא שכבה צפה) — לכן לא נגררת כשהעמוד מתחלף. ממשיכה מהמקום הקודם גם כשהבורר מצטייר מחדש. */
 (function(){
   if (window.__segpill) return; window.__segpill = 1;
-  var SEL = window.SEGPILL_SEL || ".types,.branches,.seg2,.seg,.looks";
+  var SEL = window.SEGPILL_SEL || ".types,.branches,.seg2,.seg,.looks,.bfilter,.filters,#tfilter";   // (רון 1/12) בכל בורר של בחירה אחת — גם המסננים
   var calm = false; try{ calm = matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
   var st = document.createElement("style");
   st.textContent = ".pilled{position:relative;isolation:isolate}.pilled>button{position:relative;z-index:1}" +
