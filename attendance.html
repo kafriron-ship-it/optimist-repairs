@@ -8,7 +8,7 @@
 <script src="icons.js?v=4"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Secular+One&family=IBM+Plex+Mono:wght@600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap">
 <style>
 :root{ --bg:#0b1422; --surface:#132134; --ink:#e7eef8; --muted:#94a6bd; --line:#24374f;
   --navy:#6ea6e8; --flag:#f19a45; --ok:#4cc39a; --stop:#ff6b55; --chip:#1b2c44; --head:#163a66; --plan:#a78bfa; }
@@ -19,29 +19,29 @@ body{background:var(--bg);color:var(--ink);font-family:'Assistant',sans-serif;li
 .wrap{max-width:560px;margin:0 auto;min-height:100vh}
 header{position:sticky;top:0;z-index:5;background:var(--head);color:#fff;border-bottom:4px solid var(--flag);padding:13px 16px 10px;display:flex;align-items:center;gap:10px}
 header .lg{width:32px;height:32px;border-radius:8px;background:rgba(0,0,0,.2);display:grid;place-items:center;font-size:17px;flex:none}
-header h1{font:400 1.18rem 'Secular One'}
-header .s{font-size:.72rem;opacity:.85}
+header h1{font:800 1.25rem 'Assistant'}
+header .s{font-size:.75rem;opacity:.85}
 .bd{padding:14px}
 button{font-family:inherit;cursor:pointer}
-.savest{font:800 .74rem 'Assistant',sans-serif;white-space:nowrap;margin-inline-start:auto;margin-inline-end:6px}
+.savest{font:800 .75rem 'Assistant',sans-serif;white-space:nowrap;margin-inline-start:auto;margin-inline-end:6px}
 .savest.busy{color:var(--muted)} .savest.ok{color:var(--ok)} .savest.bad{color:var(--stop)}
 .addf{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;background:rgba(255,255,255,.02)}
 .addh{display:flex;justify-content:space-between;align-items:center}
-.addstep{font:800 .86rem 'Assistant',sans-serif;color:var(--ink);margin-top:4px}
-.addtimes{display:flex;gap:8px;align-items:center}.addtimes span{color:var(--muted);font-weight:700;font-size:.85rem}
-.addsum{background:#13301f;border:1px solid #2e6b45;color:#8fe3b0;border-radius:10px;padding:9px 11px;font-weight:800;font-size:.88rem;margin-top:4px}
-.addwarn{color:#f3c98a;font-size:.8rem;font-weight:700}
-.adderr{color:var(--stop);font-size:.8rem;font-weight:700;min-height:1em}
+.addstep{font:800 .875rem 'Assistant',sans-serif;color:var(--ink);margin-top:4px}
+.addtimes{display:flex;gap:8px;align-items:center}.addtimes span{color:var(--muted);font-weight:700;font-size:.875rem}
+.addsum{background:#13301f;border:1px solid #2e6b45;color:#8fe3b0;border-radius:10px;padding:9px 11px;font-weight:800;font-size:.875rem;margin-top:4px}
+.addwarn{color:#f3c98a;font-size:.8125rem;font-weight:700}
+.adderr{color:var(--stop);font-size:.8125rem;font-weight:700;min-height:1em}
 .addsave{border:0;border-radius:10px;padding:12px;font:800 1rem 'Assistant',sans-serif;background:var(--flag);color:#2b1400;cursor:pointer}
 .addsave:disabled{background:var(--chip);color:var(--muted);cursor:default}
-.addok{color:#22c55e;font-weight:800;font-size:.88rem;margin-bottom:8px}
+.addok{color:#22c55e;font-weight:800;font-size:.875rem;margin-bottom:8px}
 /* (רון) כרטיסים אפורים בזמן טעינה */
 .sk{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
 .sk i{display:block;height:11px;border-radius:6px;margin:9px 0;background:linear-gradient(90deg,var(--chip) 30%,var(--line) 50%,var(--chip) 70%);background-size:300% 100%;animation:skw 1.4s ease-in-out infinite}
 .sk i.h{height:16px;width:42%;margin-top:4px}
 @keyframes skw{from{background-position:100% 0}to{background-position:0 0}}
 /* (רון) הודעה קופצת */
-.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:60;width:max-content;max-width:calc(100% - 32px);background:#0f1a2b;color:#f1f5fb;border:1px solid rgba(255,255,255,.12);border-inline-start:4px solid var(--ok);border-radius:14px;padding:11px 16px;font:800 .9rem 'Assistant',sans-serif;line-height:1.35;box-shadow:0 10px 28px rgba(0,0,0,.35);transition:opacity .2s ease,transform .2s ease}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:60;width:max-content;max-width:calc(100% - 32px);background:#0f1a2b;color:#f1f5fb;border:1px solid rgba(255,255,255,.12);border-inline-start:4px solid var(--ok);border-radius:14px;padding:11px 16px;font:800 .875rem 'Assistant',sans-serif;line-height:1.35;box-shadow:0 10px 28px rgba(0,0,0,.35);transition:opacity .2s ease,transform .2s ease}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .toast.bad{border-inline-start-color:var(--stop)}
 /* (רון) מעברים חלקים */
@@ -61,12 +61,12 @@ button:not(:disabled):active{transform:scale(.97)}
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
 .ab,.ghostbtn,.ov .x,.addcontact,.rmst,button.asin,.tdatt,.undobtn{border-radius:12px}
-.ab{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 11px;font-size:.82rem}
+.ab{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 11px;font-size:.8125rem}
 .ghostbtn{min-height:42px;font-weight:800}
 button.asin{min-height:44px;font-weight:800;text-align:center}
 button.asin.pri{background:var(--flag);color:#2b1400;border-color:var(--flag)}
 a.wabtn{display:block;box-sizing:border-box;min-height:44px;margin-top:6px;text-align:center;text-decoration:none;font-weight:800;background:#25D366;border-color:#25D366;color:#062b14}
-.wax{background:none;border:0;color:var(--muted);font-size:1.1rem;cursor:pointer;padding:2px 8px}
+.wax{background:none;border:0;color:var(--muted);font-size:1.0625rem;cursor:pointer;padding:2px 8px}
 button.asin.dng{background:var(--stop);color:#fff;border-color:var(--stop)}
 .ov .x{min-height:36px;padding:6px 13px;font-weight:800}
 .hchip{min-height:34px;font-weight:800}
@@ -76,98 +76,98 @@ button.asin.dng{background:var(--stop);color:#fff;border-color:var(--stop)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .todaycard{background:var(--surface);border:2px solid var(--flag);border-radius:14px;padding:12px;margin-bottom:12px;display:flex;flex-direction:column;gap:10px}
 .tdrow.tdoff .tdnm b{text-decoration:line-through;opacity:.7}
-.todaycard .tdh{font:800 .95rem 'Assistant',sans-serif;color:var(--flag)}
+.todaycard .tdh{font:800 .9375rem 'Assistant',sans-serif;color:var(--flag)}
 .tdrow{display:flex;align-items:center;gap:10px}
 .tdnm{flex:1;min-width:0;display:flex;flex-direction:column}
-.tdnm b{font-size:1rem}.tdnm span{color:var(--muted);font-size:.85rem;font-weight:600}
-.bday{display:inline-block;margin-inline-start:6px;font:800 .72rem 'Assistant',sans-serif;color:#f472b6;border:1px solid #f472b6;border-radius:999px;padding:0 7px;vertical-align:middle}
-.bdline{color:#f472b6;font-size:.8rem;font-weight:800}
+.tdnm b{font-size:1rem}.tdnm span{color:var(--muted);font-size:.875rem;font-weight:600}
+.bday{display:inline-block;margin-inline-start:6px;font:800 .75rem 'Assistant',sans-serif;color:#f472b6;border:1px solid #f472b6;border-radius:999px;padding:0 7px;vertical-align:middle}
+.bdline{color:#f472b6;font-size:.8125rem;font-weight:800}
 .bdask{background:var(--surface);border:1px dashed #f472b6;border-radius:12px;padding:10px 12px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px}
-.bdask span{color:var(--muted);font-size:.85rem}
+.bdask span{color:var(--muted);font-size:.875rem}
 .bdrow{display:flex;gap:6px;min-width:0}
 .bdrow select{flex:1 1 0;width:auto;min-width:0}
 .bdrow .bdsave{width:auto;flex:0 0 auto;padding:0 16px}
 .bdsave{background:#f472b6;color:#2b0a1c;border:0;font-weight:800;flex:0 0 auto}
 .bdi{display:flex;flex-direction:column}
-.bdi span{color:var(--muted);font-size:.8rem}
-.bdi em{font-style:normal;color:#f472b6;font-weight:800;font-size:.82rem}
+.bdi span{color:var(--muted);font-size:.8125rem}
+.bdi em{font-style:normal;color:#f472b6;font-weight:800;font-size:.8125rem}
 .dobf{display:flex;flex-direction:column;gap:6px;margin-top:10px}
-.dobf label{font-size:.82rem;color:var(--muted);font-weight:700}
+.dobf label{font-size:.8125rem;color:var(--muted);font-weight:700}
 .clubwrap{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
 .clubbar{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;color:var(--ink);padding:10px 12px;cursor:pointer;text-align:start;font:inherit}
-.clubbar .cbl{font:800 .86rem 'Assistant',sans-serif;color:var(--flag);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.clubbar .cbs{margin-inline-start:auto;color:var(--muted);font:700 .78rem 'Assistant',sans-serif;white-space:nowrap}
+.clubbar .cbl{font:800 .875rem 'Assistant',sans-serif;color:var(--flag);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.clubbar .cbs{margin-inline-start:auto;color:var(--muted);font:700 .75rem 'Assistant',sans-serif;white-space:nowrap}
 .clubbar .cbs b{color:var(--flag)}
-.clubbar .cbc{color:var(--muted);font-size:.8rem}
+.clubbar .cbc{color:var(--muted);font-size:.8125rem}
 .clubbody{border-top:1px solid var(--line);padding:10px 12px;display:flex;flex-direction:column;gap:10px}
-.tdsum{color:var(--muted);font-size:.82rem;font-weight:700;margin-top:-6px}
+.tdsum{color:var(--muted);font-size:.8125rem;font-weight:700;margin-top:-6px}
 .cchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
-.cchip{font:800 .72rem 'Assistant',sans-serif;border-radius:999px;padding:2px 8px;border:1px solid var(--line);color:var(--muted)}
+.cchip{font:800 .75rem 'Assistant',sans-serif;border-radius:999px;padding:2px 8px;border:1px solid var(--line);color:var(--muted)}
 .cchip.ok{color:var(--ok);border-color:var(--ok)} .cchip.warn{color:var(--flag);border-color:var(--flag)} .cchip.bad{color:var(--stop);border-color:var(--stop)}
-.tdatt.sm{font-size:.86rem;padding:10px 12px}
-.pen{background:none;border:0;color:var(--navy);font:700 .78rem 'Assistant',sans-serif;cursor:pointer;padding:2px 4px;margin-inline-start:4px}
+.tdatt.sm{font-size:.875rem;padding:10px 12px}
+.pen{background:none;border:0;color:var(--navy);font:700 .75rem 'Assistant',sans-serif;cursor:pointer;padding:2px 4px;margin-inline-start:4px}
 /* (טל) 🗓 סידור עבודה */
-.wpsec{font:800 .84rem 'Assistant',sans-serif;color:var(--ink);margin-top:2px}
+.wpsec{font:800 .8125rem 'Assistant',sans-serif;color:var(--ink);margin-top:2px}
 .wprow{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:8px}
 .wpm{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}
-.wpm b{font-size:.98rem}
-.wpm .wps{flex-basis:100%;color:var(--muted);font-size:.82rem;font-weight:600}
-.wpbr{background:#facc15;color:#3a2a00;border-radius:999px;padding:0 7px;font:800 .7rem 'Assistant',sans-serif}
+.wpm b{font-size:1rem}
+.wpm .wps{flex-basis:100%;color:var(--muted);font-size:.8125rem;font-weight:600}
+.wpbr{background:#facc15;color:#3a2a00;border-radius:999px;padding:0 7px;font:800 .6875rem 'Assistant',sans-serif}
 .wpn{flex:none;display:flex;flex-direction:column;align-items:center;min-width:44px}
-.wpn b{font-size:1.1rem;line-height:1.1}.wpn span{color:var(--muted);font-size:.7rem;font-weight:700}
-.wpsum{color:var(--muted);font-size:.82rem;font-weight:700;text-align:center}
+.wpn b{font-size:1.0625rem;line-height:1.1}.wpn span{color:var(--muted);font-size:.6875rem;font-weight:700}
+.wpsum{color:var(--muted);font-size:.8125rem;font-weight:700;text-align:center}
 .wpsum b{color:var(--ink)}
 .wpdays{display:flex;gap:4px}
-.wpd{flex:1 1 0;min-width:0;background:var(--chip);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:7px 2px;font:800 .78rem 'Assistant',sans-serif;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wpd{flex:1 1 0;min-width:0;background:var(--chip);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:7px 2px;font:800 .75rem 'Assistant',sans-serif;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wpd.on{background:var(--flag);border-color:var(--flag);color:#2b1400}
 .wpmode{display:flex;background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:3px;gap:3px}
-.wpmode button{flex:1;background:none;border:0;border-radius:999px;color:var(--muted);font:800 .84rem 'Assistant',sans-serif;padding:7px 4px;cursor:pointer}
+.wpmode button{flex:1;background:none;border:0;border-radius:999px;color:var(--muted);font:800 .8125rem 'Assistant',sans-serif;padding:7px 4px;cursor:pointer}
 .wpmode button.on{background:var(--navy);color:var(--surface)}
 .wprow.off{opacity:.55}
 .wprow:last-child{border-bottom:0;padding-bottom:0}
 .wpopen{display:flex;align-items:center;gap:10px;width:100%;margin-top:18px;background:var(--surface);border:1.5px solid var(--navy);border-radius:14px;padding:13px 14px;color:var(--ink);text-align:start;cursor:pointer}
 .wpopen .wpot{flex:1;font:800 1rem 'Assistant',sans-serif}
-.wpopen small{display:block;color:var(--muted);font-size:.78rem;font-weight:600}
-.wpopen .chev{color:var(--navy);font-size:1.4rem;font-weight:800}
+.wpopen small{display:block;color:var(--muted);font-size:.75rem;font-weight:600}
+.wpopen .chev{color:var(--navy);font-size:1.375rem;font-weight:800}
 .arow.wpme{border-inline-start:3px solid var(--flag)}
 .wpday{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;scroll-margin-top:8px}
-.wpdh{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--navy);color:var(--surface);font:800 1.05rem 'Assistant',sans-serif}
-.wpdh .wptoday{background:var(--flag);color:#2b1400;border-radius:999px;padding:1px 8px;font-size:.72rem}
-.wpdh .wptn{margin-inline-start:auto;font-size:.78rem;font-weight:700;opacity:.85}
-.wpt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.88rem}
+.wpdh{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--navy);color:var(--surface);font:800 1.0625rem 'Assistant',sans-serif}
+.wpdh .wptoday{background:var(--flag);color:#2b1400;border-radius:999px;padding:1px 8px;font-size:.75rem}
+.wpdh .wptn{margin-inline-start:auto;font-size:.75rem;font-weight:700;opacity:.85}
+.wpt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.875rem}
 .wpt col.c1{width:40%}.wpt col.c2{width:17%}.wpt col.c3{width:15%}.wpt col.c4{width:28%}
-.wpt th{background:var(--chip);color:var(--muted);font:800 .72rem 'Assistant',sans-serif;padding:6px 8px;text-align:start}
+.wpt th{background:var(--chip);color:var(--muted);font:800 .75rem 'Assistant',sans-serif;padding:6px 8px;text-align:start}
 .wpt th.c,.wpt td.c{text-align:center}
 .wpt td{padding:9px 8px;border-top:1px solid var(--line);vertical-align:middle}
-.wpt tr.wps td{color:var(--flag);font:800 .84rem 'Assistant',sans-serif;padding:10px 8px 4px;border-top:0}
+.wpt tr.wps td{color:var(--flag);font:800 .8125rem 'Assistant',sans-serif;padding:10px 8px 4px;border-top:0}
 .wpt tr.wps td span{color:var(--muted);font-weight:700;margin-inline-start:6px}
 .wpt tr.z td{background:rgba(127,127,127,.07)}
 .wpt tr.me td{background:rgba(250,204,21,.14)}
 .wpt tr.me td:first-child{box-shadow:inset -3px 0 0 var(--flag)}
 .wpt td b{display:block;font-weight:800;line-height:1.25}
-.wpt td small{display:block;color:var(--muted);font-weight:700;font-size:.74rem;margin-top:1px}
+.wpt td small{display:block;color:var(--muted);font-weight:700;font-size:.75rem;margin-top:1px}
 .wpt td.n{font-weight:800;font-size:1rem}
-.wpt td.t{font-size:.8rem;line-height:1.25}
+.wpt td.t{font-size:.8125rem;line-height:1.25}
 .wpt .no{color:var(--muted);opacity:.65;font-weight:700}
-.silbl{font-size:.8rem;color:var(--muted);font-weight:700;display:block;margin-bottom:4px}
+.silbl{font-size:.8125rem;color:var(--muted);font-weight:700;display:block;margin-bottom:4px}
 .sislot{display:flex;gap:8px;margin-bottom:10px}
 .sislot .on{border-color:var(--flag);box-shadow:inset 0 0 0 1px var(--flag);color:var(--flag)}
 .tdatt{flex:none;background:var(--flag);color:#2b1400;border:0;border-radius:12px;font:800 1rem 'Assistant',sans-serif;padding:13px 18px;cursor:pointer}
 .hsumc.tap .c{cursor:pointer}
-.hcalhint{display:block;width:100%;background:none;border:0;color:var(--navy);font:800 .84rem 'Assistant',sans-serif;padding:4px 0 10px;cursor:pointer}
+.hcalhint{display:block;width:100%;background:none;border:0;color:var(--navy);font:800 .8125rem 'Assistant',sans-serif;padding:4px 0 10px;cursor:pointer}
 .hcal{border:1px solid var(--line);border-radius:12px;padding:10px 8px;margin-bottom:10px}
 .hcalnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
-.hcalnav b{font-size:1.02rem}
-.hcalnav .nav{background:var(--chip);border:1px solid var(--line);border-radius:10px;color:var(--ink);font-size:1.1rem;padding:3px 14px}
-.hcaltot{text-align:center;font:700 .84rem 'Assistant',sans-serif;color:var(--muted);margin-bottom:8px}
+.hcalnav b{font-size:1rem}
+.hcalnav .nav{background:var(--chip);border:1px solid var(--line);border-radius:10px;color:var(--ink);font-size:1.0625rem;padding:3px 14px}
+.hcaltot{text-align:center;font:700 .8125rem 'Assistant',sans-serif;color:var(--muted);margin-bottom:8px}
 .hcaltot b{color:var(--ink)}
-.hcalmsg{text-align:center;padding:26px 0;color:var(--muted);font-weight:700;font-size:.86rem}
+.hcalmsg{text-align:center;padding:26px 0;color:var(--muted);font-weight:700;font-size:.875rem}
 .hcalgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.hcw{text-align:center;font:800 .74rem 'Assistant',sans-serif;color:var(--muted);padding-bottom:2px}
+.hcw{text-align:center;font:800 .75rem 'Assistant',sans-serif;color:var(--muted);padding-bottom:2px}
 .hcd{position:relative;height:54px;min-width:0;border:1px solid var(--line);border-radius:9px;background:var(--chip);color:var(--ink);overflow:hidden;padding:0;cursor:pointer}
-.hcd .n{position:absolute;top:3px;inset-inline-start:6px;font:700 .74rem 'Assistant',sans-serif;color:var(--muted);z-index:2}
+.hcd .n{position:absolute;top:3px;inset-inline-start:6px;font:700 .75rem 'Assistant',sans-serif;color:var(--muted);z-index:2}
 .hcd .fill{position:absolute;left:0;right:0;bottom:0;z-index:0}
-.hcd .h{position:absolute;left:0;right:0;bottom:6px;text-align:center;font:800 1.05rem 'Assistant',sans-serif;line-height:1;z-index:2}
+.hcd .h{position:absolute;left:0;right:0;bottom:6px;text-align:center;font:800 1.0625rem 'Assistant',sans-serif;line-height:1;z-index:2}
 .hcd.done{border-color:var(--ok)}
 .hcd.done .fill{background:var(--ok);opacity:.5}
 .hcd.done .n{color:var(--ink)}
@@ -178,7 +178,7 @@ button.asin.dng{background:var(--stop);color:#fff;border-color:var(--stop)}
 .hcd.today .n{color:var(--flag)}
 .hcd.sel{outline:2px solid var(--ink);outline-offset:1px}
 .hcd.sat{opacity:.5}
-.hclg{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font:700 .74rem 'Assistant',sans-serif;color:var(--muted);margin-top:8px}
+.hclg{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font:700 .75rem 'Assistant',sans-serif;color:var(--muted);margin-top:8px}
 .hclg span{display:inline-flex;align-items:center;gap:5px}
 .hclg i{display:inline-block;width:12px;height:12px;border-radius:3px}
 .hclg i.done{background:var(--ok);opacity:.6}
@@ -186,56 +186,56 @@ button.asin.dng{background:var(--stop);color:#fff;border-color:var(--stop)}
 .hsumc .c.cd{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--chip))}
 .hsumc .c.cp{border-color:var(--plan);background:color-mix(in srgb,var(--plan) 16%,var(--chip))}
 .hsumc .c.cd .v{color:var(--ok)} .hsumc .c.cp .v{color:var(--plan)}
-.hcd .plus{position:absolute;top:2px;inset-inline-end:5px;font:900 .95rem 'Assistant',sans-serif;line-height:1;color:var(--flag);z-index:2}
+.hcd .plus{position:absolute;top:2px;inset-inline-end:5px;font:800 .9375rem 'Assistant',sans-serif;line-height:1;color:var(--flag);z-index:2}
 /* (טל) סימן החלפה / דחייה על היום ביומן */
 .hcd .plus{inset-inline-end:auto;inset-inline-start:22px}
-.hcd .ric{position:absolute;top:3px;inset-inline-end:3px;font-size:.62rem;line-height:1;z-index:2;display:flex;gap:1px}
+.hcd .ric{position:absolute;top:3px;inset-inline-end:3px;font-size:.6875rem;line-height:1;z-index:2;display:flex;gap:1px}
 .hcd .ric svg{width:11px;height:11px}
 /* (טל) סיכום שעות קטן — שורה אחת */
 .hcaltot{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
-.hcaltot span{border-radius:999px;padding:2px 10px;font-size:.78rem}
+.hcaltot span{border-radius:999px;padding:2px 10px;font-size:.75rem}
 .hcaltot .pd{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
 .hcaltot .pp{background:color-mix(in srgb,var(--plan) 18%,transparent);color:var(--plan)}
-.hcaltot span b{color:inherit;font-size:.9rem}
-.hcalpick{color:var(--muted);font:700 .8rem 'Assistant',sans-serif;text-align:center;padding:9px 8px;border:1px dashed var(--line);border-radius:10px;margin-bottom:10px}
+.hcaltot span b{color:inherit;font-size:.875rem}
+.hcalpick{color:var(--muted);font:700 .8125rem 'Assistant',sans-serif;text-align:center;padding:9px 8px;border:1px dashed var(--line);border-radius:10px;margin-bottom:10px}
 .hcdt{font-size:1rem}
 .dwho{display:flex;flex-direction:column;gap:6px}
-.dwh{font:800 .84rem 'Assistant',sans-serif;color:var(--flag)}
-.dws{font:800 .8rem 'Assistant',sans-serif;color:var(--muted);margin-top:2px}
+.dwh{font:800 .8125rem 'Assistant',sans-serif;color:var(--flag)}
+.dws{font:800 .8125rem 'Assistant',sans-serif;color:var(--muted);margin-top:2px}
 /* (טל) טבלת סידור עבודה (כמו "שיבוץ שבועי"): עמודה לכל יום, שורות בוקר / צהריים */
 .wgbody{border-top:1px solid var(--line)}
 .wgwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.wgt{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:.84rem}
+.wgt{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:.8125rem}
 .wgt th,.wgt td{border-bottom:1px solid var(--line);border-inline-start:1px solid var(--line);vertical-align:top;padding:6px}
-.wgt thead th{background:var(--navy);color:var(--surface);font:800 .9rem 'Assistant',sans-serif;padding:7px 6px;text-align:center;white-space:nowrap}
-.wgt thead th small{display:block;font-size:.66rem;font-weight:700;opacity:.85}
+.wgt thead th{background:var(--navy);color:var(--surface);font:800 .875rem 'Assistant',sans-serif;padding:7px 6px;text-align:center;white-space:nowrap}
+.wgt thead th small{display:block;font-size:.6875rem;font-weight:700;opacity:.85}
 .wgt thead th.tdy{background:var(--flag);color:#2b1400}
-.wgt th.wgrh{position:sticky;right:0;z-index:1;background:var(--surface);color:var(--flag);font:800 .8rem 'Assistant',sans-serif;text-align:center;vertical-align:middle;white-space:normal;border-inline-start:0}
+.wgt th.wgrh{position:sticky;right:0;z-index:1;background:var(--surface);color:var(--flag);font:800 .8125rem 'Assistant',sans-serif;text-align:center;vertical-align:middle;white-space:normal;border-inline-start:0}
 .wgt thead th.wgrh{background:var(--navy)}
-.wgt th.wgrh small{display:block;color:var(--muted);font-size:.66rem;font-weight:700}
+.wgt th.wgrh small{display:block;color:var(--muted);font-size:.6875rem;font-weight:700}
 .wgt td.tdy{background:color-mix(in srgb,var(--flag) 6%,transparent)}
 .wgc{border-radius:8px;padding:5px 7px;background:var(--chip);margin-bottom:5px}
 .wgc:last-child{margin-bottom:0}
 .wgc b{display:block;font-weight:800;line-height:1.2}
-.wgc span{display:block;color:var(--muted);font-size:.72rem;font-weight:700;line-height:1.3}
+.wgc span{display:block;color:var(--muted);font-size:.75rem;font-weight:700;line-height:1.3}
 .wgc.me{background:rgba(250,204,21,.16);box-shadow:inset -3px 0 0 var(--flag)}
-.wgc b .wpbr{display:inline-block;color:#3a2a00;font-size:.66rem;line-height:1.4;vertical-align:middle}
+.wgc b .wpbr{display:inline-block;color:#3a2a00;font-size:.6875rem;line-height:1.4;vertical-align:middle}
 .wgt .no{color:var(--muted);opacity:.6}
-.wglg{color:var(--muted);font-size:.72rem;font-weight:700;text-align:center;padding:6px 10px}
+.wglg{color:var(--muted);font-size:.75rem;font-weight:700;text-align:center;padding:6px 10px}
 /* (טל) בקשות לאישור אצל רכז — למעלה ובאדום */
 .rem.urgent{background:color-mix(in srgb,var(--stop) 14%,var(--surface));border:1.5px solid var(--stop);color:var(--stop);font-weight:800}
 /* (טל) כפתורים לקבוצה שנבחרה בסידור העבודה */
 .dacts{flex-basis:100%;min-width:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;padding-top:6px}
-.dacts .ab{min-width:0;justify-content:center;gap:3px;padding:8px 2px;font-size:.8rem;white-space:nowrap;overflow:hidden}
+.dacts .ab{min-width:0;justify-content:center;gap:3px;padding:8px 2px;font-size:.8125rem;white-space:nowrap;overflow:hidden}
 .ab.inf{border:1.5px solid var(--line);color:var(--ink);background:var(--chip)}
 /* (רון) יום הולדת לחניך שלי — כרטיס בולט בראש המסך */
 .bdmine{background:linear-gradient(135deg,rgba(244,114,182,.24),rgba(244,114,182,.07));border:1.5px solid #f472b6;border-radius:14px;padding:12px 14px;margin-bottom:12px}
 .bdmine.now{border-width:2px;box-shadow:0 0 0 4px rgba(244,114,182,.16)}
-.bdnow{font:800 1.18rem 'Assistant',sans-serif;line-height:1.3}
+.bdnow{font:800 1.25rem 'Assistant',sans-serif;line-height:1.3}
 .bdnow b{color:#f472b6}
-.bdg{color:var(--muted);font-size:.8rem;font-weight:700;margin:1px 0 8px}
+.bdg{color:var(--muted);font-size:.8125rem;font-weight:700;margin:1px 0 8px}
 .bdg:last-child{margin-bottom:0}
-.bdsoon{font-size:.86rem;font-weight:600}
+.bdsoon{font-size:.875rem;font-weight:600}
 .bdsoon b{color:#f472b6}
 .mybody .aday:first-child{margin-top:0}
 /* (טל) מחשב: מסך רחב — היומן והיום שנבחר זה לצד זה, הטבלה בלי גלילה הצידה */
@@ -250,81 +250,81 @@ button.asin.dng{background:var(--stop);color:#fff;border-color:var(--stop)}
   .wgt{min-width:0!important}
 }
 .hcjob{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.addinfo{color:var(--muted);font-size:.8rem;font-weight:700}
-.hcdet{margin-top:10px;background:var(--chip);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:.9rem}
-.undobtn{flex:none;background:transparent;color:inherit;border:1.5px solid currentColor;border-radius:9px;font:800 .78rem 'Assistant',sans-serif;padding:5px 10px;cursor:pointer}
-.rem{display:flex;align-items:center;gap:9px;background:#2a2113;border:1px solid #5a4620;color:#f3c98a;border-radius:12px;padding:10px 12px;font-size:.86rem;font-weight:700;margin-bottom:14px}
+.addinfo{color:var(--muted);font-size:.8125rem;font-weight:700}
+.hcdet{margin-top:10px;background:var(--chip);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:.875rem}
+.undobtn{flex:none;background:transparent;color:inherit;border:1.5px solid currentColor;border-radius:9px;font:800 .75rem 'Assistant',sans-serif;padding:5px 10px;cursor:pointer}
+.rem{display:flex;align-items:center;gap:9px;background:#2a2113;border:1px solid #5a4620;color:#f3c98a;border-radius:12px;padding:10px 12px;font-size:.875rem;font-weight:700;margin-bottom:14px}
 .reasonbox{background:#2a1a1a;border:1px solid var(--stop);border-radius:12px;padding:10px;margin:-4px 2px 10px}
 .actrow{display:flex;gap:8px;align-items:stretch;margin-bottom:8px}
-.actsub{flex:0 0 auto;background:transparent;border:1px solid var(--flag);color:var(--flag);border-radius:12px;font:800 .8rem 'Assistant';padding:8px 12px;white-space:nowrap}
+.actsub{flex:0 0 auto;background:transparent;border:1px solid var(--flag);color:var(--flag);border-radius:12px;font:800 .8125rem 'Assistant';padding:8px 12px;white-space:nowrap}
 .actsub.pend{border-color:var(--line);color:var(--muted)}
-.actname{flex:1;background:var(--chip);border:1px solid var(--line);border-radius:12px;color:var(--ink);font:700 .92rem 'Assistant';padding:10px 14px;text-align:right}
+.actname{flex:1;background:var(--chip);border:1px solid var(--line);border-radius:12px;color:var(--ink);font:700 .9375rem 'Assistant';padding:10px 14px;text-align:right}
 .actname.sc-req{border-color:#a85a1e;background:#2a1e12}
 .actname.sc-open{border-color:#8a7a1e;background:#2a2712}
 .actname.sc-done{border-color:#2e6b45;background:#13261c}
 .actname.sc-cancel{border-color:#8a2e2e;background:#2a1414}
-.scchip{display:inline-block;margin-inline-start:8px;font:800 .7rem 'Assistant';padding:1px 7px;border-radius:999px;vertical-align:middle}
+.scchip{display:inline-block;margin-inline-start:8px;font:800 .6875rem 'Assistant';padding:1px 7px;border-radius:999px;vertical-align:middle}
 .scchip.sc-req{background:#a85a1e;color:#fff}.scchip.sc-open{background:#8a7a1e;color:#fff}.scchip.sc-done{background:#2e6b45;color:#fff}.scchip.sc-cancel{background:#8a2e2e;color:#fff}
 .gsel .daygroups button.sc-req{border-color:#a85a1e;color:#f0b98a}.gsel .daygroups button.sc-open{border-color:#8a7a1e;color:#f0dd8a}.gsel .daygroups button.sc-done{border-color:#2e6b45;color:#8fe3b0}.gsel .daygroups button.sc-cancel{border-color:#8a2e2e;color:#f08a8a}
-.who{font-size:.85rem;color:var(--muted);margin:2px 2px 12px}
+.who{font-size:.875rem;color:var(--muted);margin:2px 2px 12px}
 .who b{color:var(--ink)}
 .who a{color:var(--navy);cursor:pointer}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:14px}
 .datebar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-.datebar b{font:800 1.05rem 'Assistant'}
-.datebar .nav{background:var(--chip);border:1px solid var(--line);border-radius:10px;color:var(--ink);font-size:1.1rem;padding:5px 13px}
+.datebar b{font:800 1.0625rem 'Assistant'}
+.datebar .nav{background:var(--chip);border:1px solid var(--line);border-radius:10px;color:var(--ink);font-size:1.0625rem;padding:5px 13px}
 .datebar .dctr{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1}
-.dstat{font:800 .66rem 'Assistant';letter-spacing:.03em;border-radius:999px;padding:2px 9px}
+.dstat{font:800 .6875rem 'Assistant';letter-spacing:.03em;border-radius:999px;padding:2px 9px}
 .dstat.now{background:#163a66;color:#cfe4ff;border:1px solid #2a5a93}
 .dstat.past{background:#0f2e24;color:#7fd8ba;border:1px solid #1f6e4e}
 .dstat.future{background:#2a2113;color:#f3c98a;border:1px solid #5a4620}
 .todayrow{display:flex;justify-content:center;margin:-4px 0 12px}
-.todaybtn{background:var(--chip);border:1px solid var(--line);border-radius:999px;color:var(--navy);font:700 .8rem 'Assistant';padding:6px 15px}
-.asin{background:var(--chip);border:1px solid var(--line);border-radius:10px;color:var(--ink);font:600 .95rem 'Assistant';padding:11px 12px;width:100%}
+.todaybtn{background:var(--chip);border:1px solid var(--line);border-radius:999px;color:var(--navy);font:700 .8125rem 'Assistant';padding:6px 15px}
+.asin{background:var(--chip);border:1px solid var(--line);border-radius:10px;color:var(--ink);font:600 .9375rem 'Assistant';padding:11px 12px;width:100%}
 .asin::placeholder{color:var(--muted)}
 .rem.tap{cursor:pointer}
 .gsel{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.gsel button{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font:600 .82rem 'Assistant';color:var(--muted)}
+.gsel button{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font:600 .8125rem 'Assistant';color:var(--muted)}
 .gsel button.on{background:#214a7d;border-color:#3e6fa8;color:#fff}
-.gsel .gbr{flex-basis:100%;font:800 .72rem 'Assistant';letter-spacing:.04em;color:var(--flag);margin:10px 2px 0}
+.gsel .gbr{flex-basis:100%;font:800 .75rem 'Assistant';letter-spacing:.04em;color:var(--flag);margin:10px 2px 0}
 .gsel .gbr:first-child{margin-top:0}
-.gsel .gday{flex-basis:100%;font:700 .74rem 'Assistant';color:var(--ink);margin:4px 2px -2px;padding-inline-start:4px;opacity:.85}
+.gsel .gday{flex-basis:100%;font:700 .75rem 'Assistant';color:var(--ink);margin:4px 2px -2px;padding-inline-start:4px;opacity:.85}
 .gsel.acc{flex-direction:column;gap:4px}
 .gsel.acc .gbr{margin:10px 2px 2px}
-.gsel .dayhdr{display:flex;justify-content:space-between;align-items:center;width:100%;background:var(--chip);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:700 .92rem 'Assistant';color:var(--ink)}
+.gsel .dayhdr{display:flex;justify-content:space-between;align-items:center;width:100%;background:var(--chip);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:700 .9375rem 'Assistant';color:var(--ink)}
 .gsel .dayhdr.open{background:#1b2740;border-color:#3e6fa8}
-.gsel .dayhdr .cnt{display:inline-block;min-width:18px;text-align:center;background:var(--line);border-radius:999px;font:700 .72rem 'Assistant';padding:1px 7px;margin-inline-start:6px;color:var(--muted)}
+.gsel .dayhdr .cnt{display:inline-block;min-width:18px;text-align:center;background:var(--line);border-radius:999px;font:700 .75rem 'Assistant';padding:1px 7px;margin-inline-start:6px;color:var(--muted)}
 .gsel .dayhdr.sel .cnt{background:var(--flag);color:#2b1400}
-.gsel .dayhdr .chev{color:var(--muted);font-size:.85rem}
+.gsel .dayhdr .chev{color:var(--muted);font-size:.875rem}
 .gsel .daygroups{display:flex;flex-wrap:wrap;gap:6px;padding:4px 4px 8px}
 .hchips{display:flex;flex-wrap:wrap;gap:6px}
-.hchip{background:var(--chip);border:1px solid var(--line);border-radius:999px;color:var(--ink);font:700 .85rem 'Assistant';padding:7px 12px;cursor:pointer}
+.hchip{background:var(--chip);border:1px solid var(--line);border-radius:999px;color:var(--ink);font:700 .875rem 'Assistant';padding:7px 12px;cursor:pointer}
 .hchip.on{border-color:var(--flag);color:var(--flag);background:rgba(240,138,40,.1)}
-.hflbl{font-size:.78rem;color:var(--muted);margin-bottom:-2px}
-.ghostbtn{background:var(--chip);border:1px solid var(--line);border-radius:10px;color:var(--ink);font:700 .86rem 'Assistant';padding:9px 14px;display:inline-flex;align-items:center;gap:6px}
+.hflbl{font-size:.75rem;color:var(--muted);margin-bottom:-2px}
+.ghostbtn{background:var(--chip);border:1px solid var(--line);border-radius:10px;color:var(--ink);font:700 .875rem 'Assistant';padding:9px 14px;display:inline-flex;align-items:center;gap:6px}
 /* לוח הפעילות: רשימת הקבוצות + נוכחות / החלפה / דחייה */
 .aday{font:800 1rem 'Assistant';color:var(--flag);margin:14px 2px 6px;display:flex;align-items:center;gap:8px}
-.aday small{font:700 .76rem 'Assistant';color:var(--muted)}
-.asec{font:800 .95rem 'Assistant';margin:16px 2px 2px}
+.aday small{font:700 .75rem 'Assistant';color:var(--muted)}
+.asec{font:800 .9375rem 'Assistant';margin:16px 2px 2px}
 .abox{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .arow{display:flex;align-items:center;gap:6px;padding:10px;flex-wrap:wrap}
 .abox > * + .arow{border-top:1px solid var(--line)}
 .arow .nm{flex:1;min-width:110px}
-.arow .nm b{display:block;font-size:.98rem}
-.arow .nm span{color:var(--muted);font-size:.78rem;font-weight:600}
+.arow .nm b{display:block;font-size:1rem}
+.arow .nm span{color:var(--muted);font-size:.75rem;font-weight:600}
 .arow .nm span.hinfo{display:block;margin-top:1px}
-.arow .nm b .wpbr{display:inline-block;vertical-align:middle;font-size:.68rem}
+.arow .nm b .wpbr{display:inline-block;vertical-align:middle;font-size:.6875rem}
 .abtns{display:flex;gap:6px;flex:none;margin-inline-start:auto}
-.ab{border-radius:10px;font:800 .8rem 'Assistant';padding:8px 9px;white-space:nowrap;background:transparent}
+.ab{border-radius:10px;font:800 .8125rem 'Assistant';padding:8px 9px;white-space:nowrap;background:transparent}
 .ab.att{background:var(--flag);color:#2b1400;border:1.5px solid var(--flag)}
 .ab.sub{border:1.5px solid var(--navy);color:var(--navy)}
 .ab.post{border:1.5px solid var(--stop);color:var(--stop)}
 .ab:disabled{opacity:.45}
-.tchip{display:inline-block;font:800 .66rem 'Assistant';padding:1px 7px;border-radius:999px;margin-inline-start:4px;vertical-align:middle}
+.tchip{display:inline-block;font:800 .6875rem 'Assistant';padding:1px 7px;border-radius:999px;margin-inline-start:4px;vertical-align:middle}
 .tchip.today{background:#12382d;color:var(--ok);border:1px solid #1f6b52}
 .tchip.miss{background:#3a1d1a;color:#ff9b8a;border:1px solid #6b2a22}
 .missln:empty{display:none}
-.missln{margin:-2px 2px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font:700 .8rem 'Assistant',sans-serif;color:var(--muted)}
+.missln{margin:-2px 2px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font:700 .8125rem 'Assistant',sans-serif;color:var(--muted)}
 .missln svg{width:15px;height:15px;color:var(--flag);flex:none}
 .missln button{background:none;border:0;padding:0;font:inherit;color:var(--flag);text-decoration:underline;cursor:pointer}
 #subpanel .card{margin:8px}
@@ -333,45 +333,45 @@ button.asin.dng{background:var(--stop);color:#fff;border-color:var(--stop)}
 .hhome.closed .hh{margin-bottom:0}
 .hhtog{display:flex;align-items:center;gap:8px;flex:1;min-width:0;background:none;border:0;color:var(--ink);font:800 1rem 'Assistant',sans-serif;padding:2px 0;cursor:pointer;text-align:start}
 .hhtog .hht{white-space:nowrap}
-.hhtog .hhs{color:var(--muted);font:700 .78rem 'Assistant',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.hhtog .cbc{color:var(--muted);font-size:.8rem;margin-inline-start:auto;padding-inline-end:8px}
-.linkbtn{background:none;border:0;color:var(--navy);font:800 .85rem 'Assistant';padding:4px}
-.ssearch{width:100%;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font:600 .92rem 'Assistant'}
+.hhtog .hhs{color:var(--muted);font:700 .75rem 'Assistant',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hhtog .cbc{color:var(--muted);font-size:.8125rem;margin-inline-start:auto;padding-inline-end:8px}
+.linkbtn{background:none;border:0;color:var(--navy);font:800 .875rem 'Assistant';padding:4px}
+.ssearch{width:100%;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font:600 .9375rem 'Assistant'}
 .sres .sr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 2px;border-top:1px solid var(--line);cursor:pointer}
 .sres .sr:first-child{border-top:0}
 .sres .sr b{font-weight:700}.sres .sr span{font-size:.75rem;color:var(--muted)}
-.sumrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 2px;border-top:1px solid var(--line);font-size:.9rem}
+.sumrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 2px;border-top:1px solid var(--line);font-size:.875rem}
 .sumrow:first-of-type{border-top:0}
-.sumrow .c{font:700 .82rem 'IBM Plex Mono'}
-.sumh{font:800 .74rem 'Assistant';letter-spacing:.03em;color:var(--muted);margin:12px 2px 4px}
+.sumrow .c{font:700 .8125rem 'Assistant'}
+.sumh{font:800 .75rem 'Assistant';letter-spacing:.03em;color:var(--muted);margin:12px 2px 4px}
 .sumh:first-child{margin-top:0}
-.badge-x{background:#311416;color:var(--stop);border-radius:7px;padding:2px 8px;font:700 .8rem 'IBM Plex Mono'}
+.badge-x{background:#311416;color:var(--stop);border-radius:7px;padding:2px 8px;font:700 .8125rem 'Assistant'}
 .gttl{display:flex;justify-content:space-between;align-items:center;margin:0 2px 8px}
 .gttl .t{font-weight:800}
-.pill{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:3px 11px;font:600 .8rem 'Assistant'}
+.pill{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:3px 11px;font:600 .8125rem 'Assistant'}
 .pill b{color:var(--ok)}
 .st{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
 .st:last-child{border-bottom:0}
-.st .nm{flex:1;font-weight:700;font-size:.95rem;min-width:0;text-align:right;background:none;border:0;color:var(--ink);padding:0}
-.st .nm small{display:block;font-size:.7rem;color:var(--muted);font-weight:600}
+.st .nm{flex:1;font-weight:700;font-size:.9375rem;min-width:0;text-align:right;background:none;border:0;color:var(--ink);padding:0}
+.st .nm small{display:block;font-size:.6875rem;color:var(--muted);font-weight:600}
 .seg{display:flex;border-radius:10px;overflow:hidden;border:1.5px solid var(--line);flex:none}
-.seg button{background:none;border:0;color:var(--muted);font:700 .82rem 'Assistant';padding:7px 11px}
+.seg button{background:none;border:0;color:var(--muted);font:700 .8125rem 'Assistant';padding:7px 11px}
 .seg button+button{border-inline-start:1.5px solid var(--line)}
 .seg .ok{background:var(--ok);color:#06231a}
 .seg .no{background:var(--stop);color:#2a0b07}
 .wa{flex:none;display:flex;align-items:center;justify-content:center;width:38px;height:34px;border-radius:10px;border:1.5px solid #25a35a;background:none;color:#25a35a;padding:0;cursor:pointer}
-.wag{display:flex;align-items:center;gap:8px;margin:-4px 2px 10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;font-size:.85rem;font-weight:700}
-.wag span{flex:1}.wag button{flex:none;min-width:58px;padding:7px 10px;border-radius:9px;border:1.5px solid #25a35a;background:none;color:#25a35a;font:700 .85rem 'Assistant'}
-.msg{text-align:center;color:var(--muted);padding:30px 10px;font-size:.92rem}
+.wag{display:flex;align-items:center;gap:8px;margin:-4px 2px 10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;font-size:.875rem;font-weight:700}
+.wag span{flex:1}.wag button{flex:none;min-width:58px;padding:7px 10px;border-radius:9px;border:1.5px solid #25a35a;background:none;color:#25a35a;font:700 .875rem 'Assistant'}
+.msg{text-align:center;color:var(--muted);padding:30px 10px;font-size:.9375rem}
 .spin{display:inline-block;width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--navy);border-radius:50%;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 /* name gate */
 .gate{position:fixed;inset:0;background:rgba(5,10,20,.75);display:flex;align-items:center;justify-content:center;padding:18px;z-index:20}
 .gate .box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:360px;width:100%}
-.gate h2{font:800 1.15rem 'Assistant';margin-bottom:6px}
-.gate p{font-size:.85rem;color:var(--muted);margin-bottom:14px}
-.gate input{width:100%;font:600 1.05rem 'Assistant';background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:11px 12px;margin-bottom:6px}
-.gate .err{color:var(--stop);font-size:.8rem;font-weight:700;min-height:1.1em;margin-bottom:8px}
+.gate h2{font:800 1.25rem 'Assistant';margin-bottom:6px}
+.gate p{font-size:.875rem;color:var(--muted);margin-bottom:14px}
+.gate input{width:100%;font:600 1.0625rem 'Assistant';background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:11px 12px;margin-bottom:6px}
+.gate .err{color:var(--stop);font-size:.8125rem;font-weight:700;min-height:1.1em;margin-bottom:8px}
 .gate button.go{width:100%;background:var(--flag);color:#2b1400;border:0;border-radius:10px;padding:12px;font:800 1rem 'Assistant'}
 /* student card overlay */
 .ov{position:fixed;inset:0;background:rgba(5,10,20,.72);display:flex;align-items:flex-end;justify-content:center;z-index:30}
@@ -384,78 +384,78 @@ body.hoursonly #hov{background:var(--bg)}
 #wpov .box{max-width:560px;height:100vh;height:100dvh;max-height:100dvh;border-radius:0;padding-top:calc(16px + env(safe-area-inset-top))}
 body.hoursonly #wpov{background:var(--bg)}
 .ov .top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-.ov .av{width:50px;height:50px;border-radius:13px;background:#214a7d;color:#fff;display:grid;place-items:center;font:800 1.2rem 'Assistant';flex:none}
+.ov .av{width:50px;height:50px;border-radius:13px;background:#214a7d;color:#fff;display:grid;place-items:center;font:800 1.25rem 'Assistant';flex:none}
 .ov .av.f{background:#7a3a63}
-.ov .top .nm{font:800 1.2rem 'Assistant';line-height:1.15}
-.ov .top .sub{font-size:.8rem;color:var(--muted)}
+.ov .top .nm{font:800 1.25rem 'Assistant';line-height:1.15}
+.ov .top .sub{font-size:.8125rem;color:var(--muted)}
 .ov .x{margin-inline-start:auto;background:var(--chip);border:1px solid var(--line);border-radius:10px;color:var(--ink);font-weight:700;padding:6px 11px}
 .hsumc{display:flex;gap:10px;margin:4px 0 12px}
 .hsug{border:1px dashed var(--flag);border-radius:12px;padding:8px 10px;margin-bottom:6px}
-.hsug .q{font-weight:800;font-size:.88rem;margin-bottom:6px}
+.hsug .q{font-weight:800;font-size:.875rem;margin-bottom:6px}
 .hsumc .c{flex:1;background:var(--chip);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
-.hsumc .c .v{font:800 1.6rem 'Assistant';line-height:1.1}
-.hsumc .c .v small{font-size:.8rem;font-weight:700;color:var(--muted);margin-inline-start:3px}
-.hsumc .c .k{font-size:.78rem;color:var(--muted);font-weight:700}
-.hsec{font:800 .8rem 'Assistant';color:var(--muted);margin:12px 2px 6px}
+.hsumc .c .v{font:800 1.75rem 'Assistant';line-height:1.1}
+.hsumc .c .v small{font-size:.8125rem;font-weight:700;color:var(--muted);margin-inline-start:3px}
+.hsumc .c .k{font-size:.75rem;color:var(--muted);font-weight:700}
+.hsec{font:800 .8125rem 'Assistant';color:var(--muted);margin:12px 2px 6px}
 .hcard{display:flex;align-items:center;gap:12px;padding:9px 10px;border:1px solid var(--line);border-radius:12px;margin-bottom:6px;cursor:pointer;background:var(--surface)}
 .hcard.plan{border-color:var(--plan);background:color-mix(in srgb,var(--plan) 10%,var(--surface))}
 .hcard.plan .hrs{color:var(--plan)}
 .hcard .dt{min-width:42px;text-align:center;line-height:1.1}
-.hcard .dt b{display:block;font-size:1.15rem}
-.hcard .dt span{font-size:.72rem;color:var(--muted);font-weight:700}
+.hcard .dt b{display:block;font-size:1.25rem}
+.hcard .dt span{font-size:.75rem;color:var(--muted);font-weight:700}
 .hcard .mid{flex:1;min-width:0}
-.hcard .mid .a{font-weight:700;font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hcard .mid .t{font-size:.78rem;color:var(--muted)}
+.hcard .mid .a{font-weight:700;font-size:.875rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hcard .mid .t{font-size:.75rem;color:var(--muted)}
 .hcard .hrs{font:800 1rem 'Assistant';color:var(--flag);white-space:nowrap}
-.hcard .hrs small{font-size:.7rem;color:var(--muted);margin-inline-start:2px}
+.hcard .hrs small{font-size:.6875rem;color:var(--muted);margin-inline-start:2px}
 .hrow{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;padding:10px 6px;border-bottom:1px solid var(--line);cursor:pointer}
-.hrow .hd{font-weight:700;font-size:.85rem;min-width:54px}
-.hrow .ha{color:var(--muted);font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hrow .ht{font-size:.78rem;color:var(--muted)}
+.hrow .hd{font-weight:700;font-size:.875rem;min-width:54px}
+.hrow .ha{color:var(--muted);font-size:.875rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hrow .ht{font-size:.75rem;color:var(--muted)}
 .hrow .hh{font-weight:800;color:var(--flag)}
 .call{display:flex;align-items:center;gap:12px;background:linear-gradient(180deg,#14402e,#0f3326);border:1px solid #1f6e4e;border-radius:16px;padding:13px 15px;margin-bottom:12px;text-decoration:none}
-.call .ic{width:44px;height:44px;border-radius:50%;background:var(--ok);color:#06231a;display:grid;place-items:center;font-size:21px;flex:none}
-.call .lab{font-size:.74rem;color:#8fd9bf}
-.call .ph{font:600 1.3rem 'IBM Plex Mono';color:#eafff5}
-.addcontact{display:block;width:100%;background:var(--chip);border:1px solid var(--line);border-radius:12px;color:var(--navy);font:700 .9rem 'Assistant';padding:11px;margin-bottom:12px}
-.rmst{display:block;width:100%;background:transparent;border:1px solid var(--stop);border-radius:12px;color:var(--stop);font:700 .9rem 'Assistant';padding:11px;margin-top:14px}
+.call .ic{width:44px;height:44px;border-radius:50%;background:var(--ok);color:#06231a;display:grid;place-items:center;font-size:1.375rem;flex:none}
+.call .lab{font-size:.75rem;color:#8fd9bf}
+.call .ph{font:600 1.25rem 'Assistant';color:#eafff5}
+.addcontact{display:block;width:100%;background:var(--chip);border:1px solid var(--line);border-radius:12px;color:var(--navy);font:700 .875rem 'Assistant';padding:11px;margin-bottom:12px}
+.rmst{display:block;width:100%;background:transparent;border:1px solid var(--stop);border-radius:12px;color:var(--stop);font:700 .875rem 'Assistant';padding:11px;margin-top:14px}
 .rmst.mvst{display:flex;align-items:center;justify-content:center;gap:8px;border-color:var(--line);color:inherit}   /* (טל) העברה לקבוצה אחרת */
 .mvst svg{width:17px;height:17px;flex:0 0 auto}
 #mv_box .dobf{margin-top:12px}
 #mv_sel{width:100%}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .cell{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.cell .k{font-size:.72rem;color:var(--muted)}
-.cell .v{font:800 1.1rem 'Assistant';margin-top:2px}
+.cell .k{font-size:.75rem;color:var(--muted)}
+.cell .v{font:800 1.0625rem 'Assistant';margin-top:2px}
 .cell .v.big{color:var(--flag)}
 .notes{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 13px}
 .notes .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
-.notes .h .k{font-size:.72rem;color:var(--muted)}
-.note{display:flex;gap:8px;font-size:.9rem;padding:9px 0;border-top:1px solid var(--line);line-height:1.4}
+.notes .h .k{font-size:.75rem;color:var(--muted)}
+.note{display:flex;gap:8px;font-size:.875rem;padding:9px 0;border-top:1px solid var(--line);line-height:1.4}
 .note:first-of-type{border-top:0}
-.note .meta{display:block;font-size:.7rem;color:var(--muted);margin-top:2px}
+.note .meta{display:block;font-size:.6875rem;color:var(--muted);margin-top:2px}
 .naddrow{display:flex;gap:8px;margin-top:10px}
-.naddrow input{flex:1;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;font:600 .9rem 'Assistant'}
-.naddrow button{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:0 15px;font:700 .9rem 'Assistant'}
+.naddrow input{flex:1;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;font:600 .875rem 'Assistant'}
+.naddrow button{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:0 15px;font:700 .875rem 'Assistant'}
 [hidden]{display:none!important}
 .embed header{display:none}
 .embed .bd{padding-top:16px}
 /* (טל) סידור עבודה לפי שבוע + לחיצה על קבוצה */
 .wpwk{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}
-.wpwk .nav{background:var(--chip);border:1px solid var(--line);border-radius:10px;color:var(--ink);font-size:1.1rem;padding:3px 14px}
+.wpwk .nav{background:var(--chip);border:1px solid var(--line);border-radius:10px;color:var(--ink);font-size:1.0625rem;padding:3px 14px}
 .wpwkt{flex:1;text-align:center;display:flex;flex-direction:column;line-height:1.2}
-.wpwkt b{font-size:.98rem} .wpwkt small{color:var(--muted);font-size:.72rem;font-weight:700}
+.wpwkt b{font-size:1rem} .wpwkt small{color:var(--muted);font-size:.75rem;font-weight:700}
 .wgc{position:relative;cursor:pointer}
 .wgc.on{outline:2px solid var(--navy);outline-offset:1px}
 .wgc.off b{text-decoration:line-through;opacity:.65}
 .wgc.nod{opacity:.45}
-.wgc .wgi{position:absolute;top:4px;inset-inline-end:5px;font-style:normal;font-size:.7rem;line-height:1}
+.wgc .wgi{position:absolute;top:4px;inset-inline-end:5px;font-style:normal;font-size:.6875rem;line-height:1}
 .wgc .wgi svg{width:13px;height:13px}
 .wgc .wgi.post{color:var(--stop)} .wgc .wgi.sub{color:var(--navy)}
 .wgc .wgsub{color:var(--flag)!important;font-weight:800!important}
 .wpact{border-top:1px solid var(--line);background:color-mix(in srgb,var(--navy) 6%,transparent)}
 .wpact .wax{flex:none;align-self:flex-start}
-.undobtn.sm{min-height:0;padding:1px 9px;font:800 .72rem 'Assistant',sans-serif;border-radius:999px;background:none;border:1px solid var(--line);color:var(--muted);cursor:pointer}
+.undobtn.sm{min-height:0;padding:1px 9px;font:800 .75rem 'Assistant',sans-serif;border-radius:999px;background:none;border:1px solid var(--line);color:var(--muted);cursor:pointer}
 .undobtn.sm:hover{border-color:var(--stop);color:var(--stop)}
 /* (טל) סידור עבודה בטלפון — יומן חודשי */
 .wpcalbody{padding:10px}
@@ -465,19 +465,19 @@ body.hoursonly #wpov{background:var(--bg)}
 .hclg i.grp{background:var(--navy);opacity:.6}
 /* (רון) בחירת מחליפים — צ׳יפים בסגנון האפליקציה */
 .pickl{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 6px}
-.pickl label{position:relative;display:inline-flex;align-items:center;gap:5px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--chip);color:var(--ink);font:700 .88rem 'Assistant',sans-serif;cursor:pointer;user-select:none;-webkit-user-select:none;transition:background .15s,border-color .15s}
+.pickl label{position:relative;display:inline-flex;align-items:center;gap:5px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--chip);color:var(--ink);font:700 .875rem 'Assistant',sans-serif;cursor:pointer;user-select:none;-webkit-user-select:none;transition:background .15s,border-color .15s}
 .pickl input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 .pickl label[hidden]{display:none}
 .pickl label.on,.pickl label:has(input:checked){background:color-mix(in srgb,var(--navy) 20%,var(--surface));border-color:var(--navy)}
-.pickl label.on::before,.pickl label:has(input:checked)::before{content:"✓";font-weight:900;color:var(--navy)}
+.pickl label.on::before,.pickl label:has(input:checked)::before{content:"✓";font-weight:800;color:var(--navy)}
 .pickl label:has(input:focus-visible){outline:2px solid var(--flag);outline-offset:2px}
 /* (טל) סידור עבודה במחשב — טבלה צפופה, בלי חללים */
 .wgt th,.wgt td{padding:4px}
 .wgt thead th{padding:5px 4px}
 .wgc{padding:3px 7px;margin-bottom:3px;border-radius:7px}
-.wgc b{font-size:.84rem;line-height:1.25}
-.wgc .wginf{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.7rem;line-height:1.3}
-.wgt th.wgrh{font-size:.74rem;padding:4px 2px}
+.wgc b{font-size:.8125rem;line-height:1.25}
+.wgc .wginf{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.6875rem;line-height:1.3}
+.wgt th.wgrh{font-size:.75rem;padding:4px 2px}
 .wgt td > .no{display:block;text-align:center;padding:2px 0}
 /* ===== (טל) עיצוב מודרני — שכבה אחת בסוף, אפשר להסיר בבת אחת ===== */
 :root{--bg:#0a121e;--surface:#111c2b;--line:#1f2d40;--chip:#18253a;--ink:#e8eef7;--muted:#8fa2ba;
@@ -644,21 +644,21 @@ html:where([data-glass])::before{content:"";position:fixed;inset:0;z-index:-1;ba
 .embed .who{display:none}
 .hhnums{display:flex;align-items:center;gap:16px;width:100%;margin-top:10px;padding:4px 2px 2px;border:0;background:none;color:var(--ink);cursor:pointer;text-align:start}
 .hhnums .n{display:flex;flex-direction:column;align-items:flex-start}
-.hhnums .n b{font:800 1.9rem/1 'Assistant',sans-serif}
-.hhnums .n i{font:600 .82rem 'Assistant',sans-serif;font-style:normal;color:var(--muted);margin-top:4px}
+.hhnums .n b{font:800 1.75rem/1 'Assistant',sans-serif}
+.hhnums .n i{font:600 .8125rem 'Assistant',sans-serif;font-style:normal;color:var(--muted);margin-top:4px}
 .hhnums .n.ok b{color:var(--ok)}.hhnums .n.pl b{color:var(--plan)}
 .hhnums .sep{width:1px;align-self:stretch;background:var(--line)}
-.hhnums .chv{margin-inline-start:auto;color:var(--muted);font-size:1.5rem;font-weight:600}
+.hhnums .chv{margin-inline-start:auto;color:var(--muted);font-size:1.375rem;font-weight:600}
 .hlist{background:var(--surface);border-radius:20px;box-shadow:var(--sh);overflow:hidden;margin-top:14px}
 .hlist:empty{display:none}
 .hlist .clubwrap{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;margin:0!important}
 .hlist>*+*{border-top:1px solid var(--line)}
 .hlist .clubbar{padding:12px 14px;min-height:54px}
-.hlist .clubbar .cbl{font:600 1.04rem 'Assistant',sans-serif!important;color:var(--ink)!important;display:flex;align-items:center;gap:12px}
+.hlist .clubbar .cbl{font:600 1.0625rem 'Assistant',sans-serif!important;color:var(--ink)!important;display:flex;align-items:center;gap:12px}
 .hlist .clubbar .cbl .si{width:30px;height:30px;padding:6px;border-radius:9px;color:#fff;background:var(--navy);flex:none;box-sizing:border-box}
 .hlist #bdbar .cbl .si{background:var(--pink,#db5c97)}.hlist #mybar .cbl .si{background:var(--ok)}.hlist #hl_add .cbl .si{background:var(--flag)}
 .hlist .clubbar .cbc{font-size:0;padding:0 4px}
-.hlist .clubbar .cbc::after{content:"‹";font-size:1.45rem;font-weight:600;color:var(--muted);display:inline-block;transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.hlist .clubbar .cbc::after{content:"‹";font-size:1.375rem;font-weight:600;color:var(--muted);display:inline-block;transition:transform .3s cubic-bezier(.22,1,.36,1)}
 .hlist .clubbar[aria-expanded="true"] .cbc::after{transform:rotate(-90deg)}
 .hlist .clubbody,.hlist .wgbody{border-top:1px solid var(--line)}
 /* (רון 30/11) כשהמסך מוטמע באפליקציה: רקע שקוף (הרקע של האפליקציה נראה דרכו — בלי "ריבוע"), בלי פס גלילה, ומקום בתחתית לסרגל הלשוניות */
@@ -672,6 +672,48 @@ html.embed::-webkit-scrollbar,html.embed body::-webkit-scrollbar{display:none;wi
 @media (max-width:899px){ html.embed .bd{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))} }
 /* (רון 30/11) הודעה קופצת מעל סרגל הלשוניות של האפליקציה */
 @media (max-width:899px){ html.embed .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))} }
+/* ===== (רון 30/11) שפת טיפוגרפיה אחת: גופן אחד (Assistant), סולם גדלים אחד, תפקיד = אותו גודל/משקל/צבע בכל מסך =====
+   כותרת ענקית 34 · מספר גדול 34 · כותרת חלון 20 · כותרת כרטיס/שורה 17 · טקסט/כפתור 15–16 · שורה משנית 14 · כותרת מקטע 15 · תווית 12 */
+:root{--fs-cap2:.6875rem;--fs-cap:.75rem;--fs-foot:.8125rem;--fs-sub:.875rem;--fs-call:.9375rem;--fs-body:1rem;--fs-head:1.0625rem;--fs-title:1.25rem;--fs-big:2.125rem;--ff:"Assistant",system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+html,body,button,input,select,textarea{font-family:var(--ff)}
+header h1{font:800 var(--fs-title) var(--ff)!important}
+/* כותרת כרטיס ושורה — אחת לכל המסכים */
+.cbl,.clubbar .cbl,.hlist .clubbar .cbl,.hhtog .hht,.gttl .t,.hcalnav b,.datebar .dctr b,.tdnm b,.bdi b{font:700 var(--fs-head) var(--ff)!important;color:var(--ink)!important}
+/* שורה משנית */
+.cbs,.hhtog .hhs,.tdnm>span,.hinfo,.bdi span,.hcard .mid .t,.ov .top .sub,.hsumc .c .k,.hhnums .n i,.sub{font-size:var(--fs-sub)!important;font-weight:600!important;color:var(--muted)!important}
+.cbs b{font-weight:800!important;color:var(--flag)!important}
+/* כותרות מקטע */
+.hsec,.aday{font:800 var(--fs-call) var(--ff)!important;color:var(--muted)!important;letter-spacing:0!important}
+.bdi em{font-size:var(--fs-sub)!important}
+.pill b{font-weight:800!important}
+/* כותרת חלון */
+.ov .top .nm{font:800 var(--fs-title)/1.2 var(--ff)!important;color:var(--ink)}
+/* שמות ברשימות */
+:not(.top)>div.nm>b,.st .nm,.hcard .mid .a{font-size:var(--fs-head)!important;font-weight:700!important}
+.st .nm small{font-size:var(--fs-foot)!important;font-weight:600!important}
+/* מספרים: מספר גדול אחד, בצבע המשמעות (ירוק = עבדתי, סגול = מתוכנן) */
+.hhnums .n b,.hsumc .c .v{font:800 var(--fs-big)/1 var(--ff)!important;letter-spacing:-.01em}
+.hsumc .c .v small,.hcard .hrs small{font-size:var(--fs-foot)!important;font-weight:700!important;color:var(--muted)!important}
+.hcard .dt b{font:800 var(--fs-head) var(--ff)!important;color:var(--ink)}
+.hcard .dt span{font:700 var(--fs-cap) var(--ff)!important;color:var(--muted)!important}
+.hcard .hrs{font:800 var(--fs-head) var(--ff)!important;color:var(--ok)!important}
+.hcard.plan .hrs{color:var(--plan)!important}
+.cell .k,.cell .k *{font-size:var(--fs-cap)!important;font-weight:700!important;color:var(--muted)!important}
+.cell .v{font:800 var(--fs-head) var(--ff)!important}
+/* כפתורים */
+.ghostbtn,.ov .x,.todaybtn{font-size:var(--fs-call)!important;font-weight:700!important}
+.linkbtn{font:700 var(--fs-sub) var(--ff)!important;color:var(--navy)!important}
+.tdatt,.ab{font-size:var(--fs-sub)!important;font-weight:800!important}
+.cchip{font-size:var(--fs-sub)!important;font-weight:700!important}
+.rem{font-size:var(--fs-sub)!important}
+/* לוח שנה ותוויות קטנות */
+.hclg,.hclg *{font-size:var(--fs-cap)!important;font-weight:700!important}
+.hcalpick{font-size:var(--fs-foot)!important;font-weight:600!important;color:var(--muted)!important}
+/* (רון 30/11) פתיחת חלונות חלקה: רק תזוזה ושקיפות */
+@media (prefers-reduced-motion:no-preference){
+  :where([data-glass]) .ov:not([hidden]) .box{animation:lgsheet2 .5s cubic-bezier(.22,1,.36,1)}
+  @keyframes lgsheet2{0%{transform:translateY(60px);opacity:.2}45%{opacity:1}100%{opacity:1;transform:none}}
+}
 </style>
 </head>
 <body>
@@ -1503,7 +1545,7 @@ function render(){
         '<input id="as_parent" class="asin" placeholder="שם הורה">'+
         '<input id="as_phone" class="asin" type="tel" placeholder="טלפון הורה">'+
         '<div style="display:flex;gap:8px"><input id="as_shirt" class="asin" placeholder="מידת חולצה"><input id="as_age" class="asin" placeholder="גיל"></div>'+
-        '<div id="as_err" style="color:var(--stop);font-size:.8rem;font-weight:700;min-height:1em"></div>'+
+        '<div id="as_err" style="color:var(--stop);font-size:.8125rem;font-weight:700;min-height:1em"></div>'+
         '<div style="display:flex;gap:8px"><button id="as_save" class="asin pri">שמור חניך</button><button id="as_cancel" class="asin" style="flex:0 0 90px">ביטול</button></div>'+
       '</div>';
   }
@@ -2058,7 +2100,7 @@ function doSearch(q){
   if(q.length<2){ box.innerHTML=""; return; }
   var pool = state.isCoord ? (state.all||[]) : (state.groups||[]);   // רכז: כל הקבוצות · מדריך: שלו בלבד
   var res=[]; pool.forEach(function(g){ g.students.forEach(function(s){ if(norm(s.name).indexOf(q)>-1) res.push({s:s,g:g}); }); });
-  box.innerHTML = res.length ? res.slice(0,15).map(function(r,i){ return '<div class="sr" data-si="'+i+'"><b>'+esc(r.s.name)+'</b><span>'+esc(cleanInst(r.g.instructor))+' · '+esc(r.g.day)+'</span></div>'; }).join("") : '<div style="color:var(--muted);font-size:.85rem;padding:8px 2px">לא נמצא חניך</div>';
+  box.innerHTML = res.length ? res.slice(0,15).map(function(r,i){ return '<div class="sr" data-si="'+i+'"><b>'+esc(r.s.name)+'</b><span>'+esc(cleanInst(r.g.instructor))+' · '+esc(r.g.day)+'</span></div>'; }).join("") : '<div style="color:var(--muted);font-size:.875rem;padding:8px 2px">לא נמצא חניך</div>';
   box.querySelectorAll("[data-si]").forEach(function(el){ el.onclick=function(){ var r=res[+el.dataset.si]; openCard(r.s,r.g); }; });
 }
 function toDate_(ds){ var p=ds.split("/"); return new Date(2000+ +p[2], p[1]-1, +p[0]); }
@@ -2076,8 +2118,8 @@ function openCard(s, cur){
   var _att=s.attendance||{}, _vals=Object.keys(_att).map(function(k){return _att[k];});
   var _absent=_vals.filter(function(m){return m==="x";}).length, _present=_vals.filter(function(m){return m==="v";}).length, _total=_absent+_present;
   h += '<div class="grid" style="margin-bottom:12px">'+
-    '<div class="cell"><div class="k">נעדר</div><div class="v" style="color:var(--stop)">'+_absent+' <span style="font-size:.78rem;color:var(--muted);font-weight:600">פעמים</span></div></div>'+
-    '<div class="cell"><div class="k">נוכח</div><div class="v" style="color:var(--ok)">'+_present+' <span style="font-size:.78rem;color:var(--muted);font-weight:600">מתוך '+_total+'</span></div></div>'+
+    '<div class="cell"><div class="k">נעדר</div><div class="v" style="color:var(--stop)">'+_absent+' <span style="font-size:.75rem;color:var(--muted);font-weight:600">פעמים</span></div></div>'+
+    '<div class="cell"><div class="k">נוכח</div><div class="v" style="color:var(--ok)">'+_present+' <span style="font-size:.75rem;color:var(--muted);font-weight:600">מתוך '+_total+'</span></div></div>'+
   '</div>';
   h += '<div class="grid">'+
     cell("מידת חולצה", s.shirt||"—", true)+ cell("גיל", s.age||"—")+
@@ -2101,7 +2143,7 @@ function openCard(s, cur){
 function addDobForm(s, cur){
   var b=$("dob_box"); if(!b) return;
   b.innerHTML='<div class="dobf"><label>תאריך הלידה של '+esc(norm(s.name).split(" ")[0])+'</label><input id="dob_in" type="date" class="asin">'+
-    '<div id="dob_err" style="color:var(--stop);font-size:.8rem;font-weight:700;min-height:1em"></div><button id="dob_save" class="asin bdsave">שמור</button></div>';
+    '<div id="dob_err" style="color:var(--stop);font-size:.8125rem;font-weight:700;min-height:1em"></div><button id="dob_save" class="asin bdsave">שמור</button></div>';
   $("dob_in").focus();
   $("dob_save").onclick=function(){
     var iso=$("dob_in").value; if(!iso){ $("dob_err").textContent="בחרו תאריך"; return; }
@@ -2128,8 +2170,8 @@ function moveForm(s, cur){
   gs.sort(function(p,q){ return (p.branch===cur.branch?0:1)-(q.branch===cur.branch?0:1) || dayIdx_(p.day)-dayIdx_(q.day) || cleanInst(p.instructor).localeCompare(cleanInst(q.instructor),"he"); });
   b.innerHTML='<div class="dobf"><label>לאיזו קבוצה להעביר את '+esc(norm(s.name).split(" ")[0])+'?</label><select id="mv_sel" class="asin"><option value="">בחרו קבוצה…</option>'+
     gs.map(function(g,i){ return '<option value="'+i+'">'+esc(cleanInst(g.instructor)+' · '+g.day+' · '+brName_(g.branch))+'</option>'; }).join('')+'</select>'+
-    '<div style="color:var(--muted);font-size:.8rem">הנוכחות הקודמת נשמרת בהערות של החניך</div>'+
-    '<div id="mv_err" style="color:var(--stop);font-size:.8rem;font-weight:700;min-height:1em"></div><button id="mv_go" class="asin pri">העבר</button></div>';
+    '<div style="color:var(--muted);font-size:.8125rem">הנוכחות הקודמת נשמרת בהערות של החניך</div>'+
+    '<div id="mv_err" style="color:var(--stop);font-size:.8125rem;font-weight:700;min-height:1em"></div><button id="mv_go" class="asin pri">העבר</button></div>';
   $("mv_go").onclick=function(){
     var v=$("mv_sel").value; if(v===""){ $("mv_err").textContent="בחרו קבוצה"; return; }
     var to=gs[+v], nm=norm(s.name), toLbl=cleanInst(to.instructor)+" ("+to.day+", "+brName_(to.branch)+")", fromLbl=cleanInst(cur.instructor)+" ("+cur.day+", "+brName_(cur.branch)+")";
@@ -2202,7 +2244,7 @@ function saveContact(s, cur){
 }
 function cell(k,v,big){ return '<div class="cell"><div class="k">'+esc(k)+'</div><div class="v'+(big?" big":"")+'">'+esc(v)+'</div></div>'; }
 function notesHtml(s){
-  if(!s.notes||!s.notes.length) return '<div style="color:var(--muted);font-size:.85rem;padding:6px 0">אין הערות עדיין</div>';
+  if(!s.notes||!s.notes.length) return '<div style="color:var(--muted);font-size:.875rem;padding:6px 0">אין הערות עדיין</div>';
   return s.notes.slice().reverse().map(function(n){
     var when = n.at? new Date(n.at).toLocaleDateString("he-IL",{day:"numeric",month:"numeric"}) : "";
     return '<div class="note"><span>📝</span><span>'+esc(n.note)+'<span class="meta">'+esc(n.by||"")+(when?' · '+when:'')+'</span></span></div>';
@@ -2320,8 +2362,8 @@ function renderHours(){
     '<div class="hflbl">שעות</div>'+
     '<div class="hchips"><button type="button" class="hchip" data-slot="am">☀️ בוקר <span dir="ltr">10–14</span></button><button type="button" class="hchip" data-slot="pm">🌤 צהריים <span dir="ltr">14–18</span></button></div>'+
     '<div style="display:flex;gap:8px"><input id="hf_start" class="asin" type="time" step="300"><input id="hf_end" class="asin" type="time" step="300"></div>'+
-    '<div style="display:flex;gap:8px;align-items:center"><input id="hf_total" class="asin" placeholder="סה״כ שעות" inputmode="decimal" style="flex:1"><span style="color:var(--muted);font-size:.78rem;white-space:nowrap">סה״כ — מחושב לבד</span></div>'+
-    '<div id="hf_err" style="color:var(--stop);font-size:.8rem;font-weight:700;min-height:1em"></div>'+
+    '<div style="display:flex;gap:8px;align-items:center"><input id="hf_total" class="asin" placeholder="סה״כ שעות" inputmode="decimal" style="flex:1"><span style="color:var(--muted);font-size:.75rem;white-space:nowrap">סה״כ — מחושב לבד</span></div>'+
+    '<div id="hf_err" style="color:var(--stop);font-size:.8125rem;font-weight:700;min-height:1em"></div>'+
     '<div style="display:flex;gap:8px"><button id="hf_save" class="asin pri">שמור</button>'+
     '<button id="hf_del" class="asin" style="flex:0 0 80px;border-color:var(--stop);color:var(--stop)">מחק</button>'+
     '<button id="hf_cancel" class="asin" style="flex:0 0 76px">ביטול</button></div></div>';
@@ -2347,18 +2389,18 @@ function allInstOpts(){ return HSTAFF.concat(hMineExtras()); }
 function openReqForm(){
   var box=$("reqbox"); box.hidden=false;
   var me=norm(state.who), days=daysWithHours(me); hstate.reqDays=days;
-  var H='<div style="font-weight:800;font-size:.95rem;margin-bottom:8px">🔄 אני צריך החלפה</div>';
+  var H='<div style="font-weight:800;font-size:.9375rem;margin-bottom:8px">🔄 אני צריך החלפה</div>';
   if(!days.length){
-    H+='<div style="color:var(--muted);font-size:.85rem">אין לך שעות רשומות לחודש הזה. הוסיפו קודם את היום שצריך החלפה.</div>'+
+    H+='<div style="color:var(--muted);font-size:.875rem">אין לך שעות רשומות לחודש הזה. הוסיפו קודם את היום שצריך החלפה.</div>'+
        '<div style="margin-top:10px"><button id="rq_cancel" class="asin" style="flex:0 0 76px">סגור</button></div>';
     box.innerHTML=H; $("rq_cancel").onclick=function(){ box.hidden=true; }; box.scrollIntoView({behavior:"smooth",block:"center"}); return;
   }
-  H+='<label style="font-size:.8rem;color:var(--muted)">לאיזה יום/פעילות צריך החלפה?</label>'+
+  H+='<label style="font-size:.8125rem;color:var(--muted)">לאיזה יום/פעילות צריך החלפה?</label>'+
      '<select id="rq_date" class="asin" style="margin-bottom:10px">'+days.map(function(r,i){ return '<option value="'+i+'">'+esc(r.date)+' · '+esc(r.act||"")+' \u2066'+esc(r.start||"")+(r.end?'–'+esc(r.end):'')+'\u2069</option>'; }).join('')+'</select>';
-  H+='<label style="font-size:.8rem;color:var(--muted)">למי להציע את ההחלפה? (אפשר כמה)</label>'+
+  H+='<label style="font-size:.8125rem;color:var(--muted)">למי להציע את ההחלפה? (אפשר כמה)</label>'+
      '<div class="pickl" style="margin-bottom:10px">'+
        allInstOpts().filter(function(n){ return norm(n)!==me; }).map(function(n){ return '<label><input type="checkbox" class="rq_p" value="'+esc(n)+'">'+esc(cleanInst(n))+'</label>'; }).join('')+'</div>';
-  H+='<div id="rq_err" style="color:var(--stop);font-size:.8rem;font-weight:700;min-height:1em"></div>';
+  H+='<div id="rq_err" style="color:var(--stop);font-size:.8125rem;font-weight:700;min-height:1em"></div>';
   H+='<div style="display:flex;gap:8px"><button id="rq_send" class="asin pri">שלח בקשה</button><button id="rq_cancel" class="asin" style="flex:0 0 76px">ביטול</button></div>';
   box.innerHTML=H;
   $("rq_cancel").onclick=function(){ box.hidden=true; };
@@ -2381,12 +2423,12 @@ function openOffers(){
   var box=$("reqbox"); box.hidden=false;
   var me=norm(state.who);
   var mine=hstate.reqs.filter(function(r){ return r.proposed.map(norm).indexOf(me)>-1 && r.accepted.map(norm).indexOf(me)<0 && norm(r.requester)!==me; });
-  var H='<div style="font-weight:800;font-size:.95rem;margin-bottom:8px">🔔 הצעות החלפה עבורך</div>';
-  if(!mine.length) H+='<div style="color:var(--muted);font-size:.85rem">אין הצעות ממתינות.</div>';
+  var H='<div style="font-weight:800;font-size:.9375rem;margin-bottom:8px">🔔 הצעות החלפה עבורך</div>';
+  if(!mine.length) H+='<div style="color:var(--muted);font-size:.875rem">אין הצעות ממתינות.</div>';
   mine.forEach(function(r){
     H+='<div style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px">'+
        '<div><b>'+esc(cleanInst(r.requester))+'</b> צריך החלפה</div>'+
-       '<div style="color:var(--muted);font-size:.85rem" dir="rtl">'+esc(r.date)+' · '+esc(r.act||"")+' <span dir="ltr">'+esc(r.start||"")+(r.end?'–'+esc(r.end):'')+'</span></div>'+
+       '<div style="color:var(--muted);font-size:.875rem" dir="rtl">'+esc(r.date)+' · '+esc(r.act||"")+' <span dir="ltr">'+esc(r.start||"")+(r.end?'–'+esc(r.end):'')+'</span></div>'+
        '<button class="asin pri rq_take" data-id="'+esc(r.id)+'" style="margin-top:8px">אני יכול לקחת</button></div>';
   });
   H+='<button id="rq_cancel" class="asin" style="flex:0 0 76px;margin-top:4px">סגור</button>';
@@ -2405,15 +2447,15 @@ function acceptOffer(id, btn){
 // ----- הרכז — רואה בקשות ממתינות, בוחר מחליף (מעדיף מי שאישר) ומאשר -----
 function openApprovals(){
   var box=$("reqbox"); box.hidden=false;
-  var H='<div style="font-weight:800;font-size:.95rem;margin-bottom:8px">📥 בקשות החלפה לאישור</div>';
-  if(!hstate.reqs.length) H+='<div style="color:var(--muted);font-size:.85rem">אין בקשות ממתינות.</div>';
+  var H='<div style="font-weight:800;font-size:.9375rem;margin-bottom:8px">📥 בקשות החלפה לאישור</div>';
+  if(!hstate.reqs.length) H+='<div style="color:var(--muted);font-size:.875rem">אין בקשות ממתינות.</div>';
   hstate.reqs.forEach(function(r){
     var opts=r.proposed.map(function(n){ var acc=r.accepted.map(norm).indexOf(norm(n))>-1; return '<option value="'+esc(n)+'">'+esc(cleanInst(n))+(acc?' ✓ אישר':'')+'</option>'; }).join('');
     H+='<div style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px">'+
        '<div><b>'+esc(cleanInst(r.requester))+'</b> ביקש החלפה</div>'+
-       '<div style="color:var(--muted);font-size:.85rem" dir="rtl">'+esc(r.date)+' · '+esc(r.act||"")+' <span dir="ltr">'+esc(r.start||"")+(r.end?'–'+esc(r.end):'')+'</span></div>'+
-       '<div style="color:var(--muted);font-size:.78rem;margin-top:4px">אישרו: '+(r.accepted.length?esc(r.accepted.map(cleanInst).join(", ")):'אף אחד עדיין')+'</div>'+
-       '<label style="font-size:.8rem;color:var(--muted);display:block;margin-top:6px">בחר מחליף</label>'+
+       '<div style="color:var(--muted);font-size:.875rem" dir="rtl">'+esc(r.date)+' · '+esc(r.act||"")+' <span dir="ltr">'+esc(r.start||"")+(r.end?'–'+esc(r.end):'')+'</span></div>'+
+       '<div style="color:var(--muted);font-size:.75rem;margin-top:4px">אישרו: '+(r.accepted.length?esc(r.accepted.map(cleanInst).join(", ")):'אף אחד עדיין')+'</div>'+
+       '<label style="font-size:.8125rem;color:var(--muted);display:block;margin-top:6px">בחר מחליף</label>'+
        '<select class="asin ap_sel" data-id="'+esc(r.id)+'">'+opts+'</select>'+
        '<div style="display:flex;gap:8px;margin-top:8px"><button class="asin pri ap_ok" data-id="'+esc(r.id)+'">אשר החלפה</button>'+
        '<button class="asin ap_no" data-id="'+esc(r.id)+'" style="flex:0 0 76px;border-color:var(--stop);color:var(--stop)">דחה</button></div></div>';
@@ -2553,13 +2595,13 @@ function renderSched(msg){
   var box=$("schedbox"); if(!box) return;
   box.hidden=false; hstate.schedMsg=msg||"";
   var mine=mySched(), sug=schedSuggestions();
-  var H='<div style="font-weight:800;font-size:.95rem;margin-bottom:4px">📅 פעילויות קבועות — '+esc(cleanInst(hstate.inst))+'</div>';
-  H+='<div style="color:var(--muted);font-size:.78rem;margin-bottom:10px">פעילות קבועה נכנסת לבד לשעות של כל חודש.</div>';
-  if(msg) H+='<div style="color:#22c55e;font-weight:800;font-size:.85rem;margin-bottom:8px">'+esc(msg)+'</div>';
-  if(!mine.length) H+='<div style="color:var(--muted);font-size:.85rem;margin-bottom:8px">אין עדיין פעילויות קבועות.</div>';
+  var H='<div style="font-weight:800;font-size:.9375rem;margin-bottom:4px">📅 פעילויות קבועות — '+esc(cleanInst(hstate.inst))+'</div>';
+  H+='<div style="color:var(--muted);font-size:.75rem;margin-bottom:10px">פעילות קבועה נכנסת לבד לשעות של כל חודש.</div>';
+  if(msg) H+='<div style="color:#22c55e;font-weight:800;font-size:.875rem;margin-bottom:8px">'+esc(msg)+'</div>';
+  if(!mine.length) H+='<div style="color:var(--muted);font-size:.875rem;margin-bottom:8px">אין עדיין פעילויות קבועות.</div>';
   mine.forEach(function(r){
     H+='<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;margin-bottom:6px">'+
-      '<div style="flex:1"><b>יום '+esc(DAYS[+r.dow]||r.dow)+'</b> · '+esc(r.act||"")+' <span dir="ltr" style="color:var(--muted);font-size:.85rem">'+esc(toHHMM(r.start))+(r.end?'–'+esc(toHHMM(r.end)):'')+'</span></div>'+
+      '<div style="flex:1"><b>יום '+esc(DAYS[+r.dow]||r.dow)+'</b> · '+esc(r.act||"")+' <span dir="ltr" style="color:var(--muted);font-size:.875rem">'+esc(toHHMM(r.start))+(r.end?'–'+esc(toHHMM(r.end)):'')+'</span></div>'+
       '<button class="hchip" data-scdel="'+mine.indexOf(r)+'" style="color:var(--stop);border-color:var(--stop)">הסר</button></div>';
   });
   H+=sugHTML(sug);
@@ -2585,7 +2627,7 @@ function openSchedQ(){
     H+='<div class="hflbl">1. באיזה יום?</div><div class="hchips">'+HDOW.map(function(d){ return '<button type="button" class="hchip'+(q.dow===d?' on':'')+'" data-qd="'+d+'">'+DAYS[d]+'</button>'; }).join('')+'</div>';
     if(q.dow!==null){
       var td=taken[String(q.dow)]||[];
-      if(td.length) H+='<div style="color:var(--muted);font-size:.78rem">כבר קבוע לך ביום '+DAYS[q.dow]+': '+td.map(function(r){ return esc(r.act)+' <span dir="ltr">'+esc(toHHMM(r.start))+'–'+esc(toHHMM(r.end))+'</span>'; }).join(', ')+'. החדשה תתווסף בנוסף.</div>';
+      if(td.length) H+='<div style="color:var(--muted);font-size:.75rem">כבר קבוע לך ביום '+DAYS[q.dow]+': '+td.map(function(r){ return esc(r.act)+' <span dir="ltr">'+esc(toHHMM(r.start))+'–'+esc(toHHMM(r.end))+'</span>'; }).join(', ')+'. החדשה תתווסף בנוסף.</div>';
       var dayName=DAYS[q.dow], myG=groupsOfInst(hstate.inst).filter(function(g){ return g.day===dayName; });
       var others=(state.all||[]).filter(function(g){ return g.day===dayName && myG.indexOf(g)<0; });
       var fixed=["ריכוז","יום עבודה על סירות","ציוד"];
@@ -2597,7 +2639,7 @@ function openSchedQ(){
       if(q.act){
         H+='<div class="hflbl">3. באילו שעות?</div><div class="hchips"><button type="button" class="hchip" data-qs="am">☀️ בוקר <span dir="ltr">10–14</span></button><button type="button" class="hchip" data-qs="pm">🌤 צהריים <span dir="ltr">14–18</span></button></div>'+
            '<div style="display:flex;gap:8px"><input id="q_s" class="asin" type="time" step="300"><input id="q_e" class="asin" type="time" step="300"></div>'+
-           '<div id="q_err" style="color:var(--stop);font-size:.8rem;font-weight:700;min-height:1em"></div>'+
+           '<div id="q_err" style="color:var(--stop);font-size:.8125rem;font-weight:700;min-height:1em"></div>'+
            '<button id="q_save" class="asin pri">שמור פעילות קבועה</button>';
       }
     }
@@ -2693,11 +2735,11 @@ function toggleSummary(){
   });
   var list=Object.keys(agg).map(function(k){ return agg[k]; }).sort(function(a,b){ return b.total-a.total; });
   var grand=list.reduce(function(s,x){ return s+x.total; },0);
-  if(!list.length){ box.innerHTML='<div style="color:var(--muted);font-size:.85rem">אין שעות החודש</div>'; return; }
+  if(!list.length){ box.innerHTML='<div style="color:var(--muted);font-size:.875rem">אין שעות החודש</div>'; return; }
   var r2=function(n){ return Math.round(n*100)/100; };
-  var H='<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px"><b>'+esc(monthLabel(hstate.month))+'</b><div style="display:flex;gap:6px"><button id="sumxls" class="asin" style="flex:0 0 auto;padding:6px 12px;font-size:.8rem">⬇️ אקסל</button><button id="sumcopy" class="asin" style="flex:0 0 auto;padding:6px 12px;font-size:.8rem">📋 העתק</button></div></div>';
+  var H='<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px"><b>'+esc(monthLabel(hstate.month))+'</b><div style="display:flex;gap:6px"><button id="sumxls" class="asin" style="flex:0 0 auto;padding:6px 12px;font-size:.8125rem">⬇️ אקסל</button><button id="sumcopy" class="asin" style="flex:0 0 auto;padding:6px 12px;font-size:.8125rem">📋 העתק</button></div></div>';
   list.forEach(function(x){
-    H+='<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)"><span>'+esc(cleanInst(x.inst))+' <span style="color:var(--muted);font-size:.78rem">· '+x.days+' ימים</span></span><b>'+r2(x.total)+' שע׳</b></div>';
+    H+='<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)"><span>'+esc(cleanInst(x.inst))+' <span style="color:var(--muted);font-size:.75rem">· '+x.days+' ימים</span></span><b>'+r2(x.total)+' שע׳</b></div>';
   });
   H+='<div style="display:flex;justify-content:space-between;padding:9px 0 0;font-weight:800"><span>סה״כ</span><span>'+r2(grand)+' שע׳</span></div>';
   box.innerHTML=H;
@@ -2826,7 +2868,7 @@ function xlsxOpen_(blob, fname){
   var ov=document.createElement("div"); ov.className="ov";
   ov.innerHTML='<div class="box"><div class="top"><div><div class="nm">'+esc(fname)+'</div><div class="sub">לשונית לכל מדריך + סיכום</div></div><button class="x" type="button">סגירה</button></div>'+
     '<div style="display:flex;flex-direction:column;gap:8px"><button class="asin pri" type="button" data-a="share">פתיחה באקסל / Google Sheets</button><button class="asin" type="button" data-a="dl">הורדה למכשיר</button></div>'+
-    '<div style="color:var(--muted);font-size:.8rem;margin-top:10px">ב"פתיחה" בוחרים Excel או Sheets מהרשימה.</div></div>';
+    '<div style="color:var(--muted);font-size:.8125rem;margin-top:10px">ב"פתיחה" בוחרים Excel או Sheets מהרשימה.</div></div>';
   document.body.appendChild(ov);
   var close=function(){ ov.remove(); };
   ov.addEventListener("click", function(e){
@@ -2929,7 +2971,7 @@ function waLink(to, text){ return "https://wa.me/"+staffPhone(to)+"?text="+encod
 function waOfferHTML(){
   var o=state.waOffer; if(!o || Date.now()-o.t > 30*60e3) return '';
   var H='<div class="card" id="waoffer" style="border-color:#25D366;margin-top:10px"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1">💬 לעדכן בוואטסאפ</b><button class="wax" onclick="waDismiss()" aria-label="סגור">✕</button></div>'+
-    '<div style="color:var(--muted);font-size:.82rem;margin:2px 0 4px">ההודעה כבר כתובה — פותחים ולוחצים שלח.</div>';
+    '<div style="color:var(--muted);font-size:.8125rem;margin:2px 0 4px">ההודעה כבר כתובה — פותחים ולוחצים שלח.</div>';
   o.items.forEach(function(it){
     if(it.grp){ H+='<a class="asin wabtn" href="'+esc("https://wa.me/?text="+encodeURIComponent(it.text))+'" target="_blank" rel="noopener">שלח לקבוצת ההורים</a><div style="color:var(--muted);font-size:.75rem;margin-top:2px">וואטסאפ ייפתח — בוחרים את קבוצת ההורים של הקבוצה</div>'; return; }
     var has=!!staffPhone(it.to);
@@ -2950,7 +2992,7 @@ function setInstOpen(g){
   var own=ownerOf(g), cur=groupSlot(g), curK=slotKind(cur), typ=groupType(g), coNow=coInsts(g);
   state.siSlot=curK;
   var H='<div class="card" style="padding:12px"><div class="sumh" style="margin:0 0 8px">✏️ פרטי הקבוצה</div>'+
-    '<div style="color:var(--muted);font-size:.82rem;margin-bottom:10px">'+esc(g.day)+' · '+esc(BRN[g.branch]||g.branch)+' · כרגע רשום: <b>'+esc(g.instructor||"(בלי שם)")+'</b> · '+g.students.length+' חניכים</div>'+
+    '<div style="color:var(--muted);font-size:.8125rem;margin-bottom:10px">'+esc(g.day)+' · '+esc(BRN[g.branch]||g.branch)+' · כרגע רשום: <b>'+esc(g.instructor||"(בלי שם)")+'</b> · '+g.students.length+' חניכים</div>'+
     '<label class="silbl">מדריך</label>'+
     '<select id="si_name" class="asin" style="margin-bottom:10px">'+(own?'':'<option value="">בחרו מדריך…</option>')+
       subInstList().map(function(n){ return '<option value="'+esc(n)+'"'+(norm(n)===norm(own)?' selected':'')+'>'+esc(cleanInst(n))+'</option>'; }).join('')+'<option value="__new">➕ מדריך חדש…</option></select>'+
@@ -2962,8 +3004,8 @@ function setInstOpen(g){
     '<label class="silbl">מתי הפעילות?</label>'+
     '<div class="sislot"><button type="button" class="asin" data-sis="am">☀️ בוקר <span dir="ltr">10–14</span></button><button type="button" class="asin" data-sis="pm">🌤 צהריים <span dir="ltr">14–18</span></button></div>'+
     (state.ginfoOk ? '<label class="silbl">אפיון <span style="font-weight:600">(לא חובה)</span></label><input id="si_type" class="asin" maxlength="60" list="si_types" placeholder="למשל: אופטימיסט מתחילים" value="'+esc(typ)+'" style="margin-bottom:10px"><datalist id="si_types">'+TYPE_SUGG.map(function(o){ return '<option value="'+esc(o)+'">'; }).join('')+'</datalist>' : '')+
-    '<div style="color:var(--muted);font-size:.78rem;margin-bottom:8px">המדריכים יתעדכנו גם בגיליון הנוכחות, וכולם יראו את הקבוצה. בוקר/צהריים — השעות של כל מדריך בקבוצה נכנסות לבד, כל חודש.</div>'+
-    '<div id="si_err" style="color:var(--stop);font-size:.8rem;font-weight:700;min-height:1em"></div>'+
+    '<div style="color:var(--muted);font-size:.75rem;margin-bottom:8px">המדריכים יתעדכנו גם בגיליון הנוכחות, וכולם יראו את הקבוצה. בוקר/צהריים — השעות של כל מדריך בקבוצה נכנסות לבד, כל חודש.</div>'+
+    '<div id="si_err" style="color:var(--stop);font-size:.8125rem;font-weight:700;min-height:1em"></div>'+
     '<div style="display:flex;gap:8px"><button id="si_save" class="asin pri">שמור</button><button id="si_cancel" class="asin" style="flex:0 0 76px">סגור</button></div></div>';
   p.innerHTML=H; p.scrollIntoView({behavior:"smooth",block:"center"});
   function paintSlot(){ p.querySelectorAll("[data-sis]").forEach(function(b){ b.classList.toggle("on", b.dataset.sis===state.siSlot); }); }
@@ -3095,9 +3137,9 @@ function subFormTop(g, forOther, label){
   if(!free.length) return {err:'לכל התאריכים הקרובים של הקבוצה כבר נשלחה בקשה.'};
   var H='';
   if(forOther){ var own=ownerOf(g);
-    H+='<label style="font-size:.8rem;color:var(--muted)">של מי הקבוצה?</label><select id="ar_owner" class="asin" style="margin-bottom:10px">'+(own?'':'<option value="">בחרו מדריך…</option>')+
+    H+='<label style="font-size:.8125rem;color:var(--muted)">של מי הקבוצה?</label><select id="ar_owner" class="asin" style="margin-bottom:10px">'+(own?'':'<option value="">בחרו מדריך…</option>')+
        subInstList().map(function(n){ return '<option value="'+esc(n)+'"'+(norm(n)===norm(own)?' selected':'')+'>'+esc(cleanInst(n))+'</option>'; }).join('')+'</select>'; }
-  H+='<label style="font-size:.8rem;color:var(--muted)">'+label+'</label><select id="ar_date" class="asin" style="margin-bottom:10px">'+
+  H+='<label style="font-size:.8125rem;color:var(--muted)">'+label+'</label><select id="ar_date" class="asin" style="margin-bottom:10px">'+
      dates.map(function(d){ return '<option value="'+esc(d)+'"'+(taken[d]?' disabled':'')+(d===free[0]?' selected':'')+'>'+esc(d)+(taken[d]?' · כבר נשלחה בקשה':'')+'</option>'; }).join('')+'</select>';
   return {html:H};
 }
@@ -3121,8 +3163,8 @@ function attPostOpen(g, forOther){
   var top=subFormTop(g, forOther, "איזה תאריך לדחות?");
   if(top.err){ p.innerHTML='<div class="card" style="padding:12px">'+esc(top.err)+' <button class="linkbtn" id="ar_cancel">סגור</button></div>'; $("ar_cancel").onclick=function(){ p.innerHTML=""; }; return; }
   var H='<div class="card" style="padding:12px"><div class="sumh" style="margin:0 0 8px">📅 דחיית פעילות — '+esc(subAct(g))+'</div>'+top.html;
-  H+='<label style="font-size:.8rem;color:var(--muted)">סיבה (לא חובה)</label><input id="ar_reason" class="asin" maxlength="120" placeholder="למשל: מזג אוויר, חג, מחלה" style="margin-bottom:10px">';   // (טל)
-  H+='<div style="color:var(--muted);font-size:.78rem;margin-bottom:10px">'+(state.isCoord?'את/ה רכז/ת — הדחייה מאושרת מיד והשעות של התאריך יורדות.':'הבקשה עוברת לרכז לאישור.')+'</div>';
+  H+='<label style="font-size:.8125rem;color:var(--muted)">סיבה (לא חובה)</label><input id="ar_reason" class="asin" maxlength="120" placeholder="למשל: מזג אוויר, חג, מחלה" style="margin-bottom:10px">';   // (טל)
+  H+='<div style="color:var(--muted);font-size:.75rem;margin-bottom:10px">'+(state.isCoord?'את/ה רכז/ת — הדחייה מאושרת מיד והשעות של התאריך יורדות.':'הבקשה עוברת לרכז לאישור.')+'</div>';
   H+='<div style="display:flex;gap:8px"><button id="ar_kill" class="asin dng">שלח בקשת דחייה</button><button id="ar_cancel" class="asin" style="flex:0 0 76px">סגור</button></div></div>';
   p.innerHTML=H; p.scrollIntoView({behavior:"smooth",block:"center"});
   $("ar_cancel").onclick=function(){ p.innerHTML=""; };
@@ -3135,12 +3177,12 @@ function attReqOpen(g, forOther){
   var top=subFormTop(g, forOther, "לאיזה תאריך?");
   if(top.err){ p.innerHTML='<div class="card" style="padding:12px">'+esc(top.err)+' <button class="linkbtn" id="ar_cancel">סגור</button></div>'; $("ar_cancel").onclick=function(){ p.innerHTML=""; }; return; }
   var H='<div class="card" style="padding:12px"><div class="sumh" style="margin:0 0 8px">🔄 '+(forOther?'החלפה':'אני צריך החלפה')+' — '+esc(subAct(g))+'</div>'+top.html;
-  H+='<label id="ar_plbl" style="font-size:.8rem;color:var(--muted)">למי להציע? (אפשר כמה)</label>'+
+  H+='<label id="ar_plbl" style="font-size:.8125rem;color:var(--muted)">למי להציע? (אפשר כמה)</label>'+
      '<div id="ar_plist" class="pickl">'+   // (רון) צ׳יפים בסגנון האפליקציה במקום רשימת תיבות
        subInstList().map(function(n){ return '<label><input type="checkbox" class="ar_p" value="'+esc(n)+'">'+esc(cleanInst(n))+'</label>'; }).join('')+'</div>'+
      '<div id="ar_busy" style="color:var(--muted);font-size:.75rem;min-height:1em;margin-bottom:8px"></div>';
-  if(state.isCoord) H+='<div id="ar_cnote" style="color:var(--muted);font-size:.78rem;margin-bottom:6px">את/ה רכז/ת — הבקשה נפתחת מיד למחליפים שסימנת.</div>';
-  H+='<div id="ar_err" style="color:var(--stop);font-size:.8rem;font-weight:700;min-height:1em"></div>';
+  if(state.isCoord) H+='<div id="ar_cnote" style="color:var(--muted);font-size:.75rem;margin-bottom:6px">את/ה רכז/ת — הבקשה נפתחת מיד למחליפים שסימנת.</div>';
+  H+='<div id="ar_err" style="color:var(--stop);font-size:.8125rem;font-weight:700;min-height:1em"></div>';
   H+='<div style="display:flex;gap:8px"><button id="ar_send" class="asin pri">שלח בקשה</button><button id="ar_cancel" class="asin" style="flex:0 0 76px">סגור</button></div></div>';
   p.innerHTML=H; p.scrollIntoView({behavior:"smooth",block:"center"});
   $("ar_cancel").onclick=function(){ p.innerHTML=""; };
@@ -3269,9 +3311,9 @@ function attOffers(){
   var p=$("subpanel"); if(!p) return;
   var mine=myOpenOffers();
   var H='<div class="card" style="padding:12px;margin-bottom:12px"><div class="sumh" style="margin:0 0 8px">🔔 הצעות החלפה פתוחות עבורך</div>';
-  if(!mine.length) H+='<div style="color:var(--muted);font-size:.85rem">אין הצעות פתוחות כרגע.</div>';
+  if(!mine.length) H+='<div style="color:var(--muted);font-size:.875rem">אין הצעות פתוחות כרגע.</div>';
   mine.forEach(function(r){
-    H+='<div style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px"><div><b>'+esc(cleanInst(r.requester))+'</b> צריך החלפה</div><div style="color:var(--muted);font-size:.85rem">'+esc(r.date)+' · '+esc(r.act||"")+'</div><button class="asin pri ar_take" data-id="'+esc(r.id)+'" style="margin-top:8px">אני לוקח את זה</button></div>';
+    H+='<div style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px"><div><b>'+esc(cleanInst(r.requester))+'</b> צריך החלפה</div><div style="color:var(--muted);font-size:.875rem">'+esc(r.date)+' · '+esc(r.act||"")+'</div><button class="asin pri ar_take" data-id="'+esc(r.id)+'" style="margin-top:8px">אני לוקח את זה</button></div>';
   });
   H+='<button class="asin" id="ar_close">סגור</button></div>';
   p.innerHTML=H; p.scrollIntoView({behavior:"smooth",block:"center"});
@@ -3288,14 +3330,14 @@ function attApprovals(){
   var p=$("subpanel"); if(!p) return;
   var pend=coordPending();
   var H='<div class="card" style="padding:12px;margin-bottom:12px"><div class="sumh" style="margin:0 0 8px">📥 בקשות החלפה לאישור</div>';
-  if(!pend.length) H+='<div style="color:var(--muted);font-size:.85rem">אין בקשות ממתינות.</div>';
+  if(!pend.length) H+='<div style="color:var(--muted);font-size:.875rem">אין בקשות ממתינות.</div>';
   pend.forEach(function(r){
     if(r.status==="ביטול ממתין"){
-      H+='<div style="border:1px solid #8a2e2e;background:#2a1414;border-radius:12px;padding:10px;margin-bottom:8px"><div>📅 <b>'+esc(cleanInst(r.requester))+'</b> מבקש לדחות פעילות</div><div style="color:var(--muted);font-size:.85rem">'+esc(r.date)+' · '+esc(r.act||"")+'</div>'+(r.reason?'<div style="font-size:.85rem;margin-top:4px">סיבה: <b>'+esc(r.reason)+'</b></div>':'')+'<div style="display:flex;gap:8px;margin-top:8px"><button class="asin dng apx_cok" data-id="'+esc(r.id)+'">אשר דחייה</button><button class="asin apx_no" data-id="'+esc(r.id)+'" style="flex:0 0 76px">דחה</button></div></div>';
+      H+='<div style="border:1px solid #8a2e2e;background:#2a1414;border-radius:12px;padding:10px;margin-bottom:8px"><div>📅 <b>'+esc(cleanInst(r.requester))+'</b> מבקש לדחות פעילות</div><div style="color:var(--muted);font-size:.875rem">'+esc(r.date)+' · '+esc(r.act||"")+'</div>'+(r.reason?'<div style="font-size:.875rem;margin-top:4px">סיבה: <b>'+esc(r.reason)+'</b></div>':'')+'<div style="display:flex;gap:8px;margin-top:8px"><button class="asin dng apx_cok" data-id="'+esc(r.id)+'">אשר דחייה</button><button class="asin apx_no" data-id="'+esc(r.id)+'" style="flex:0 0 76px">דחה</button></div></div>';
       return;
     }
     var opts=r.proposed.map(function(n){ return '<label style="display:flex;gap:8px;align-items:center;padding:4px 2px"><input type="checkbox" class="apx_p" data-id="'+esc(r.id)+'" value="'+esc(n)+'" checked>'+esc(cleanInst(n))+'</label>'; }).join('');
-    H+='<div style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px"><div><b>'+esc(cleanInst(r.requester))+'</b> ביקש החלפה</div><div style="color:var(--muted);font-size:.85rem">'+esc(r.date)+' · '+esc(r.act||"")+'</div><div style="font-size:.8rem;color:var(--muted);margin-top:6px">אשרו אילו מהמוצעים יכולים להחליף:</div><div style="margin:4px 0 6px">'+opts+'</div><div style="display:flex;gap:8px;margin-top:4px"><button class="asin pri apx_ok" data-id="'+esc(r.id)+'">אשר ופתח</button><button class="asin apx_no" data-id="'+esc(r.id)+'" style="flex:0 0 76px;border-color:var(--stop);color:var(--stop)">דחה</button></div></div>';
+    H+='<div style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px"><div><b>'+esc(cleanInst(r.requester))+'</b> ביקש החלפה</div><div style="color:var(--muted);font-size:.875rem">'+esc(r.date)+' · '+esc(r.act||"")+'</div><div style="font-size:.8125rem;color:var(--muted);margin-top:6px">אשרו אילו מהמוצעים יכולים להחליף:</div><div style="margin:4px 0 6px">'+opts+'</div><div style="display:flex;gap:8px;margin-top:4px"><button class="asin pri apx_ok" data-id="'+esc(r.id)+'">אשר ופתח</button><button class="asin apx_no" data-id="'+esc(r.id)+'" style="flex:0 0 76px;border-color:var(--stop);color:var(--stop)">דחה</button></div></div>';
   });
   H+='<button class="asin" id="ar_close2">סגור</button></div>';
   p.innerHTML=H; p.scrollIntoView({behavior:"smooth",block:"center"});
@@ -3365,10 +3407,10 @@ function openAssign(g){
   if(hit) def=hit;
   if(opts.map(norm).indexOf(norm(def))<0) opts.unshift("");
   var H='<div class="card" style="padding:12px;margin-bottom:12px"><div class="sumh" style="margin:0 0 8px">🔗 שיוך שעות קבועות — '+esc(g.day)+' · '+esc(BRN[g.branch]||g.branch)+'</div>';
-  H+='<label style="font-size:.8rem;color:var(--muted)">מדריך</label><select id="asg_inst" class="asin" style="margin-bottom:10px">'+opts.map(function(n){ return n ? '<option'+(norm(n)===norm(def)?' selected':'')+'>'+esc(n)+'</option>' : '<option value="" selected>— בחרו מדריך —</option>'; }).join('')+'</select>';
-  H+='<label style="font-size:.8rem;color:var(--muted)">שעות הפעילות</label><div style="display:flex;gap:8px;margin:4px 0 6px"><button type="button" id="asg_am" class="asin">☀️ בוקר <span dir="ltr">10–14</span></button><button type="button" id="asg_pm" class="asin">🌤 צהריים <span dir="ltr">14–18</span></button></div><div style="display:flex;gap:8px;margin:0 0 8px"><input id="asg_s" type="time" step="300" class="asin"><input id="asg_e" type="time" step="300" class="asin"></div>';
-  H+='<div style="color:var(--muted);font-size:.78rem">כל פעילות 4 שעות — מספיק לבחור שעת התחלה. כל יום '+esc(g.day)+' ימולא אוטומטית בשעות העבודה של המדריך, כל חודש.</div>';
-  H+='<div id="asg_err" style="color:var(--stop);font-size:.8rem;font-weight:700;min-height:1em;margin-top:4px"></div>';
+  H+='<label style="font-size:.8125rem;color:var(--muted)">מדריך</label><select id="asg_inst" class="asin" style="margin-bottom:10px">'+opts.map(function(n){ return n ? '<option'+(norm(n)===norm(def)?' selected':'')+'>'+esc(n)+'</option>' : '<option value="" selected>— בחרו מדריך —</option>'; }).join('')+'</select>';
+  H+='<label style="font-size:.8125rem;color:var(--muted)">שעות הפעילות</label><div style="display:flex;gap:8px;margin:4px 0 6px"><button type="button" id="asg_am" class="asin">☀️ בוקר <span dir="ltr">10–14</span></button><button type="button" id="asg_pm" class="asin">🌤 צהריים <span dir="ltr">14–18</span></button></div><div style="display:flex;gap:8px;margin:0 0 8px"><input id="asg_s" type="time" step="300" class="asin"><input id="asg_e" type="time" step="300" class="asin"></div>';
+  H+='<div style="color:var(--muted);font-size:.75rem">כל פעילות 4 שעות — מספיק לבחור שעת התחלה. כל יום '+esc(g.day)+' ימולא אוטומטית בשעות העבודה של המדריך, כל חודש.</div>';
+  H+='<div id="asg_err" style="color:var(--stop);font-size:.8125rem;font-weight:700;min-height:1em;margin-top:4px"></div>';
   H+='<div style="display:flex;gap:8px;margin-top:6px"><button id="asg_save" class="asin pri">שמור ומלא החודש</button><button id="asg_cancel" class="asin" style="flex:0 0 76px">ביטול</button></div></div>';
   p.innerHTML=H; p.scrollIntoView({behavior:"smooth",block:"center"});
   function setSlot(t){ $("asg_s").value=t.start; $("asg_e").value=t.end;
@@ -3496,6 +3538,7 @@ boot();
   function setF(el,k){ var L=el._lgb; el._lgdm.setAttribute("scale", L[1]*2*k); el.style.setProperty("--lgf","url(#"+el._lgid+") blur("+(L[2]*k).toFixed(2)+"px) saturate("+Math.round(100+80*k)+"%)"); }
   function lens(el){
     var L=el._lgb, w=el.offsetWidth, h=el.offsetHeight; if(w<8 || h<8) return;
+    if(el._matUntil > Date.now()){ clearTimeout(el._lzT); el._lzT=setTimeout(function(){ lens(el); }, el._matUntil-Date.now()+20); return; }   // (רון) לא מחשבים מפת עדשה באמצע אנימציה
     if(el._lgw===w && el._lgh===h) return; el._lgw=w; el._lgh=h;
     if(!svg){ svg=document.createElementNS(NS,"svg"); svg.setAttribute("aria-hidden","true"); svg.style.cssText="position:absolute;width:0;height:0;overflow:hidden"; document.body.appendChild(svg); }
     if(!el._lgid){ el._lgid="lg"+(++n); var f=document.createElementNS(NS,"filter"); f.id=el._lgid; f.setAttribute("color-interpolation-filters","sRGB"); f.setAttribute("filterUnits","userSpaceOnUse"); f.setAttribute("x","0"); f.setAttribute("y","0");
@@ -3507,8 +3550,9 @@ boot();
   // "מתגבש": שבירת האור והטשטוש עולים בהדרגה מ-0 (במקום סתם להופיע)
   function mat(el){
     if(!CHR || !el || !el._lgb || calm){ return; }
-    lens(el); if(!el._lgid) return; var t0=performance.now(), D=620; el._matUntil=Date.now()+D+50;
-    (function fr(now){ var p=Math.min(1,(now-t0)/D), k=1-Math.pow(1-p,3); setF(el,k); if(p<1) requestAnimationFrame(fr); })(t0);
+    /* (רון 30/11) פתיחה חלקה: בזמן האנימציה טשטוש רגיל (זול); מפת העדשה ושבירת האור נכנסות פעם אחת אחרי שהחלון נעצר */
+    var D=480; el._matUntil=Date.now()+D+50; el.style.removeProperty("--lgf");
+    clearTimeout(el._matT); el._matT=setTimeout(function(){ el._matUntil=0; lens(el); if(el._lgid) setF(el,1); }, D+60);
   }
   var LENS=[["header",26,18,2],["nav",28,22,4],[".pick>div",32,26,4],["#fbBtn",18,12,1],[".ov .box",32,26,4]];
   ready(function(){

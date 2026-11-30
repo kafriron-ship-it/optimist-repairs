@@ -8,7 +8,7 @@
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Secular+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap">
 <style>
 /* (רון 30/11) אותה שפת עיצוב כמו האפליקציה: רקע צבעוני רך, כותרת גדולה, כרטיסים, כפתור חזרה מזכוכית */
 :root{--bg:#edf2f9;--surface:rgba(255,255,255,.93);--ink:#0f2138;--muted:#5a6b81;--line:rgba(15,33,56,.08);--navy:#2161ad;--flag:#ec8f33;color-scheme:light;
@@ -20,21 +20,21 @@
   --mesh:radial-gradient(60% 45% at 12% 8%,#16345e 0,transparent 70%),radial-gradient(50% 40% at 95% 22%,#3a2614 0,transparent 70%),radial-gradient(60% 45% at 80% 92%,#2a2150 0,transparent 70%),radial-gradient(50% 40% at 5% 75%,#0f3a35 0,transparent 70%),#08101b}
 html{background:var(--bg);color:var(--ink)}
 html::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--mesh);pointer-events:none}
-body{margin:0;font:17px/1.6 "Assistant",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0;font:16px/1.6 "Assistant",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
 .top{max-width:680px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) 18px 4px}
-.back{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;text-decoration:none;color:var(--navy);font-weight:700;font-size:.95rem;
+.back{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;text-decoration:none;color:var(--navy);font-weight:700;font-size:.9375rem;
   background:var(--gl);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 4px 14px rgba(20,40,80,.12)}
-h1{font:800 2.05rem/1.12 "Assistant",sans-serif;margin:16px 0 2px;letter-spacing:-.01em}
-.top p{margin:0;color:var(--muted);font-weight:600;font-size:.95rem}
+h1{font:800 2.125rem/1.12 "Assistant",sans-serif;margin:16px 0 2px;letter-spacing:-.01em}
+.top p{margin:0;color:var(--muted);font-weight:600;font-size:.9375rem}
 main{max-width:680px;margin:0 auto;padding:10px 16px calc(40px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
 .card{background:var(--surface);border-radius:20px;box-shadow:var(--sh);padding:14px 18px}
-.card h2{font:800 1.08rem "Assistant",sans-serif;margin:0 0 4px;color:var(--ink)}
+.card h2{font:700 1.0625rem "Assistant",sans-serif;margin:0 0 4px;color:var(--ink)}
 .card p,.card ul{margin:4px 0}
 .box{background:color-mix(in srgb,var(--navy) 10%,var(--surface));border-radius:20px;box-shadow:var(--sh);padding:14px 18px}
 p,li{max-width:68ch}
 ul{padding-inline-start:20px}
 li{margin:4px 0}
-.muted{color:var(--muted);font-size:.9rem;text-align:center;margin:8px 0 0}
+.muted{color:var(--muted);font-size:.875rem;text-align:center;margin:8px 0 0}
 a{color:var(--navy)}
 </style>
 </head>
