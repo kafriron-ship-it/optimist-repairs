@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261130-1857">
+<meta name="build" content="20261130-1935">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=4"></script>
@@ -91,7 +91,7 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var
 .brand{position:relative}
 .logo{width:40px;height:40px;flex:none;display:block}
 .footlogo{display:flex;justify-content:center;padding:32px 0 calc(16px + env(safe-area-inset-bottom));opacity:.35}
-.footlogo .logo{width:52px;height:52px}
+.footlogo .logo{width:72px;height:auto}
 #view-att:not([hidden])~.footlogo,#view-hours:not([hidden])~.footlogo{display:none}
 /* (רון) מסך מוטמע (נוכחות / מרכז מדריכים): הדף עצמו לא נגלל — רק המסך שבפנים. קודם היו שתי גלילות אחת בתוך השנייה ("עצירה באמצע הגלילה") */
 html.frametab,html.frametab body{height:100%;overflow:hidden;overscroll-behavior:none}
@@ -424,7 +424,7 @@ textarea{min-height:64px;resize:vertical}
 .pick>div{border-radius:20px;padding:22px;box-shadow:0 20px 50px rgba(10,20,40,.25)}
 /* (רון 30/11) פתיחה: רק הלוגו של המרכז, על אותו רקע של האפליקציה; כניסה כמו של נטפליקס — הסירה נמתחת, המשוטים נכנסים אחד-אחד, ברק אור, ובסוף "צלילה" לתוך הלוגו */
 #splash{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--mesh,#eef3fa);--oar:var(--navy,#2161ad);--hull:#ee8f33}
-#splash .spl-logo{position:relative;width:min(56vw,230px);will-change:transform,opacity;animation:splIn .5s cubic-bezier(.2,.9,.3,1) both}
+#splash .spl-logo{position:relative;width:min(56vw,230px);will-change:transform,opacity;animation:splIn .7s cubic-bezier(.25,.8,.3,1) both}
 #splash svg{display:block;width:100%;height:auto;overflow:visible}
 #splash .spl-oars{fill:var(--oar)}
 #splash .spl-oars path{transform-box:fill-box;transform-origin:center;animation:splOar .5s cubic-bezier(.2,1.35,.4,1) both}
@@ -433,18 +433,14 @@ textarea{min-height:64px;resize:vertical}
 #splash .spl-hull{fill:var(--hull);transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 1.2px color-mix(in srgb,var(--hull) 70%,transparent));animation:splHull .62s cubic-bezier(.2,1.15,.35,1) .08s both}
 #splash svg{animation:splGlint .7s ease .92s both}
 @keyframes splGlint{0%,100%{filter:none}40%{filter:brightness(1.35) drop-shadow(0 0 6px rgba(255,255,255,.9)) drop-shadow(0 0 14px color-mix(in srgb,var(--hull) 60%,transparent))}}
-#splash .spl-rays{position:absolute;inset:0;pointer-events:none}
-#splash .spl-rays b{position:absolute;left:50%;top:50%;width:7vw;height:170vh;margin:-85vh 0 0 -3.5vw;opacity:0;background:linear-gradient(180deg,transparent,var(--c) 32%,var(--c) 68%,transparent);transform:scaleX(.15)}
-@keyframes splIn{from{opacity:0;transform:scale(.86)}}
+@keyframes splIn{from{opacity:0;transform:scale(.94)}}
 @keyframes splHull{from{transform:scaleX(0);opacity:0}40%{opacity:1}}
 @keyframes splOar{from{transform:translateY(var(--y)) scaleY(.3);opacity:0}}
-/* יציאה: צוללים לתוך הלוגו, פסי אור בצבעי המרכז נפתחים לצדדים, והרקע נעלם */
-#splash.out{pointer-events:none;animation:splBg .72s ease forwards}
-#splash.out .spl-logo{animation:splZoom .66s cubic-bezier(.6,0,.85,.25) forwards}
-#splash.out .spl-rays b{animation:splRay .62s cubic-bezier(.45,0,.7,.2) forwards;animation-delay:calc(var(--i) * 10ms)}
-@keyframes splZoom{0%{transform:scale(1);opacity:1}65%{opacity:1}100%{transform:scale(9);opacity:0}}
-@keyframes splRay{0%{opacity:0;transform:translateX(0) scaleX(.15)}30%{opacity:.9}100%{opacity:0;transform:translateX(calc(var(--d) * 62vw)) scaleX(1.5)}}
-@keyframes splBg{0%,55%{opacity:1}100%{opacity:0}}
+/* (רון 30/11) יציאה בלי פסים: הלוגו נעלם בעדינות (פייד) והאפליקציה מופיעה מתחתיו */
+#splash.out{pointer-events:none;animation:splBg .65s ease forwards}
+#splash.out .spl-logo{animation:splOut .6s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes splOut{0%{transform:scale(1);opacity:1}100%{transform:scale(1.18);opacity:0}}
+@keyframes splBg{0%,25%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#splash *{animation:none!important}#splash.out{animation:none;opacity:0;transition:opacity .3s}}
 .skel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;align-items:center;gap:12px}
 .skel i{display:block;height:14px;border-radius:7px;background:var(--chip)}
@@ -828,7 +824,7 @@ nav::before{font:800 var(--fs-head) var(--ff)!important}
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><div class="spl-rays"><b style="--i:0;--d:-1.00;--c:#2161ad"></b><b style="--i:1;--d:-0.85;--c:#3f86d6"></b><b style="--i:2;--d:-0.69;--c:#6ea6e8"></b><b style="--i:3;--d:-0.54;--c:#ee8f33"></b><b style="--i:4;--d:-0.38;--c:#f5b06b"></b><b style="--i:5;--d:-0.23;--c:#ffffff"></b><b style="--i:6;--d:-0.08;--c:#2e6fb7"></b><b style="--i:7;--d:0.08;--c:#ee8f33"></b><b style="--i:8;--d:0.23;--c:#9cc3ef"></b><b style="--i:9;--d:0.38;--c:#2161ad"></b><b style="--i:10;--d:0.54;--c:#f5b06b"></b><b style="--i:11;--d:0.69;--c:#3f86d6"></b><b style="--i:12;--d:0.85;--c:#ffffff"></b><b style="--i:13;--d:1.00;--c:#ee8f33"></b></div><div class="spl-logo"><svg viewBox="2 7 36 26"><g class="spl-oars" transform="translate(-.55 0)"><path class="o1" d="M11.7 9 L14.5 9 L13.4 15.5 L12.4 15.5 Z"/><path class="o2" d="M16.7 9 L19.5 9 L18.4 15.5 L17.4 15.5 Z"/><path class="o3" d="M21.7 9 L24.5 9 L23.4 15.5 L22.4 15.5 Z"/><path class="o4" d="M26.7 9 L29.5 9 L28.4 15.5 L27.4 15.5 Z"/><path class="o5" d="M12.6 24.5 L13.6 24.5 L14.4 31 L11.6 31 Z"/><path class="o6" d="M17.6 24.5 L18.6 24.5 L19.4 31 L16.6 31 Z"/><path class="o7" d="M22.6 24.5 L23.6 24.5 L24.4 31 L21.6 31 Z"/><path class="o8" d="M27.6 24.5 L28.6 24.5 L29.4 31 L26.6 31 Z"/></g><path class="spl-hull" d="M3 20 Q20 16.6 37 20 Q20 23.4 3 20 Z"/></svg></div></div><script>window.__splT0=(window.performance&&performance.now())||0;</script>
+<div id="splash" aria-hidden="true"><div class="spl-logo"><svg viewBox="2 7 36 26"><g class="spl-oars" transform="translate(-.55 0)"><path class="o1" d="M11.7 9 L14.5 9 L13.4 15.5 L12.4 15.5 Z"/><path class="o2" d="M16.7 9 L19.5 9 L18.4 15.5 L17.4 15.5 Z"/><path class="o3" d="M21.7 9 L24.5 9 L23.4 15.5 L22.4 15.5 Z"/><path class="o4" d="M26.7 9 L29.5 9 L28.4 15.5 L27.4 15.5 Z"/><path class="o5" d="M12.6 24.5 L13.6 24.5 L14.4 31 L11.6 31 Z"/><path class="o6" d="M17.6 24.5 L18.6 24.5 L19.4 31 L16.6 31 Z"/><path class="o7" d="M22.6 24.5 L23.6 24.5 L24.4 31 L21.6 31 Z"/><path class="o8" d="M27.6 24.5 L28.6 24.5 L29.4 31 L26.6 31 Z"/></g><path class="spl-hull" d="M3 20 Q20 16.6 37 20 Q20 23.4 3 20 Z"/></svg></div></div><script>window.__splT0=(window.performance&&performance.now())||0;</script>
 <div id="bioLock" hidden><div class="bl-card"><div class="bl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 4.6A9 9 0 0 1 20.5 11"/><path d="M3.8 8.5A9 9 0 0 0 3 12.3"/><path d="M6.3 19.6c.9-1.9 1.4-4.1 1.4-6.4a4.3 4.3 0 0 1 8.6 0c0 .9 0 1.8-.1 2.6"/><path d="M12 13.2c0 3-.7 5.8-2 8.1"/><path d="M15.7 18.7c-.3 1-.7 2-1.2 2.9"/><path d="M20.6 15.2c-.2 1.5-.5 2.9-1 4.2"/><path d="M9.8 8.2A4.3 4.3 0 0 1 16 9"/></svg></div><h2>מרכז המדריכים נעול</h2><p>פותחים בטביעת אצבע או בזיהוי פנים</p><button type="button" class="primary" id="bioGo">פתיחה</button><div id="bioMsg" role="status"></div><button type="button" class="linkish" id="bioAlt">לא עובד? כניסה מחדש עם קוד המדריכים</button></div></div>
 
 <div class="wrap">
@@ -1015,7 +1011,7 @@ nav::before{font:800 var(--fs-head) var(--ff)!important}
   <div id="boatsList" style="display:flex;flex-direction:column;gap:10px"></div>
 </section>
 
-<div class="footlogo"><svg class="logo" id="danielLogo" viewBox="0 0 40 40" role="img" aria-label="מרכז דניאל לחתירה"><rect width="40" height="40" rx="9" fill="#fff"/><path d="M3 20 Q20 16.6 37 20 Q20 23.4 3 20 Z" fill="#ec8f33"/><g fill="#2e6fb7"><path d="M11.7 9 L14.5 9 L13.4 15.5 L12.4 15.5 Z"/><path d="M16.7 9 L19.5 9 L18.4 15.5 L17.4 15.5 Z"/><path d="M21.7 9 L24.5 9 L23.4 15.5 L22.4 15.5 Z"/><path d="M26.7 9 L29.5 9 L28.4 15.5 L27.4 15.5 Z"/><path d="M12.6 24.5 L13.6 24.5 L14.4 31 L11.6 31 Z"/><path d="M17.6 24.5 L18.6 24.5 L19.4 31 L16.6 31 Z"/><path d="M22.6 24.5 L23.6 24.5 L24.4 31 L21.6 31 Z"/><path d="M27.6 24.5 L28.6 24.5 L29.4 31 L26.6 31 Z"/></g></svg></div>   <!-- (טל) הלוגו בתחתית הדף, שקוף קצת — לא למעלה הצפוף -->
+<div class="footlogo"><svg class="logo" id="danielLogo" viewBox="2 7 36 26" role="img" aria-label="מרכז דניאל לחתירה"><g transform="translate(-.55 0)" fill="var(--navy)"><path d="M11.7 9 L14.5 9 L13.4 15.5 L12.4 15.5 Z"/><path d="M16.7 9 L19.5 9 L18.4 15.5 L17.4 15.5 Z"/><path d="M21.7 9 L24.5 9 L23.4 15.5 L22.4 15.5 Z"/><path d="M26.7 9 L29.5 9 L28.4 15.5 L27.4 15.5 Z"/><path d="M12.6 24.5 L13.6 24.5 L14.4 31 L11.6 31 Z"/><path d="M17.6 24.5 L18.6 24.5 L19.4 31 L16.6 31 Z"/><path d="M22.6 24.5 L23.6 24.5 L24.4 31 L21.6 31 Z"/><path d="M27.6 24.5 L28.6 24.5 L29.4 31 L26.6 31 Z"/></g><path d="M3 20 Q20 16.6 37 20 Q20 23.4 3 20 Z" fill="#ee8f33"/></svg></div>   <!-- (טל) הלוגו בתחתית הדף, שקוף קצת — לא למעלה הצפוף -->
 </div>
 <!-- overlays: outside the tabs so they show on every tab -->
 <div class="pick" id="namePick" hidden role="dialog" aria-modal="true" aria-labelledby="nameTitle"><div>
@@ -1169,7 +1165,7 @@ function observeThumbs(){
 // (רון 30/11) הפתיחה מסיימת את האנימציה שלה (~1.2 שניות) ואז "צוללת" לאפליקציה — גם אם הנתונים הגיעו מהר
 function hideSplash(){ const el = document.getElementById("splash"); if(!el || el._q) return; el._q = 1;
   const wait = Math.max(0, (calm() ? 250 : 1250) - (performance.now() - (window.__splT0||0)));
-  setTimeout(()=>{ el.classList.add("out"); setTimeout(()=>el.remove(), calm() ? 350 : 760); }, wait); }
+  setTimeout(()=>{ el.classList.add("out"); setTimeout(()=>el.remove(), calm() ? 350 : 700); }, wait); }
 setTimeout(hideSplash, 2500);
 const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 // name and install-banner settings belong to the phone; everything else is kept per club
