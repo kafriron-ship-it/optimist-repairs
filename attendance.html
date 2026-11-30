@@ -831,6 +831,10 @@ header h1{font:800 var(--fs-title) var(--ff)!important}
 .hreqf .hrqcur,.hreqf .hrqnote{font:600 var(--fs-sub) var(--ff);color:var(--muted)}
 .hreqf textarea{width:100%;box-sizing:border-box;font:400 1rem var(--ff);padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .hreqf .hrqb{display:flex;gap:8px}.hreqf .hrqb button{min-height:44px;width:auto!important;flex:1 1 0!important;border-radius:12px!important}.hreqf .hrqb .pri{flex:2 1 0!important}
+.gnamef{display:flex;gap:8px;flex-basis:100%;margin-top:2px}
+.gnamef input{flex:1;min-width:0;font-size:1rem!important}
+.gnamef button{min-height:44px;width:auto!important;flex:none;padding:0 14px!important}
+.arow.wpc .wpacts .pen.gname{flex-basis:100%}
 </style>
 </head>
 <body>
@@ -1086,14 +1090,15 @@ function homeRow(g, k, full){
   var miss=unfilledRecent(g).length, cs=groupSubStatus(g), bds=groupBdays(g);
   if(full){   // (טל 30/11: "גם בקבוצות שלי, אותו דבר — הפורמט של הסידור עבודה") שורה קצרה; לחיצה פותחת פרטים וכל הכפתורים
     var wk='h'+gi, op=!!(state.wtOpen&&state.wtOpen[wk]);
-    var title=esc(BRN[g.branch]||g.branch)+(t?' · <span dir="ltr" style="white-space:nowrap">'+esc(t.start)+'–'+esc(t.end)+'</span>':'');
+    var typ=groupType(g), title=esc(typ||BRN[g.branch]||g.branch)+(t?' · <span dir="ltr" style="white-space:nowrap">'+esc(t.start)+'–'+esc(t.end)+'</span>':'');   // (טל 30/11) שם הקבוצה במקום הסניף
     var chips=(miss?'<span class="tchip miss">⏰ נוכחות לא מולאה</span>':'')+(cs?'<span class="scchip sc-'+cs+'">'+esc(SUBLBL[cs])+'</span>':'');
-    var info=[groupInfoLine(g)]; if(nd && !isToday) info.push("הבא: "+nd.date.replace(/\/\d+$/,""));
+    var ages=groupAges(g), info=[typ?(BRN[g.branch]||g.branch):'', ages?'גיל ⁦'+ages+'⁩':'', g.students.length+' חניכים'].filter(Boolean); if(nd && !isToday) info.push("הבא: "+nd.date.replace(/\/\d+$/,""));
     return '<div class="arow wpc'+(op?' op':'')+'"><button type="button" class="tdname" data-wtk="'+wk+'" aria-expanded="'+op+'"><span class="dl"><b>'+title+'</b>'+(chips?'<span class="cchips">'+chips+'</span>':'')+'</span></button>'+
       '<div class="tddet"'+(op?'':' hidden')+'><div class="tdnm"><span>'+esc(info.join(" · "))+'</span>'+
         (bds.length?'<span class="bdline">🎂 '+bds.map(function(x){ return esc(norm(x.name).split(" ")[0])+(x.b.age?' ('+x.b.age+')':'')+' '+esc(bdayWhen(x.b)); }).join(' · ')+'</span>':'')+
         (cs?(function(){ var nx=nextReqOf_(g); return nx ? '<span>'+undoBtn_(nx)+'</span>' : ''; })():'')+'</div>'+
-      '<div class="wpacts"><button class="ab att" data-hatt="'+gi+'">📋 נוכחות</button><button class="ab sub" data-hsub="'+k+'">🔄 החלפה</button><button class="ab post" data-hpost="'+k+'">📅 דחייה</button></div></div></div>';
+      '<div class="wpacts"><button class="ab att" data-hatt="'+gi+'">📋 נוכחות</button><button class="ab sub" data-hsub="'+k+'">🔄 החלפה</button><button class="ab post" data-hpost="'+k+'">📅 דחייה</button>'+
+      (state.ginfoOk?'<button class="pen gname" data-gname="'+gi+'">✏️ '+(typ?'שינוי שם הקבוצה':'לתת שם לקבוצה')+'</button>':'')+'</div></div></div>';
   }
   var sub=[BRN[g.branch]||g.branch]; if(t) sub.push("\u2066"+t.start+"–"+t.end+"\u2069");   // ⁦…⁩ = שעות משמאל לימין גם בתוך עברית
   if(nd && !isToday) sub.push("הבא: "+nd.date.replace(/\/\d+$/,""));
@@ -1161,6 +1166,7 @@ function secToggle_(id, isOpen, apply){
   }); });
 }
 function renderHome(groups){
+  try{ loadGInfo(); }catch(e){}   // (טל 30/11) שמות הקבוצות — גם למדריכים
   var mine = state.isCoord ? myOwnGroups() : groups;
   state.homeG = mine;
   var todayName = DAYS[new Date().getDay()];
@@ -1186,7 +1192,7 @@ function renderHome(groups){
       else if(rq && /^(ממתין|פתוח)$/.test(rq.status)) chip='<span class="cchip warn">🔄 מחכה למחליף</span>';
       else if(rq && rq.status==="ביטול ממתין") chip='<span class="cchip warn">📅 בקשת דחייה ממתינה</span>';
       if(chip && rq) chip += undoBtn_(rq);   // (טל) ✕ בטל
-      return '<div class="tdrow'+(canAtt?'':' tdoff')+'"><div class="tdnm"><b>'+esc(cleanInst(g.instructor))+'</b><span>'+esc(BRN[g.branch]||g.branch)+(t?' · \u2066'+t.start+'–'+t.end+'\u2069':'')+'</span>'+(chip?'<div class="cchips">'+chip+'</div>':'')+'</div>'+
+      return '<div class="tdrow'+(canAtt?'':' tdoff')+'"><div class="tdnm"><b>'+esc(groupType(g)||cleanInst(g.instructor))+'</b><span>'+esc(BRN[g.branch]||g.branch)+(t?' · \u2066'+t.start+'–'+t.end+'\u2069':'')+'</span>'+(chip?'<div class="cchips">'+chip+'</div>':'')+'</div>'+
         (canAtt ? '<button class="tdatt" data-hatt="'+giOf(g)+'">📋 נוכחות</button>' : '')+'</div>';
     }).join('')+'</div>';
   // (רון 30/11, לפי אפל) קודם מה שחשוב היום, אחר כך השעות שלי בקצרה, ואז רשימה אחת של כל השאר
@@ -1385,7 +1391,7 @@ function calDayList_(ds, sl){
     var r=hi>-1 ? sl[hi] : null, rq=rqOf(act);
     if(!r && !canReq && !rq) return;
     var acts=(r && !r.proj ? '<button class="ab edit" data-ce="'+hi+'">'+(hoursAdmin()?'✏️ שינוי':'✏️ בקשת שינוי')+'</button>' : '')+(canReq&&!rq ? '<button class="ab sub" data-msub="'+gi+'">🔄 החלפה</button><button class="ab post" data-mpost="'+gi+'">📅 דחייה</button>' : '');
-    out+=row('m'+gi+'_'+ds, esc(BRN[g.branch]||g.branch)+(r ? tm(toHHMM(r.start), toHHMM(r.end))+' · '+r2(hn(r))+' שע׳' : (t ? tm(t.start, t.end) : '')), rq ? reqChip_(rq, true) : '', acts);
+    out+=row('m'+gi+'_'+ds, esc(groupType(g)||BRN[g.branch]||g.branch)+(r ? tm(toHHMM(r.start), toHHMM(r.end))+' · '+r2(hn(r))+' שע׳' : (t ? tm(t.start, t.end) : '')), rq ? reqChip_(rq, true) : '', acts);
   });
   hstate.calJobs=[];
   (sl||[]).forEach(function(r,i){ if(used[i]) return;
@@ -3239,7 +3245,7 @@ function setInstOpen(g){
       return '<label'+(on?' class="on"':'')+(norm(n)===norm(own)?' hidden':'')+'><input type="checkbox" value="'+esc(n)+'"'+(on?' checked':'')+'>'+esc(cleanInst(n))+'</label>'; }).join('')+'</div>'+
     '<label class="silbl">מתי הפעילות?</label>'+
     '<div class="sislot"><button type="button" class="asin" data-sis="am">☀️ בוקר <span dir="ltr">10–14</span></button><button type="button" class="asin" data-sis="pm">🌤 צהריים <span dir="ltr">14–18</span></button></div>'+
-    (state.ginfoOk ? '<label class="silbl">אפיון <span style="font-weight:600">(לא חובה)</span></label><input id="si_type" class="asin" maxlength="60" list="si_types" placeholder="למשל: אופטימיסט מתחילים" value="'+esc(typ)+'" style="margin-bottom:10px"><datalist id="si_types">'+TYPE_SUGG.map(function(o){ return '<option value="'+esc(o)+'">'; }).join('')+'</datalist>' : '')+
+    (state.ginfoOk ? '<label class="silbl">שם הקבוצה <span style="font-weight:600">(לא חובה)</span></label><input id="si_type" class="asin" maxlength="60" list="si_types" placeholder="למשל: אופטימיסט מתחילים" value="'+esc(typ)+'" style="margin-bottom:10px"><datalist id="si_types">'+TYPE_SUGG.map(function(o){ return '<option value="'+esc(o)+'">'; }).join('')+'</datalist>' : '')+
     '<div style="color:var(--muted);font-size:.75rem;margin-bottom:8px">המדריכים יתעדכנו גם בגיליון הנוכחות, וכולם יראו את הקבוצה. בוקר/צהריים — השעות של כל מדריך בקבוצה נכנסות לבד, כל חודש.</div>'+
     '<div id="si_err" style="color:var(--stop);font-size:.8125rem;font-weight:700;min-height:1em"></div>'+
     '<div style="display:flex;gap:8px"><button id="si_save" class="asin pri">שמור</button><button id="si_cancel" class="asin" style="flex:0 0 76px">סגור</button></div></div>';
@@ -3732,7 +3738,7 @@ boot();
   // ---- בורר: טיפת זכוכית מחליקה ונמתחת מהאפשרות הקודמת לחדשה ----
   var GROUPS=".types,.branches,.seg2,.seg";
   document.addEventListener("click", function(e){
-    if(!on() || calm) return; var b=e.target.closest && e.target.closest("button"), g=b && b.closest(GROUPS); if(!g) return;
+    if(!on() || calm) return; var b=e.target.closest && e.target.closest("button"), g=b && b.closest(GROUPS); if(!g || g.id==="fseg") return;
     var old=g.querySelector('[aria-pressed="true"]'); if(!old || old===b) return;
     var o=old.getBoundingClientRect(), key=g.className.split(" ")[0], idx=[].indexOf.call(g.children,b);
     setTimeout(function(){
@@ -3837,6 +3843,25 @@ boot();
 </script>
 <script>/* (רון 30/11) Liquid Glass: הגלילה כאן מכווצת את סרגל הלשוניות באפליקציה */
 (function(){ if(window.parent===window) return; var raf=0; window.addEventListener("scroll", function(){ if(raf) return; raf=requestAnimationFrame(function(){ raf=0; try{ window.parent.postMessage({type:"fscroll", y:window.scrollY||0}, location.origin); }catch(e){} }); }, {passive:true}); })();
+</script>
+<script>
+// (טל 30/11) כל מדריך נותן שם לכל קבוצה שלו — נשמר בגיליון "קבוצות" (אותו שדה של אפיון), כולם רואים
+document.addEventListener("click", function(e){
+  var b=e.target.closest && e.target.closest("[data-gname]"); if(!b) return;
+  var g=state.groups[+b.dataset.gname]; if(!g) return; var cur=groupType(g);
+  var f=document.createElement("div"); f.className="gnamef";
+  f.innerHTML='<input class="asin" maxlength="40" placeholder="למשל: אופטימיסט מתחילים" value="'+esc(cur)+'"><button type="button" class="asin pri">שמור</button><button type="button" class="asin">ביטול</button>';
+  b.replaceWith(f); var inp=f.querySelector("input"); try{ inp.focus(); inp.select(); }catch(e2){}
+  f.querySelectorAll("button")[1].onclick=function(){ render(); };
+  f.querySelectorAll("button")[0].onclick=function(){ var v=norm(inp.value||"").slice(0,40), btn=this; btn.disabled=true; btn.textContent="שומר…";
+    post({action:"groupInfoSet", branch:g.branch, day:g.day, head:g.head, inst:ownerOf(g)||norm(state.who), type:v}).then(function(j){
+      if(!j || !j.ok) throw new Error((j&&j.error)||"");
+      var key=g.branch+"|"+g.day+"|"+g.head; state.ginfo=(state.ginfo||[]).filter(function(x){ return x.key!==key; });
+      if(v) state.ginfo.push({key:key, branch:g.branch, day:g.day, head:String(g.head), inst:ownerOf(g)||norm(state.who), type:v});
+      toast(v?"✓ השם נשמר":"✓ השם נמחק", "ok"); render();
+    }).catch(function(){ btn.disabled=false; btn.textContent="שמור"; toast("לא נשמר — נסו שוב", "bad"); }); };
+  inp.addEventListener("keydown", function(ev){ if(ev.key==="Enter"){ ev.preventDefault(); f.querySelectorAll("button")[0].click(); } });
+});
 </script>
 </body>
 </html>
