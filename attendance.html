@@ -841,6 +841,16 @@ header h1{font:800 var(--fs-title) var(--ff)!important}
 .wxlink{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 2px;background:none;border:0;color:var(--navy);font:700 var(--fs-sub) var(--ff);cursor:pointer;align-self:flex-start}
 .ab.wx{color:var(--navy);border:1.5px solid color-mix(in srgb,var(--navy) 45%,transparent);border-radius:10px;background:transparent}
 .arow.wpc .wpacts .ab.wx{flex-basis:100%}
+/* (טל 30/11) סידור עבודה: העט ליד שם המדריך; כל הכפתורים באותו סגנון — רק האייקון שונה */
+.arow.wpc .wphd{display:flex;align-items:center}
+.arow.wpc .wphd .tdn1{width:auto;flex:0 1 auto;min-width:0;max-width:calc(100% - 96px)}
+.arow.wpc .wphd .tdn1 b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.arow.wpc .wphd .tdn1 .wptw{font:600 var(--fs-foot) var(--ff);color:var(--muted)}
+.arow.wpc .wphd .tdn1::after{display:none}
+.arow.wpc .wphd .tdfill{width:auto;flex:1 1 0;justify-content:flex-end;min-width:44px}
+.arow.wpc .wphd .wpin{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;margin:0;padding:0;font-size:1rem}
+.arow.wpc:not(.op) .wphd .wpin{display:none!important}
+.arow.wpc .wpacts .ab,.arow.wpc .wpacts .ab.att,.arow.wpc .wpacts .ab.sub,.arow.wpc .wpacts .ab.post,.arow.wpc .wpacts .ab.wx,.arow.wpc .wpacts .ab.edit{background:transparent!important;color:var(--navy)!important;border:1.5px solid color-mix(in srgb,var(--navy) 38%,transparent)!important;border-radius:10px!important;padding:8px 9px!important;box-shadow:none!important}
 .wxbox{display:flex;flex-direction:column;gap:3px;margin-top:8px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--navy) 8%,var(--surface));font:600 var(--fs-sub) var(--ff);color:var(--ink);flex-basis:100%}
 .wxbox .wxl{font:700 var(--fs-call) var(--ff)}
 .wxbox .wxm{color:var(--muted);font-size:var(--fs-foot)}
@@ -1396,6 +1406,7 @@ function calDayList_(ds, sl){
     return '<div class="arow wpc'+(acts?'':' noact')+(op?' op':'')+'"><button type="button" class="tdname" data-wtk="'+esc(k)+'" aria-expanded="'+op+'"><span class="dl"><b>'+label+'</b>'+(chips?'<span class="cchips">'+chips+'</span>':'')+'</span></button>'+
       (acts?'<div class="tddet"'+(op?'':' hidden')+'><div class="wpacts">'+acts+'</div></div>':'')+'</div>'; };
   var myG=groupsOfInst(state.who).filter(function(g){ return g.day===dn && giOf(g)>-1; });
+  hstate.calNew=[];
   myG.forEach(function(g){
     var gi=giOf(g), t=groupSlot(g), act=subAct(g), sa=norm(schedAct(g)), hi=-1;
     (sl||[]).forEach(function(r,i){ if(hi>-1 || used[i]) return; var a=norm(r.act);
@@ -1403,7 +1414,8 @@ function calDayList_(ds, sl){
     if(hi>-1) used[hi]=1;
     var r=hi>-1 ? sl[hi] : null, rq=rqOf(act);
     if(!r && !canReq && !rq) return;
-    var acts=(r && !r.proj ? '<button class="ab edit" data-ce="'+hi+'">'+(hoursAdmin()?'✏️ שינוי':'✏️ בקשת שינוי')+'</button>' : '')+(canReq&&!rq ? '<button class="ab sub" data-msub="'+gi+'">🔄 החלפה</button><button class="ab post" data-mpost="'+gi+'">📅 דחייה</button>' : '')+
+    var nk=(!r && t) ? (hstate.calNew=hstate.calNew||[]).push({act:schedActFor(g, state.who), start:t.start, end:t.end})-1 : -1;
+    var acts=(r && !r.proj ? '<button class="ab edit" data-ce="'+hi+'">'+(hoursAdmin()?'✏️ שינוי':'✏️ בקשת שינוי')+'</button>' : nk>-1 ? '<button class="ab edit" data-cn="'+nk+'">'+(hoursAdmin()?'✏️ שינוי':'✏️ בקשת שינוי')+'</button>' : '')+(canReq&&!rq ? '<button class="ab sub" data-msub="'+gi+'">🔄 החלפה</button><button class="ab post" data-mpost="'+gi+'">📅 דחייה</button>' : '')+
       (t && dt>=today0 ? wxBtn_(g.branch, ds, t.start, t.end) : '');
     out+=row('m'+gi+'_'+ds, esc(groupType(g)||BRN[g.branch]||g.branch)+(r ? tm(toHHMM(r.start), toHHMM(r.end))+' · '+r2(hn(r))+' שע׳' : (t ? tm(t.start, t.end) : '')), rq ? reqChip_(rq, true) : '', acts);
   });
@@ -1490,7 +1502,7 @@ function reqChip0_(rq){
 function calWhoHTML_(ds){
   var dt=toDate_(ds), dn=DAYS[dt.getDay()], today0=new Date(); today0.setHours(0,0,0,0);
   var list=(state.groups||[]).filter(function(g){ return g.day===dn; });
-  var H='<div class="dwho"><div class="dwh">מי עובד ביום הזה'+(list.length?' · '+list.length+' קבוצות':'')+'</div>';
+  var H='<div class="dwho">';   // (טל 30/11) בלי "מי עובד ביום הזה" — רק יום ותאריך (למעלה)
   var oth=calOtherReqs_(ds, list);   // (טל) החלפה / דחייה ביום הזה שלא שייכת לאף קבוצה (למשל "ריכוז") — כדי שהסימן ביומן לא יהיה "ריק"
   if(!list.length) return H+'<div style="color:var(--muted)">אין קבוצות ביום '+esc(dn)+'</div>'+oth+'</div>';
   [["am","☀️ בוקר"],["pm","🌤 צהריים"],["","❓ עוד לא נקבע מתי"]].forEach(function(s){
@@ -1521,12 +1533,15 @@ function calDayRow_(g, ds, past, canReq){
   var sub=[]; if(t) sub.push("⁦"+t.start+"–"+t.end+"⁩"); sub.push(groupInfoLine(g));
   // (טל 30/11: "שבסידור עבודה יהיה אותו דבר" כמו "היום במועדון") — רק השם; לחיצה פותחת פרטים, סטטוס וכפתורים
   var wk='w'+gi+'_'+ds, wop=!!(state.wtOpen&&state.wtOpen[wk]);
-  return '<div class="arow wpc'+(wop?' op':'')+'"><button type="button" class="tdname" data-wtk="'+esc(wk)+'" aria-expanded="'+wop+'"><b>'+(nm==="קבוצה"?'❓ בלי מדריך':esc(nm))+(g.branch==="jaffa"?' <span class="wpbr">יפו</span>':'')+'</b></button>'+
+  // (טל 30/11) אותו מדריך פעמיים באותו יום — שם הקבוצה ליד השם, כדי שיהיה ברור שאלה שתי קבוצות
+  var twin=(state.all||[]).some(function(x){ return x!==g && x.day===g.day && norm(instLabel(x))===norm(nm); }), tw=twin ? (groupType(g)||groupAges(g)&&('גיל '+groupAges(g))||'') : '';
+  return '<div class="arow wpc'+(wop?' op':'')+'"><div class="wphd"><button type="button" class="tdname tdn1" data-wtk="'+esc(wk)+'" aria-expanded="'+wop+'"><b>'+(nm==="קבוצה"?'❓ בלי מדריך':esc(nm))+(g.branch==="jaffa"?' <span class="wpbr">יפו</span>':'')+(tw?' <span class="wptw">· '+esc(tw)+'</span>':'')+'</b></button>'+
+    (gi>-1?'<button class="pen wpin" data-dinst="'+gi+'" aria-label="מי המדריך של הקבוצה" title="מי המדריך של הקבוצה">✏️</button>':'')+
+    '<button type="button" class="tdname tdfill" data-wtk="'+esc(wk)+'" tabindex="-1" aria-hidden="true"></button></div>'+
     '<div class="tddet"'+(wop?'':' hidden')+'><div class="tdnm"><span>'+esc(sub.join(" · "))+'</span>'+(chips?'<div class="cchips">'+chips+'</div>':'')+'</div>'+
     '<div class="wpacts">'+(gi>-1?'<button class="ab att" data-datt="'+gi+'">📋 נוכחות</button>':'')+
       (canReq&&gi>-1?'<button class="ab sub" data-dsub="'+gi+'">🔄 החלפה</button><button class="ab post" data-dpost="'+gi+'">📅 דחייה</button>':'')+
-      (t&&toDate_(ds)>=new Date(new Date().setHours(0,0,0,0))?wxBtn_(g.branch, ds, t.start, t.end):'')+   // (טל 30/11) תחזית גם בסידור העבודה (היום והלאה)
-      (gi>-1?'<button class="pen" data-dinst="'+gi+'" title="פרטי הקבוצה">✏️ מדריך</button>':'')+'</div></div></div>';
+      (t&&toDate_(ds)>=new Date(new Date().setHours(0,0,0,0))?wxBtn_(g.branch, ds, t.start, t.end):'')+'</div></div></div>';   // (טל 30/11) תחזית גם בסידור העבודה (היום והלאה)
 }
 // טופס החלפה/דחייה/✏️ נפתח מתחת לשורה ביומן; כשהיומן מצטייר מחדש — הטופס חוזר למקומו (ריק) כדי שלא יימחק
 function rescueSub_(container){ var sp=$("subpanel"); if(sp && container && container.contains(sp)){ sp.innerHTML=""; var su=$("subui"); if(su && su.parentNode) su.parentNode.insertBefore(sp, su.nextSibling); } }
@@ -1554,6 +1569,7 @@ function calBind_(el, mk, by){
     var d=el.querySelector(".hcalR .hcdet"); if(d && window.innerWidth<900) d.scrollIntoView({behavior:"smooth",block:"nearest"});
   }; });
   if($("hc_add")) $("hc_add").onclick=function(){ if(!hoursAdmin()) return hoursReqForm_(hstate.calSel, null); calAddFor_(hstate.calSel, null); };   // (טל 30/11) מדריך: בקשה לרכז, לא שינוי ישיר
+  el.querySelectorAll("[data-cn]").forEach(function(b){ b.onclick=function(){ var x=(hstate.calNew||[])[+b.dataset.cn]; if(!x) return; if(!hoursAdmin()) return hoursReqForm_(hstate.calSel, x); calAddFor_(hstate.calSel, x, true); }; });
   el.querySelectorAll("[data-ce]").forEach(function(b){ b.onclick=function(){ var r=(by[hstate.calSel]||[])[+b.dataset.ce]; if(!hoursAdmin()) return hoursReqForm_(hstate.calSel, r); calAddFor_(hstate.calSel, r); }; });
   el.querySelectorAll("[data-datt]").forEach(function(b){ b.onclick=function(){ openAttOn_(+b.dataset.datt, hstate.calSel); }; });
   el.querySelectorAll("[data-satt]").forEach(function(b){ b.onclick=function(){   // (טל 30/11) נוכחות בקבוצה שאני מחליף בה — גם ביום שכבר עבר
@@ -1568,13 +1584,13 @@ function calBind_(el, mk, by){
     state.reqWantDs=ds; if(sub) attReqOpen(g, false); else attPostOpen(g, false);
     var s=$("ar_date"); if(s){ s.value=ds; if(sub) arRefresh(g, false); }
   }; });
-  el.querySelectorAll("[data-dinst]").forEach(function(b){ b.onclick=function(){ if(subUnder_(b)) setInstOpen(state.groups[+b.dataset.dinst]); }; });
+  el.querySelectorAll("[data-dinst]").forEach(function(b){ b.onclick=function(e){ if(e) e.stopPropagation(); if(subUnder_(b)) setInstOpen(state.groups[+b.dataset.dinst]); }; });
 }
 // פותח את טופס "הוסף עבודה" על היום שנבחר ביומן (ואם כבר רשום — ממלא את מה שרשום, לשינוי)
-function calAddFor_(ds, r){
+function calAddFor_(ds, r, asNew){
   var a={date:ds, act:"", start:"", end:"", slot:"", pickDate:(ds!==todayDmy() && ds!==dmyShift(-1))};
   if(r){
-    a.orig={act:r.act, start:r.start};   // עורכים את העבודה הזו בדיוק (יכולות להיות כמה ביום)
+    if(!asNew) a.orig={act:r.act, start:r.start};   // עורכים את העבודה הזו בדיוק (יכולות להיות כמה ביום). asNew = קבוצה שעוד אין לה שעות ביום הזה — נרשמת כחדשה
     a.act=norm(r.act); a.start=toHHMM(r.start); a.end=toHHMM(r.end);
     a.slot = (a.start===SLOT_AM.start&&a.end===SLOT_AM.end)?"am":(a.start===SLOT_PM.start&&a.end===SLOT_PM.end)?"pm":(a.start&&a.end?"other":"");
     var known=schedListFor(ds).map(function(x){ return norm(x.act); }).concat(HACTS.map(function(x){ return norm(hActLabel(x)); }));
@@ -1919,6 +1935,8 @@ function groupSlot(g){
     var mine=(hstate.sched||[]).filter(function(r){ return norm(r.inst)===norm(own) && String(r.dow)===String(d); });
     var r=mine.filter(function(x){ return norm(x.act)===act; })[0] ||
           (mine.length===1 && norm(mine[0].act).indexOf(base)===0 ? mine[0] : null);
+    // (טל 30/11) לאותו מדריך שתי קבוצות באותו יום וסניף ופעילות קבועה אחת — קבוצת חנ"ב היא של הבוקר
+    if(r && isChanav(g) && parseT(toHHMM(r.start))>=13*60 && (state.all||[]).filter(function(x){ return x!==g && x.branch===g.branch && x.day===g.day && norm(ownerOf(x))===norm(own); }).length) r=null;
     if(r && toHHMM(r.start) && toHHMM(r.end)) return {start:toHHMM(r.start), end:toHHMM(r.end), fixed:r};
   }
   var t=defaultTimes(g); return t ? {start:t.start, end:t.end} : null;
@@ -1950,8 +1968,9 @@ function loadGInfo(){
 }
 function groupType(g){
   var rows=state.ginfo||[], key=g.branch+"|"+g.day+"|"+g.head;
-  var r=rows.filter(function(x){ return x.key===key; })[0] ||
-        rows.filter(function(x){ return x.branch===g.branch && x.day===g.day && x.inst && norm(x.inst)===norm(ownerOf(g)||g.instructor); })[0];
+  var r=rows.filter(function(x){ return x.key===key; })[0];
+  if(!r){ var own=ownerOf(g)||g.instructor, twins=(state.all||[]).filter(function(x){ return x.branch===g.branch && x.day===g.day && norm(ownerOf(x)||x.instructor)===norm(own); });
+    if(twins.length<2) r=rows.filter(function(x){ return x.branch===g.branch && x.day===g.day && x.inst && norm(x.inst)===norm(own); })[0]; }   // (טל 30/11) לא "לשתף" שם בין שתי קבוצות באותו יום
   return r ? r.type : "";
 }
 // קבוצה שכל התאריכים בגיליון שלה כבר עברו (תאריכים של שנה שעברה) — הנוכחות שלה נרשמת לתאריך הלא נכון
@@ -2129,7 +2148,7 @@ function bindWorkPlan(){
   document.querySelectorAll("#wpinline [data-datt]").forEach(function(b){ b.onclick=function(){ openAttOn_(+b.dataset.datt, cs); }; });
   document.querySelectorAll("#wpinline [data-dsub]").forEach(function(b){ b.onclick=function(){ openReqOn_("sub", +b.dataset.dsub, cs, b); }; });
   document.querySelectorAll("#wpinline [data-dpost]").forEach(function(b){ b.onclick=function(){ openReqOn_("post", +b.dataset.dpost, cs, b); }; });
-  document.querySelectorAll("#wpinline [data-dinst]").forEach(function(b){ b.onclick=function(){ if(subUnder_(b)) setInstOpen(state.groups[+b.dataset.dinst]); }; });
+  document.querySelectorAll("#wpinline [data-dinst]").forEach(function(b){ b.onclick=function(e){ if(e) e.stopPropagation(); if(subUnder_(b)) setInstOpen(state.groups[+b.dataset.dinst]); }; });   // (טל 30/11) העט ליד השם — לא פותח/סוגר את השורה
 }
 function renderWorkPlanInline(){ var w=$("wpinline"); if(!w) return; rescueSub_(w); w.innerHTML=workPlanHTML(); bindWorkPlan(); }
 (function(){ try{ var mq=matchMedia("(max-width:899px)"), f=function(){ renderWorkPlanInline(); }; if(mq.addEventListener) mq.addEventListener("change", f); else mq.addListener(f); }catch(e){} })();   // טלפון ↔ מחשב: יומן ↔ טבלה
@@ -3191,7 +3210,8 @@ function subTodayGroups(){
   (state.reqs||[]).forEach(function(r){ if(r.date===ds && r.status==="הושלם" && r.chosen && matchName(r.chosen, state.who)) acts[r.act]=1; });
   return (state.all||[]).filter(function(g){ return acts[subAct(g)] && subOnly(g); });
 }
-function giOf(g){ for(var i=0;i<state.groups.length;i++){ var x=state.groups[i]; if(norm(x.instructor)===norm(g.instructor) && x.day===g.day && x.branch===g.branch) return i; } return -1; }
+function giOf(g){ var j=state.groups.indexOf(g); if(j>-1) return j;   // (טל 30/11) שתי קבוצות של אותו מדריך באותו יום וסניף — מבדילים לפי השורה בגיליון (head)
+  for(var i=0;i<state.groups.length;i++){ var x=state.groups[i]; if(norm(x.instructor)===norm(g.instructor) && x.day===g.day && x.branch===g.branch && (x.head==null || g.head==null || String(x.head)===String(g.head))) return i; } return -1; }
 function subAct(g){ if(g&&g.__act) return g.__act; return cleanInst(g.instructor)+" · "+g.day+" · "+(BRN[g.branch]||g.branch); }   // __act = עבודה שאינה קבוצה (למשל "ריכוז")
 // סטטוס החלפה של פעילות (לתאריכים שעוד לא עברו) — לצביעת הלוח
 function nextReqOf_(g){   // הבקשה הקרובה של הקבוצה (מהיום והלאה)
@@ -3693,7 +3713,7 @@ function dowOf(name){ for(var k in DAYS){ if(DAYS[k]===name) return +k; } return
 // כל פעילות = 4 שעות: בוקר 10:00–14:00, צהריים 14:00–18:00. חנ"ב תמיד בוקר; הקבוצות של רון — צהריים.
 var SLOT_AM={start:"10:00", end:"14:00", total:"4"}, SLOT_PM={start:"14:00", end:"18:00", total:"4"};
 var PM_INST=["רון כפרי"];
-function isChanav(g){ return /חנ["״'׳]?ב/.test(String((g&&g.instructor)||"")); }
+function isChanav(g){ var re=/חנ["״'׳]?ב/; if(re.test(String((g&&g.instructor)||""))) return true; try{ return !!(g && !g.__act && state.ginfoOk && re.test(groupType(g))); }catch(e){ return false; } }   // (טל 30/11) גם לפי שם הקבוצה ("פבה חנב")
 function plus4(t){ var m=parseT(t); if(m==null) return ""; m=(m+240)%1440; return pad2(Math.floor(m/60))+":"+pad2(m%60); }
 // הכנה עתידית: שעות לכל קבוצה. כשנדע מתי כל קבוצה — מוסיפים כאן שורה, ואז ההצעות + "פעילויות קבועות לכולם" + המילוי החודשי עובדים לבד.
 // day: יום הקבוצה · branch: "jaffa"/"ta" · name: (לא חובה) חלק משם הקבוצה · slot: "am"/"pm"
