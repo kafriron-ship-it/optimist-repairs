@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
 <meta name="build" content="20261130-1113">
-<script>/* (רון) מראה: זכוכית (ברירת מחדל, בהיר/כהה לפי הטלפון) · בהיר · כהה */try{var L=localStorage.getItem("look")||"glass",R=document.documentElement;if(L==="light"||L==="dark")R.dataset.theme=L;else R.dataset.glass="1"}catch(e){document.documentElement.dataset.glass="1"}</script>
+<script>/* (רון) מראה: זכוכית = מתג (דולק כברירת מחדל) · בהיר/כהה = בחירה נפרדת (בלי בחירה — לפי הטלפון) */try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if(L==="light"||L==="dark"){S.setItem("glass","0");S.setItem("theme",L);S.removeItem("look")}var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t;if(S.getItem("glass")!=="0")R.dataset.glass="1"}catch(e){document.documentElement.dataset.glass="1"}</script>
 <title>תקלות סירות</title>
 <script src="icons.js?v=1"></script>
 <link rel="manifest" href="manifest.json">
@@ -601,6 +601,7 @@ nav .looks button[aria-pressed="true"]{opacity:1;background:color-mix(in srgb,cu
 :root:where([data-glass]){--spring:cubic-bezier(.34,1.56,.64,1);--cs:rgba(255,255,255,.93);--csb:rgba(15,33,56,.06);--gl:rgba(255,255,255,.5);
   --hl:rgba(255,255,255,.98);--hm:rgba(255,255,255,.22);--hd:rgba(255,255,255,.06)}
 @media (prefers-color-scheme: dark){:root:where([data-glass]):not([data-theme="light"]){--cs:rgba(17,28,43,.93);--csb:rgba(255,255,255,.06);--gl:rgba(20,32,52,.5);--hl:rgba(255,255,255,.4);--hm:rgba(255,255,255,.08);--hd:rgba(255,255,255,.02)}}
+:root:where([data-glass])[data-theme="dark"]{--cs:rgba(17,28,43,.93);--csb:rgba(255,255,255,.06);--gl:rgba(20,32,52,.5);--hl:rgba(255,255,255,.4);--hm:rgba(255,255,255,.08);--hd:rgba(255,255,255,.02)}
 /* ---- שכבת התוכן: משטחים נקיים (כמעט אטומים) על הרקע הצבעוני ---- */
 :where([data-glass]) .bc,:where([data-glass]) .tile,:where([data-glass]) .hero,:where([data-glass]) .bars,:where([data-glass]) .list,:where([data-glass]) .boatcard,:where([data-glass]) .fpanel,:where([data-glass]) .more,:where([data-glass]) .irow,:where([data-glass]) .toggle,:where([data-glass]) .skel,:where([data-glass]) .install,:where([data-glass]) .empty,:where([data-glass]) .recent button,:where([data-glass]) .chip,:where([data-glass]) .ghost,:where([data-glass]) .fbtn,:where([data-glass]) .undo,:where([data-glass]) .delboat,:where([data-glass]) .iph,:where([data-glass]) .fuelrow button,:where([data-glass]) input[type=text],:where([data-glass]) input[type=search],:where([data-glass]) input[type=password],:where([data-glass]) textarea{background:var(--cs);border:1px solid var(--csb);box-shadow:var(--sh)}
 :where([data-glass]) #boat{background:var(--cs);border:1px solid var(--csb);box-shadow:var(--sh)}
@@ -649,6 +650,12 @@ html.frametab:where([data-glass]) body::after{display:none}
   html:where([data-glass]).sideopen nav{animation:lgbub .6s cubic-bezier(.3,1.3,.5,1),lgsweep 1.4s cubic-bezier(.3,.7,.3,1)}
   @keyframes lgbub{0%{transform:scale(.94)}100%{transform:none}}
 }
+/* (רון) "זכוכית" הוא מתג נפרד — קו דק מפריד בינו לבין בהיר/כהה */
+nav .looks{grid-template-columns:1fr 1px 1fr 1fr}
+nav .looks::before{content:"";grid-column:2;grid-row:1;width:1px;align-self:stretch;margin:6px 0;background:color-mix(in srgb,currentColor 22%,transparent)}
+nav .looks [data-look="glass"]{grid-column:1;grid-row:1}
+nav .looks [data-look="light"]{grid-column:3;grid-row:1}
+nav .looks [data-look="dark"]{grid-column:4;grid-row:1}
 </style>
 </head>
 <body>
@@ -1054,19 +1061,24 @@ var tabPicked = false;
 // הרשימה מהשרת מגיעה אחרי הטעינה — אם עוד לא בחרו טאב ולא התחילו למלא דיווח, עוברים למסך הבית
 function maybeHome(){ try{ if(tabPicked || location.hash.length>1 || $("view-report").hidden || $("boat").value || selected.size) return; var h=homeTab(); if(h!=="report") showTab(h); }catch(e){} }
 document.querySelectorAll("nav button[data-tab]").forEach(b=>b.addEventListener("click",()=>{ tabPicked = true; location.hash = b.dataset.tab; showTab(b.dataset.tab); }));
-// (רון) מראה: זכוכית (ברירת מחדל) · בהיר · כהה — נשמר במכשיר. גם מסכי הנוכחות/השעות (iframe) מתעדכנים מיד.
+// (רון) מראה: "זכוכית" מדליק/מכבה את הזכוכית; "בהיר"/"כהה" מחליפים ביניהם (עם זכוכית או בלי). נשמר במכשיר; גם מסכי הנוכחות/השעות מתעדכנים מיד.
 (function(){
-  const r=document.documentElement, bs=[...document.querySelectorAll(".looks [data-look]")];
-  const look=()=>{ try{ const l=localStorage.getItem("look"); if(l==="light"||l==="dark") return l; }catch(e){} return "glass"; };
-  const apply=(l)=>{
+  const r=document.documentElement, bs=[...document.querySelectorAll(".looks [data-look]")], mq=matchMedia("(prefers-color-scheme: dark)");
+  const get=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }, put=(k,v)=>{ try{ if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){} };
+  const st=()=>{ const t=get("theme"); return { glass:get("glass")!=="0", theme:(t==="light"||t==="dark")?t:"" }; };
+  const apply=()=>{ const s=st(), dark = s.theme ? s.theme==="dark" : mq.matches;
     [r].concat([...document.querySelectorAll("iframe")].map(f=>{ try{ return f.contentDocument.documentElement; }catch(e){ return null; } })).forEach(d=>{ if(!d) return;
-      if(l==="glass"){ d.dataset.glass="1"; delete d.dataset.theme; } else { delete d.dataset.glass; d.dataset.theme=l; } });
-    const ms=document.querySelectorAll('meta[name="theme-color"]');   // פס המצב של הטלפון באותו צבע כמו הכותרת
-    ms.forEach(m=>{ const dk=/dark/.test(m.media||""); m.content = l==="glass" ? (dk?"#0b1524":"#e8eff8") : (l==="dark"?"#173d6b":"#2a6fc0"); });
-    bs.forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.look===l)));
+      if(s.glass) d.dataset.glass="1"; else delete d.dataset.glass;
+      if(s.theme) d.dataset.theme=s.theme; else delete d.dataset.theme; });
+    document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{ const dk = s.theme ? s.theme==="dark" : /dark/.test(m.media||"");   // פס המצב של הטלפון באותו צבע כמו הכותרת
+      m.content = s.glass ? (dk?"#0b1524":"#e8eff8") : (dk?"#173d6b":"#2a6fc0"); });
+    bs.forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.look==="glass" ? s.glass : (b.dataset.look==="dark")===dark)));
   };
-  bs.forEach(b=>b.addEventListener("click", ()=>{ const l=b.dataset.look; try{ if(l==="glass") localStorage.removeItem("look"); else localStorage.setItem("look", l); }catch(e){} apply(l); }));
-  apply(look());
+  bs.forEach(b=>b.addEventListener("click", ()=>{ const l=b.dataset.look;
+    if(l==="glass") put("glass", st().glass ? "0" : null); else put("theme", l);
+    apply(); }));
+  if(mq.addEventListener) mq.addEventListener("change", apply);
+  apply();
 })();
 // (טל) ☰ תפריט בצד. במחשב: צמוד, ☰ מסתיר/מחזיר (נזכר בין כניסות). בטלפון: ☰ פותח מעל המסך, בחירה / לחיצה בחוץ סוגרת
 (function(){ const r=document.documentElement, mb=$("menuBtn"), mq=matchMedia("(min-width:900px)"); if(!mb) return;
