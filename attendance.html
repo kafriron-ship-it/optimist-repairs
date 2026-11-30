@@ -670,6 +670,8 @@ html.embed::before{display:none!important}
 html.embed{scrollbar-width:none}
 html.embed::-webkit-scrollbar,html.embed body::-webkit-scrollbar{display:none;width:0;height:0}
 @media (max-width:899px){ html.embed .bd{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))} }
+/* (רון 30/11) הודעה קופצת מעל סרגל הלשוניות של האפליקציה */
+@media (max-width:899px){ html.embed .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))} }
 </style>
 </head>
 <body>
@@ -3524,6 +3526,17 @@ boot();
     function scan(){ LENS.forEach(function(L){ document.querySelectorAll(L[0]).forEach(function(el){ if(el._lgb) return; el._lgb=[L[1],L[2],L[3]]; ro.observe(el); }); }); }
     scan(); setTimeout(scan, 1500);
   });
+})();
+</script>
+<script>
+// (רון 30/11) כשנפתח חלון (פירוט שעות, כרטיס חניך…) — מודיעים לאפליקציה, והיא מסתירה את סרגל הלשוניות כדי שלא יכסה כפתורים
+(function(){
+  if(window.parent===window) return;
+  var last=null, t=0;
+  function chk(){ t=0; var open=[].some.call(document.querySelectorAll(".ov,.gate"), function(e){ return !e.hidden && getComputedStyle(e).display!=="none"; });
+    if(open!==last){ last=open; try{ window.parent.postMessage({type:"modal", open:open}, location.origin); }catch(e){} } }
+  function go(){ new MutationObserver(function(){ if(!t) t=setTimeout(chk, 30); }).observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:["hidden","style","class"]}); chk(); }
+  if(document.body) go(); else document.addEventListener("DOMContentLoaded", go);
 })();
 </script>
 </body>

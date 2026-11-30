@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261130-1430">
+<meta name="build" content="20261130-1441">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>תקלות סירות</title>
 <script src="icons.js?v=4"></script>
@@ -738,6 +738,9 @@ svg.bi{fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stro
 .types button span{font-size:.88rem}
 .ttag svg.bi{width:16px;height:16px;vertical-align:-3px;margin-inline-end:3px}
 .chip svg.bi{width:18px;height:18px;vertical-align:-4px;margin-inline-end:4px}
+/* (רון 30/11) כשחלון פתוח במסך המוטמע — הסרגל יורד למטה ולא מכסה כפתורים */
+@media (max-width:899px){ html.ifmodal nav{transform:translate(-50%,140%)!important;opacity:0!important;pointer-events:none!important;transition:transform .32s cubic-bezier(.22,1,.36,1),opacity .2s ease!important} }
+@media (max-width:899px){ nav{transition:transform .32s cubic-bezier(.22,1,.36,1),opacity .2s ease!important} }
 </style>
 </head>
 <body>
@@ -1110,6 +1113,7 @@ function showTab(t){
   if(showTab.cur && showTab.cur!==t){ const nv=$("view-"+t); nv.classList.remove("vup"); void nv.offsetWidth; nv.classList.add("vup"); }   // (טל) המסך החדש עולה מלמטה
   showTab.cur = t;
   try{ higTitle_(t); }catch(e){}   // (רון) כותרת גדולה בשם המסך (סגנון אפל)
+  try{ syncIfModal_(); }catch(e){}
   const ft = t==="att" || t==="hours", root=document.documentElement;   // (רון) גלילה אחת בלבד במסך המוטמע
   if(ft && !root.classList.contains("frametab")) window.scrollTo(0,0);
   root.classList.toggle("frametab", ft);
@@ -1217,6 +1221,11 @@ function higTitle_(t){
 // (רון 30/11) סמל לפי סוג הסירה (סגנון אפל): אופטימיסט · RS Feva · RS Toura · סירת מנוע; סוג אחר — IMOCA 60
 function boatIco(t){ var B=window.BOAT_SVG||{}, k=/אופטימיסט|opti/i.test(t)?"opti":/feva/i.test(t)?"feva":/toura/i.test(t)?"toura":/מנוע|rib|motor/i.test(t)?"rib":"imoca";
   return B[k] ? '<svg class="bi" viewBox="0 0 24 24" aria-hidden="true">'+B[k]+'</svg>' : ""; }
+// (רון 30/11) חלון פתוח בתוך מרכז המדריכים / הנוכחות → מסתירים את סרגל הלשוניות (כמו באייפון: חלון מכסה את הסרגל)
+function syncIfModal_(){ var open=false; try{ var f=[...document.querySelectorAll("iframe")].find(x=>x.offsetParent); var d=f&&f.contentDocument;
+  open=!!d && [].some.call(d.querySelectorAll(".ov,.gate"), function(e){ return !e.hidden && d.defaultView.getComputedStyle(e).display!=="none"; }); }catch(e){}
+  document.documentElement.classList.toggle("ifmodal", open); }
+window.addEventListener("message", function(e){ if(e.origin===location.origin && e.data && e.data.type==="modal") syncIfModal_(); });
 // (טל) ☰ תפריט בצד. במחשב: צמוד, ☰ מסתיר/מחזיר (נזכר בין כניסות). בטלפון: ☰ פותח מעל המסך, בחירה / לחיצה בחוץ סוגרת
 (function(){ const r=document.documentElement, mb=$("menuBtn"), mq=matchMedia("(min-width:900px)"); if(!mb) return;
   r.classList.toggle("sidex", store.get("side_closed")==="1");
