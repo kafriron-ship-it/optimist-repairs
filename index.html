@@ -486,6 +486,50 @@ input[type=text]:focus,input[type=search]:focus,input[type=password]:focus,texta
 .fbnudge{border:1px solid var(--cl);box-shadow:var(--sh2)}
 #fbBtn{box-shadow:0 8px 20px color-mix(in srgb,var(--flag) 45%,transparent)}
 .snack{border-radius:14px}
+/* ===== (טל) מעברים חלקים ואנימציות — רק למי שלא ביקש "פחות תנועה" בטלפון ===== */
+:root{--ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1)}
+@media (prefers-reduced-motion:no-preference){
+  /* מעבר בין מסכים: המסך עולה בעדינות, והחלקים שלו נכנסים אחד אחרי השני */
+  .vup{animation:mvup .45s var(--ease)}
+  .stg>*{animation:mrise .6s var(--ease) backwards}
+  .stg>:nth-child(2){animation-delay:.04s}.stg>:nth-child(3){animation-delay:.08s}.stg>:nth-child(4){animation-delay:.12s}
+  .stg>:nth-child(5){animation-delay:.16s}.stg>:nth-child(6){animation-delay:.2s}.stg>:nth-child(7){animation-delay:.24s}
+  .stg>:nth-child(n+8){animation-delay:.28s}
+  /* מה שנוסף אחרי לחיצה (מספרי סירות אחרי בחירת סוג, תקלות בסירה שנפתחה, חלקים) */
+  .ain{animation:mrise .5s var(--ease) backwards;animation-delay:calc(var(--i,0) * 24ms)}
+  .recent>button.ain,.chips>.chip.ain{animation-name:mpop;animation-duration:.45s;animation-timing-function:var(--spring)}
+  .rows.ain{animation:mdrop .4s var(--ease)}
+  /* חלונות: הרקע מתעמעם, החלון צף למעלה */
+  .pick:not([hidden]){animation:mfade .25s ease-out}
+  .pick:not([hidden])>div{animation:msheet .55s var(--ease)}
+  #fbModal:not([hidden]),#shareModal:not([hidden]){animation:mfade .25s ease-out}
+  #fbModal:not([hidden]) .fbcard,#shareModal:not([hidden]) .fbcard{animation:mslide .5s var(--ease)}
+  .fpanel:not([hidden]){animation:mdrop .35s var(--ease)}
+  .sentcard{animation:mpop .55s var(--spring)}
+  .sentcard .sc-ic{animation:mpop .6s var(--spring) .12s backwards}
+  /* לחיצה: כפתור "נלחץ" ברכות */
+  .recent button,.types button,.branches button,.seg2 button,.chip,.bh,.primary,.ghost,.fbtn,.fixbtn,.fuelrow button,.pick button{transition:transform .25s var(--ease),background-color .25s ease,color .2s ease,box-shadow .25s ease,border-color .2s ease}
+  .recent button:active,.types button:active,.branches button:active,.seg2 button:active,.bh:active,.fbtn:active,.fuelrow button:active{transform:scale(.96)}
+  .bh .chev{transition:transform .35s var(--ease)}
+}
+@media (prefers-reduced-motion:no-preference) and (max-width:899px){
+  /* תפריט: נפתח בהחלקה, והפריטים נכנסים אחד אחרי השני */
+  nav{transition:transform .38s var(--ease),visibility 0s linear .38s}
+  html.sideopen nav{transition:transform .38s var(--ease)}
+  html.sideopen #navScrim{animation:mfade .3s ease-out}
+  html.sideopen nav>*{animation:mnav .45s var(--ease) backwards}
+  html.sideopen nav>:nth-child(2){animation-delay:.05s}html.sideopen nav>:nth-child(3){animation-delay:.08s}
+  html.sideopen nav>:nth-child(4){animation-delay:.11s}html.sideopen nav>:nth-child(5){animation-delay:.14s}
+  html.sideopen nav>:nth-child(n+6){animation-delay:.17s}
+}
+@keyframes mvup{from{opacity:0;transform:translateY(14px)}}
+@keyframes mrise{from{opacity:0;transform:translateY(12px)}}
+@keyframes mpop{from{opacity:0;transform:scale(.86)}}
+@keyframes mdrop{from{opacity:0;transform:translateY(-8px)}}
+@keyframes mfade{from{opacity:0}}
+@keyframes msheet{from{opacity:0;transform:translateY(36px) scale(.97)}}
+@keyframes mslide{from{transform:translateY(100%)}}
+@keyframes mnav{from{opacity:0;transform:translateX(18px)}}
 </style>
 </head>
 <body>
@@ -1962,6 +2006,37 @@ if(API.startsWith("http")){
   setInterval(()=>{ if(!document.hidden) load(); }, 20000);
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden) load(); });
 }else{ booting = false; render(); hideSplash(); $("conn").textContent = ORG_OK ? "האפליקציה עוד לא מחוברת לטבלה." : "הקישור הזה לא פעיל. בקשו מהאחראי במועדון את הקישור הנכון."; }
+</script>
+<script>
+// (טל) תנועה: מעבר מסך מדורג + מה שנוסף אחרי לחיצה נכנס בעדינות. רק דברים חדשים — רענון נתונים לא מקפיץ כלום.
+(function(){
+  try{ if(!window.MutationObserver || matchMedia("(prefers-reduced-motion: reduce)").matches) return; }catch(e){ return; }
+  var SEL=".rows,.recent>button,.chips>.chip,.bc,.prow", tapT=0, before={};
+  function sig(e){
+    if(e.matches(".rows")){ var b=e.previousElementSibling; return "rows|"+(b&&b.getAttribute("data-card")); }
+    if(e.matches(".bc")){ var h=e.querySelector(".bh"); return "bc|"+(h&&h.getAttribute("data-card")); }
+    if(e.matches(".recent>button")){ var p=e.parentNode; return "rb|"+e.textContent.trim()+"|"+p.children.length+"|"+(p.firstElementChild&&p.firstElementChild.textContent.trim()); }
+    return e.className.replace(/\bain\b/,"")+"|"+e.textContent.trim().slice(0,40);
+  }
+  function stg(el){ el.classList.remove("stg"); void el.offsetWidth; el.classList.add("stg"); clearTimeout(el._stg); el._stg=setTimeout(function(){ el.classList.remove("stg"); }, 1100); }
+  document.addEventListener("click", function(e){
+    tapT=Date.now(); before={};
+    try{ document.querySelectorAll(SEL).forEach(function(x){ before[sig(x)]=1; }); }catch(err){}
+    var t=e.target.closest && e.target.closest("nav button[data-tab]");
+    if(t) setTimeout(function(){ var v=document.getElementById("view-"+t.dataset.tab); if(v && !v.hidden && !/^(att|hours)$/.test(t.dataset.tab)) stg(v); }, 0);
+  }, true);
+  new MutationObserver(function(ms){
+    if(Date.now()-tapT>700) return;
+    var fresh=[];
+    ms.forEach(function(m){ m.addedNodes.forEach(function(n){ if(n.nodeType!==1) return;
+      if(n.matches(SEL)) fresh.push(n); n.querySelectorAll && n.querySelectorAll(SEL).forEach(function(x){ fresh.push(x); }); }); });
+    var cnt=new Map();
+    fresh.forEach(function(x){ var k=sig(x); if(before[k]) return; before[k]=1;
+      var i=cnt.get(x.parentNode)||0; cnt.set(x.parentNode,i+1);
+      x.style.setProperty("--i", Math.min(i,16)); x.classList.add("ain");
+      setTimeout(function(){ x.classList.remove("ain"); }, 1400); });
+  }).observe(document.body, {childList:true, subtree:true});
+})();
 </script>
 </body>
 </html>

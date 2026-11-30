@@ -519,6 +519,27 @@ header{border-bottom:0;border-radius:0 0 20px 20px;box-shadow:0 6px 18px rgba(20
 /* חלונות מלמטה */
 .ov .box{border-top-left-radius:26px;border-top-right-radius:26px;box-shadow:var(--sh2)}
 .toast{border-radius:16px}
+/* ===== (טל) מעברים חלקים ואנימציות ===== */
+:root{--ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1)}
+.vin{animation:mvin .5s var(--ease)}
+.vup{animation:mvup .5s var(--ease)}
+.stg>*{animation:mrise .55s var(--ease) backwards}
+.stg>:nth-child(2){animation-delay:.04s}.stg>:nth-child(3){animation-delay:.08s}.stg>:nth-child(4){animation-delay:.12s}
+.stg>:nth-child(5){animation-delay:.16s}.stg>:nth-child(n+6){animation-delay:.2s}
+.ov:not([hidden]){animation:mfade .25s ease-out}
+.ov:not([hidden]) .box,#hov:not([hidden]) .box,#wpov:not([hidden]) .box{animation:msheet .55s var(--ease)}
+/* מעבר חודש בלוח השעות: הימים נכנסים בגל, והשעות "מתמלאות" מלמטה */
+.hcalgrid.gin>.hcd{animation:mcell .42s var(--ease) backwards;animation-delay:calc(var(--i,0) * 9ms)}
+.hcalgrid.gin>.hcd .fill{transform-origin:bottom;animation:mfill .6s var(--ease) backwards;animation-delay:calc(var(--i,0) * 9ms + .12s)}
+.hcd{transition:transform .25s var(--ease),box-shadow .2s ease}
+.toast{transition:opacity .3s ease,transform .45s var(--spring)}
+@keyframes mvin{from{opacity:0;transform:translateY(16px)}}
+@keyframes mvup{from{opacity:0;transform:translateY(14px) scale(.985)}}
+@keyframes mrise{from{opacity:0;transform:translateY(10px)}}
+@keyframes mfade{from{opacity:0}}
+@keyframes msheet{from{opacity:.4;transform:translateY(56px)}}
+@keyframes mcell{from{opacity:0;transform:scale(.86)}}
+@keyframes mfill{from{transform:scaleY(0)}}
 </style>
 </head>
 <body>
@@ -3184,6 +3205,30 @@ function saveAssign(g){
 $("ov").addEventListener("click", function(e){ if(e.target.id==="ov") closeCard(); });
 
 boot();
+</script>
+<script>
+// (טל) תנועה: מה שנפתח אחרי לחיצה — החלקים שבתוכו נכנסים אחד אחרי השני; מעבר חודש בלוח — גל
+(function(){
+  try{ if(!window.MutationObserver || matchMedia("(prefers-reduced-motion: reduce)").matches) return; }catch(e){ return; }
+  var tapT=0, mon="", monT=0;
+  function curMon(){ var b=document.querySelector(".hcalnav b"); return b ? b.textContent : ""; }
+  document.addEventListener("click", function(e){ tapT=Date.now(); if(e.target.closest && e.target.closest(".hcalnav .nav")){ monT=tapT; mon=curMon(); } }, true);   // החודש הבא נטען מהשרת — מחכים לו עד 6 שניות
+  function go(){
+    new MutationObserver(function(ms){
+      var now=Date.now(); if(now-tapT>700 && now-monT>6000) return;
+      ms.forEach(function(m){
+        if(m.type==="attributes"){ if(now-tapT>700) return; }
+        if(m.type==="attributes"){ var t=m.target; if(t.classList.contains("vup") && !t.classList.contains("stg") && !t._stgd){ t._stgd=1; t.classList.add("stg"); setTimeout(function(){ t.classList.remove("stg"); }, 1100); } return; }
+        m.addedNodes.forEach(function(n){ if(n.nodeType!==1) return;
+        var gs = n.matches(".hcalgrid") ? [n] : (n.querySelectorAll ? [].slice.call(n.querySelectorAll(".hcalgrid")) : []);
+        gs.forEach(function(g){ if(now-monT>6000 || !mon || curMon()===mon) return; mon=""; var i=0;
+          [].forEach.call(g.children, function(c){ if(c.classList.contains("hcd")) c.style.setProperty("--i", i++); });
+          g.classList.add("gin"); setTimeout(function(){ g.classList.remove("gin"); }, 1300); });
+      }); });
+    }).observe(document.body, {childList:true, subtree:true, attributes:true, attributeFilter:["class"]});
+  }
+  if(document.body) go(); else document.addEventListener("DOMContentLoaded", go);
+})();
 </script>
 </body>
 </html>
