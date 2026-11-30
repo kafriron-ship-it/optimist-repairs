@@ -1210,7 +1210,7 @@ function renderHomeHours(){
   var done=mine.filter(function(r){ return toDate_(r.date)<=today0; }), plan=mine.filter(function(r){ return toDate_(r.date)>today0; });
   var sug = norm(hstate.inst)===me ? schedSuggestions() : [];
   // (טל) אפשר לצמצם את כל כרטיס השעות (נזכר בטלפון). פתוח: היומן תמיד פתוח, והסיכום שורה אחת בראש היומן
-  if(hstate.hhClosed===undefined){ try{ hstate.hhClosed = localStorage.getItem("att_hh_closed2")!=="0"; }catch(e){ hstate.hhClosed=true; } }   // (רון 30/11) ברירת מחדל: מצומצם — שני מספרים; היומן נפתח בלחיצה
+  if(hstate.hhClosed===undefined) hstate.hhClosed=true;   // (רון 30/11) בכל כניסה לאפליקציה: מצומצם (שני מספרים); היומן נפתח רק בלחיצה — לא זוכרים מפעם קודמת
   var closed=hstate.hhClosed, sumD=r2(done.reduce(function(t,r){ return t+hn(r); },0)), sumP=r2(plan.reduce(function(t,r){ return t+hn(r); },0));
   var h='<div class="hhome'+(closed?' closed':'')+'"><div class="hh"><button class="hhtog" id="hh_tog" aria-expanded="'+(!closed)+'"><span class="hht">🕐 השעות שלי'+(closed?' · '+esc(HMON[new Date().getMonth()]):'')+'</span>'+
     '<span class="cbc">'+(closed?'▾':'▴')+'</span></button>'+(hoursAdmin()?'<button class="linkbtn" id="hh_more">פירוט ›</button>':'')+'</div>';   // (טל) "פירוט" — רק לרכזים
@@ -1870,7 +1870,7 @@ function renderSchedule(){
 }
 // ----- (טל) 🗓 סידור עבודה במסך הבית — רק לרכזים. טבלה כמו "שיבוץ שבועי" של טל: עמודה לכל יום, שורות בוקר / צהריים -----
 function wpOpenState(){
-  if(state.wpOpen===undefined){ try{ var v=localStorage.getItem("att_wp_open"); state.wpOpen = v===null ? window.matchMedia("(min-width:900px)").matches : v==="1"; }catch(e){ state.wpOpen=false; } }
+  if(state.wpOpen===undefined){ try{ var v=localStorage.getItem("att_wp_open"); state.wpOpen = window.matchMedia("(min-width:900px)").matches;   /* (רון 30/11) בטלפון — סגור בכל כניסה; במחשב פתוח */ }catch(e){ state.wpOpen=false; } }
   return state.wpOpen;
 }
 function dmy_(d){ return d.getDate()+"/"+(d.getMonth()+1)+"/"+String(d.getFullYear()).slice(2); }
