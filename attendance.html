@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>נוכחות חניכים · מרכז דניאל</title>
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
-<script src="icons.js?v=2"></script>
+<script src="icons.js?v=1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Secular+One&family=IBM+Plex+Mono:wght@600&display=swap">
@@ -2223,7 +2223,7 @@ function closeCard(){ $("ov").hidden = true; }
 
 // ===================== שעות עבודה =====================
 var HOURS_ON = Date.now() >= new Date(2026,11,1).getTime();   // נפתח לכולם לבד ב-1/12/2026 בחצות (עד אז רק HOURS_WHO)
-var HOURS_WHO = ["רון כפרי","טל הררי"];   // משתמשים שרואים את מסך השעות גם כשהוא סגור לכולם
+var HOURS_WHO = ["רון כפרי","טל הררי","ירדן סדן","עידו חן"];   // (רון 30/11) כל הרכזים רואים לפני ההשקה   // משתמשים שרואים את מסך השעות גם כשהוא סגור לכולם
 function hoursOK(){ try{ return HOURS_ON || HOURS_WHO.indexOf(norm(state.who))>-1; }catch(e){ return HOURS_ON; } }
 // (טל/רון) שעות של כולם, סיכום, ייצוא ואישור בקשות — רק לרכזים. HOURS_WHO נותן רק גישה מוקדמת למסך, לא הרשאות רכז ("אני לא רכז")
 function hoursAdmin(){ return !!state.isCoord; }
