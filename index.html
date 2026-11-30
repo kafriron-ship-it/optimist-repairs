@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261130-1834">
+<meta name="build" content="20261130-1848">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>תקלות סירות</title>
 <script src="icons.js?v=4"></script>
+<script src="sfx.js?v=1"></script>
 <link rel="manifest" href="manifest.json">
 <script>
 // One app for many clubs: the link ends with ?org=<code>, and the phone remembers the club.
@@ -52,7 +53,8 @@ window.addEventListener("error", function(e){ if(e.filename && e.filename.indexO
 window.addEventListener("unhandledrejection", function(e){ if(errCodeBug_(e.reason)) errReport(e.reason.name+": "+e.reason.message, "promise", "ראשי"); });
 window.addEventListener("message", function(e){ if(e.origin===location.origin && e.data && e.data.type==="appErr") errReport(e.data.msg, e.data.where, e.data.src||"נוכחות/שעות"); });
 </script>
-<link rel="apple-touch-icon" href="icon-v2-180.png">
+<link rel="apple-touch-icon" href="icon-v3-180.png">
+<link rel="icon" type="image/png" href="icon-v3-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="תקלות סירות">
@@ -420,9 +422,30 @@ textarea{min-height:64px;resize:vertical}
 .pushok{color:var(--ok);font-weight:800;margin:0}
 .pick a.sinelgo{display:flex;align-items:center;justify-content:center;gap:8px;padding:16px;font:800 1.0625rem var(--body);border-radius:12px;background:var(--flag);color:var(--flag-ink);text-decoration:none}
 .pick>div{border-radius:20px;padding:22px;box-shadow:0 20px 50px rgba(10,20,40,.25)}
-#splash{position:fixed;inset:0;z-index:100;background:#2161ad;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff;font:400 1.375rem var(--display)}
-#splash img{width:96px;height:96px;border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
-#splash.out{opacity:0;pointer-events:none;transition:opacity .35s}
+/* (רון 30/11) פתיחה: רק הלוגו של המרכז, על אותו רקע של האפליקציה; כניסה כמו של נטפליקס — הסירה נמתחת, המשוטים נכנסים אחד-אחד, ברק אור, ובסוף "צלילה" לתוך הלוגו */
+#splash{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--mesh,#eef3fa);--oar:var(--navy,#2161ad);--hull:#ee8f33}
+#splash .spl-logo{position:relative;width:min(56vw,230px);will-change:transform,opacity;animation:splIn .5s cubic-bezier(.2,.9,.3,1) both}
+#splash svg{display:block;width:100%;height:auto;overflow:visible}
+#splash .spl-oars{fill:var(--oar)}
+#splash .spl-oars path{transform-box:fill-box;transform-origin:center;animation:splOar .5s cubic-bezier(.2,1.35,.4,1) both}
+#splash .spl-oars .o1{animation-delay:.38s;--y:-5px}#splash .spl-oars .o2{animation-delay:.45s;--y:-5px}#splash .spl-oars .o3{animation-delay:.52s;--y:-5px}#splash .spl-oars .o4{animation-delay:.59s;--y:-5px}
+#splash .spl-oars .o5{animation-delay:.41s;--y:5px}#splash .spl-oars .o6{animation-delay:.48s;--y:5px}#splash .spl-oars .o7{animation-delay:.55s;--y:5px}#splash .spl-oars .o8{animation-delay:.62s;--y:5px}
+#splash .spl-hull{fill:var(--hull);transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 1.2px color-mix(in srgb,var(--hull) 70%,transparent));animation:splHull .62s cubic-bezier(.2,1.15,.35,1) .08s both}
+#splash svg{animation:splGlint .7s ease .92s both}
+@keyframes splGlint{0%,100%{filter:none}40%{filter:brightness(1.35) drop-shadow(0 0 6px rgba(255,255,255,.9)) drop-shadow(0 0 14px color-mix(in srgb,var(--hull) 60%,transparent))}}
+#splash .spl-rays{position:absolute;inset:0;pointer-events:none}
+#splash .spl-rays b{position:absolute;left:50%;top:50%;width:7vw;height:170vh;margin:-85vh 0 0 -3.5vw;opacity:0;background:linear-gradient(180deg,transparent,var(--c) 32%,var(--c) 68%,transparent);transform:scaleX(.15)}
+@keyframes splIn{from{opacity:0;transform:scale(.86)}}
+@keyframes splHull{from{transform:scaleX(0);opacity:0}40%{opacity:1}}
+@keyframes splOar{from{transform:translateY(var(--y)) scaleY(.3);opacity:0}}
+/* יציאה: צוללים לתוך הלוגו, פסי אור בצבעי המרכז נפתחים לצדדים, והרקע נעלם */
+#splash.out{pointer-events:none;animation:splBg .72s ease forwards}
+#splash.out .spl-logo{animation:splZoom .66s cubic-bezier(.6,0,.85,.25) forwards}
+#splash.out .spl-rays b{animation:splRay .62s cubic-bezier(.45,0,.7,.2) forwards;animation-delay:calc(var(--i) * 10ms)}
+@keyframes splZoom{0%{transform:scale(1);opacity:1}65%{opacity:1}100%{transform:scale(9);opacity:0}}
+@keyframes splRay{0%{opacity:0;transform:translateX(0) scaleX(.15)}30%{opacity:.9}100%{opacity:0;transform:translateX(calc(var(--d) * 62vw)) scaleX(1.5)}}
+@keyframes splBg{0%,55%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#splash *{animation:none!important}#splash.out{animation:none;opacity:0;transition:opacity .3s}}
 .skel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;align-items:center;gap:12px}
 .skel i{display:block;height:14px;border-radius:7px;background:var(--chip)}
 .recent .skelb{height:48px;border-radius:12px;background:var(--chip)}
@@ -788,10 +811,14 @@ nav::before{font:800 var(--fs-head) var(--ff)!important}
 /* תמונת הפרופיל: ראשי התיבות במרכז העיגול */
 .mesheet .mehead .meav{display:grid!important;place-items:center;flex:none;width:48px;height:48px;font:800 var(--fs-head)/1 var(--ff)!important;color:var(--navy)!important}
 .mesheet .mehead{padding:4px 4px 12px}
+/* (רון 30/11) בלי כפילויות: השם בחלון הפרופיל מופיע פעם אחת (הכותרת = כפתור שינוי שם) */
+.mesheet #mnName{display:none!important}
+.mesheet button.mehead{width:100%;background:none!important;border:0!important;box-shadow:none!important;padding:4px 4px 12px;text-align:start;color:inherit;cursor:pointer;font:inherit}
+.mesheet button.mehead b{display:block}
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><img src="icon-v2-192.png" alt=""><span>תקלות סירות</span></div>
+<div id="splash" aria-hidden="true"><div class="spl-rays"><b style="--i:0;--d:-1.00;--c:#2161ad"></b><b style="--i:1;--d:-0.85;--c:#3f86d6"></b><b style="--i:2;--d:-0.69;--c:#6ea6e8"></b><b style="--i:3;--d:-0.54;--c:#ee8f33"></b><b style="--i:4;--d:-0.38;--c:#f5b06b"></b><b style="--i:5;--d:-0.23;--c:#ffffff"></b><b style="--i:6;--d:-0.08;--c:#2e6fb7"></b><b style="--i:7;--d:0.08;--c:#ee8f33"></b><b style="--i:8;--d:0.23;--c:#9cc3ef"></b><b style="--i:9;--d:0.38;--c:#2161ad"></b><b style="--i:10;--d:0.54;--c:#f5b06b"></b><b style="--i:11;--d:0.69;--c:#3f86d6"></b><b style="--i:12;--d:0.85;--c:#ffffff"></b><b style="--i:13;--d:1.00;--c:#ee8f33"></b></div><div class="spl-logo"><svg viewBox="2 7 36 26"><g class="spl-oars" transform="translate(-.55 0)"><path class="o1" d="M11.7 9 L14.5 9 L13.4 15.5 L12.4 15.5 Z"/><path class="o2" d="M16.7 9 L19.5 9 L18.4 15.5 L17.4 15.5 Z"/><path class="o3" d="M21.7 9 L24.5 9 L23.4 15.5 L22.4 15.5 Z"/><path class="o4" d="M26.7 9 L29.5 9 L28.4 15.5 L27.4 15.5 Z"/><path class="o5" d="M12.6 24.5 L13.6 24.5 L14.4 31 L11.6 31 Z"/><path class="o6" d="M17.6 24.5 L18.6 24.5 L19.4 31 L16.6 31 Z"/><path class="o7" d="M22.6 24.5 L23.6 24.5 L24.4 31 L21.6 31 Z"/><path class="o8" d="M27.6 24.5 L28.6 24.5 L29.4 31 L26.6 31 Z"/></g><path class="spl-hull" d="M3 20 Q20 16.6 37 20 Q20 23.4 3 20 Z"/></svg></div></div><script>window.__splT0=(window.performance&&performance.now())||0;</script>
 
 <div class="wrap">
 <header>
@@ -810,6 +837,7 @@ nav::before{font:800 var(--fs-head) var(--ff)!important}
       <button type="button" id="mnShare"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span>שליחת האפליקציה</span></button>
       <button type="button" id="mnCode" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4"/><path d="m10.4 12.6 9.1-9.1M16.5 6.5l2.5 2.5M14.3 8.7l1.8 1.8"/></svg><span>קוד מדריכים</span></button>
       <button type="button" id="mnPush" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg><span>התראה לפני עבודה</span></button>
+      <button type="button" id="mnSfx" aria-pressed="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>צלילים · פועלים</span></button>
       <div class="looks" role="group" aria-label="מראה">
         <button type="button" data-look="glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 14 9l5.5 2-5.5 2-2 5.5-2-5.5L4.5 11 10 9z"/><path d="M19 3.5v3M17.5 5h3"/></svg>זכוכית</button>
         <button type="button" data-look="light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>בהיר</button>
@@ -1126,7 +1154,10 @@ function observeThumbs(){
   if(!thumbObs) thumbObs = new IntersectionObserver(es=>{ es.forEach(en=>{ if(en.isIntersecting){ loadThumb(en.target); thumbObs.unobserve(en.target); } }); }, {rootMargin:"300px"});
   els.forEach(el=>thumbObs.observe(el));
 }
-function hideSplash(){ const el = document.getElementById("splash"); if(!el || el.classList.contains("out")) return; el.classList.add("out"); setTimeout(()=>el.remove(), 400); }
+// (רון 30/11) הפתיחה מסיימת את האנימציה שלה (~1.2 שניות) ואז "צוללת" לאפליקציה — גם אם הנתונים הגיעו מהר
+function hideSplash(){ const el = document.getElementById("splash"); if(!el || el._q) return; el._q = 1;
+  const wait = Math.max(0, (calm() ? 250 : 1250) - (performance.now() - (window.__splT0||0)));
+  setTimeout(()=>{ el.classList.add("out"); setTimeout(()=>el.remove(), calm() ? 350 : 760); }, wait); }
 setTimeout(hideSplash, 2500);
 const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 // name and install-banner settings belong to the phone; everything else is kept per club
@@ -1241,7 +1272,7 @@ var HIG_TITLE={report:"דיווח תקלה", boats:"תיקונים", stats:"נת
   var t=document.createElement("div"); t.className="higt"; t.innerHTML='<div class="lt" id="higTitle"></div><div class="ls" id="higSub"></div>'; brand.appendChild(t);
   var me=document.createElement("button"); me.type="button"; me.id="meBtn"; me.setAttribute("aria-label","הגדרות ופרופיל"); brand.appendChild(me);
   var sh=document.createElement("div"); sh.className="pick mesheet"; sh.id="meSheet"; sh.hidden=true;
-  sh.innerHTML='<div><div class="mehead"><span class="meav" id="meAv"></span><div><b id="meName"></b><span>הגדרות</span></div></div><div id="meSlot"></div>'+
+  sh.innerHTML='<div><button type="button" class="mehead" id="meHead" aria-label="שינוי שם"><span class="meav" id="meAv"></span><div><b id="meName"></b><span>שינוי שם ✎</span></div></button><div id="meSlot"></div>'+
     '<button type="button" class="mefb" id="meFb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5.1A8 8 0 1 1 21 12z"/></svg>משוב / רעיון לשיפור</button>'+
     '<button type="button" id="meClose">סגירה</button></div>';
   document.body.appendChild(sh);
@@ -1252,8 +1283,9 @@ var HIG_TITLE={report:"דיווח תקלה", boats:"תיקונים", stats:"נת
     if(navx) $("meSlot").appendChild(navx); sh.hidden=false; }
   me.addEventListener("click", open);
   $("meClose").addEventListener("click", close);
-  sh.addEventListener("click", function(e){ if(e.target===sh) return close(); var b=e.target.closest("button"); if(!b || b.closest(".looks") || b.id==="meClose") return;
+  sh.addEventListener("click", function(e){ if(e.target===sh) return close(); var b=e.target.closest("button"); if(!b || b.closest(".looks") || b.id==="meClose" || b.id==="mnSfx") return;
     if(b.id==="meFb"){ close(); $("fbBtn").click(); return; }
+    if(b.id==="meHead"){ close(); $("mnName").click(); return; }   // (רון 30/11) השם כתוב פעם אחת — לוחצים עליו כדי לשנות
     setTimeout(close, 0); });   // שם / שיתוף / קוד / התראות — החלון שלהם נפתח במקום ההגדרות
   higMe_(); if(showTab.cur) higTitle_(showTab.cur);
 })();
@@ -1274,6 +1306,10 @@ function syncIfModal_(){ var open=false; try{ var f=[...document.querySelectorAl
   open=!!d && [].some.call(d.querySelectorAll(".ov,.gate"), function(e){ return !e.hidden && d.defaultView.getComputedStyle(e).display!=="none"; }); }catch(e){}
   document.documentElement.classList.toggle("ifmodal", open); }
 window.addEventListener("message", function(e){ if(e.origin===location.origin && e.data && e.data.type==="modal") syncIfModal_(); });
+// (רון 30/11) צלילים: פועלים / כבויים — נשמר בטלפון
+(function(){ var b=$("mnSfx"); if(!b) return; var ON='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>', OFF='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></svg>';
+  function paint(){ var v=!window.sfxOn || sfxOn(); b.innerHTML=(v?ON:OFF)+'<span>צלילים · '+(v?'פועלים':'כבויים')+'</span>'; b.setAttribute("aria-pressed", v); }
+  paint(); b.addEventListener("click", function(){ var v=!(window.sfxOn && sfxOn()); if(window.sfxSet) sfxSet(v); paint(); }); })();
 // (טל) ☰ תפריט בצד. במחשב: צמוד, ☰ מסתיר/מחזיר (נזכר בין כניסות). בטלפון: ☰ פותח מעל המסך, בחירה / לחיצה בחוץ סוגרת
 (function(){ const r=document.documentElement, mb=$("menuBtn"), mq=matchMedia("(min-width:900px)"); if(!mb) return;
   r.classList.toggle("sidex", store.get("side_closed")==="1");
@@ -1719,7 +1755,7 @@ $("photo").addEventListener("change", async e=>{
 });
 $("pvX").addEventListener("click", clearPhoto);
 
-function toast(msg, err){ const t=$("toast"); t.textContent=msg; t.classList.toggle("err",!!err); clearTimeout(toast._t); toast._t=setTimeout(()=>t.textContent="",4000); }
+function toast(msg, err){ if(err && window.sfx) sfx("err"); const t=$("toast"); t.textContent=msg; t.classList.toggle("err",!!err); clearTimeout(toast._t); toast._t=setTimeout(()=>t.textContent="",4000); }
 
 $("send").addEventListener("click", async ()=>{
   if(!db) return;
@@ -1748,7 +1784,7 @@ $("send").addEventListener("click", async ()=>{
   const now = Date.now();
   const opt = items.map(it=>({ id:"tmp_"+Math.random().toString(36).slice(2), type:curType, boat, part:it.part, kind:it.kind, issue:it.issue, issueText:it.issueText, note:base.note, stop:base.stop, reporter:who, status:"open", photo:"", createdAt:now, fixedAt:null, comments:[], branch:br, fixedBy:"" }));
   pending.push(...opt); allReports = allReports.concat(opt); applyView(); render();
-  buzz(30);
+  buzz(30); if(window.sfx) sfx("send");
   toast(`נשלח: ${br} · ${curType} ${boat} · ${parts.length} ${parts.length===1?"תקלה":"תקלות"}` + (skipped.length?` (כבר היה: ${skipped.join(", ")})`:""));
   showSent(true, `${br} · ${byName(curType)?boat:curType+" "+boat} · ${parts.length===1?parts[0]:parts.length+" תקלות"}` + (skipped.length?` (כבר היה: ${skipped.join(", ")})`:""));
   selected.clear(); document.querySelectorAll("#partGroups .chip").forEach(c=>c.setAttribute("aria-pressed","false"));
@@ -2013,7 +2049,7 @@ $("boatsList").addEventListener("click", async e=>{
     const by = $("fixer").value.trim();
     if(st==="fixed" && !by){ askName(); return; }
     const prev = {status:r.status, fixedAt:r.fixedAt, fixedBy:r.fixedBy};
-    if(st==="fixed"){ buzz([15,40,15]); const row = fx.closest(".row"); if(row && boatFilter==="open" && !calm()){ row.classList.add("leaving"); await new Promise(res=>setTimeout(res,240)); } }
+    if(st==="fixed"){ buzz([15,40,15]); if(window.sfx) sfx("ok"); const row = fx.closest(".row"); if(row && boatFilter==="open" && !calm()){ row.classList.add("leaving"); await new Promise(res=>setTimeout(res,240)); } }
     r.status = st; r.fixedAt = st==="fixed" ? Date.now() : null; r.fixedBy = st==="fixed" ? by : ""; render();
     if(st==="fixed") snack(`${r.part} סומן כתוקן`, async ()=>{ r.status="open"; r.fixedAt=null; render(); try{ await api("update",{id, status:"open"}); }catch(e){ load(); } });
     try{ await api("update",{id, status:st, by}); }
@@ -2265,7 +2301,7 @@ document.addEventListener("click", async e=>{
   const by = ($("fixer").value || $("who").value || "").trim();
   if(!by){ askName(); return; }
   const prev = {status:r.status, fixedAt:r.fixedAt, fixedBy:r.fixedBy};
-  buzz([15,40,15]); r.status="fixed"; r.fixedAt=Date.now(); r.fixedBy=by; render();
+  buzz([15,40,15]); if(window.sfx) sfx("ok"); r.status="fixed"; r.fixedAt=Date.now(); r.fixedBy=by; render();
   snack(`${normBoat(r.boat)} תודלקה ✓`, async ()=>{ Object.assign(r, prev); render(); try{ await api("update",{id, status:"open"}); }catch(err){ load(); } });
   try{ await api("update",{id, status:"fixed", by}); }
   catch(err){ Object.assign(r, prev); render(); snack("השמירה נכשלה, בדוק אינטרנט"); }

@@ -9,7 +9,7 @@ self.addEventListener("fetch", () => {});
 self.addEventListener("push", e => {
   e.waitUntil(self.registration.showNotification("עוד חצי שעה מתחילה העבודה", {
     body: "לא לשכוח להחתים כניסה בסינל. לחיצה פותחת את סינל.",
-    icon: "icon-v2-192.png", badge: "icon-v2-192.png",
+    icon: "icon-v3-192.png", badge: "icon-v3-192.png",
     tag: "sinel", renotify: true, lang: "he", dir: "rtl"
   }));
 });

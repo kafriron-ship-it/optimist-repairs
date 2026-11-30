@@ -6,6 +6,7 @@
 <title>נוכחות חניכים · מרכז דניאל</title>
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <script src="icons.js?v=4"></script>
+<script src="sfx.js?v=1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap">
@@ -911,7 +912,7 @@ function toast(msg, kind){
   var t=$("toast"); if(!t){ t=document.createElement("div"); t.id="toast"; t.setAttribute("role","status"); t.setAttribute("aria-live","polite"); document.body.appendChild(t); }
   t.textContent=msg; t.className="toast "+kind; void t.offsetWidth; t.classList.add("on");
   clearTimeout(toast._t); toast._t=setTimeout(function(){ t.classList.remove("on"); }, kind==="bad" ? 5000 : 3000);
-  buzz(kind==="bad" ? [30,60,30] : 15);
+  buzz(kind==="bad" ? [30,60,30] : 15); if(window.sfx) sfx(kind==="bad" ? "err" : "ok");
 }
 function buzz(p){ try{ var ua=navigator.userActivation; if(navigator.vibrate && (!ua || ua.hasBeenActive)) navigator.vibrate(p); }catch(e){} }   // רק אחרי שנגעו במסך (אחרת הדפדפן חוסם)
 // כרטיסים אפורים בזמן טעינה (במקום "טוען…")
@@ -1004,7 +1005,7 @@ function homeRow(g, k, full){
 }
 // (רכז) "היום במועדון": כל הקבוצות של היום - נוכחות מולאה? יש החלפה/דחייה? בלי פעילות היום - היום הקרוב שיש בו
 function clubToday(groups, todayName){
-  var day=todayName, list=groups.filter(function(g){ return g.day===day; }), label="📍 היום במועדון · "+day;
+  var day=todayName, list=groups.filter(function(g){ return g.day===day; }), label="📍 היום במועדון";   // (רון 30/11) בלי שם היום — התאריך כבר כתוב למעלה
   if(!list.length){
     var i0=DORD.indexOf(todayName);
     for(var k=1;k<7 && !list.length;k++){ day=DORD[(i0+k)%7]; list=groups.filter(function(g){ return g.day===day; }); }
@@ -1041,7 +1042,7 @@ function byDay(list){
 // (רון 30/11) פתיחת לשונית: נגללת כך שמה שנפתח באמצע המסך (מעל סרגל הלשוניות); סגירה: חוזרים בדיוק למקום שהיינו לפני הפתיחה
 var secBack_={};
 function secToggle_(id, isOpen, apply){
-  var y=window.scrollY||0; apply();
+  var y=window.scrollY||0; apply(); if(window.sfx) sfx(isOpen() ? "open" : "close");
   requestAnimationFrame(function(){ requestAnimationFrame(function(){
     var b=$(id); if(!b) return;
     var smooth=!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) ? "smooth" : "auto";
@@ -1124,7 +1125,7 @@ function renderHome(groups){
   if($("bdbar")) $("bdbar").onclick=function(){ secToggle_("bdbar", function(){ return state.bdOpen; }, function(){ state.bdOpen=!state.bdOpen; render(); }); };
   if($("mybar")) $("mybar").onclick=function(){ secToggle_("mybar", function(){ return state.myOpen; }, function(){ state.myOpen=!state.myOpen; render(); }); };
   document.querySelectorAll("[data-tdk]").forEach(function(b){ b.onclick=function(){ var row=b.closest(".tdc"), op=!row.classList.contains("op"), k=b.dataset.tdk;
-    state.tdOpen=state.tdOpen||{}; state.tdOpen[k]=op; row.classList.toggle("op", op); b.setAttribute("aria-expanded", op); row.querySelector(".tddet").hidden=!op; }; });
+    state.tdOpen=state.tdOpen||{}; state.tdOpen[k]=op; row.classList.toggle("op", op); b.setAttribute("aria-expanded", op); if(window.sfx) sfx(op ? "open" : "close"); row.querySelector(".tddet").hidden=!op; }; });
   bindWorkPlan();
   bindBdayAsk();
   document.querySelectorAll("[data-cinst]").forEach(function(b){ b.onclick=function(){ underRow(b); setInstOpen(state.groups[+b.dataset.cinst]); }; });
@@ -1166,10 +1167,10 @@ function renderHomeHours(){
   // (טל) אפשר לצמצם את כל כרטיס השעות (נזכר בטלפון). פתוח: היומן תמיד פתוח, והסיכום שורה אחת בראש היומן
   if(hstate.hhClosed===undefined){ try{ hstate.hhClosed = localStorage.getItem("att_hh_closed2")!=="0"; }catch(e){ hstate.hhClosed=true; } }   // (רון 30/11) ברירת מחדל: מצומצם — שני מספרים; היומן נפתח בלחיצה
   var closed=hstate.hhClosed, sumD=r2(done.reduce(function(t,r){ return t+hn(r); },0)), sumP=r2(plan.reduce(function(t,r){ return t+hn(r); },0));
-  var h='<div class="hhome'+(closed?' closed':'')+'"><div class="hh"><button class="hhtog" id="hh_tog" aria-expanded="'+(!closed)+'"><span class="hht">🕐 השעות שלי · '+esc(HMON[new Date().getMonth()])+'</span>'+
+  var h='<div class="hhome'+(closed?' closed':'')+'"><div class="hh"><button class="hhtog" id="hh_tog" aria-expanded="'+(!closed)+'"><span class="hht">🕐 השעות שלי'+(closed?' · '+esc(HMON[new Date().getMonth()]):'')+'</span>'+
     '<span class="cbc">'+(closed?'▾':'▴')+'</span></button>'+(hoursAdmin()?'<button class="linkbtn" id="hh_more">פירוט ›</button>':'')+'</div>';   // (טל) "פירוט" — רק לרכזים
   var wait = !hstate.hhLoaded && !mine.length;   // השעות עוד בדרך מהשרת — לא להראות "0" בינתיים
-  if(closed) h += '<button class="hhnums" id="hh_nums" aria-label="פתיחת יומן השעות"><span class="n ok"><b>'+(wait?'…':sumD)+'</b><i>עבדתי</i></span><span class="sep"></span><span class="n pl"><b>'+(wait?'…':sumP)+'</b><i>מתוכנן</i></span><span class="chv">‹</span></button>';
+  if(closed) h += '<button class="hhnums" id="hh_nums" aria-label="פתיחת יומן השעות"><span class="n ok"><b>'+(wait?'…':sumD)+'</b><i>עבדתי</i></span><span class="sep"></span><span class="n pl"><b>'+(wait?'…':sumP)+'</b><i>מתוכנן</i></span></button>';
   if(hstate.flash){ toast(hstate.flash, "ok"); hstate.flash=""; }
   if(hstate.addMsg && Date.now()<hstate.addMsgT){ toast(hstate.addMsg, "ok"); hstate.addMsg=""; }
   if(!closed) h += '<div id="hh_cal"></div>';
@@ -2375,7 +2376,7 @@ function renderHours(){
   var mine = hstate.rows.filter(function(r){ return norm(r.inst)===norm(hstate.inst); });
   mine.sort(function(a,b){ return toDate_(a.date)-toDate_(b.date); });
   var sum = mine.reduce(function(t,r){ var n=parseFloat(r.total); return t+(isNaN(n)?0:n); },0);
-  var h = '<div class="top"><div><div class="nm">🕐 שעות עבודה</div><div class="sub">'+esc(monthLabel(hstate.month))+'</div></div><button class="x" id="hx">סגור</button></div>';
+  var h = '<div class="top"><div><div class="nm">🕐 שעות עבודה</div></div><button class="x" id="hx">סגור</button></div>';
   h += '<div class="datebar"><button class="nav" id="hprev">‹</button><div class="dctr"><b>'+esc(monthLabel(hstate.month))+'</b></div><button class="nav" id="hnext">›</button></div>';
   if(hoursAdmin()){
     var opts = HSTAFF.concat(hMineExtras());
@@ -2390,7 +2391,7 @@ function renderHours(){
   var hnum=function(r){ var n=parseFloat(r.total); return isNaN(n)?0:n; }, r2=function(n){ return Math.round(n*100)/100; };
   var done=mine.filter(function(r){ return toDate_(r.date)<=today0; }), plan=mine.filter(function(r){ return toDate_(r.date)>today0; });
   var doneH=done.reduce(function(t,r){ return t+hnum(r); },0), planH=plan.reduce(function(t,r){ return t+hnum(r); },0);
-  if(hoursAdmin()) h += '<div class="gttl"><span class="t">'+esc(cleanInst(hstate.inst))+'</span></div>';
+  // (רון 30/11) בלי כותרת עם השם — הוא כבר כתוב בבחירת המדריך למעלה
   h += '<div class="hsumc"><div class="c cd"><div class="k">עבדת החודש</div><div class="v">'+r2(doneH)+'<small>שע׳</small></div><div class="k">'+nDays_(done)+' ימים</div></div>'+
        (plan.length?'<div class="c cp"><div class="k">מתוכנן עד סוף החודש</div><div class="v">'+r2(planH)+'<small>שע׳</small></div><div class="k">'+nDays_(plan)+' ימים</div></div>':'')+'</div>';
   var WD=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"];
@@ -2407,7 +2408,8 @@ function renderHours(){
   if(done.length) h += '<div class="hsec">✅ עבדתי</div>'+done.map(card).join('');
   if(plan.length) h += '<div class="hsec">🗓 מתוכנן</div>'+plan.map(card).join('');
   h += '</div>';
-  h += '<button class="ghostbtn" id="hadd" style="margin-top:12px;border-color:var(--flag)">➕ הוסף עבודה</button>';
+  // (רון 30/11) "הוספת עבודה" לעצמי — רק בשורה במסך הבית. כאן רק כשהרכז מסתכל על מדריך אחר
+  if(norm(hstate.inst)!==norm(state.who)) h += '<button class="ghostbtn" id="hadd" style="margin-top:12px;border-color:var(--flag)">➕ הוספת עבודה ל'+esc(cleanInst(hstate.inst).split(" ")[0])+'</button>';
   h += '<button class="ghostbtn" id="hsched" style="margin-top:8px">📅 פעילויות קבועות</button>';
   if(hoursAdmin()){
   }
@@ -2436,7 +2438,7 @@ function renderHours(){
     if(this.value==="__other__"){ var nm=norm(prompt("שם המדריך:")||""); if(nm) hstate.inst=nm; renderHours(); return; }
     hstate.inst=this.value; renderHours();
   };
-  $("hadd").onclick=function(){ openDayForm("", null); };
+  if($("hadd")) $("hadd").onclick=function(){ openDayForm("", null); };
   if($("hsched")) $("hsched").onclick=openSched;
   if(hstate.schedOpen) renderSched(hstate.schedMsg);
   if($("hsugbox")) bindSug($("hsugbox"), sugM);
