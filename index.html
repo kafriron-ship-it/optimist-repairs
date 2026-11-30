@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261130-2008">
+<meta name="build" content="20261130-2019">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=4"></script>
@@ -831,6 +831,9 @@ html.ifmodal #install.ifloat,html.sideopen #install.ifloat{display:none!importan
 @media (min-width:900px){#install.ifloat{left:auto;right:auto;inset-inline-end:auto;inset-inline-start:20px;bottom:20px;max-width:420px}}
 /* (רון 30/11) פתיחה אחת בלבד: בטעינה מחדש לעדכון הלוגו מופיע מוכן (בלי אנימציית כניסה) ורק נעלם */
 #splash.instant:not(.out) .spl-logo,#splash.instant:not(.out) svg,#splash.instant .spl-oars path,#splash.instant .spl-hull{animation:none!important}
+/* (רון 30/11, מינימליסטי) כרטיס "להוסיף למסך הבית?" בשורה אחת; כותרת בלי שורת משנה כשאין */
+#install.ifloat{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px 8px 14px}
+#higSub:empty{display:none}
 </style>
 </head>
 <body>
@@ -1316,7 +1319,7 @@ function higTitle_(t){
   var T=$("higTitle"), S=$("higSub"); if(!T) return;
   T.textContent=HIG_TITLE[t]||"";
   var d=new Date(), DN=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"], MN=["בינואר","בפברואר","במרץ","באפריל","במאי","ביוני","ביולי","באוגוסט","בספטמבר","באוקטובר","בנובמבר","בדצמבר"];
-  S.textContent=(t==="hours"||t==="att") ? "יום "+DN[d.getDay()]+", "+d.getDate()+" "+MN[d.getMonth()] : (($("clubName")||{}).textContent||"");
+  S.textContent=(t==="hours"||t==="att") ? "יום "+DN[d.getDay()]+", "+d.getDate()+" "+MN[d.getMonth()] : "";   // (רון 30/11, מינימליסטי) בשאר המסכים — רק הכותרת
   higMe_();
 }
 // (רון 30/11) סמל לפי סוג הסירה (סגנון אפל): אופטימיסט · RS Feva · RS Toura · סירת מנוע; סוג אחר — IMOCA 60
@@ -2181,7 +2184,7 @@ const isSamsung = /SamsungBrowser/i.test(UA);
 const iosOther = isIOS && /CriOS|FxiOS|EdgiOS/i.test(UA);
 function snoozed(){ const t = Number(store.get("installX") || 0); return t && Date.now() - t < 3*864e5; }
 function showInstall(text, btn){ if(standalone || snoozed()) return; $("installText").textContent = text; $("installBtn").hidden = !btn; $("install").hidden = false; }
-window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); deferredPrompt = e; showInstall("להוסיף את האפליקציה למסך הבית? ככה לא צריך לחפש את הקישור כל פעם", true); });
+window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); deferredPrompt = e; showInstall("להוסיף למסך הבית?", true); });
 setTimeout(()=>{
   if(deferredPrompt || standalone) return;
   if(inApp) showInstall(isIOS ? "כדי להתקין: לפתוח את הקישור בספארי (⋯ או כפתור השיתוף ← פתח בספארי)" : "כדי להתקין: לפתוח את הקישור בכרום (⋮ למעלה ← פתח בכרום / בדפדפן)", false);
@@ -2410,7 +2413,7 @@ function applySettings(c){
   if(bs && bs.length && bs.join("|") !== BRANCHES.join("|")){ BRANCHES = bs; if(!BRANCHES.includes(repBranch)) repBranch = ""; if(!BRANCHES.includes(viewBranch)) viewBranch = "all"; renderBranchPick(); }
   if(c.defBranch) DEF_BRANCH = String(c.defBranch);
   const nm = c.boatIds === "name"; if(nm !== NAMES){ NAMES = nm; renderTypes(); }
-  if(c.club) CLUB = String(c.club);
+  if(c.club && ORG!=="daniel") CLUB = String(c.club);   // (רון 30/11) במרכז דניאל השם קבוע: מרכז דניאל לחתירה
   showClub();
 }
 function showClub(){

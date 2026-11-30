@@ -750,6 +750,32 @@ header h1{font:800 var(--fs-title) var(--ff)!important}
 .rem.urgent .si{color:var(--stop)}
 .rem.tap::after{content:"‹";margin-inline-start:auto;padding-inline-start:8px;font-size:1.375rem;font-weight:600;color:var(--muted)}
 .call .lab{color:var(--muted)!important}.call .ph{color:var(--ink)!important}
+/* (רון 30/11) מינימליסטי — טל: "עמוס מדי" */
+/* שורת קבוצה: רק "נוכחות" + ⋯ ; החלפה / דחייה / מדריך נפתחים בלחיצה על ⋯ */
+.arow:not(.op) .ab.sub,.arow:not(.op) .ab.post,.arow:not(.op) .pen{display:none!important}
+.arow .abtns{align-items:center}
+.ab.more{min-width:40px;min-height:38px;padding:0 10px!important;border:0!important;border-radius:999px!important;background:color-mix(in srgb,var(--ink) 7%,transparent)!important;color:var(--ink)!important;font:800 1.25rem/1 var(--ff)!important;letter-spacing:1px}
+.arow.op .ab.more{background:color-mix(in srgb,var(--navy) 16%,transparent)!important;color:var(--navy)!important}
+.arow.op .abtns{flex-basis:100%;justify-content:flex-start;flex-wrap:nowrap;margin-top:6px}
+.arow.op .abtns .ab{flex:0 1 auto;min-width:0}
+.arow.op .abtns .ab.more{flex:none;margin-inline-start:auto}
+.arow.op .ab.sub,.arow.op .ab.post{animation:tdin .3s cubic-bezier(.22,1,.36,1)}
+.ab.att{padding:8px 14px!important;border-radius:999px!important}
+/* סטטוס = טקסט קטן בצבע, בלי מסגרת */
+.cchip,.tchip,.scchip{border:0!important;background:none!important;padding:0!important;box-shadow:none!important}
+.cchips{gap:2px 12px!important}
+/* בלי שורות הסבר */
+.hcalpick{display:none!important}
+/* "מתי יום ההולדת שלך?" — שורה אחת */
+.bdask{gap:0!important}
+.bdask .bdhd{display:flex;align-items:center;gap:8px}
+.bdask .bdtog{flex:1;display:flex;align-items:center;gap:8px;background:none;border:0;padding:4px 0;color:var(--ink);text-align:start;cursor:pointer;font:700 var(--fs-head) var(--ff)}
+.bdask .bdtog b{font:inherit}
+.bdask .bdtog::after{content:"‹";margin-inline-start:auto;font-size:1.375rem;font-weight:600;color:var(--muted);transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.bdask.op .bdtog::after{transform:rotate(-90deg)}
+.bdask .bdx{background:none;border:0;color:var(--muted);font-size:1rem;padding:6px 8px;cursor:pointer}
+.bdask .bdrow{margin-top:10px}
+.bdask .bdrow[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -1676,13 +1702,15 @@ function bdayAskHTML(){
   try{ var sk=+localStorage.getItem("att_bday_skip")||0; if(Date.now()-sk < 30*864e5) return ''; }catch(e){}
   var MON=["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
   var days=''; for(var d=1;d<=31;d++) days+='<option value="'+d+'">'+d+'</option>';
-  return '<div class="bdask"><div><b>🎂 מתי יום ההולדת שלך?</b> <span>כדי שנדע לחגוג 🙂</span></div>'+
-    '<div class="bdrow"><select id="bd_d" class="asin"><option value="">יום</option>'+days+'</select>'+
+  // (רון 30/11, מינימליסטי) שורה אחת; לחיצה פותחת את הבחירה. ✕ = לא עכשיו
+  return '<div class="bdask'+(state.bdAskOpen?' op':'')+'"><div class="bdhd"><button type="button" class="bdtog" id="bd_tog" aria-expanded="'+!!state.bdAskOpen+'"><b>🎂 מתי יום ההולדת שלך?</b></button><button type="button" id="bd_skip" class="bdx" aria-label="לא עכשיו">✕</button></div>'+
+    '<div class="bdrow"'+(state.bdAskOpen?'':' hidden')+'><select id="bd_d" class="asin"><option value="">יום</option>'+days+'</select>'+
     '<select id="bd_m" class="asin"><option value="">חודש</option>'+MON.map(function(n,i){ return '<option value="'+(i+1)+'">'+n+'</option>'; }).join('')+'</select>'+
-    '<button id="bd_save" class="asin bdsave">שמור</button></div><button id="bd_skip" class="linkbtn" style="align-self:flex-start">לא עכשיו</button></div>';
+    '<button id="bd_save" class="asin bdsave">שמור</button></div></div>';
 }
 function bindBdayAsk(){
   if(!$("bd_save")) return;
+  if($("bd_tog")) $("bd_tog").onclick=function(){ state.bdAskOpen=!state.bdAskOpen; var w=this.closest(".bdask"), r=w.querySelector(".bdrow"); w.classList.toggle("op", state.bdAskOpen); r.hidden=!state.bdAskOpen; this.setAttribute("aria-expanded", state.bdAskOpen); if(window.sfx) sfx(state.bdAskOpen?"open":"close"); };
   $("bd_skip").onclick=function(){ try{ localStorage.setItem("att_bday_skip", String(Date.now())); }catch(e){} render(); };
   $("bd_save").onclick=function(){
     var d=$("bd_d").value, m=$("bd_m").value; if(!d||!m){ toast("בחרו יום וחודש"); return; }
@@ -3673,6 +3701,20 @@ boot();
   function chk(){ t=0; var open=[].some.call(document.querySelectorAll(".ov,.gate"), function(e){ return !e.hidden && getComputedStyle(e).display!=="none"; });
     if(open!==last){ last=open; try{ window.parent.postMessage({type:"modal", open:open}, location.origin); }catch(e){} } }
   function go(){ new MutationObserver(function(){ if(!t) t=setTimeout(chk, 30); }).observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:["hidden","style","class"]}); chk(); }
+  if(document.body) go(); else document.addEventListener("DOMContentLoaded", go);
+})();
+</script>
+<script>
+// (רון 30/11, מינימליסטי — טל: "עמוס מדי") בכל שורת קבוצה רואים רק "נוכחות". החלפה / דחייה / שינוי מדריך — מאחורי ⋯
+(function(){
+  function dress(root){ (root||document).querySelectorAll(".arow").forEach(function(row){
+    if(row._dressed) return; var bt=row.querySelector(".abtns"), extra=row.querySelector(".ab.sub,.ab.post,.pen"); if(!extra) return; row._dressed=1;
+    if(!bt){ bt=document.createElement("div"); bt.className="abtns"; row.appendChild(bt); }
+    var m=document.createElement("button"); m.type="button"; m.className="ab more"; m.setAttribute("aria-label","עוד פעולות"); m.setAttribute("aria-expanded","false"); m.textContent="⋯";
+    bt.appendChild(m); }); }
+  document.addEventListener("click", function(e){ var m=e.target.closest && e.target.closest(".ab.more"); if(!m) return; var row=m.closest(".arow"), op=!row.classList.contains("op");
+    row.classList.toggle("op", op); m.setAttribute("aria-expanded", op); if(window.sfx) sfx(op?"open":"close"); });
+  function go(){ dress(document); new MutationObserver(function(){ dress(document); }).observe(document.body, {childList:true, subtree:true}); }
   if(document.body) go(); else document.addEventListener("DOMContentLoaded", go);
 })();
 </script>
