@@ -819,7 +819,7 @@ header h1{font:800 var(--fs-title) var(--ff)!important}
 #hh_cal .hcaltot{display:none!important}
 .hcdet .hcdh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 8px}
 .hcdet .hcdt{font:700 var(--fs-head) var(--ff);color:var(--ink)}
-.hcplus{width:44px;height:44px;flex:none;border:0;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--flag) 16%,transparent);color:var(--warn-ink);font:300 30px/1 var(--ff);cursor:pointer;padding:0 0 3px}
+.hcplus{width:44px;height:44px;flex:none;border:0;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--navy) 10%,transparent);color:var(--navy);font:300 30px/1 var(--ff);cursor:pointer;padding:0 0 3px}
 .hcdet .abox{margin:0}
 .arow.wpc .dl{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
 .arow.wpc .dl b{font:700 var(--fs-call) var(--ff)!important;color:var(--ink)}
@@ -848,6 +848,8 @@ header h1{font:800 var(--fs-title) var(--ff)!important}
 .ngf .ngr span{color:var(--muted);font:600 var(--fs-foot) var(--ff);white-space:nowrap}
 .ngf .ngnew{display:flex;flex-direction:column;gap:6px}
 .ngf .ngerr{color:var(--stop);font:700 var(--fs-sub) var(--ff);min-height:1em}
+.offr{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
+.offr .offb{display:flex;gap:8px;margin-top:8px}.offr .offb .ar_take{flex:1.7!important;white-space:nowrap}.offr .offb button{flex:1;min-height:44px;background:transparent!important;color:var(--navy)!important;border:1.5px solid color-mix(in srgb,var(--navy) 38%,transparent)!important;box-shadow:none!important}
 .hreqf{display:flex;flex-direction:column;gap:8px;margin-top:10px;padding:12px;border-radius:16px;background:var(--surface);box-shadow:var(--sh)}
 .hreqf b{font:700 var(--fs-head) var(--ff)}
 .hreqf .hrqcur,.hreqf .hrqnote{font:600 var(--fs-sub) var(--ff);color:var(--muted)}
@@ -1231,7 +1233,7 @@ function renderHome(groups){
   else if(todayG.length || subG.length) h += '<div class="todaycard"><div class="tdh">📍 היום · '+esc(todayName)+'</div>'+
     todayG.concat(subG).map(function(g){
       var t=groupSlot(g), rq=todayReq(g), mineG=!subOnly(g), chip='', canAtt=true;
-      if(!mineG) chip='<span class="cchip ok">🔄 אתה מחליף את '+esc(cleanInst(rq&&rq.requester||g.instructor))+'</span>';
+      if(!mineG) chip='<span class="cchip ok">🔄 '+gx_('אתה מחליף את ','את מחליפה את ')+esc(cleanInst(rq&&rq.requester||g.instructor))+'</span>';
       else if(rq && rq.status==="בוטל"){ chip='<span class="cchip bad">📅 הפעילות נדחתה'+(rq.reason?' · '+esc(rq.reason):'')+'</span>'; canAtt=false; }
       else if(rq && rq.status==="הושלם" && rq.chosen && !matchName(rq.chosen, state.who)){ chip='<span class="cchip ok">🔄 '+esc(cleanInst(rq.chosen))+' מחליף אותך</span>'; canAtt=false; }
       else if(rq && /^(ממתין|פתוח)$/.test(rq.status)) chip='<span class="cchip warn">🔄 מחכה למחליף</span>';
@@ -1393,7 +1395,7 @@ function renderHoursCal(){
     var sl=by[sel]||[];
     // (טל 30/11) רק התאריך + ＋ קטן להוספת עבודה, ומתחת שורה מינימליסטית לכל עבודה (בלי כפילות שעות, בלי "הקבוצות שלי ביום הזה")
     var dd=toDate_(sel);
-    D = '<div class="hcdet"><div class="hcdh"><b class="hcdt">'+dd.getDate()+'/'+(dd.getMonth()+1)+'</b><button type="button" class="hcplus" id="hc_add" aria-label="הוספת עבודה ביום הזה">+</button></div>'+calDayList_(sel, sl)+'</div>';
+    D = '<div class="hcdet"><div class="hcdh"><b class="hcdt">יום '+esc(HDAY[dd.getDay()])+' '+dd.getDate()+'/'+(dd.getMonth()+1)+'</b><button type="button" class="hcplus" id="hc_add" aria-label="הוספת עבודה ביום הזה">+</button></div>'+calDayList_(sel, sl)+'</div>';
   }
   el.innerHTML='<div class="hcal2'+(D?' two':'')+'">'+H+'</div>'+(D?'<div class="hcalR">'+D+'</div>':'')+'</div>';   // (מחשב) היומן משמאל, היום שנבחר מימין
   calBind_(el, mk, by);
@@ -1472,6 +1474,10 @@ function newGroupForm_(ds){
 }
 // ===================== (טל 1/12) בקשות שעות: ירדן וטל מטפלים, המדריך רואה סטטוס =====================
 var HREQ_ADMINS=["ירדן סדן","טל הררי"];
+// (טל 1/12) מדריכה — פונים אליה בלשון נקבה
+var FEM_STAFF=["יעל שטייגמן","גלי מלכא","מיה זהבי","יסמין קרסנובסקי","גאיה בן סימון","מירב לבנוני"];
+function isFem_(n){ try{ var o=localStorage.getItem("att_fem"); if(o!=null && nameIs_(state.who, n||state.who) && !n) return o==="1"; }catch(e){} return FEM_STAFF.some(function(x){ return nameIs_(x, n||state.who); }); }
+function gx_(m, f, n){ return isFem_(n) ? f : m; }
 function nameIs_(a, b){ var A=nameWords(a), B=nameWords(b); return A.length>1 && A.every(function(w){ return B.indexOf(w)>-1; }); }
 function hreqAdmin_(){ return HREQ_ADMINS.some(function(n){ return nameIs_(n, state.who); }); }
 function loadHreqs_(){
@@ -1560,7 +1566,7 @@ function calDayList_(ds, sl){
     var r=hi>-1 ? sl[hi] : null, rq=rqOf(act);
     if(!r && !canReq && !rq) return;
     var nk=(!r && t) ? (hstate.calNew=hstate.calNew||[]).push({act:schedActFor(g, state.who), start:t.start, end:t.end, __new:1})-1 : -1;
-    var acts=(r && !r.proj ? '<button class="ab edit" data-ce="'+hi+'">'+(hoursAdmin()?'✏️ שינוי':'✏️ בקשת שינוי')+'</button>' : nk>-1 ? '<button class="ab edit" data-cn="'+nk+'">'+(hoursAdmin()?'✏️ שינוי':'✏️ בקשת שינוי')+'</button>' : '')+(canReq&&!rq ? '<button class="ab sub" data-msub="'+gi+'">🔄 החלפה</button><button class="ab post" data-mpost="'+gi+'">📅 דחייה</button>' : '')+
+    var acts=(r && !r.proj ? '<button class="ab edit" data-ce="'+hi+'">'+'✏️ שינוי'+'</button>' : nk>-1 ? '<button class="ab edit" data-cn="'+nk+'">'+'✏️ שינוי'+'</button>' : '')+(canReq&&!rq ? '<button class="ab sub" data-msub="'+gi+'">🔄 החלפה</button><button class="ab post" data-mpost="'+gi+'">📅 דחייה</button>' : '')+
       '';   // (טל 30/11 23:54) תחזית — רק בקבוצות שלי
     out+=row('m'+gi+'_'+ds, esc(groupType(g)||BRN[g.branch]||g.branch)+(r ? tm(toHHMM(r.start), toHHMM(r.end))+' · '+r2(hn(r))+' שע׳' : (t ? tm(t.start, t.end) : '')), rq ? reqChip_(rq, true) : '', acts);
   });
@@ -1574,7 +1580,7 @@ function calDayList_(ds, sl){
     var hrs=(r&&hn(r)>0) ? hn(r) : hmDiff_(s0, e0);
     var mq=(state.reqs||[]).filter(function(x){ return x!==q && norm(x.act)===norm(q.act) && x.date===ds && matchName(x.requester, state.who) && /^(ממתין|פתוח|אושר|הושלם|ביטול ממתין|בוטל)$/.test(x.status); })[0];
     var k=hstate.calJobs.push({__act:q.act, __job:(s0&&e0?{start:s0, end:e0, total:String(hrs)}:null), instructor:state.who, day:dn, branch:g.branch, dateCols:[{date:ds}], students:[]})-1;
-    var acts=(r && !r.proj ? '<button class="ab edit" data-ce="'+hi+'">'+(hoursAdmin()?'✏️ שינוי':'✏️ בקשת שינוי')+'</button>' : '')+
+    var acts=(r && !r.proj ? '<button class="ab edit" data-ce="'+hi+'">'+'✏️ שינוי'+'</button>' : '')+
       (dt<=today0 && !(mq&&mq.status==="בוטל") ? '<button class="ab att" data-satt="'+esc(q.act)+'">📋 נוכחות</button>' : '')+
       (canReq&&!mq ? '<button class="ab sub" data-jsub="'+k+'">🔄 החלפה</button><button class="ab post" data-jpost="'+k+'">📅 דחייה</button>' : '');   // (טל 30/11 23:54) בלי תחזית בשעות שלי
     out+=row('s'+k+'_'+ds, esc(groupType(g)||BRN[g.branch]||g.branch)+tm(s0, e0)+(hrs?' · '+r2(hrs)+' שע׳':''),
@@ -1583,7 +1589,7 @@ function calDayList_(ds, sl){
   (sl||[]).forEach(function(r,i){ if(used[i]) return;
     var act=norm(r.act)||"עבודה", s0=toHHMM(r.start), e0=toHHMM(r.end), rq=rqOf(act);
     var k=hstate.calJobs.push({__act:act, __job:(s0&&e0?{start:s0, end:e0}:null), instructor:state.who, day:dn, branch:"", dateCols:[{date:ds}], students:[]})-1;
-    var acts=(!r.proj ? '<button class="ab edit" data-ce="'+i+'">'+(hoursAdmin()?'✏️ שינוי':'✏️ בקשת שינוי')+'</button>' : '')+(canReq&&!rq ? '<button class="ab sub" data-jsub="'+k+'">🔄 החלפה</button><button class="ab post" data-jpost="'+k+'">📅 דחייה</button>' : '');
+    var acts=(!r.proj ? '<button class="ab edit" data-ce="'+i+'">'+'✏️ שינוי'+'</button>' : '')+(canReq&&!rq ? '<button class="ab sub" data-jsub="'+k+'">🔄 החלפה</button><button class="ab post" data-jpost="'+k+'">📅 דחייה</button>' : '');
     out+=row('j'+i+'_'+ds, esc(act)+tm(s0, e0)+' · '+r2(hn(r))+' שע׳', rq ? reqChip_(rq, true) : '', acts);
   });
   // (טל 1/12) בקשות השעות שלי ליום הזה — הסטטוס תמיד גלוי
@@ -3311,7 +3317,11 @@ function exportHoursXls(list, grand){
     for(var d=1; d<=N; d++){
       var es=(byDay[d]||[]).sort(function(a,b){ return String(toHHMM(a.start)).localeCompare(String(toHHMM(b.start))); });
       if(!es.length) rows.push([{v:serial(d),s:2},{v:"",s:3},{v:"",s:4},{v:"",s:4},{v:"",s:5}]);
-      es.forEach(function(r){ rows.push([{v:serial(d),s:2},{v:norm(r.act||""),s:3},tm(r.start),tm(r.end),{v:num(r.total),s:5}]); });
+      if(es.length){   // (טל 1/12) שתי פעילויות באותו יום — שורה אחת: שתיהן, מההתחלה הראשונה עד הסיום האחרון, סה"כ השעות
+        var ss=es.map(function(r){ return toHHMM(r.start); }).filter(Boolean).sort(), ee=es.map(function(r){ return toHHMM(r.end); }).filter(Boolean).sort();
+        var acts=[]; es.forEach(function(r){ var a=norm(r.act||""); if(a && acts.indexOf(a)<0) acts.push(a); });
+        var tot=es.reduce(function(t,r){ return t+(parseFloat(r.total)||0); },0);
+        rows.push([{v:serial(d),s:2},{v:acts.join(" + "),s:3},tm(ss[0]||""),tm(ee[ee.length-1]||""),{v:Math.round(tot*100)/100,s:5}]); }
     }
     var last=rows.length; rows.push([{v:"סה\"כ",s:1},{v:x.days+" ימים",s:1},{v:"",s:1},{v:"",s:1},{f:"SUM(E2:E"+last+")",v:r2(x.total),s:6}]);
     sheets.push({name:sn, rows:rows, widths:[13,30,12,12,9], freeze:true});
@@ -3384,7 +3394,8 @@ function groupSubStatus(g){
   return "";
 }
 var SUBLBL={req:"🟠 ביקש החלפה",open:"🟡 ממתין למחליף",done:"🟢 יש מחליף",cancel:"🔴 בקשת דחייה"};
-function myOpenOffers(){ var me=norm(state.who); return (state.reqs||[]).filter(function(r){ return r.status==="פתוח" && r.accepted.map(norm).indexOf(me)>-1 && norm(r.requester)!==me; }); }
+function myOpenOffers(){ var me=norm(state.who), sk=[]; try{ sk=JSON.parse(localStorage.getItem("att_skipoff")||"[]"); }catch(e){}
+  return (state.reqs||[]).filter(function(r){ return r.status==="פתוח" && r.accepted.map(norm).indexOf(me)>-1 && norm(r.requester)!==me && sk.indexOf(r.id)<0; }); }
 function coordPending(){ return (state.reqs||[]).filter(function(r){ return r.status==="ממתין"||r.status==="ביטול ממתין"; }); }
 // אחרי פעולה על בקשה — מעדכנים מיד גם כאן (לפני שהשרת מתרענן), כדי שאי אפשר יהיה ללחוץ שוב על משהו שכבר טופל
 function setReq(id, patch){ var r=(state.reqs||[]).filter(function(x){ return x.id===id; })[0]; if(r) for(var k in patch) r[k]=patch[k]; }
@@ -3665,7 +3676,7 @@ function attReqOpen(g, forOther){
   var p=$("subpanel"); if(!p) return;
   var top=subFormTop(g, forOther, "לאיזה תאריך?");
   if(top.err){ p.innerHTML='<div class="card" style="padding:12px">'+esc(top.err)+' <button class="linkbtn" id="ar_cancel">סגור</button></div>'; $("ar_cancel").onclick=function(){ p.innerHTML=""; }; return; }
-  var H='<div class="card" style="padding:12px"><div class="sumh" style="margin:0 0 8px">🔄 '+(forOther?'החלפה':'אני צריך החלפה')+' — '+esc(subAct(g))+'</div>'+top.html;
+  var H='<div class="card" style="padding:12px"><div class="sumh" style="margin:0 0 8px">🔄 '+(forOther?'החלפה':gx_('אני צריך החלפה','אני צריכה החלפה'))+' — '+esc(subAct(g))+'</div>'+top.html;
   H+='<label id="ar_plbl" style="font-size:.8125rem;color:var(--muted)">למי להציע? (אפשר כמה)</label>'+
      '<div id="ar_plist" class="pickl">'+   // (רון) צ׳יפים בסגנון האפליקציה במקום רשימת תיבות
        subInstList().map(function(n){ return '<label><input type="checkbox" class="ar_p" value="'+esc(n)+'">'+esc(cleanInst(n))+'</label>'; }).join('')+'</div>'+
@@ -3802,17 +3813,21 @@ function attOffers(){
   var H='<div class="card" style="padding:12px;margin-bottom:12px"><div class="sumh" style="margin:0 0 8px">🔔 הצעות החלפה פתוחות עבורך</div>';
   if(!mine.length) H+='<div style="color:var(--muted);font-size:.875rem">אין הצעות פתוחות כרגע.</div>';
   mine.forEach(function(r){
-    H+='<div style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px"><div><b>'+esc(cleanInst(r.requester))+'</b> צריך החלפה</div><div style="color:var(--muted);font-size:.875rem">'+esc(r.date)+' · '+esc(r.act||"")+'</div><button class="asin pri ar_take" data-id="'+esc(r.id)+'" style="margin-top:8px">אני לוקח את זה</button></div>';
+    H+='<div class="offr"><div><b>'+esc(cleanInst(r.requester))+'</b> '+gx_('צריך','צריכה',r.requester)+' החלפה</div><div style="color:var(--muted);font-size:.875rem">'+esc(r.date)+' · '+esc(r.act||"")+'</div>'+
+       '<div class="offb"><button class="asin ar_take" data-id="'+esc(r.id)+'">✓ '+gx_('אני לוקח את זה','אני לוקחת את זה')+'</button><button class="asin ar_skip" data-id="'+esc(r.id)+'">'+gx_('לא לוקח','לא לוקחת')+'</button></div></div>';   // (טל 1/12) לשון נקבה, "לא לוקח/ת", כפתורים כמו בכל האפליקציה
   });
   H+='<button class="asin" id="ar_close">סגור</button></div>';
   p.innerHTML=H; p.scrollIntoView({behavior:"smooth",block:"center"});
   $("ar_close").onclick=function(){ p.innerHTML=""; };
   document.querySelectorAll(".ar_take").forEach(function(b){ b.onclick=function(){ attTake(b.dataset.id, b); }; });
+  document.querySelectorAll(".ar_skip").forEach(function(b){ b.onclick=function(){   // "לא לוקח/ת" — ההצעה יורדת אצלי (במכשיר הזה), אחרים עדיין יכולים לקחת
+    try{ var sk=JSON.parse(localStorage.getItem("att_skipoff")||"[]"); sk.push(b.dataset.id); localStorage.setItem("att_skipoff", JSON.stringify(sk.slice(-60))); }catch(e){}
+    renderSubUI(); attOffers(); if(!myOpenOffers().length){ p.innerHTML=""; toast("ההצעה הוסרה"); } }; });
 }
 function attTake(id, btn){
   if(!confirm("להחליף בפעילות הזו? השעות יירשמו לך.")) return;
   btn.disabled=true; btn.textContent="נרשם…";
-  post({action:"subReqTake", id:id, inst:norm(state.who)}).then(function(j){ if(j&&j.ok){ setReq(id, {status:"הושלם", chosen:norm(state.who)}); var r=reqById(id); if(r) waOffer([{to:r.requester, text:waTakeText(r)}]); afterSub("נרשמת להחלפה ✓"); } else { btn.disabled=false; btn.textContent="אני לוקח את זה"; toast("לא בוצע: "+reqErr(j)); } }).catch(function(){ btn.disabled=false; btn.textContent="אני לוקח את זה"; toast("אין חיבור"); });
+  post({action:"subReqTake", id:id, inst:norm(state.who)}).then(function(j){ if(j&&j.ok){ setReq(id, {status:"הושלם", chosen:norm(state.who)}); var r=reqById(id); if(r) waOffer([{to:r.requester, text:waTakeText(r)}]); afterSub("נרשמת להחלפה ✓"); } else { btn.disabled=false; btn.textContent="✓ "+gx_("אני לוקח את זה","אני לוקחת את זה"); toast("לא בוצע: "+reqErr(j)); } }).catch(function(){ btn.disabled=false; btn.textContent="✓ "+gx_("אני לוקח את זה","אני לוקחת את זה"); toast("אין חיבור"); });
 }
 // רכז — בקשות ממתינות. "אשר" פותח אותן למחליפים שהוצעו.
 function attApprovals(){
