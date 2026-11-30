@@ -644,6 +644,10 @@ html:where([data-glass])::before{content:"";position:fixed;inset:0;z-index:-1;ba
 /* סיכום השעות לכל המדריכים: כרטיס כמו שאר הכרטיסים, והכפתורים לא נחתכים */
 #sumbox{border:0!important;border-radius:16px!important;background:var(--surface);box-shadow:var(--sh)}
 #sumbox>div:first-child{flex-wrap:wrap}
+#sumbox .sumrow{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:7px 0;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+#sumbox .sumrow b::after{content:" ‹";color:var(--muted);font-weight:600}
+.linkbtn.hhmore{min-width:44px;min-height:44px;font:800 1.375rem var(--ff)!important;line-height:1;letter-spacing:1px;color:var(--navy)}
+.wpsub{font:700 var(--fs-foot) var(--ff);color:var(--ok-ink,#15803d)}
 #sumxls,#sumcopy{width:auto!important;border-radius:999px!important}
 /* ===== (רון 30/11) מסך הבית לפי אפל: בלי "שלום", השעות בשני מספרים, וכל השאר ברשימה אחת עם שורות ===== */
 .embed .who{display:none}
@@ -1158,7 +1162,7 @@ function clubToday(groups, todayName){
     if(isToday && !(rq&&rq.status==="בוטל")){ if(marked){ done++; chips+='<span class="cchip ok">✓ נוכחות '+marked+'/'+tot+'</span>'; } else chips+='<span class="cchip warn">⏰ נוכחות לא מולאה</span>'; }
     // (רון 30/11) לרכז: רק השמות של מי שעובד; לחיצה על שם פותחת את הפרטים והכפתורים
     var k=giOf(g), op=!!(state.tdOpen&&state.tdOpen[k]);
-    return '<div class="tdc'+(op?' op':'')+'"><button class="tdname" data-tdk="'+k+'" aria-expanded="'+op+'"><b>'+esc(cleanInst(g.instructor))+'</b></button>'+
+    return '<div class="tdc'+(op?' op':'')+'"><button class="tdname" data-tdk="'+k+'" aria-expanded="'+op+'"><b>'+esc(cleanInst(g.instructor))+(rq && rq.status==="הושלם" && rq.chosen ? ' <span class="wpsub">· 🔄 '+esc(cleanInst(rq.chosen))+'</span>' : '')+'</b></button>'+
       '<div class="tddet"'+(op?'':' hidden')+'><div class="tdnm"><span>'+esc(BRN[g.branch]||g.branch)+(t?' · ⁦'+t.start+'–'+t.end+'⁩':'')+(isToday?'':' · '+esc(d))+'</span>'+(chips?'<div class="cchips">'+chips+'</div>':'')+'</div>'+
       '<button class="tdatt sm" data-hatt="'+k+'">📋 נוכחות</button>'+(t?'<div class="wxrow">'+wxBtn_(g.branch, d||todayDmy(), t.start, t.end, true)+'</div>':'')+'</div></div>';
   });
@@ -1302,7 +1306,7 @@ function renderHomeHours(){
   if(hstate.hhClosed===undefined) hstate.hhClosed=true;   // (רון 30/11) בכל כניסה לאפליקציה: מצומצם (שני מספרים); היומן נפתח רק בלחיצה — לא זוכרים מפעם קודמת
   var closed=hstate.hhClosed, sumD=r2(done.reduce(function(t,r){ return t+hn(r); },0)), sumP=r2(plan.reduce(function(t,r){ return t+hn(r); },0));
   var h='<div class="hhome'+(closed?' closed':'')+'"><div class="hh"><button class="hhtog" id="hh_tog" aria-expanded="'+(!closed)+'"><span class="hht">🕐 השעות שלי'+(closed?' · '+esc(HMON[new Date().getMonth()]):'')+'</span>'+
-    '<span class="cbc">'+(closed?'▾':'▴')+'</span></button>'+(hoursAdmin()?'<button class="linkbtn" id="hh_more">פירוט ›</button>':'')+'</div>';   // (טל) "פירוט" — רק לרכזים
+    '<span class="cbc">'+(closed?'▾':'▴')+'</span></button>'+(hoursAdmin()?'<button class="linkbtn hhmore" id="hh_more" aria-label="השעות של כל המדריכים" title="השעות של כל המדריכים">…</button>':'')+'</div>';   // (טל) "פירוט" — רק לרכזים
   var wait = !hstate.hhLoaded && !mine.length;   // השעות עוד בדרך מהשרת — לא להראות "0" בינתיים
   if(closed) h += '<button class="hhnums" id="hh_nums" aria-label="פתיחת יומן השעות"><span class="n ok"><b>'+(wait?'…':sumD)+'</b><i>עבדתי</i></span><span class="sep"></span><span class="n pl"><b>'+(wait?'…':sumP)+'</b><i>מתוכנן</i></span></button>';
   if(hstate.flash){ toast(hstate.flash, "ok"); hstate.flash=""; }
@@ -1312,7 +1316,7 @@ function renderHomeHours(){
   if(!closed && hstate.add) h += '<div id="hh_form"></div>';   // (רון 30/11) "הוספת עבודה" — שורה אחת באותו כרטיס, לא כפתור כפול
   h += '</div>';
   box.innerHTML=h;
-  if($("hh_more")) $("hh_more").onclick=function(){ openHours(); };
+  if($("hh_more")) $("hh_more").onclick=function(){ hstate.wantSum=1; openHours(); };   // (טל 1/12) "…" → סיכום כל המדריכים לחודש; לחיצה על מדריך → הפירוט שלו
   $("hh_tog").onclick=function(){ secToggle_("hh_tog", function(){ return !hstate.hhClosed; }, function(){ hstate.hhClosed=!hstate.hhClosed; try{ localStorage.setItem("att_hh_closed2", hstate.hhClosed?"1":"0"); }catch(e){} renderHomeHours(); }); };
   if($("hh_nums")) $("hh_nums").onclick=function(){ $("hh_tog").click(); };
   if($("hh_cal")) renderHoursCal();
@@ -1537,7 +1541,8 @@ function calDayRow_(g, ds, past, canReq){
   var wk='w'+gi+'_'+ds, wop=!!(state.wtOpen&&state.wtOpen[wk]);
   // (טל 30/11) אותו מדריך פעמיים באותו יום — שם הקבוצה ליד השם, כדי שיהיה ברור שאלה שתי קבוצות
   var twin=(state.all||[]).some(function(x){ return x!==g && x.day===g.day && norm(instLabel(x))===norm(nm); }), tw=twin ? (groupType(g)||groupAges(g)&&('גיל '+groupAges(g))||'') : '';
-  return '<div class="arow wpc'+(wop?' op':'')+'"><div class="wphd"><button type="button" class="tdname tdn1" data-wtk="'+esc(wk)+'" aria-expanded="'+wop+'"><b>'+(nm==="קבוצה"?'❓ בלי מדריך':esc(nm))+(g.branch==="jaffa"?' <span class="wpbr">יפו</span>':'')+(tw?' <span class="wptw">· '+esc(tw)+'</span>':'')+'</b></button>'+
+  var subNm=rq && rq.status==="הושלם" && rq.chosen ? cleanInst(rq.chosen) : '';   // (טל 1/12) יש מחליף — מופיע ליד השם של המדריך המקורי
+  return '<div class="arow wpc'+(wop?' op':'')+'"><div class="wphd"><button type="button" class="tdname tdn1" data-wtk="'+esc(wk)+'" aria-expanded="'+wop+'"><b>'+(nm==="קבוצה"?'❓ בלי מדריך':esc(nm))+(g.branch==="jaffa"?' <span class="wpbr">יפו</span>':'')+(tw?' <span class="wptw">· '+esc(tw)+'</span>':'')+(subNm?' <span class="wpsub">· 🔄 '+esc(subNm)+'</span>':'')+'</b></button>'+
     (gi>-1?'<button class="pen wpin" data-dinst="'+gi+'" aria-label="מי המדריך של הקבוצה" title="מי המדריך של הקבוצה">✏️</button>':'')+
     '<button type="button" class="tdname tdfill" data-wtk="'+esc(wk)+'" tabindex="-1" aria-hidden="true"></button></div>'+
     '<div class="tddet"'+(wop?'':' hidden')+'><div class="tdnm"><span>'+esc(sub.join(" · "))+'</span>'+(chips?'<div class="cchips">'+chips+'</div>':'')+'</div>'+
@@ -2665,6 +2670,7 @@ function renderHours(){
   if(hstate.schedOpen) renderSched(hstate.schedMsg);
   if($("hsugbox")) bindSug($("hsugbox"), sugM);
   if($("hsum")) $("hsum").onclick=toggleSummary;
+  if(hstate.wantSum && $("sumbox")){ hstate.wantSum=0; toggleSummary(); }
   document.querySelectorAll("[data-he]").forEach(function(el){ el.onclick=function(){ var r=mine[+el.dataset.he]; if(r.proj){ toast("זה תכנון לפי הפעילויות הקבועות — ב־1 לחודש הוא יתמלא ואפשר יהיה לערוך", "ok"); return; } openDayForm(r.date, r); }; });
 }
 function findRow_(inst, date){ for(var i=0;i<hstate.rows.length;i++){ var r=hstate.rows[i]; if(norm(r.inst)===norm(inst) && r.date===date) return r; } return null; }
@@ -3053,7 +3059,7 @@ function toggleSummary(){
   var r2=function(n){ return Math.round(n*100)/100; };
   var H='<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px"><b>'+esc(monthLabel(hstate.month))+'</b><div style="display:flex;gap:6px"><button id="sumxls" class="asin" style="flex:0 0 auto;padding:6px 12px;font-size:.8125rem">⬇️ אקסל</button><button id="sumcopy" class="asin" style="flex:0 0 auto;padding:6px 12px;font-size:.8125rem">📋 העתק</button></div></div>';
   list.forEach(function(x){
-    H+='<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)"><span>'+esc(cleanInst(x.inst))+' <span style="color:var(--muted);font-size:.75rem">· '+x.days+' ימים</span></span><b>'+r2(x.total)+' שע׳</b></div>';
+    H+='<button type="button" class="sumrow" data-sinst="'+esc(x.inst)+'"><span>'+esc(cleanInst(x.inst))+' <span style="color:var(--muted);font-size:.75rem">· '+x.days+' ימים</span></span><b>'+r2(x.total)+' שע׳</b></button>';   // (טל 1/12) לחיצה → הפירוט של המדריך
   });
   H+='<div style="display:flex;justify-content:space-between;padding:9px 0 0;font-weight:800"><span>סה״כ</span><span>'+r2(grand)+' שע׳</span></div>';
   box.innerHTML=H;
@@ -3065,6 +3071,7 @@ function toggleSummary(){
     else { prompt("העתק:", txt); }
   };
   $("sumxls").onclick=function(){ exportHoursXls(list, grand); };
+  box.querySelectorAll("[data-sinst]").forEach(function(b){ b.onclick=function(){ hstate.inst=b.dataset.sinst; renderHours(); var hb=$("hovbox"); if(hb){ try{ hb.scrollTo({top:0, behavior:"smooth"}); }catch(e){ hb.scrollTop=0; } } try{ $("hov").scrollTop=0; }catch(e){} }; });
 }
 // ייצוא לאקסל (טל): קובץ ‎.xlsx‎ אמיתי — נפתח באקסל, ב-Google Sheets ובטלפון. (ה-‎.xls‎ הקודם היה טבלת HTML, ובטלפון נפתח כ"פגום")
 // בלי ספריות: zip בלי דחיסה + XML מינימלי. גיליונות: סיכום + לשונית לכל מדריך.
