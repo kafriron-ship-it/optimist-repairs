@@ -823,6 +823,12 @@ header h1{font:800 var(--fs-title) var(--ff)!important}
 .arow.tapx.op::after{transform:rotate(-90deg);order:1}
 .arow.tapx.op .nm{order:0}
 .arow.tapx.op .abtns{order:2}
+/* (טל 30/11) בקשת שינוי שעות (מדריך) */
+.hreqf{display:flex;flex-direction:column;gap:8px;margin-top:10px;padding:12px;border-radius:16px;background:var(--surface);box-shadow:var(--sh)}
+.hreqf b{font:700 var(--fs-head) var(--ff)}
+.hreqf .hrqcur,.hreqf .hrqnote{font:600 var(--fs-sub) var(--ff);color:var(--muted)}
+.hreqf textarea{width:100%;box-sizing:border-box;font:400 1rem var(--ff);padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.hreqf .hrqb{display:flex;gap:8px}.hreqf .hrqb button{min-height:44px;width:auto!important;flex:1 1 0!important;border-radius:12px!important}.hreqf .hrqb .pri{flex:2 1 0!important}
 </style>
 </head>
 <body>
@@ -1259,7 +1265,7 @@ function renderHomeHours(){
   var mine=(hstate.rows||[]).filter(function(r){ return norm(r.inst)===me; });
   var hn=function(r){ var n=parseFloat(r.total); return isNaN(n)?0:n; }, r2=function(n){ return Math.round(n*100)/100; };
   var done=mine.filter(function(r){ return toDate_(r.date)<=today0; }), plan=mine.filter(function(r){ return toDate_(r.date)>today0; });
-  var sug = norm(hstate.inst)===me ? schedSuggestions() : [];
+  var sug = (norm(hstate.inst)===me && hoursAdmin()) ? schedSuggestions() : [];   // (טל 30/11) מדריך לא משנה שעות
   // (טל) אפשר לצמצם את כל כרטיס השעות (נזכר בטלפון). פתוח: היומן תמיד פתוח, והסיכום שורה אחת בראש היומן
   if(hstate.hhClosed===undefined) hstate.hhClosed=true;   // (רון 30/11) בכל כניסה לאפליקציה: מצומצם (שני מספרים); היומן נפתח רק בלחיצה — לא זוכרים מפעם קודמת
   var closed=hstate.hhClosed, sumD=r2(done.reduce(function(t,r){ return t+hn(r); },0)), sumP=r2(plan.reduce(function(t,r){ return t+hn(r); },0));
@@ -1337,6 +1343,27 @@ function renderHoursCal(){
   el.innerHTML='<div class="hcal2'+(D?' two':'')+'">'+H+'</div>'+(D?'<div class="hcalR">'+D+'</div>':'')+'</div>';   // (מחשב) היומן משמאל, היום שנבחר מימין
   calBind_(el, mk, by);
 }
+// (טל 30/11) מדריכים רואים את השעות אבל לא משנים: בקשה לשינוי / הוספה נשלחת לרכז בוואטסאפ (עם קישור לאפליקציה), והוא מעדכן
+function hoursReqForm_(ds, r){
+  var box=document.querySelector(".hcdet"); if(!box) return;
+  var old=document.getElementById("hreqf"); if(old) old.remove();
+  var hn=function(x){ var n=parseFloat(x.total); return isNaN(n)?0:Math.round(n*100)/100; };
+  var cur = r ? norm(r.act)+(r.start&&r.end?' '+toHHMM(r.start)+'–'+toHHMM(r.end):'')+' ('+hn(r)+' שע׳)' : '';
+  var f=document.createElement("div"); f.className="hreqf"; f.id="hreqf";
+  f.innerHTML='<b>'+(r?'בקשת שינוי שעות':'בקשה להוסיף עבודה')+'</b>'+(cur?'<span class="hrqcur">רשום: '+esc(cur)+'</span>':'')+
+    '<textarea id="hrq_t" rows="2" maxlength="200" placeholder="'+(r?'מה לשנות? למשל: סיימתי ב-17:00':'מה לרשום? למשל: הדרכה 10:00–14:00')+'"></textarea>'+
+    '<div class="hrqb"><button type="button" class="asin pri" id="hrq_send">שלח לרכז</button><button type="button" class="asin" id="hrq_x">ביטול</button></div>'+
+    '<span class="hrqnote">השעות משתנות אחרי שהרכז מאשר ומעדכן</span>';
+  box.appendChild(f); try{ f.scrollIntoView({behavior:"smooth", block:"center"}); }catch(e){}
+  $("hrq_x").onclick=function(){ f.remove(); };
+  $("hrq_send").onclick=function(){
+    var t=($("hrq_t").value||"").trim(); if(!t){ toast("כתבו מה לשנות"); return; }
+    var dd=toDate_(ds), txt=["היי "+waFirst(WA_COORD)+" 👋", r?"בקשה לשינוי שעות:":"בקשה להוסיף עבודה:", "• יום "+HDAY[dd.getDay()]+" "+ds.replace(/\/\d+$/,"")]
+      .concat(cur?["• רשום: "+cur]:[], ["• "+t, "", "לעדכון באפליקציה 🙏", appLink_()]).join("\n");
+    waOffer([{to:WA_COORD, text:txt}]); f.remove(); state.homeMsg="הבקשה מוכנה — שולחים לרכז בוואטסאפ"; state.homeMsgT=Date.now()+4000; render();
+    setTimeout(function(){ var wo=$("waoffer"); if(wo) wo.scrollIntoView({behavior:"smooth", block:"center"}); }, 150);
+  };
+}
 // (טל 30/11) יום ביומן: שורה אחת לכל עבודה — קבוצה (עם השעות שלה) או עבודה אחרת. לחיצה על השורה פותחת: שינוי · החלפה · דחייה
 function calDayList_(ds, sl){
   var dt=toDate_(ds), dn=DAYS[dt.getDay()], today0=new Date(); today0.setHours(0,0,0,0);
@@ -1355,14 +1382,14 @@ function calDayList_(ds, sl){
     if(hi>-1) used[hi]=1;
     var r=hi>-1 ? sl[hi] : null, rq=rqOf(act);
     if(!r && !canReq && !rq) return;
-    var acts=(r && !r.proj ? '<button class="ab edit" data-ce="'+hi+'">✏️ שינוי</button>' : '')+(canReq&&!rq ? '<button class="ab sub" data-msub="'+gi+'">🔄 החלפה</button><button class="ab post" data-mpost="'+gi+'">📅 דחייה</button>' : '');
+    var acts=(r && !r.proj ? '<button class="ab edit" data-ce="'+hi+'">'+(hoursAdmin()?'✏️ שינוי':'✏️ בקשת שינוי')+'</button>' : '')+(canReq&&!rq ? '<button class="ab sub" data-msub="'+gi+'">🔄 החלפה</button><button class="ab post" data-mpost="'+gi+'">📅 דחייה</button>' : '');
     out+=row('m'+gi+'_'+ds, esc(BRN[g.branch]||g.branch)+(r ? tm(toHHMM(r.start), toHHMM(r.end))+' · '+r2(hn(r))+' שע׳' : (t ? tm(t.start, t.end) : '')), rq ? reqChip_(rq, true) : '', acts);
   });
   hstate.calJobs=[];
   (sl||[]).forEach(function(r,i){ if(used[i]) return;
     var act=norm(r.act)||"עבודה", s0=toHHMM(r.start), e0=toHHMM(r.end), rq=rqOf(act);
     var k=hstate.calJobs.push({__act:act, __job:(s0&&e0?{start:s0, end:e0}:null), instructor:state.who, day:dn, branch:"", dateCols:[{date:ds}], students:[]})-1;
-    var acts=(!r.proj ? '<button class="ab edit" data-ce="'+i+'">✏️ שינוי</button>' : '')+(canReq&&!rq ? '<button class="ab sub" data-jsub="'+k+'">🔄 החלפה</button><button class="ab post" data-jpost="'+k+'">📅 דחייה</button>' : '');
+    var acts=(!r.proj ? '<button class="ab edit" data-ce="'+i+'">'+(hoursAdmin()?'✏️ שינוי':'✏️ בקשת שינוי')+'</button>' : '')+(canReq&&!rq ? '<button class="ab sub" data-jsub="'+k+'">🔄 החלפה</button><button class="ab post" data-jpost="'+k+'">📅 דחייה</button>' : '');
     out+=row('j'+i+'_'+ds, esc(act)+tm(s0, e0)+' · '+r2(hn(r))+' שע׳', rq ? reqChip_(rq, true) : '', acts);
   });
   return out ? '<div class="abox">'+out+'</div>' : '';
@@ -1487,8 +1514,8 @@ function calBind_(el, mk, by){
     hstate.calSel = hstate.calSel===b.dataset.cd ? "" : b.dataset.cd; renderHoursCal();
     var d=el.querySelector(".hcalR .hcdet"); if(d && window.innerWidth<900) d.scrollIntoView({behavior:"smooth",block:"nearest"});
   }; });
-  if($("hc_add")) $("hc_add").onclick=function(){ calAddFor_(hstate.calSel, null); };
-  el.querySelectorAll("[data-ce]").forEach(function(b){ b.onclick=function(){ calAddFor_(hstate.calSel, (by[hstate.calSel]||[])[+b.dataset.ce]); }; });
+  if($("hc_add")) $("hc_add").onclick=function(){ if(!hoursAdmin()) return hoursReqForm_(hstate.calSel, null); calAddFor_(hstate.calSel, null); };   // (טל 30/11) מדריך: בקשה לרכז, לא שינוי ישיר
+  el.querySelectorAll("[data-ce]").forEach(function(b){ b.onclick=function(){ var r=(by[hstate.calSel]||[])[+b.dataset.ce]; if(!hoursAdmin()) return hoursReqForm_(hstate.calSel, r); calAddFor_(hstate.calSel, r); }; });
   el.querySelectorAll("[data-datt]").forEach(function(b){ b.onclick=function(){ openAttOn_(+b.dataset.datt, hstate.calSel); }; });
   el.querySelectorAll("[data-dsub]").forEach(function(b){ b.onclick=function(){ openReqOn_("sub", +b.dataset.dsub, hstate.calSel, b); }; });
   el.querySelectorAll("[data-dpost]").forEach(function(b){ b.onclick=function(){ openReqOn_("post", +b.dataset.dpost, hstate.calSel, b); }; });
