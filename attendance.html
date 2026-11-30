@@ -1143,7 +1143,7 @@ function renderHome(groups){
     }
     h += '</div>';
   }
-  if(hoursOK()) h += '<div class="clubwrap"><button class="clubbar" id="hl_add"><span class="cbl">➕ הוספת עבודה</span><span class="cbc">▾</span></button></div>';
+  // (רון 30/11) "הוספת עבודה" רק מתוך יום ביומן (לוחצים על יום → "➕ הוסף עבודה ביום הזה") — לא כשורה נפרדת
   h += '</div>';   // .hgroup
   h += '<div class="hlist">';
   if(state.isCoord) h += '<div id="wpinline">'+workPlanHTML()+'</div>';   // (טל) 🗓 סידור עבודה — רק לרכזים
