@@ -4,44 +4,57 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>פרטיות ותנאי שימוש · תקלות סירות</title>
-<meta name="theme-color" content="#2161ad">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Secular+One&display=swap">
 <style>
-:root{--bg:#f4f7fb;--surface:#fff;--ink:#132640;--muted:#56677d;--line:#d8e1ec;--navy:#2161ad;--flag:#ec8f33}
-@media (prefers-color-scheme: dark){:root{--bg:#0b1422;--surface:#132134;--ink:#e7eef8;--muted:#94a6bd;--line:#24374f;--navy:#6ea6e8}}
-html,body{margin:0;background:var(--bg);color:var(--ink)}
-body{font:16px/1.65 "Assistant",system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
-header{background:#2161ad;color:#fff;border-bottom:4px solid var(--flag);padding:18px 16px}
-header div,main{max-width:680px;margin:0 auto}
-h1{font:400 1.5rem "Secular One","Assistant",sans-serif;margin:0}
-header p{margin:2px 0 0;opacity:.85;font-size:.9rem}
-header a{color:#fff}
-main{padding:8px 16px 48px}
-h2{font-size:1.15rem;margin:28px 0 6px;color:var(--navy)}
+/* (רון 30/11) אותה שפת עיצוב כמו האפליקציה: רקע צבעוני רך, כותרת גדולה, כרטיסים, כפתור חזרה מזכוכית */
+:root{--bg:#edf2f9;--surface:rgba(255,255,255,.93);--ink:#0f2138;--muted:#5a6b81;--line:rgba(15,33,56,.08);--navy:#2161ad;--flag:#ec8f33;color-scheme:light;
+  --sh:0 1px 2px rgba(15,33,56,.05),0 6px 18px rgba(15,33,56,.07);--gl:rgba(255,255,255,.6);
+  --mesh:radial-gradient(60% 45% at 12% 8%,#c9defc 0,transparent 70%),radial-gradient(50% 40% at 95% 22%,#ffdcc0 0,transparent 70%),radial-gradient(60% 45% at 80% 92%,#dcd3ff 0,transparent 70%),radial-gradient(50% 40% at 5% 75%,#c7f0e4 0,transparent 70%),#edf2f9}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#08101b;--surface:rgba(17,28,43,.93);--ink:#e8eef7;--muted:#8fa2ba;--line:rgba(255,255,255,.07);--navy:#6ea6e8;color-scheme:dark;--sh:0 8px 24px rgba(0,0,0,.35);--gl:rgba(24,38,60,.55);
+  --mesh:radial-gradient(60% 45% at 12% 8%,#16345e 0,transparent 70%),radial-gradient(50% 40% at 95% 22%,#3a2614 0,transparent 70%),radial-gradient(60% 45% at 80% 92%,#2a2150 0,transparent 70%),radial-gradient(50% 40% at 5% 75%,#0f3a35 0,transparent 70%),#08101b}}
+:root[data-theme="dark"]{--bg:#08101b;--surface:rgba(17,28,43,.93);--ink:#e8eef7;--muted:#8fa2ba;--line:rgba(255,255,255,.07);--navy:#6ea6e8;color-scheme:dark;--sh:0 8px 24px rgba(0,0,0,.35);--gl:rgba(24,38,60,.55);
+  --mesh:radial-gradient(60% 45% at 12% 8%,#16345e 0,transparent 70%),radial-gradient(50% 40% at 95% 22%,#3a2614 0,transparent 70%),radial-gradient(60% 45% at 80% 92%,#2a2150 0,transparent 70%),radial-gradient(50% 40% at 5% 75%,#0f3a35 0,transparent 70%),#08101b}
+html{background:var(--bg);color:var(--ink)}
+html::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--mesh);pointer-events:none}
+body{margin:0;font:17px/1.6 "Assistant",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.top{max-width:680px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) 18px 4px}
+.back{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;text-decoration:none;color:var(--navy);font-weight:700;font-size:.95rem;
+  background:var(--gl);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 4px 14px rgba(20,40,80,.12)}
+h1{font:800 2.05rem/1.12 "Assistant",sans-serif;margin:16px 0 2px;letter-spacing:-.01em}
+.top p{margin:0;color:var(--muted);font-weight:600;font-size:.95rem}
+main{max-width:680px;margin:0 auto;padding:10px 16px calc(40px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+.card{background:var(--surface);border-radius:20px;box-shadow:var(--sh);padding:14px 18px}
+.card h2{font:800 1.08rem "Assistant",sans-serif;margin:0 0 4px;color:var(--ink)}
+.card p,.card ul{margin:4px 0}
+.box{background:color-mix(in srgb,var(--navy) 10%,var(--surface));border-radius:20px;box-shadow:var(--sh);padding:14px 18px}
 p,li{max-width:68ch}
-ul{padding-inline-start:20px;margin:6px 0}
-li{margin:3px 0}
-.box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-top:16px}
-.muted{color:var(--muted);font-size:.9rem}
+ul{padding-inline-start:20px}
+li{margin:4px 0}
+.muted{color:var(--muted);font-size:.9rem;text-align:center;margin:8px 0 0}
 a{color:var(--navy)}
 </style>
 </head>
 <body>
-<header><div>
+<div class="top">
+  <a class="back" href="./">‹ חזרה לאפליקציה</a>
   <h1>פרטיות ותנאי שימוש</h1>
-  <p>אפליקציית תקלות סירות · <a href="./">חזרה לאפליקציה</a></p>
-</div></header>
+  <p>אפליקציית תקלות סירות</p>
+</div>
 <main>
 
 <div class="box">
   <strong>בקצרה:</strong> האפליקציה שומרת רק את מה שצריך כדי לתקן סירות: איזו סירה, מה שבור, מי דיווח ומי תיקן. אין פרסומות, אין מעקב ואין מכירה של מידע. ההחלטה אם סירה בטוחה לצאת למים היא תמיד של המדריך והמועדון, לא של האפליקציה.
 </div>
 
+<section class="card">
 <h2>מי מפעיל את האפליקציה</h2>
 <p>האפליקציה פותחה ומופעלת על ידי רון כפרי, ומשמשת כל מועדון בנפרד. המידע של כל מועדון שייך למועדון. רון שומר ומעבד אותו בשבילו, ולא משתמש בו לשום מטרה אחרת.</p>
-
+</section>
+<section class="card">
 <h2>איזה מידע נשמר</h2>
 <ul>
   <li><strong>שם</strong> שהמשתמש כותב בפעם הראשונה, כדי לדעת מי דיווח ומי תיקן. מספיק שם פרטי או כינוי.</li>
@@ -50,26 +63,32 @@ a{color:var(--navy)}
   <li><strong>בקשות לשינוי</strong> שנשלחות מתוך האפליקציה.</li>
 </ul>
 <p>לא נאספים: מספר טלפון, כתובת מייל, מיקום, אנשי קשר, ולא נעשה מעקב אחרי השימוש באפליקציה.</p>
-
+</section>
+<section class="card">
 <h2>איפה המידע נשמר ומי רואה אותו</h2>
 <ul>
   <li>הדיווחים נשמרים בגיליון Google של המועדון, בחשבון של המפעיל. התמונות נשמרות בתיקייה פרטית ב־Google Drive, ומוצגות רק מתוך האפליקציה.</li>
   <li>כל מי שקיבל מהמועדון את הקישור לאפליקציה רואה את הדיווחים של אותו מועדון. לכן לא כותבים בהערות מידע אישי או רגיש.</li>
   <li>בטלפון עצמו נשמרים השם והנתונים האחרונים, כדי שהאפליקציה תיפתח מהר. אפשר למחוק אותם בניקוי נתוני האתר בדפדפן.</li>
 </ul>
-
+</section>
+<section class="card">
 <h2>שירותים חיצוניים</h2>
 <p>האפליקציה משתמשת ב־Google (גיליונות, Drive, Apps Script וגופנים) לאחסון ולהצגה, וב־cdnjs לטעינת הכלי שמייצא לאקסל. השירותים האלה מקבלים מידע טכני רגיל, כמו כתובת IP, לפי מדיניות הפרטיות שלהם.</p>
-
+</section>
+<section class="card">
 <h2>מדריכים מתחת לגיל 18</h2>
 <p>במועדונים שבהם מדריכים צעירים משתמשים באפליקציה, מומלץ לכתוב שם פרטי בלבד. המועדון אחראי לוודא שהשימוש באפליקציה מתאים לנהלים שלו.</p>
-
+</section>
+<section class="card">
 <h2>הזכויות שלכם</h2>
 <p>אפשר לבקש לראות, לתקן או למחוק מידע עליכם, דרך האחראי במועדון או ישירות מול המפעיל. בקשה כזו מטופלת תוך 30 יום.</p>
-
+</section>
+<section class="card">
 <h2>כמה זמן המידע נשמר</h2>
 <p>המידע נשמר כל עוד המועדון משתמש באפליקציה. כשמועדון מפסיק, הוא מקבל קובץ אקסל עם כל הדיווחים שלו, והמידע נמחק תוך 30 יום.</p>
-
+</section>
+<section class="card">
 <h2>תנאי שימוש</h2>
 <ul>
   <li><strong>כלי עזר, לא בדיקת בטיחות.</strong> האפליקציה עוזרת לעקוב אחרי תקלות. היא לא מחליפה בדיקה של הסירה לפני יציאה למים. האחריות לבטיחות היא של המדריך והמועדון.</li>
@@ -78,6 +97,7 @@ a{color:var(--navy)}
   <li><strong>מנוי וביטול.</strong> מועדון יכול לבטל בכל זמן. הביטול נכנס לתוקף בסוף התקופה ששולמה, וכשתקופת הניסיון או המנוי מסתיימים, הגישה לאפליקציה נסגרת.</li>
   <li><strong>שינויים.</strong> אם התנאים משתנים, נעדכן את העמוד הזה ואת תאריך העדכון למטה.</li>
 </ul>
+</section>
 
 <p class="muted">עדכון אחרון: 4 בנובמבר 2026</p>
 </main>
