@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261130-1214">
+<meta name="build" content="20261130-1241">
 <script>/* (רון) מראה: זכוכית = מתג (דולק כברירת מחדל) · בהיר/כהה = בחירה נפרדת (בלי בחירה — לפי הטלפון) */try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if(L==="light"||L==="dark"){S.setItem("glass","0");S.setItem("theme",L);S.removeItem("look")}var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t;if(S.getItem("glass")!=="0")R.dataset.glass="1"}catch(e){document.documentElement.dataset.glass="1"}</script>
 <title>תקלות סירות</title>
 <script src="icons.js?v=1"></script>
@@ -658,6 +658,13 @@ nav .looks [data-look="light"]{grid-column:3;grid-row:1}
 nav .looks [data-look="dark"]{grid-column:4;grid-row:1}
 /* (רון) מסך מוטמע: הכותרת עם ☰ תמיד במסך — גם אם הדף זז (מקלדת / גובה מסך שונה בטלפון) */
 html.frametab header{position:sticky;top:env(safe-area-inset-top,0px)}
+/* (רון) חלונות המשוב והשיתוף — באותה שפה כמו שאר החלונות בזכוכית: צפים, מעוגלים מכל הצדדים, עם קו אור */
+:where([data-glass]) #fbModal .fbcard,:where([data-glass]) #shareModal .fbcard{margin:0 8px calc(8px + env(safe-area-inset-bottom,0px));width:calc(100% - 16px);border-radius:32px;border:1.5px solid transparent;background:linear-gradient(var(--gl),var(--gl)) padding-box,conic-gradient(from var(--ra),var(--hl),var(--hm) 22%,var(--hd) 48%,var(--hm) 74%,var(--hl)) border-box;-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);box-shadow:0 24px 60px rgba(10,20,40,.28)}
+:where([data-glass]) #fbModal,:where([data-glass]) #shareModal{background:rgba(10,20,40,.28);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+@media (prefers-reduced-motion:no-preference){
+  :where([data-glass]) #fbModal:not([hidden]) .fbcard,:where([data-glass]) #shareModal:not([hidden]) .fbcard{animation:lgsheet2 .6s cubic-bezier(.3,1.2,.5,1),lgsweep 1.4s cubic-bezier(.3,.7,.3,1)}
+  @keyframes lgsheet2{0%{transform:translateY(70%) scale(.92);filter:blur(6px);opacity:.3}50%{filter:blur(0);opacity:1}100%{transform:none}}
+}
 </style>
 </head>
 <body>
