@@ -756,9 +756,12 @@ header h1{font:800 var(--fs-title) var(--ff)!important}
 .arow .abtns{align-items:center}
 .ab.more{min-width:40px;min-height:38px;padding:0 10px!important;border:0!important;border-radius:999px!important;background:color-mix(in srgb,var(--ink) 7%,transparent)!important;color:var(--ink)!important;font:800 1.25rem/1 var(--ff)!important;letter-spacing:1px}
 .arow.op .ab.more{background:color-mix(in srgb,var(--navy) 16%,transparent)!important;color:var(--navy)!important}
-.arow.op .abtns{flex-basis:100%;justify-content:flex-start;flex-wrap:nowrap;margin-top:6px}
-.arow.op .abtns .ab{flex:0 1 auto;min-width:0}
-.arow.op .abtns .ab.more{flex:none;margin-inline-start:auto}
+/* (רון 30/11) בטלפון צר: שורה ראשונה "נוכחות" + ⋯, ומתחת "החלפה" | "דחייה" חצי-חצי — הכול נכנס */
+.arow.op .abtns{flex-basis:100%;flex-wrap:wrap;column-gap:8px;row-gap:0;margin-top:6px}
+.arow.op .abtns .ab.att{order:1}
+.arow.op .abtns .ab.more{order:2;flex:none;margin-inline-start:auto}
+.arow.op .abtns::after{content:"";order:3;flex-basis:100%;height:0}
+.arow.op .abtns .ab.sub,.arow.op .abtns .ab.post{order:4;flex:1 1 calc(50% - 4px);min-width:0;justify-content:center;margin-top:8px}
 .arow.op .ab.sub,.arow.op .ab.post{animation:tdin .3s cubic-bezier(.22,1,.36,1)}
 .ab.att{padding:8px 14px!important;border-radius:999px!important}
 /* סטטוס = טקסט קטן בצבע, בלי מסגרת */
