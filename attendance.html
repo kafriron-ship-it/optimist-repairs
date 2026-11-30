@@ -577,28 +577,32 @@ html:where([data-glass])::before{content:"";position:fixed;inset:0;z-index:-1;ba
 :where([data-glass]) .ov{background:rgba(5,10,20,.32);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 :where([data-glass]) .ov .box{background:var(--g2);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:1px solid var(--gb);border-bottom:0;box-shadow:var(--gh),0 -10px 40px rgba(0,0,0,.18)}
 :where([data-glass]) .toast{background:var(--g2);color:var(--ink);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid var(--gb)}
-/* ===== (רון) זכוכית נוזלית (Liquid Glass של אפל) — רק במראה "זכוכית" ===== */
-:root:where([data-glass]){--rim:linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.08) 30%,rgba(255,255,255,.02) 55%,rgba(255,255,255,.18));--spring:cubic-bezier(.34,1.56,.64,1)}
-@media (prefers-color-scheme: light){:root:where([data-glass]):not([data-theme="dark"]){--rim:linear-gradient(135deg,rgba(255,255,255,.98),rgba(255,255,255,.35) 28%,rgba(255,255,255,.08) 55%,rgba(255,255,255,.6))}}
-:where([data-glass]) :is(.clubwrap,.wpday,.card,.abox,.cell,.notes,.addf,.sk,.hcd,.asin:not(.pri),.ghostbtn,.hchip,.actname,.gsel .dayhdr,.ov .x,.ab.inf,.hcalnav .nav,.datebar .nav,.wpwk .nav){border:1.5px solid transparent;background:linear-gradient(var(--g),var(--g)) padding-box,var(--rim) border-box}
-:where([data-glass]) .hchip.on{border-color:var(--flag);background:linear-gradient(color-mix(in srgb,var(--flag) 14%,transparent),color-mix(in srgb,var(--flag) 14%,transparent)) padding-box,var(--rim) border-box}
-:where([data-glass]) .ov .box{backdrop-filter:var(--lgf,blur(30px) saturate(180%));border:1.5px solid transparent;border-bottom:0;background:linear-gradient(var(--g2),var(--g2)) padding-box,var(--rim) border-box;border-top-left-radius:32px;border-top-right-radius:32px}
-.lglit{position:fixed;z-index:9999;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--x) var(--y),rgba(255,255,255,.55),rgba(255,255,255,.18) 40%,transparent 72%);mix-blend-mode:screen;transition:opacity .55s ease}
-.lglit.on{opacity:1;transition:opacity .08s ease}
-:root:not([data-glass]) .lglit{display:none}
+/* ===== (רון) זכוכית נוזלית — לפי Apple "Meet Liquid Glass": זכוכית רק במה שצף; התוכן נקי ===== */
+@property --ra{syntax:"<angle>";inherits:false;initial-value:200deg}
+@property --rs{syntax:"<percentage>";inherits:false;initial-value:14%}
+:root:where([data-glass]){--spring:cubic-bezier(.34,1.56,.64,1);--cs:rgba(17,28,43,.93);--csb:rgba(255,255,255,.06);--gl:rgba(20,32,52,.5);--hl:rgba(255,255,255,.4);--hm:rgba(255,255,255,.08);--hd:rgba(255,255,255,.02);--sh:0 1px 2px rgba(0,0,0,.3)}
+@media (prefers-color-scheme: light){:root:where([data-glass]):not([data-theme="dark"]){--cs:rgba(255,255,255,.93);--csb:rgba(15,33,56,.06);--gl:rgba(255,255,255,.5);--hl:rgba(255,255,255,.98);--hm:rgba(255,255,255,.22);--hd:rgba(255,255,255,.06);--sh:0 1px 2px rgba(15,33,56,.05),0 3px 10px rgba(15,33,56,.06)}}
+:root:where([data-glass])[data-theme="light"]{--cs:rgba(255,255,255,.93);--csb:rgba(15,33,56,.06);--gl:rgba(255,255,255,.5);--hl:rgba(255,255,255,.98);--hm:rgba(255,255,255,.22);--hd:rgba(255,255,255,.06);--sh:0 1px 2px rgba(15,33,56,.05),0 3px 10px rgba(15,33,56,.06)}
+/* שכבת התוכן: משטחים נקיים */
+:where([data-glass]) .clubwrap,:where([data-glass]) .wpday,:where([data-glass]) .card,:where([data-glass]) .abox,:where([data-glass]) .cell,:where([data-glass]) .notes,:where([data-glass]) .addf,:where([data-glass]) .sk,:where([data-glass]) .wpopen,:where([data-glass]) .asin,:where([data-glass]) .ghostbtn,:where([data-glass]) .hchip,:where([data-glass]) .actname,:where([data-glass]) .gsel .dayhdr,:where([data-glass]) .ab.inf,:where([data-glass]) .hcalnav .nav,:where([data-glass]) .datebar .nav,:where([data-glass]) .wpwk .nav{background:var(--cs);border:1px solid var(--csb);box-shadow:var(--sh)}
+:where([data-glass]) .hcd{background:var(--cs);box-shadow:none}
+:where([data-glass]) .wpopen{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--navy) 45%,transparent),var(--sh)}
+:where([data-glass]) .todaycard{background:linear-gradient(0deg,color-mix(in srgb,var(--flag) 10%,transparent),color-mix(in srgb,var(--flag) 10%,transparent)),var(--cs)}
+:where([data-glass]) .hchip.on{border-color:var(--flag);background:color-mix(in srgb,var(--flag) 14%,var(--cs))}
+/* חלונות מלמטה: זכוכית עבה שצפה (לא צמודה לקצוות) */
+:where([data-glass]) .ov .box{margin:0 8px calc(8px + env(safe-area-inset-bottom,0px));width:calc(100% - 16px);border-radius:32px;border:1.5px solid transparent;background:linear-gradient(var(--gl),var(--gl)) padding-box,conic-gradient(from var(--ra),var(--hl),var(--hm) 22%,var(--hd) 48%,var(--hm) 74%,var(--hl)) border-box;backdrop-filter:var(--lgf,blur(30px) saturate(180%));box-shadow:0 24px 60px rgba(10,20,40,.3)}
+.lglit{position:fixed;z-index:9999;pointer-events:none;opacity:0;--rs:14%;background:radial-gradient(circle at var(--x) var(--y),rgba(255,255,255,.6),rgba(255,255,255,.2) calc(var(--rs) * .55),transparent var(--rs));mix-blend-mode:screen;transition:opacity .6s ease,--rs .6s ease-out}
+.lglit.on{opacity:1;--rs:170%;transition:opacity .06s ease,--rs .55s cubic-bezier(.2,.8,.3,1)}
+:root:not([data-glass]) .lglit,:root:not([data-glass]) .lgdrop{display:none}
+.lgdrop{position:fixed;z-index:70;pointer-events:none;border-radius:999px;background:rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.6),0 8px 22px rgba(20,40,80,.22)}
 @media (prefers-reduced-motion:no-preference){
-  :where([data-glass]) :is(.hcd,.hchip,.ghostbtn,.hcalnav .nav,.datebar .nav,.wpwk .nav,.ab,.tdatt,.ov .x){transition:transform .6s var(--spring),background-color .25s ease,box-shadow .3s ease}
-  :where([data-glass]) :is(.hcd,.hchip,.ghostbtn,.hcalnav .nav,.datebar .nav,.wpwk .nav,.ab,.ov .x):active{transform:scale(1.08);transition-duration:.18s}
-  :where([data-glass]) .tdatt:active{transform:scale(1.04);transition-duration:.18s}
+  :where([data-glass]) .hcd,:where([data-glass]) .hchip,:where([data-glass]) .ghostbtn,:where([data-glass]) .hcalnav .nav,:where([data-glass]) .datebar .nav,:where([data-glass]) .wpwk .nav,:where([data-glass]) .ab,:where([data-glass]) .tdatt,:where([data-glass]) .ov .x{transition:transform .7s var(--spring),translate .7s var(--spring),background-color .25s ease,box-shadow .3s ease}
+  :where([data-glass]) .hcd:active,:where([data-glass]) .hchip:active,:where([data-glass]) .ghostbtn:active,:where([data-glass]) .hcalnav .nav:active,:where([data-glass]) .datebar .nav:active,:where([data-glass]) .wpwk .nav:active,:where([data-glass]) .ab:active,:where([data-glass]) .ov .x:active{transform:scale(1.1,1.06);transition:transform .14s ease-out,translate .14s ease-out}
+  :where([data-glass]) .tdatt:active{transform:scale(1.05,1.03);transition:transform .14s ease-out}
+  :where([data-glass]) .ov:not([hidden]) .box{animation:lgsheet .6s cubic-bezier(.3,1.2,.5,1),lgsweep 1.4s cubic-bezier(.3,.7,.3,1)}
+  @keyframes lgsheet{0%{transform:translateY(70%) scale(.92);filter:blur(6px);opacity:.3}50%{filter:blur(0);opacity:1}100%{transform:none}}
+  @keyframes lgsweep{from{--ra:200deg}to{--ra:560deg}}
 }
-/* (רון) כשיש שבירת אור (כרום/אנדרואיד): זכוכית שקופה יותר, כמו Liquid Glass — רואים את התוכן מתעקם בשוליים */
-html.lgx:where([data-glass]){--gl:rgba(255,255,255,.38)}
-@media (prefers-color-scheme: dark){html.lgx:where([data-glass]):not([data-theme="light"]){--gl:rgba(20,32,52,.42)}}
-html.lgx:where([data-glass]) header::before{background:var(--gl)}
-html.lgx:where([data-glass]) header h1{text-shadow:0 0 12px var(--bg),0 0 3px var(--bg)}
-html.lgx:where([data-glass]) .pick>div{background:linear-gradient(var(--gl),var(--gl)) padding-box,var(--rim) border-box}
-html.lgx:where([data-glass]) .ov .box{background:linear-gradient(var(--gl),var(--gl)) padding-box,var(--rim) border-box}
-html.lgx:where([data-glass]) nav{background:linear-gradient(var(--gl),var(--gl)) padding-box,var(--rim) border-box}
 </style>
 </head>
 <body>
@@ -3290,23 +3294,60 @@ boot();
 })();
 </script>
 <script>
-// (רון) זכוכית נוזלית: אור שמתפשט מהאצבע בלחיצה; בכרום/אנדרואיד גם שבירת אור בשולי הזכוכית (באייפון — טשטוש רגיל, ספארי לא תומך)
+// (רון) זכוכית נוזלית — ההתנהגויות מתוך Apple "Meet Liquid Glass": אור שמתפשט מהאצבע, ג'ל שזז עם האצבע,
+// טיפת זכוכית שמחליקה בבורר, תפריט שנפתח כבועה מהכפתור, חלון שנפתח מנקודת המגע ו"מתגבש" עם שבירת האור.
 (function(){
   var R=document.documentElement, on=function(){ return R.hasAttribute("data-glass"); };
-  var lit=document.createElement("div"), cur=null; lit.className="lglit"; lit.setAttribute("aria-hidden","true");
+  var calm=false; try{ calm=matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
   function ready(f){ if(document.body) f(); else document.addEventListener("DOMContentLoaded", f); }
+  var lit=document.createElement("div"); lit.className="lglit"; lit.setAttribute("aria-hidden","true");
   ready(function(){ document.body.appendChild(lit); });
-  function place(el,x,y){ var r=el.getBoundingClientRect(); lit.style.cssText="left:"+r.left+"px;top:"+r.top+"px;width:"+r.width+"px;height:"+r.height+"px;border-radius:"+getComputedStyle(el).borderRadius+";--x:"+(x-r.left)+"px;--y:"+(y-r.top)+"px"; }
-  document.addEventListener("pointerdown", function(e){ if(!on()) return; var el=e.target.closest && e.target.closest("button,a.sinelgo,.hcd"); if(!el) return; cur=el; place(el,e.clientX,e.clientY); lit.classList.add("on"); }, {passive:true, capture:true});
-  document.addEventListener("pointermove", function(e){ if(cur) place(cur,e.clientX,e.clientY); }, {passive:true});
-  function up(){ if(!cur) return; cur=null; lit.classList.remove("on"); }
+  var GEL=".recent button,.chip,.types button,.branches button,.seg2 button,#fbBtn,#menuBtn,.fixbtn,.ghost,.fbtn,.fuelrow button,.undo,.hcd,.hchip,.ghostbtn,.nav,.ab,.ov .x";
+  var cur=null, gel=null, last={x:0,y:0,t:0};
+  function place(el,x,y){ var r=el.getBoundingClientRect(); lit.style.left=r.left+"px"; lit.style.top=r.top+"px"; lit.style.width=r.width+"px"; lit.style.height=r.height+"px"; lit.style.borderRadius=getComputedStyle(el).borderRadius; lit.style.setProperty("--x",(x-r.left)+"px"); lit.style.setProperty("--y",(y-r.top)+"px"); }
+  document.addEventListener("pointerdown", function(e){
+    last={x:e.clientX,y:e.clientY,t:Date.now()};
+    if(!on()) return; var el=e.target.closest && e.target.closest("button,a.sinelgo,.hcd"); if(!el) return;
+    cur=el; place(el,e.clientX,e.clientY); lit.classList.remove("on"); void lit.offsetWidth; lit.classList.add("on");   // האור מתחיל מתחת לאצבע ומתפשט
+    gel = (!calm && el.matches(GEL)) ? el : null;
+  }, {passive:true, capture:true});
+  document.addEventListener("pointermove", function(e){
+    if(!cur) return; place(cur,e.clientX,e.clientY);
+    if(gel){ var r=gel.getBoundingClientRect(), dx=(e.clientX-(r.left+r.width/2))*.14, dy=(e.clientY-(r.top+r.height/2))*.14;   // הזכוכית נמשכת עם האצבע
+      dx=Math.max(-7,Math.min(7,dx)); dy=Math.max(-5,Math.min(5,dy)); gel.style.translate=dx+"px "+dy+"px"; }
+  }, {passive:true});
+  function up(){ if(gel){ gel.style.translate=""; gel=null; } if(!cur) return; cur=null; lit.classList.remove("on"); }
   ["pointerup","pointercancel","scroll"].forEach(function(t){ document.addEventListener(t, up, {passive:true, capture:true}); });
 
-  // ---- שבירת אור (lensing): מפת הזזה לפי המרחק מהשוליים, כמו עדשה. רק בכרום (שם backdrop-filter מקבל פילטר SVG) ----
+  // ---- בורר: טיפת זכוכית מחליקה ונמתחת מהאפשרות הקודמת לחדשה ----
+  var GROUPS=".types,.branches,.seg2,.seg";
+  document.addEventListener("click", function(e){
+    if(!on() || calm) return; var b=e.target.closest && e.target.closest("button"), g=b && b.closest(GROUPS); if(!g) return;
+    var old=g.querySelector('[aria-pressed="true"]'); if(!old || old===b) return;
+    var o=old.getBoundingClientRect(), key=g.className.split(" ")[0], idx=[].indexOf.call(g.children,b);
+    setTimeout(function(){
+      var g2=g.isConnected ? g : document.querySelector("."+key), nb=g2 && g2.querySelector('[aria-pressed="true"]'); if(!nb) return;
+      var n=nb.getBoundingClientRect(); if(Math.abs(n.left-o.left)<2 && Math.abs(n.top-o.top)<2) return;
+      var d=document.createElement("div"); d.className="lgdrop"; document.body.appendChild(d); g2.classList.add("lgslide");
+      var x0=Math.min(o.left,n.left), x1=Math.max(o.right,n.right), mid=(o.left+n.left)/2, mw=Math.max(o.width,n.width)+Math.abs(n.left-o.left)*.55;
+      var f=function(l,t,w,h){ return {left:l+"px",top:t+"px",width:w+"px",height:h+"px"}; };
+      var a=d.animate([ f(o.left-2,o.top-3,o.width+4,o.height+6), f(mid+(Math.max(o.width,n.width)-mw)/2,o.top+o.height*.1,mw,o.height*.8), f(n.left-2,n.top-3,n.width+4,n.height+6) ],
+        {duration:560, easing:"cubic-bezier(.3,1.2,.5,1)", fill:"forwards"});
+      a.onfinish=function(){ d.animate([{opacity:1,transform:"scale(1)"},{opacity:0,transform:"scale(.96)"}],{duration:160,fill:"forwards"}).onfinish=function(){ d.remove(); };
+        g2.classList.remove("lgslide"); };
+    }, 0);
+  }, true);
+
+  // ---- תפריט = בועה מכפתור ☰: מאיפה הבועה מתחילה ----
+  function navFrom(){ var nv=document.querySelector("nav"), mb=document.getElementById("menuBtn"); if(!nv||!mb) return;
+    var a=nv.getBoundingClientRect(), b=mb.getBoundingClientRect();
+    nv.style.setProperty("--ct", Math.max(0,b.top-a.top)+"px"); nv.style.setProperty("--cr", Math.max(0,a.right-b.right)+"px"); }
+  document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest("#menuBtn")) navFrom(); }, true);
+
+  // ---- שבירת אור (lensing) — רק בכרום/אנדרואיד; באייפון ספארי לא תומך, נשאר טשטוש ----
   var CHR = !!navigator.userAgentData && !/iPhone|iPad|iPod/.test(navigator.userAgent||"");
   try{ if(matchMedia("(prefers-reduced-transparency: reduce)").matches) CHR=false; }catch(e){}
-  if(!CHR || !window.ResizeObserver) return;
-  var NS="http://www.w3.org/2000/svg", svg, n=0;
+  var NS="http://www.w3.org/2000/svg", svg=null, n=0;
   function lensMap(w,h,rad,band){
     var s=.5, W=Math.max(2,Math.round(w*s)), H=Math.max(2,Math.round(h*s)), c=document.createElement("canvas"); c.width=W; c.height=H;
     var g=c.getContext("2d"), im=g.createImageData(W,H), d=im.data, hx=w/2, hy=h/2, r=Math.min(rad,hx,hy);
@@ -3320,24 +3361,39 @@ boot();
     }
     g.putImageData(im,0,0); return c.toDataURL();
   }
-  function lens(el, band, shift, blur){
-    var w=el.offsetWidth, h=el.offsetHeight; if(w<8 || h<8) return;
+  function setF(el,k){ var L=el._lgb; el._lgdm.setAttribute("scale", L[1]*2*k); el.style.setProperty("--lgf","url(#"+el._lgid+") blur("+(L[2]*k).toFixed(2)+"px) saturate("+Math.round(100+80*k)+"%)"); }
+  function lens(el){
+    var L=el._lgb, w=el.offsetWidth, h=el.offsetHeight; if(w<8 || h<8) return;
     if(el._lgw===w && el._lgh===h) return; el._lgw=w; el._lgh=h;
     if(!svg){ svg=document.createElementNS(NS,"svg"); svg.setAttribute("aria-hidden","true"); svg.style.cssText="position:absolute;width:0;height:0;overflow:hidden"; document.body.appendChild(svg); }
-    var id=el._lgid; if(!id){ id=el._lgid="lg"+(++n); var f=document.createElementNS(NS,"filter"); f.id=id; f.setAttribute("color-interpolation-filters","sRGB");
-      f.innerHTML='<feImage preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" xChannelSelector="R" yChannelSelector="G"/>'; svg.appendChild(f); }
-    var f2=document.getElementById(id), fi=f2.firstChild, dm=fi.nextSibling, rad=parseFloat(getComputedStyle(el).borderTopLeftRadius)||20;
-    ["x","y"].forEach(function(a){ f2.setAttribute(a,"0"); fi.setAttribute(a,"0"); });
-    f2.setAttribute("filterUnits","userSpaceOnUse"); f2.setAttribute("width",w); f2.setAttribute("height",h);
-    fi.setAttribute("width",w); fi.setAttribute("height",h); fi.setAttribute("href", lensMap(w,h,rad,band));
-    dm.setAttribute("scale", shift*2);
-    el.style.setProperty("--lgf", "url(#"+id+") blur("+blur+"px) saturate(180%)");
+    if(!el._lgid){ el._lgid="lg"+(++n); var f=document.createElementNS(NS,"filter"); f.id=el._lgid; f.setAttribute("color-interpolation-filters","sRGB"); f.setAttribute("filterUnits","userSpaceOnUse"); f.setAttribute("x","0"); f.setAttribute("y","0");
+      f.innerHTML='<feImage preserveAspectRatio="none" x="0" y="0" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" xChannelSelector="R" yChannelSelector="G"/>'; svg.appendChild(f); el._lgdm=f.lastChild; }
+    var f2=document.getElementById(el._lgid), fi=f2.firstChild, rad=parseFloat(getComputedStyle(el).borderTopLeftRadius)||20;
+    f2.setAttribute("width",w); f2.setAttribute("height",h); fi.setAttribute("width",w); fi.setAttribute("height",h); fi.setAttribute("href", lensMap(w,h,rad,L[0]));
+    if(!(el._matUntil > Date.now())) setF(el,1);
   }
-  R.classList.add("lgx");   // יש שבירת אור — הזכוכית יכולה להיות שקופה יותר
-  var LENS=[["header",26,22,2],["nav",28,20,4],[".pick>div",32,24,4],["#fbBtn",18,12,1],[".ov .box",32,24,4]];
-  var ro=new ResizeObserver(function(es){ es.forEach(function(e){ var el=e.target; lens(el, el._lgb[0], el._lgb[1], el._lgb[2]); }); });
-  function scan(){ LENS.forEach(function(L){ document.querySelectorAll(L[0]).forEach(function(el){ if(el._lgb) return; el._lgb=[L[1],L[2],L[3]]; ro.observe(el); }); }); }
-  ready(function(){ scan(); setTimeout(scan, 1500); });
+  // "מתגבש": שבירת האור והטשטוש עולים בהדרגה מ-0 (במקום סתם להופיע)
+  function mat(el){
+    if(!CHR || !el || !el._lgb || calm){ return; }
+    lens(el); if(!el._lgid) return; var t0=performance.now(), D=620; el._matUntil=Date.now()+D+50;
+    (function fr(now){ var p=Math.min(1,(now-t0)/D), k=1-Math.pow(1-p,3); setF(el,k); if(p<1) requestAnimationFrame(fr); })(t0);
+  }
+  var LENS=[["header",26,18,2],["nav",28,22,4],[".pick>div",32,26,4],["#fbBtn",18,12,1],[".ov .box",32,26,4]];
+  ready(function(){
+    // חלון נפתח מנקודת המגע + מתגבש
+    new MutationObserver(function(ms){ ms.forEach(function(m){ var t=m.target;
+      if(t===R && m.attributeName==="class"){ if(R.classList.contains("sideopen") && !R._wasOpen) mat(document.querySelector("nav")); R._wasOpen=R.classList.contains("sideopen"); return; }
+      if(m.attributeName!=="hidden" || t.hidden) return;
+      if(t.classList.contains("pick") || t.classList.contains("ov")){ var dl=t.classList.contains("pick") ? t.firstElementChild : t.querySelector(".box"); if(!dl) return;
+        if(t.classList.contains("pick")){ if(Date.now()-last.t<1500){ dl.style.setProperty("--ox",(last.x-dl.offsetLeft)+"px"); dl.style.setProperty("--oy",(last.y-dl.offsetTop)+"px"); } else { dl.style.removeProperty("--ox"); dl.style.removeProperty("--oy"); } }
+        mat(dl); }
+    }); }).observe(R, {attributes:true, subtree:true, attributeFilter:["hidden","class"]});
+    if(!CHR || !window.ResizeObserver) return;
+    R.classList.add("lgx");
+    var ro=new ResizeObserver(function(es){ es.forEach(function(e){ lens(e.target); }); });
+    function scan(){ LENS.forEach(function(L){ document.querySelectorAll(L[0]).forEach(function(el){ if(el._lgb) return; el._lgb=[L[1],L[2],L[3]]; ro.observe(el); }); }); }
+    scan(); setTimeout(scan, 1500);
+  });
 })();
 </script>
 </body>

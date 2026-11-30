@@ -591,46 +591,64 @@ nav .looks button{flex-direction:column;justify-content:center;gap:2px;padding:7
 nav .looks button svg{width:17px!important;height:17px!important}
 nav .looks button[aria-pressed="true"]{opacity:1;background:color-mix(in srgb,currentColor 18%,transparent);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 :where([data-glass]) nav .looks button[aria-pressed="true"]{background:var(--g2);color:var(--navy);box-shadow:var(--gh),0 2px 8px rgba(20,40,80,.14)}
-/* ===== (רון) זכוכית נוזלית (Liquid Glass של אפל) — רק במראה "זכוכית" ===== */
-/* קו אור (specular) בשולי הזכוכית: מסגרת בהדרגה — בהירה בפינה העליונה, כמעט שקופה באמצע */
-:root:where([data-glass]){--rim:linear-gradient(135deg,rgba(255,255,255,.98),rgba(255,255,255,.35) 28%,rgba(255,255,255,.08) 55%,rgba(255,255,255,.6));--spring:cubic-bezier(.34,1.56,.64,1)}
-@media (prefers-color-scheme: dark){:root:where([data-glass]):not([data-theme="light"]){--rim:linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.08) 30%,rgba(255,255,255,.02) 55%,rgba(255,255,255,.18))}}
-:where([data-glass]) :is(.bc,.tile,.hero,.bars,.list,.boatcard,.fpanel,.more,.irow,.toggle,.skel,.install,.empty,.recent button,.chip,.ghost,.fbtn,.undo,.delboat,.iph,.fuelrow button,.pick button,input[type=text],input[type=search],input[type=password],textarea,#boat,#menuBtn){border:1.5px solid transparent;background:linear-gradient(var(--g),var(--g)) padding-box,var(--rim) border-box}
-:where([data-glass]) :is(.types,.branches,.seg2,.seg){border:1.5px solid transparent;background:linear-gradient(color-mix(in srgb,var(--chip) 55%,transparent),color-mix(in srgb,var(--chip) 55%,transparent)) padding-box,var(--rim) border-box}
-:where([data-glass]) :is(.types,.branches,.seg2,.seg) button[aria-pressed="true"]{border:1px solid transparent;background:linear-gradient(var(--g2),var(--g2)) padding-box,var(--rim) border-box}
-/* כותרת וכפתורים צפים מעל התוכן (כמו ב-iOS 26) */
-:where([data-glass]) header{margin-top:8px;margin-inline:calc(8px - max(16px,env(safe-area-inset-left,0px)));top:calc(env(safe-area-inset-top,0px) + 8px);border-radius:26px;border:1.5px solid transparent}
-:where([data-glass]) header::after{content:"";position:absolute;inset:-1.5px;border-radius:inherit;padding:1.5px;background:var(--rim);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
-:where([data-glass]) header::before{backdrop-filter:var(--lgf,blur(22px) saturate(180%))}
+/* ===== (רון) זכוכית נוזלית — לפי Apple "Meet Liquid Glass" (WWDC25) =====
+   • זכוכית רק בשכבת הניווט שצפה מעל התוכן (כותרת, תפריט, כפתורים צפים, חלונות). התוכן עצמו נקי — "לא זכוכית על רשימות".
+   • מגע: האור מתחיל מתחת לאצבע ומתפשט; הזכוכית מתגמשת כמו ג'ל וזזה עם האצבע.
+   • תפריט = בועה שנפתחת מהכפתור; חלון נפתח מהנקודה שנגעו בה ו"מתגבש" (שבירת האור עולה בהדרגה).
+   • בחירה בבורר: טיפת זכוכית מחליקה ונמתחת בין האפשרויות.  • גלילה מתחת לכותרת: התוכן מתמוסס ברכות. */
+@property --ra{syntax:"<angle>";inherits:false;initial-value:200deg}
+@property --rs{syntax:"<percentage>";inherits:false;initial-value:14%}
+:root:where([data-glass]){--spring:cubic-bezier(.34,1.56,.64,1);--cs:rgba(255,255,255,.93);--csb:rgba(15,33,56,.06);--gl:rgba(255,255,255,.5);
+  --hl:rgba(255,255,255,.98);--hm:rgba(255,255,255,.22);--hd:rgba(255,255,255,.06)}
+@media (prefers-color-scheme: dark){:root:where([data-glass]):not([data-theme="light"]){--cs:rgba(17,28,43,.93);--csb:rgba(255,255,255,.06);--gl:rgba(20,32,52,.5);--hl:rgba(255,255,255,.4);--hm:rgba(255,255,255,.08);--hd:rgba(255,255,255,.02)}}
+/* ---- שכבת התוכן: משטחים נקיים (כמעט אטומים) על הרקע הצבעוני ---- */
+:where([data-glass]) .bc,:where([data-glass]) .tile,:where([data-glass]) .hero,:where([data-glass]) .bars,:where([data-glass]) .list,:where([data-glass]) .boatcard,:where([data-glass]) .fpanel,:where([data-glass]) .more,:where([data-glass]) .irow,:where([data-glass]) .toggle,:where([data-glass]) .skel,:where([data-glass]) .install,:where([data-glass]) .empty,:where([data-glass]) .recent button,:where([data-glass]) .chip,:where([data-glass]) .ghost,:where([data-glass]) .fbtn,:where([data-glass]) .undo,:where([data-glass]) .delboat,:where([data-glass]) .iph,:where([data-glass]) .fuelrow button,:where([data-glass]) input[type=text],:where([data-glass]) input[type=search],:where([data-glass]) input[type=password],:where([data-glass]) textarea{background:var(--cs);border:1px solid var(--csb);box-shadow:var(--sh)}
+:where([data-glass]) #boat{background:var(--cs);border:1px solid var(--csb);box-shadow:var(--sh)}
+:where([data-glass]) .types,:where([data-glass]) .branches,:where([data-glass]) .seg2,:where([data-glass]) .seg{background:color-mix(in srgb,var(--chip) 75%,transparent);border:0;box-shadow:inset 0 1px 2px rgba(20,40,80,.08)}
+:where([data-glass]) .types button[aria-pressed="true"],:where([data-glass]) .branches button[aria-pressed="true"],:where([data-glass]) .seg2 button[aria-pressed="true"],:where([data-glass]) .seg button[aria-pressed="true"]{background:var(--cs);color:var(--navy);box-shadow:0 2px 8px rgba(20,40,80,.14)}
+/* ---- שכבת הניווט: זכוכית עם קו אור שמסתובב (Highlights) ---- */
+:where([data-glass]) header{margin-top:8px;margin-inline:calc(8px - max(16px,env(safe-area-inset-left,0px)));top:calc(env(safe-area-inset-top,0px) + 8px);border-radius:26px;border:0;box-shadow:0 8px 28px rgba(20,40,80,.14)}
+:where([data-glass]) header::before{background:var(--gl);backdrop-filter:var(--lgf,blur(18px) saturate(180%))}
+:where([data-glass]) header::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--ra),var(--hl),var(--hm) 22%,var(--hd) 48%,var(--hm) 74%,var(--hl));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+:where([data-glass]) header h1{text-shadow:0 0 14px var(--bg),0 0 3px var(--bg)}
 :where([data-glass]) body::before{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
-:where([data-glass]) #fbBtn{background:linear-gradient(color-mix(in srgb,var(--flag) 62%,transparent),color-mix(in srgb,var(--flag) 62%,transparent)) padding-box,var(--rim) border-box;border:1.5px solid transparent;-webkit-backdrop-filter:blur(8px) saturate(180%);backdrop-filter:var(--lgf,blur(8px) saturate(180%));box-shadow:0 10px 26px color-mix(in srgb,var(--flag) 40%,transparent)}
-/* תפריט: לוח זכוכית צף, לא צמוד לקצה */
+:where([data-glass]) #menuBtn,:where([data-glass]) #fbBtn,:where([data-glass]) nav,:where([data-glass]) .pick>div{border:1.5px solid transparent}
+:where([data-glass]) #menuBtn{border-radius:50%;background:linear-gradient(var(--gl),var(--gl)) padding-box,conic-gradient(from var(--ra),var(--hl),var(--hm) 22%,var(--hd) 48%,var(--hm) 74%,var(--hl)) border-box;box-shadow:0 4px 14px rgba(20,40,80,.14)}
+:where([data-glass]) #fbBtn{background:linear-gradient(color-mix(in srgb,var(--flag) 58%,transparent),color-mix(in srgb,var(--flag) 58%,transparent)) padding-box,conic-gradient(from var(--ra),var(--hl),var(--hm) 22%,var(--hd) 48%,var(--hm) 74%,var(--hl)) border-box;-webkit-backdrop-filter:blur(8px) saturate(180%);backdrop-filter:var(--lgf,blur(8px) saturate(180%));box-shadow:0 10px 26px color-mix(in srgb,var(--flag) 40%,transparent)}
+/* תפריט וחלונות = זכוכית "עבה" יותר: צל עמוק, שבירה חזקה */
+:where([data-glass]) nav,:where([data-glass]) .pick>div{background:linear-gradient(var(--gl),var(--gl)) padding-box,conic-gradient(from var(--ra),var(--hl),var(--hm) 22%,var(--hd) 48%,var(--hm) 74%,var(--hl)) border-box;backdrop-filter:var(--lgf,blur(30px) saturate(180%));box-shadow:0 24px 60px rgba(10,20,40,.28)}
+:where([data-glass]) .pick>div{border-radius:32px}
 @media (max-width:899px){
-  :where([data-glass]) nav{top:calc(8px + env(safe-area-inset-top,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));right:8px;border-radius:28px;border:1.5px solid transparent;transform:translateX(calc(100% + 16px))}
-  html:where([data-glass]).sideopen nav{transform:none}
+  /* התפריט = בועה שנפתחת מכפתור ☰ (לא לוח שנכנס מהצד) */
+  :where([data-glass]) nav{top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;right:8px;max-height:calc(100dvh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));border-radius:28px;transform:none;transform-origin:top right;opacity:0;clip-path:inset(var(--ct,14px) var(--cr,16px) calc(100% - var(--ct,14px) - 42px) calc(100% - var(--cr,16px) - 42px) round 21px);transition:clip-path .3s cubic-bezier(.4,0,.2,1),opacity .18s ease .12s,visibility 0s linear .32s}
+  html:where([data-glass]).sideopen nav{opacity:1;visibility:visible;clip-path:inset(0 0 0 0 round 28px);transition:clip-path .55s cubic-bezier(.3,1.25,.5,1),opacity .1s ease}
+  html:where([data-glass]).sideopen #navScrim{background:rgba(10,20,40,.18)}
+  :where([data-glass]) .navx{margin-top:10px}
 }
-:where([data-glass]) nav{backdrop-filter:var(--lgf,blur(30px) saturate(180%));background:linear-gradient(var(--g2),var(--g2)) padding-box,var(--rim) border-box}
-:where([data-glass]) .pick>div{backdrop-filter:var(--lgf,blur(30px) saturate(180%));border:1.5px solid transparent;background:linear-gradient(var(--g2),var(--g2)) padding-box,var(--rim) border-box;border-radius:30px}
-/* אור מהאצבע: בלחיצה הזכוכית "נדלקת" מהנקודה שנגעו בה */
-.lglit{position:fixed;z-index:9999;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--x) var(--y),rgba(255,255,255,.55),rgba(255,255,255,.18) 40%,transparent 72%);mix-blend-mode:screen;transition:opacity .55s ease}
-.lglit.on{opacity:1;transition:opacity .08s ease}
-:root:not([data-glass]) .lglit{display:none}
+/* גלילה מתחת לכותרת: התוכן מתמוסס (Scroll edge effect) */
+:where([data-glass]) body::after{content:"";position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 96px);z-index:4;pointer-events:none;background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 75%,transparent),transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);-webkit-mask-image:linear-gradient(to bottom,#000 40%,transparent);mask-image:linear-gradient(to bottom,#000 40%,transparent)}
+html.frametab:where([data-glass]) body::after{display:none}
+/* אור מהאצבע שמתפשט על כל הכפתור */
+.lglit{position:fixed;z-index:9999;pointer-events:none;opacity:0;--rs:14%;background:radial-gradient(circle at var(--x) var(--y),rgba(255,255,255,.6),rgba(255,255,255,.2) calc(var(--rs) * .55),transparent var(--rs));mix-blend-mode:screen;transition:opacity .6s ease,--rs .6s ease-out}
+.lglit.on{opacity:1;--rs:170%;transition:opacity .06s ease,--rs .55s cubic-bezier(.2,.8,.3,1)}
+:root:not([data-glass]) .lglit,:root:not([data-glass]) .lgdrop{display:none}
+/* טיפת הזכוכית שמחליקה בין האפשרויות בבורר */
+.lgdrop{position:fixed;z-index:70;pointer-events:none;border-radius:999px;background:rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.6),inset 0 -6px 12px rgba(255,255,255,.18),0 8px 22px rgba(20,40,80,.22);-webkit-backdrop-filter:saturate(170%) brightness(1.08);backdrop-filter:var(--lgf,saturate(170%) brightness(1.08))}
+.lgslide button[aria-pressed="true"]{background:transparent!important;box-shadow:none!important;transition:none!important}
 @media (prefers-reduced-motion:no-preference){
-  /* ג'ל: כפתור קטן גדל קצת בלחיצה וחוזר בקפיצה רכה */
-  :where([data-glass]) :is(.recent button,.chip,.types button,.branches button,.seg2 button,#fbBtn,#menuBtn,.looks button,.fixbtn,.ghost,.fbtn,.fuelrow button,.undo){transition:transform .6s var(--spring),background-color .25s ease,color .2s ease,box-shadow .3s ease}
-  :where([data-glass]) :is(.recent button,.chip,.types button,.branches button,.seg2 button,#fbBtn,#menuBtn,.looks button,.fixbtn,.ghost,.fbtn,.fuelrow button,.undo):active{transform:scale(1.08);transition-duration:.18s}
-  /* חלון / תפריט "מתגבש" מהזכוכית */
-  :where([data-glass]) .pick:not([hidden])>div{animation:lgmat .65s var(--spring)}
-  @keyframes lgmat{0%{opacity:0;transform:scale(.86);filter:blur(12px)}55%{filter:blur(0)}100%{opacity:1;transform:none}}
+  /* ג'ל: גדל מיד בלחיצה, חוזר בקפיצה; זז קצת עם האצבע (translate נקבע ב-JS) */
+  :where([data-glass]) .recent button,:where([data-glass]) .chip,:where([data-glass]) .types button,:where([data-glass]) .branches button,:where([data-glass]) .seg2 button,:where([data-glass]) #fbBtn,:where([data-glass]) #menuBtn,:where([data-glass]) .looks button,:where([data-glass]) .fixbtn,:where([data-glass]) .ghost,:where([data-glass]) .fbtn,:where([data-glass]) .fuelrow button,:where([data-glass]) .undo{transition:transform .7s var(--spring),translate .7s var(--spring),background-color .25s ease,color .2s ease,box-shadow .3s ease}
+  :where([data-glass]) .recent button:active,:where([data-glass]) .chip:active,:where([data-glass]) .types button:active,:where([data-glass]) .branches button:active,:where([data-glass]) .seg2 button:active,:where([data-glass]) #fbBtn:active,:where([data-glass]) #menuBtn:active,:where([data-glass]) .looks button:active,:where([data-glass]) .fixbtn:active,:where([data-glass]) .ghost:active,:where([data-glass]) .fbtn:active,:where([data-glass]) .fuelrow button:active,:where([data-glass]) .undo:active{transform:scale(1.1,1.06);transition:transform .14s ease-out,translate .14s ease-out}
+  /* קו האור מסתובב סביב הזכוכית כשמשהו נפתח / נלחץ */
+  :where([data-glass]) header::after{animation:lgsweep 2.2s cubic-bezier(.3,.7,.3,1) .2s}
+  html:where([data-glass]).sideopen nav,:where([data-glass]) .pick:not([hidden])>div,:where([data-glass]) #menuBtn:active,:where([data-glass]) #fbBtn:active{animation:lgsweep 1.4s cubic-bezier(.3,.7,.3,1)}
+  @keyframes lgsweep{from{--ra:200deg}to{--ra:560deg}}
+  /* חלון נפתח מהנקודה שנגעו בה, כמו בועה */
+  :where([data-glass]) .pick:not([hidden])>div{transform-origin:var(--ox,50%) var(--oy,50%);animation:lgpop .62s cubic-bezier(.3,1.3,.5,1),lgsweep 1.4s cubic-bezier(.3,.7,.3,1)}
+  @keyframes lgpop{0%{opacity:0;transform:scale(.15);border-radius:60px;filter:blur(8px)}30%{opacity:1}55%{filter:blur(0)}100%{transform:none}}
+  html:where([data-glass]).sideopen nav{animation:lgbub .6s cubic-bezier(.3,1.3,.5,1),lgsweep 1.4s cubic-bezier(.3,.7,.3,1)}
+  @keyframes lgbub{0%{transform:scale(.94)}100%{transform:none}}
 }
-/* (רון) כשיש שבירת אור (כרום/אנדרואיד): זכוכית שקופה יותר, כמו Liquid Glass — רואים את התוכן מתעקם בשוליים */
-html.lgx:where([data-glass]){--gl:rgba(255,255,255,.38)}
-@media (prefers-color-scheme: dark){html.lgx:where([data-glass]):not([data-theme="light"]){--gl:rgba(20,32,52,.42)}}
-html.lgx:where([data-glass]) header::before{background:var(--gl)}
-html.lgx:where([data-glass]) header h1{text-shadow:0 0 12px var(--bg),0 0 3px var(--bg)}
-html.lgx:where([data-glass]) .pick>div{background:linear-gradient(var(--gl),var(--gl)) padding-box,var(--rim) border-box}
-html.lgx:where([data-glass]) .ov .box{background:linear-gradient(var(--gl),var(--gl)) padding-box,var(--rim) border-box}
-html.lgx:where([data-glass]) nav{background:linear-gradient(var(--gl),var(--gl)) padding-box,var(--rim) border-box}
 </style>
 </head>
 <body>
@@ -2142,23 +2160,60 @@ if(API.startsWith("http")){
 })();
 </script>
 <script>
-// (רון) זכוכית נוזלית: אור שמתפשט מהאצבע בלחיצה; בכרום/אנדרואיד גם שבירת אור בשולי הזכוכית (באייפון — טשטוש רגיל, ספארי לא תומך)
+// (רון) זכוכית נוזלית — ההתנהגויות מתוך Apple "Meet Liquid Glass": אור שמתפשט מהאצבע, ג'ל שזז עם האצבע,
+// טיפת זכוכית שמחליקה בבורר, תפריט שנפתח כבועה מהכפתור, חלון שנפתח מנקודת המגע ו"מתגבש" עם שבירת האור.
 (function(){
   var R=document.documentElement, on=function(){ return R.hasAttribute("data-glass"); };
-  var lit=document.createElement("div"), cur=null; lit.className="lglit"; lit.setAttribute("aria-hidden","true");
+  var calm=false; try{ calm=matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
   function ready(f){ if(document.body) f(); else document.addEventListener("DOMContentLoaded", f); }
+  var lit=document.createElement("div"); lit.className="lglit"; lit.setAttribute("aria-hidden","true");
   ready(function(){ document.body.appendChild(lit); });
-  function place(el,x,y){ var r=el.getBoundingClientRect(); lit.style.cssText="left:"+r.left+"px;top:"+r.top+"px;width:"+r.width+"px;height:"+r.height+"px;border-radius:"+getComputedStyle(el).borderRadius+";--x:"+(x-r.left)+"px;--y:"+(y-r.top)+"px"; }
-  document.addEventListener("pointerdown", function(e){ if(!on()) return; var el=e.target.closest && e.target.closest("button,a.sinelgo,.hcd"); if(!el) return; cur=el; place(el,e.clientX,e.clientY); lit.classList.add("on"); }, {passive:true, capture:true});
-  document.addEventListener("pointermove", function(e){ if(cur) place(cur,e.clientX,e.clientY); }, {passive:true});
-  function up(){ if(!cur) return; cur=null; lit.classList.remove("on"); }
+  var GEL=".recent button,.chip,.types button,.branches button,.seg2 button,#fbBtn,#menuBtn,.fixbtn,.ghost,.fbtn,.fuelrow button,.undo,.hcd,.hchip,.ghostbtn,.nav,.ab,.ov .x";
+  var cur=null, gel=null, last={x:0,y:0,t:0};
+  function place(el,x,y){ var r=el.getBoundingClientRect(); lit.style.left=r.left+"px"; lit.style.top=r.top+"px"; lit.style.width=r.width+"px"; lit.style.height=r.height+"px"; lit.style.borderRadius=getComputedStyle(el).borderRadius; lit.style.setProperty("--x",(x-r.left)+"px"); lit.style.setProperty("--y",(y-r.top)+"px"); }
+  document.addEventListener("pointerdown", function(e){
+    last={x:e.clientX,y:e.clientY,t:Date.now()};
+    if(!on()) return; var el=e.target.closest && e.target.closest("button,a.sinelgo,.hcd"); if(!el) return;
+    cur=el; place(el,e.clientX,e.clientY); lit.classList.remove("on"); void lit.offsetWidth; lit.classList.add("on");   // האור מתחיל מתחת לאצבע ומתפשט
+    gel = (!calm && el.matches(GEL)) ? el : null;
+  }, {passive:true, capture:true});
+  document.addEventListener("pointermove", function(e){
+    if(!cur) return; place(cur,e.clientX,e.clientY);
+    if(gel){ var r=gel.getBoundingClientRect(), dx=(e.clientX-(r.left+r.width/2))*.14, dy=(e.clientY-(r.top+r.height/2))*.14;   // הזכוכית נמשכת עם האצבע
+      dx=Math.max(-7,Math.min(7,dx)); dy=Math.max(-5,Math.min(5,dy)); gel.style.translate=dx+"px "+dy+"px"; }
+  }, {passive:true});
+  function up(){ if(gel){ gel.style.translate=""; gel=null; } if(!cur) return; cur=null; lit.classList.remove("on"); }
   ["pointerup","pointercancel","scroll"].forEach(function(t){ document.addEventListener(t, up, {passive:true, capture:true}); });
 
-  // ---- שבירת אור (lensing): מפת הזזה לפי המרחק מהשוליים, כמו עדשה. רק בכרום (שם backdrop-filter מקבל פילטר SVG) ----
+  // ---- בורר: טיפת זכוכית מחליקה ונמתחת מהאפשרות הקודמת לחדשה ----
+  var GROUPS=".types,.branches,.seg2,.seg";
+  document.addEventListener("click", function(e){
+    if(!on() || calm) return; var b=e.target.closest && e.target.closest("button"), g=b && b.closest(GROUPS); if(!g) return;
+    var old=g.querySelector('[aria-pressed="true"]'); if(!old || old===b) return;
+    var o=old.getBoundingClientRect(), key=g.className.split(" ")[0], idx=[].indexOf.call(g.children,b);
+    setTimeout(function(){
+      var g2=g.isConnected ? g : document.querySelector("."+key), nb=g2 && g2.querySelector('[aria-pressed="true"]'); if(!nb) return;
+      var n=nb.getBoundingClientRect(); if(Math.abs(n.left-o.left)<2 && Math.abs(n.top-o.top)<2) return;
+      var d=document.createElement("div"); d.className="lgdrop"; document.body.appendChild(d); g2.classList.add("lgslide");
+      var x0=Math.min(o.left,n.left), x1=Math.max(o.right,n.right), mid=(o.left+n.left)/2, mw=Math.max(o.width,n.width)+Math.abs(n.left-o.left)*.55;
+      var f=function(l,t,w,h){ return {left:l+"px",top:t+"px",width:w+"px",height:h+"px"}; };
+      var a=d.animate([ f(o.left-2,o.top-3,o.width+4,o.height+6), f(mid+(Math.max(o.width,n.width)-mw)/2,o.top+o.height*.1,mw,o.height*.8), f(n.left-2,n.top-3,n.width+4,n.height+6) ],
+        {duration:560, easing:"cubic-bezier(.3,1.2,.5,1)", fill:"forwards"});
+      a.onfinish=function(){ d.animate([{opacity:1,transform:"scale(1)"},{opacity:0,transform:"scale(.96)"}],{duration:160,fill:"forwards"}).onfinish=function(){ d.remove(); };
+        g2.classList.remove("lgslide"); };
+    }, 0);
+  }, true);
+
+  // ---- תפריט = בועה מכפתור ☰: מאיפה הבועה מתחילה ----
+  function navFrom(){ var nv=document.querySelector("nav"), mb=document.getElementById("menuBtn"); if(!nv||!mb) return;
+    var a=nv.getBoundingClientRect(), b=mb.getBoundingClientRect();
+    nv.style.setProperty("--ct", Math.max(0,b.top-a.top)+"px"); nv.style.setProperty("--cr", Math.max(0,a.right-b.right)+"px"); }
+  document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest("#menuBtn")) navFrom(); }, true);
+
+  // ---- שבירת אור (lensing) — רק בכרום/אנדרואיד; באייפון ספארי לא תומך, נשאר טשטוש ----
   var CHR = !!navigator.userAgentData && !/iPhone|iPad|iPod/.test(navigator.userAgent||"");
   try{ if(matchMedia("(prefers-reduced-transparency: reduce)").matches) CHR=false; }catch(e){}
-  if(!CHR || !window.ResizeObserver) return;
-  var NS="http://www.w3.org/2000/svg", svg, n=0;
+  var NS="http://www.w3.org/2000/svg", svg=null, n=0;
   function lensMap(w,h,rad,band){
     var s=.5, W=Math.max(2,Math.round(w*s)), H=Math.max(2,Math.round(h*s)), c=document.createElement("canvas"); c.width=W; c.height=H;
     var g=c.getContext("2d"), im=g.createImageData(W,H), d=im.data, hx=w/2, hy=h/2, r=Math.min(rad,hx,hy);
@@ -2172,24 +2227,39 @@ if(API.startsWith("http")){
     }
     g.putImageData(im,0,0); return c.toDataURL();
   }
-  function lens(el, band, shift, blur){
-    var w=el.offsetWidth, h=el.offsetHeight; if(w<8 || h<8) return;
+  function setF(el,k){ var L=el._lgb; el._lgdm.setAttribute("scale", L[1]*2*k); el.style.setProperty("--lgf","url(#"+el._lgid+") blur("+(L[2]*k).toFixed(2)+"px) saturate("+Math.round(100+80*k)+"%)"); }
+  function lens(el){
+    var L=el._lgb, w=el.offsetWidth, h=el.offsetHeight; if(w<8 || h<8) return;
     if(el._lgw===w && el._lgh===h) return; el._lgw=w; el._lgh=h;
     if(!svg){ svg=document.createElementNS(NS,"svg"); svg.setAttribute("aria-hidden","true"); svg.style.cssText="position:absolute;width:0;height:0;overflow:hidden"; document.body.appendChild(svg); }
-    var id=el._lgid; if(!id){ id=el._lgid="lg"+(++n); var f=document.createElementNS(NS,"filter"); f.id=id; f.setAttribute("color-interpolation-filters","sRGB");
-      f.innerHTML='<feImage preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" xChannelSelector="R" yChannelSelector="G"/>'; svg.appendChild(f); }
-    var f2=document.getElementById(id), fi=f2.firstChild, dm=fi.nextSibling, rad=parseFloat(getComputedStyle(el).borderTopLeftRadius)||20;
-    ["x","y"].forEach(function(a){ f2.setAttribute(a,"0"); fi.setAttribute(a,"0"); });
-    f2.setAttribute("filterUnits","userSpaceOnUse"); f2.setAttribute("width",w); f2.setAttribute("height",h);
-    fi.setAttribute("width",w); fi.setAttribute("height",h); fi.setAttribute("href", lensMap(w,h,rad,band));
-    dm.setAttribute("scale", shift*2);
-    el.style.setProperty("--lgf", "url(#"+id+") blur("+blur+"px) saturate(180%)");
+    if(!el._lgid){ el._lgid="lg"+(++n); var f=document.createElementNS(NS,"filter"); f.id=el._lgid; f.setAttribute("color-interpolation-filters","sRGB"); f.setAttribute("filterUnits","userSpaceOnUse"); f.setAttribute("x","0"); f.setAttribute("y","0");
+      f.innerHTML='<feImage preserveAspectRatio="none" x="0" y="0" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" xChannelSelector="R" yChannelSelector="G"/>'; svg.appendChild(f); el._lgdm=f.lastChild; }
+    var f2=document.getElementById(el._lgid), fi=f2.firstChild, rad=parseFloat(getComputedStyle(el).borderTopLeftRadius)||20;
+    f2.setAttribute("width",w); f2.setAttribute("height",h); fi.setAttribute("width",w); fi.setAttribute("height",h); fi.setAttribute("href", lensMap(w,h,rad,L[0]));
+    if(!(el._matUntil > Date.now())) setF(el,1);
   }
-  R.classList.add("lgx");   // יש שבירת אור — הזכוכית יכולה להיות שקופה יותר
-  var LENS=[["header",26,22,2],["nav",28,20,4],[".pick>div",32,24,4],["#fbBtn",18,12,1],[".ov .box",32,24,4]];
-  var ro=new ResizeObserver(function(es){ es.forEach(function(e){ var el=e.target; lens(el, el._lgb[0], el._lgb[1], el._lgb[2]); }); });
-  function scan(){ LENS.forEach(function(L){ document.querySelectorAll(L[0]).forEach(function(el){ if(el._lgb) return; el._lgb=[L[1],L[2],L[3]]; ro.observe(el); }); }); }
-  ready(function(){ scan(); setTimeout(scan, 1500); });
+  // "מתגבש": שבירת האור והטשטוש עולים בהדרגה מ-0 (במקום סתם להופיע)
+  function mat(el){
+    if(!CHR || !el || !el._lgb || calm){ return; }
+    lens(el); if(!el._lgid) return; var t0=performance.now(), D=620; el._matUntil=Date.now()+D+50;
+    (function fr(now){ var p=Math.min(1,(now-t0)/D), k=1-Math.pow(1-p,3); setF(el,k); if(p<1) requestAnimationFrame(fr); })(t0);
+  }
+  var LENS=[["header",26,18,2],["nav",28,22,4],[".pick>div",32,26,4],["#fbBtn",18,12,1],[".ov .box",32,26,4]];
+  ready(function(){
+    // חלון נפתח מנקודת המגע + מתגבש
+    new MutationObserver(function(ms){ ms.forEach(function(m){ var t=m.target;
+      if(t===R && m.attributeName==="class"){ if(R.classList.contains("sideopen") && !R._wasOpen) mat(document.querySelector("nav")); R._wasOpen=R.classList.contains("sideopen"); return; }
+      if(m.attributeName!=="hidden" || t.hidden) return;
+      if(t.classList.contains("pick") || t.classList.contains("ov")){ var dl=t.classList.contains("pick") ? t.firstElementChild : t.querySelector(".box"); if(!dl) return;
+        if(t.classList.contains("pick")){ if(Date.now()-last.t<1500){ dl.style.setProperty("--ox",(last.x-dl.offsetLeft)+"px"); dl.style.setProperty("--oy",(last.y-dl.offsetTop)+"px"); } else { dl.style.removeProperty("--ox"); dl.style.removeProperty("--oy"); } }
+        mat(dl); }
+    }); }).observe(R, {attributes:true, subtree:true, attributeFilter:["hidden","class"]});
+    if(!CHR || !window.ResizeObserver) return;
+    R.classList.add("lgx");
+    var ro=new ResizeObserver(function(es){ es.forEach(function(e){ lens(e.target); }); });
+    function scan(){ LENS.forEach(function(L){ document.querySelectorAll(L[0]).forEach(function(el){ if(el._lgb) return; el._lgb=[L[1],L[2],L[3]]; ro.observe(el); }); }); }
+    scan(); setTimeout(scan, 1500);
+  });
 })();
 </script>
 </body>
