@@ -832,6 +832,22 @@ header h1{font:800 var(--fs-title) var(--ff)!important}
 .arow.tapx.op .nm{order:0}
 .arow.tapx.op .abtns{order:2}
 /* (טל 30/11) בקשת שינוי שעות (מדריך) */
+.hqwait{margin:2px 2px 8px;font:700 var(--fs-sub) var(--ff);color:var(--warn-ink)}
+.hqbox .hqi{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}
+.hqbox .hqh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.hqbox .hqh span,.hqbox .hqo{color:var(--muted);font:600 var(--fs-sub) var(--ff)}
+.hqbox .hqt{font:600 var(--fs-body,1rem) var(--ff);color:var(--ink)}
+.hqbox .hqf{display:flex;flex-direction:column;gap:6px}.hqbox .hqtm{display:flex;align-items:center;gap:6px}.hqbox .hqtm input{flex:1;min-width:0}
+.hqbox .hqb{display:flex;gap:8px}.hqbox .hqb button{flex:1;min-height:44px}.hqbox .hqb .pri{flex:2}
+.hqbox .hqdone{font:700 var(--fs-sub) var(--ff);color:var(--ok-ink,#15803d);padding:4px 0}
+.ngf .ngopt{color:var(--muted);font:600 var(--fs-foot) var(--ff)}
+.ngf .ngsel{display:flex;flex-wrap:wrap;gap:6px}
+.ngf .ngchip{display:inline-flex;align-items:center;gap:2px;padding:0 0 0 2px;padding-inline-start:12px;border-radius:999px;background:color-mix(in srgb,var(--navy) 10%,transparent);font:700 var(--fs-sub) var(--ff);color:var(--ink)}
+.ngf .ngchip button{min-width:36px;min-height:36px;background:none;border:0;color:var(--muted);font-size:.875rem;cursor:pointer}
+.ngf .ngres{display:flex;flex-direction:column;border-radius:12px;overflow:hidden;background:var(--surface);box-shadow:var(--sh)}
+.ngf .ngr{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:8px 12px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.ngf .ngr span{color:var(--muted);font:600 var(--fs-foot) var(--ff);white-space:nowrap}
+.ngf .ngnew{display:flex;flex-direction:column;gap:6px}
+.ngf .ngerr{color:var(--stop);font:700 var(--fs-sub) var(--ff);min-height:1em}
 .hreqf{display:flex;flex-direction:column;gap:8px;margin-top:10px;padding:12px;border-radius:16px;background:var(--surface);box-shadow:var(--sh)}
 .hreqf b{font:700 var(--fs-head) var(--ff)}
 .hreqf .hrqcur,.hreqf .hrqnote{font:600 var(--fs-sub) var(--ff);color:var(--muted)}
@@ -1061,6 +1077,7 @@ function load(){
   if(hoursOK()) loadReqs();   // צבעי החלפות בלוח — רק למי שמסך השעות פתוח לו
 }
 function loadReqs(){
+  loadHreqs_();   // (טל 1/12) בקשות שעות
   api({action:"subReqList", pending:1}).then(function(q){
     state.reqs=(q&&q.rows)?q.rows:[];
     renderSubUI();
@@ -1308,6 +1325,8 @@ function renderHomeHours(){
   var h='<div class="hhome'+(closed?' closed':'')+'"><div class="hh"><button class="hhtog" id="hh_tog" aria-expanded="'+(!closed)+'"><span class="hht">🕐 השעות שלי'+(closed?' · '+esc(HMON[new Date().getMonth()]):'')+'</span>'+
     '<span class="cbc">'+(closed?'▾':'▴')+'</span></button>'+(hoursAdmin()?'<button class="linkbtn hhmore" id="hh_more" aria-label="השעות של כל המדריכים" title="השעות של כל המדריכים">…</button>':'')+'</div>';   // (טל) "פירוט" — רק לרכזים
   var wait = !hstate.hhLoaded && !mine.length;   // השעות עוד בדרך מהשרת — לא להראות "0" בינתיים
+  var hqn=hreqMine_().filter(function(q){ return q.status==="ממתין"; }).length;   // (טל 1/12) בקשות שעות שלי שמחכות
+  if(hqn) h += '<div class="hqwait">⏳ '+(hqn===1?'בקשת שעות אחת ממתינה':hqn+' בקשות שעות ממתינות')+' לרכז</div>';
   if(closed) h += '<button class="hhnums" id="hh_nums" aria-label="פתיחת יומן השעות"><span class="n ok"><b>'+(wait?'…':sumD)+'</b><i>עבדתי</i></span><span class="sep"></span><span class="n pl"><b>'+(wait?'…':sumP)+'</b><i>מתוכנן</i></span></button>';
   if(hstate.flash){ toast(hstate.flash, "ok"); hstate.flash=""; }
   if(hstate.addMsg && Date.now()<hstate.addMsgT){ toast(hstate.addMsg, "ok"); hstate.addMsg=""; }
@@ -1392,13 +1411,132 @@ function hoursReqForm_(ds, r){
     '<span class="hrqnote">השעות משתנות אחרי שהרכז מאשר ומעדכן</span>';
   box.appendChild(f); try{ f.scrollIntoView({behavior:"smooth", block:"center"}); }catch(e){}
   $("hrq_x").onclick=function(){ f.remove(); };
-  $("hrq_send").onclick=function(){
+  $("hrq_send").onclick=function(){   // (טל 1/12) הבקשה נשמרת באפליקציה — ירדן וטל רואים אותה, והסטטוס מופיע כאן ביום
     var t=($("hrq_t").value||"").trim(); if(!t){ toast("כתבו מה לשנות"); return; }
-    var dd=toDate_(ds), txt=["היי "+waFirst(WA_COORD)+" 👋", r?"בקשה לשינוי שעות:":"בקשה להוסיף עבודה:", "• יום "+HDAY[dd.getDay()]+" "+ds.replace(/\/\d+$/,"")]
-      .concat(cur?["• רשום: "+cur]:[], ["• "+t, "", "לעדכון באפליקציה 🙏", appLink_()]).join("\n");
-    waOffer([{to:WA_COORD, text:txt}]); f.remove(); state.homeMsg="הבקשה מוכנה — שולחים לרכז בוואטסאפ"; state.homeMsgT=Date.now()+4000; render();
-    setTimeout(function(){ var wo=$("waoffer"); if(wo) wo.scrollIntoView({behavior:"smooth", block:"center"}); }, 150);
+    var b=$("hrq_send"); b.disabled=true; b.textContent="שולח…";
+    var orig=(r && !r.__new) ? {act:r.act, start:toHHMM(r.start)} : null, full=t+(r && r.__new && r.act ? " ("+norm(r.act)+(r.start&&r.end?" "+r.start+"–"+r.end:"")+")" : "");
+    post({action:"hreqCreate", inst:state.who, date:ds, text:full, orig:orig}).then(function(j){
+      if(!(j&&j.ok)){ b.disabled=false; b.textContent="שלח לרכז"; toast("לא נשלח: "+((j&&j.error)||"נסו שוב")); return; }
+      (state.hreqs=state.hreqs||[]).push({id:j.id, inst:state.who, date:ds, text:full, origAct:orig?orig.act:"", origStart:orig?orig.start:"", status:"ממתין"});
+      f.remove(); toast("הבקשה נשלחה ✓ הסטטוס יופיע כאן", "ok"); renderHoursCal();
+    }).catch(function(){ b.disabled=false; b.textContent="שלח לרכז"; toast("אין חיבור"); });
   };
+}
+// ===================== (טל 1/12) קבוצה חדשה מסידור העבודה =====================
+// סניף · מדריך · שם (לא חובה) · חניכים: חיפוש בכל החניכים הרשומים (שני הסניפים), או חניך חדש. נפתח בלוק חדש בגיליון של היום.
+function ngIndex_(){
+  var seen={}, out=[];
+  (state.all||[]).forEach(function(g){ (g.students||[]).forEach(function(st){
+    var k=norm(st.name)+"|"+String(st.phone||"").replace(/\D/g,""); if(!norm(st.name) || seen[k]) return; seen[k]=1;
+    out.push({name:norm(st.name), phone:st.phone||"", parent:st.parent||"", age:st.age||"", dob:st.dob||"", gender:st.gender||"", shirt:st.shirt||"", where:g.day+" · "+(BRN[g.branch]||g.branch)}); }); });
+  return out;
+}
+function newGroupForm_(ds){
+  var el=$("ngform"); if(!el) return;
+  var day=DAYS[toDate_(ds).getDay()], f=state.ng=(state.ng && state.ng.ds===ds) ? state.ng : {ds:ds, branch:"ta", inst:"", type:"", sel:[], q:"", add:false};
+  var idx=ngIndex_(), q=norm(f.q), qd=q.replace(/\D/g,"");
+  var res=q.length<2 ? [] : idx.filter(function(x){ return x.name.indexOf(q)>-1 || (qd.length>=3 && String(x.phone).replace(/\D/g,"").indexOf(qd)>-1); })
+    .filter(function(x){ return !f.sel.some(function(y){ return y.name===x.name && y.phone===x.phone; }); }).slice(0,8);
+  var H='<div class="addf ngf"><div class="addh"><b>➕ קבוצה חדשה · יום '+esc(day)+'</b><button class="linkbtn" id="ng_x">ביטול</button></div>'+
+    '<div class="addstep">סניף</div><div class="hchips"><button type="button" class="hchip'+(f.branch==="ta"?' on':'')+'" data-ngb="ta" aria-pressed="'+(f.branch==="ta")+'">תל אביב</button><button type="button" class="hchip'+(f.branch==="jaffa"?' on':'')+'" data-ngb="jaffa" aria-pressed="'+(f.branch==="jaffa")+'">יפו</button></div>'+
+    '<div class="addstep">מדריך</div><select id="ng_inst" class="asin"><option value="">בלי מדריך (אפשר לקבוע אחר כך)</option>'+HSTAFF.map(function(n){ return '<option'+(n===f.inst?' selected':'')+'>'+esc(n)+'</option>'; }).join('')+'</select>'+
+    '<div class="addstep">שם הקבוצה <span class="ngopt">(לא חובה)</span></div><input id="ng_type" class="asin" maxlength="40" placeholder="למשל: פבה מתחילים" value="'+esc(f.type)+'">'+
+    '<div class="addstep">חניכים'+(f.sel.length?' · '+f.sel.length:'')+'</div>'+
+    (f.sel.length ? '<div class="ngsel">'+f.sel.map(function(x,i){ return '<span class="ngchip">'+esc(x.name)+'<button type="button" data-ngrm="'+i+'" aria-label="להסיר את '+esc(x.name)+'">✕</button></span>'; }).join('')+'</div>' : '')+
+    '<input id="ng_q" class="asin" placeholder="חיפוש חניך לפי שם או טלפון" value="'+esc(f.q)+'" autocomplete="off">'+
+    (res.length ? '<div class="ngres">'+res.map(function(x,i){ return '<button type="button" class="ngr" data-ngadd="'+i+'"><b>'+esc(x.name)+'</b><span>'+esc(x.where)+(x.age?' · גיל '+esc(x.age):'')+'</span></button>'; }).join('')+'</div>' : (q.length>=2 ? '<div class="ngopt">לא נמצא — אפשר להוסיף חניך חדש</div>' : ''))+
+    (f.add ? '<div class="ngnew"><input id="ng_nn" class="asin" maxlength="60" placeholder="שם החניך" value="'+esc(q && !res.length ? f.q : "")+'"><input id="ng_np" class="asin" type="tel" maxlength="20" placeholder="טלפון (לא חובה)"><input id="ng_npar" class="asin" maxlength="40" placeholder="שם ההורה (לא חובה)"><button type="button" class="asin" id="ng_nadd">הוספה</button></div>'
+           : '<button type="button" class="linkbtn" id="ng_new">+ חניך חדש</button>')+
+    '<div id="ng_err" class="ngerr"></div><button type="button" class="asin pri" id="ng_go"'+(f.sel.length?'':' disabled')+'>פתיחת הקבוצה</button></div>';
+  el.innerHTML=H;
+  var keep=function(){ f.inst=$("ng_inst").value; f.type=$("ng_type").value; };
+  var redraw=function(focusQ){ keep(); newGroupForm_(ds); if(focusQ && $("ng_q")){ var i=$("ng_q"); i.focus(); try{ i.setSelectionRange(i.value.length, i.value.length); }catch(e){} } };
+  $("ng_x").onclick=function(){ state.ngOpen=""; state.ng=null; renderWorkPlanInline(); };
+  el.querySelectorAll("[data-ngb]").forEach(function(b){ b.onclick=function(){ f.branch=b.dataset.ngb; redraw(); }; });
+  el.querySelectorAll("[data-ngrm]").forEach(function(b){ b.onclick=function(){ f.sel.splice(+b.dataset.ngrm,1); redraw(); }; });
+  el.querySelectorAll("[data-ngadd]").forEach(function(b){ b.onclick=function(){ f.sel.push(res[+b.dataset.ngadd]); f.q=""; redraw(true); }; });
+  var qi=$("ng_q"), tmr=0; qi.oninput=function(){ f.q=qi.value; clearTimeout(tmr); tmr=setTimeout(function(){ redraw(true); }, 180); };
+  if($("ng_new")) $("ng_new").onclick=function(){ f.add=true; redraw(); if($("ng_nn")) $("ng_nn").focus(); };
+  if($("ng_nadd")) $("ng_nadd").onclick=function(){ var n=norm($("ng_nn").value); if(n.length<2){ toast("כתבו את שם החניך"); return; }
+    f.sel.push({name:n, phone:norm($("ng_np").value), parent:norm($("ng_npar").value)}); f.add=false; f.q=""; redraw(); };
+  $("ng_go").onclick=function(){
+    keep(); if(!f.sel.length){ $("ng_err").textContent="הוסיפו לפחות חניך אחד"; return; }
+    var b=$("ng_go"); b.disabled=true; b.textContent="פותח…";
+    var studs=f.sel.map(function(x){ return {name:x.name, phone:x.phone||"", parent:x.parent||"", age:x.age||"", dob:x.dob||"", gender:x.gender||"", shirt:x.shirt||""}; });
+    post({action:"createGroup", branch:f.branch, day:day, inst:f.inst, students:studs}).then(function(j){
+      if(!(j&&j.ok)){ b.disabled=false; b.textContent="פתיחת הקבוצה"; $("ng_err").textContent="לא נפתחה: "+((j&&j.error)||"נסו שוב"); return; }
+      var done=function(){ state.ngOpen=""; state.ng=null; state.homeMsg="הקבוצה נפתחה ✓ "+day+" · "+(BRN[f.branch]||f.branch); state.homeMsgT=Date.now()+6000; state.touched=false; load(); };
+      if(f.type && j.head) post({action:"groupInfoSet", branch:f.branch, day:day, head:j.head, inst:f.inst, type:norm(f.type)}).then(function(){ (state.ginfo=state.ginfo||[]).push({key:f.branch+"|"+day+"|"+j.head, branch:f.branch, day:day, head:String(j.head), inst:f.inst, type:norm(f.type)}); state.ginfoOk=true; done(); }).catch(done); else done();
+    }).catch(function(){ b.disabled=false; b.textContent="פתיחת הקבוצה"; $("ng_err").textContent="אין חיבור"; });
+  };
+}
+// ===================== (טל 1/12) בקשות שעות: ירדן וטל מטפלים, המדריך רואה סטטוס =====================
+var HREQ_ADMINS=["ירדן סדן","טל הררי"];
+function nameIs_(a, b){ var A=nameWords(a), B=nameWords(b); return A.length>1 && A.every(function(w){ return B.indexOf(w)>-1; }); }
+function hreqAdmin_(){ return HREQ_ADMINS.some(function(n){ return nameIs_(n, state.who); }); }
+function loadHreqs_(){
+  if(!state.who) return Promise.resolve();
+  return api({action:"hreqList", inst: hreqAdmin_() ? "" : state.who}).then(function(j){
+    if(!(j&&j.ok)) return; state.hreqs=j.rows||[];
+    renderSubUI(); if($("hh_cal") && hstate.calSel) renderHoursCal();
+  }).catch(function(){});
+}
+function hreqMine_(ds){ return (state.hreqs||[]).filter(function(q){ return (!ds || q.date===ds) && nameIs_(q.inst, state.who) && q.status!=="בוטל"; }); }
+function hreqPending_(){ return (state.hreqs||[]).filter(function(q){ return q.status==="ממתין"; }); }
+function hreqChip_(q){
+  if(q.status==="אושר") return '<span class="cchip ok">✓ עודכן'+(q.act&&q.act!=="(נמחק)"?' · '+esc(q.act)+(q.start&&q.end?' ⁦'+esc(q.start)+'–'+esc(q.end)+'⁩':''):q.act==="(נמחק)"?' · נמחק':'')+'</span>';
+  if(q.status==="נדחה") return '<span class="cchip bad">✕ לא אושר'+(q.reply?' · '+esc(q.reply):'')+'</span>';
+  return '<span class="cchip warn">⏳ ממתין לרכז</span>';
+}
+// ירדן / טל: כל הבקשות הממתינות — קובעים את השעות ומאשרים (נרשם + התראה למדריך), או דוחים
+function hreqInbox_(){
+  var p=$("subpanel"); if(!p) return;
+  var pend=hreqPending_().slice().sort(function(a,b){ return toDate_(a.date)-toDate_(b.date); });
+  var months={}; pend.forEach(function(q){ months[q.month||monthOf(q.date)]=1; });
+  state.hmCache=state.hmCache||{};
+  p.innerHTML='<div class="card hqbox"><div class="sumh" style="margin:0 0 8px">🕐 בקשות שעות</div>'+skel(1)+'</div>'; p.scrollIntoView({behavior:"smooth",block:"center"});
+  Promise.all(Object.keys(months).map(function(m){ return state.hmCache[m] ? Promise.resolve() : api({action:"hoursRead", month:m}).then(function(j){ state.hmCache[m]=(j&&j.rows)||[]; }).catch(function(){}); })).then(function(){
+    var acts=HACTS.map(hActLabel);
+    var H='<div class="card hqbox"><div class="sumh" style="margin:0 0 8px">🕐 בקשות שעות</div><datalist id="hq_acts">'+acts.map(function(a){ return '<option value="'+esc(a)+'">'; }).join('')+'</datalist>';
+    if(!pend.length) H+='<div style="color:var(--muted)">אין בקשות שמחכות.</div>';
+    pend.forEach(function(q){
+      var dd=toDate_(q.date), rows=(state.hmCache[q.month||monthOf(q.date)]||[]).filter(function(x){ return nameIs_(x.inst, q.inst) && x.date===q.date; });
+      var o=q.origAct ? (rows.filter(function(x){ return norm(x.act)===norm(q.origAct) && toHHMM(x.start)===toHHMM(q.origStart); })[0] || rows.filter(function(x){ return norm(x.act)===norm(q.origAct); })[0]) : null;
+      var sc=!o ? (hstate.sched||[]).filter(function(x){ return nameIs_(x.inst, q.inst) && String(x.dow)===String(dd.getDay()); })[0] : null;
+      var a0=o ? norm(o.act) : sc ? norm(sc.act) : "", s0=o ? toHHMM(o.start) : sc ? toHHMM(sc.start) : "", e0=o ? toHHMM(o.end) : sc ? toHHMM(sc.end) : "";
+      H+='<div class="hqi" data-id="'+esc(q.id)+'"><div class="hqh"><b>'+esc(cleanInst(q.inst))+'</b><span>יום '+esc(HDAY[dd.getDay()])+' '+esc(q.date.replace(/\/\d+$/,""))+'</span></div>'+
+        (o ? '<div class="hqo">רשום: '+esc(norm(o.act))+(o.start&&o.end?' ⁦'+esc(toHHMM(o.start))+'–'+esc(toHHMM(o.end))+'⁩':'')+'</div>' : q.origAct ? '<div class="hqo">רשום: '+esc(q.origAct)+'</div>' : '<div class="hqo">עבודה חדשה</div>')+
+        '<div class="hqt">“'+esc(q.text)+'”</div>'+
+        '<div class="hqf"><input class="asin hq_a" list="hq_acts" maxlength="60" placeholder="מה עשה" value="'+esc(a0)+'"><div class="hqtm"><input class="asin hq_s" type="time" value="'+esc(s0)+'" aria-label="התחלה"><span>–</span><input class="asin hq_e" type="time" value="'+esc(e0)+'" aria-label="סיום"></div>'+
+        '<input class="asin hq_r" maxlength="120" placeholder="הערה למדריך (לא חובה)"></div>'+
+        '<div class="hqb"><button class="asin pri hq_ok">✓ אישור ועדכון</button><button class="asin hq_no">דחייה</button></div>'+
+        (q.origAct ? '<button class="linkbtn hq_del">🗑 למחוק את העבודה הרשומה</button>' : '')+'</div>';
+    });
+    H+='<button class="asin" id="hq_close">סגור</button></div>';
+    p.innerHTML=H;
+    $("hq_close").onclick=function(){ p.innerHTML=""; };
+    p.querySelectorAll(".hqi").forEach(function(el){
+      var id=el.dataset.id, q=pend.filter(function(x){ return x.id===id; })[0]; if(!q) return;
+      var send=function(ok, del, btn){
+        var a=norm(el.querySelector(".hq_a").value), st=el.querySelector(".hq_s").value, en=el.querySelector(".hq_e").value, rp=norm(el.querySelector(".hq_r").value);
+        if(ok && !del){ if(!a){ toast("כתבו מה הוא עשה"); return; } if(!!st!==!!en || (st && !hmDiff_(st, en))){ toast("שעות לא תקינות"); return; } }
+        if(del && !confirm("למחוק את העבודה הרשומה של "+cleanInst(q.inst)+" ב-"+q.date+"?")) return;
+        var tot=st&&en ? String(hmDiff_(st, en)) : "";
+        el.querySelectorAll("button").forEach(function(x){ x.disabled=true; }); btn.textContent="שולח…";
+        post({action:"hreqResolve", id:id, ok:ok, del:del, by:state.who, act:a, start:st, end:en, total:tot, reply:rp}).then(function(j){
+          if(!(j&&j.ok)){ el.querySelectorAll("button").forEach(function(x){ x.disabled=false; }); btn.textContent="נסו שוב"; toast("לא נשמר: "+((j&&j.error)||"")); return; }
+          q.status=ok?"אושר":"נדחה"; q.act=del?"(נמחק)":a; q.start=st; q.end=en; q.reply=rp;
+          delete state.hmCache[q.month||monthOf(q.date)]; if(hstate.calRows) delete hstate.calRows[q.month||monthOf(q.date)];
+          el.innerHTML='<div class="hqdone">'+(ok?'✓ עודכן':'✕ נדחה')+' · '+esc(cleanInst(q.inst))+' '+esc(q.date.replace(/\/\d+$/,""))+(j.pushed?' · נשלחה התראה':'')+'</div>';
+          if(!j.pushed){ var dd2=q.date.replace(/\/\d+$/,""); waOffer([{to:q.inst, text: ok ? "היי "+waFirst(q.inst)+" 👋\nהשעות שלך ל-"+dd2+" עודכנו"+(del?": העבודה נמחקה":": "+a+(st&&en?" "+st+"–"+en:""))+(rp?"\n"+rp:"")+"\n"+appLink_() : "היי "+waFirst(q.inst)+" 👋\nבקשת השעות ל-"+dd2+" לא אושרה"+(rp?": "+rp:"")}]); }
+          renderSubUI(); if(typeof hoursReload==="function") try{ hoursReload(); }catch(e){}
+        }).catch(function(){ el.querySelectorAll("button").forEach(function(x){ x.disabled=false; }); btn.textContent="נסו שוב"; toast("אין חיבור"); });
+      };
+      el.querySelector(".hq_ok").onclick=function(){ send(true, false, this); };
+      el.querySelector(".hq_no").onclick=function(){ send(false, false, this); };
+      if(el.querySelector(".hq_del")) el.querySelector(".hq_del").onclick=function(){ send(true, true, this); };
+    });
+  });
 }
 // (טל 30/11) יום ביומן: שורה אחת לכל עבודה — קבוצה (עם השעות שלה) או עבודה אחרת. לחיצה על השורה פותחת: שינוי · החלפה · דחייה
 // (רון 30/11) כפתור התחזית מוגדר כאן (בסקריפט הראשי) — מסך הבית מצטייר לפני שהסקריפט של התחזית בסוף הדף נטען
@@ -1421,7 +1559,7 @@ function calDayList_(ds, sl){
     if(hi>-1) used[hi]=1;
     var r=hi>-1 ? sl[hi] : null, rq=rqOf(act);
     if(!r && !canReq && !rq) return;
-    var nk=(!r && t) ? (hstate.calNew=hstate.calNew||[]).push({act:schedActFor(g, state.who), start:t.start, end:t.end})-1 : -1;
+    var nk=(!r && t) ? (hstate.calNew=hstate.calNew||[]).push({act:schedActFor(g, state.who), start:t.start, end:t.end, __new:1})-1 : -1;
     var acts=(r && !r.proj ? '<button class="ab edit" data-ce="'+hi+'">'+(hoursAdmin()?'✏️ שינוי':'✏️ בקשת שינוי')+'</button>' : nk>-1 ? '<button class="ab edit" data-cn="'+nk+'">'+(hoursAdmin()?'✏️ שינוי':'✏️ בקשת שינוי')+'</button>' : '')+(canReq&&!rq ? '<button class="ab sub" data-msub="'+gi+'">🔄 החלפה</button><button class="ab post" data-mpost="'+gi+'">📅 דחייה</button>' : '')+
       '';   // (טל 30/11 23:54) תחזית — רק בקבוצות שלי
     out+=row('m'+gi+'_'+ds, esc(groupType(g)||BRN[g.branch]||g.branch)+(r ? tm(toHHMM(r.start), toHHMM(r.end))+' · '+r2(hn(r))+' שע׳' : (t ? tm(t.start, t.end) : '')), rq ? reqChip_(rq, true) : '', acts);
@@ -1447,6 +1585,10 @@ function calDayList_(ds, sl){
     var k=hstate.calJobs.push({__act:act, __job:(s0&&e0?{start:s0, end:e0}:null), instructor:state.who, day:dn, branch:"", dateCols:[{date:ds}], students:[]})-1;
     var acts=(!r.proj ? '<button class="ab edit" data-ce="'+i+'">'+(hoursAdmin()?'✏️ שינוי':'✏️ בקשת שינוי')+'</button>' : '')+(canReq&&!rq ? '<button class="ab sub" data-jsub="'+k+'">🔄 החלפה</button><button class="ab post" data-jpost="'+k+'">📅 דחייה</button>' : '');
     out+=row('j'+i+'_'+ds, esc(act)+tm(s0, e0)+' · '+r2(hn(r))+' שע׳', rq ? reqChip_(rq, true) : '', acts);
+  });
+  // (טל 1/12) בקשות השעות שלי ליום הזה — הסטטוס תמיד גלוי
+  hreqMine_(ds).forEach(function(q){
+    out+=row('q'+q.id, 'בקשה: '+esc(q.text.length>46 ? q.text.slice(0,44)+'…' : q.text), hreqChip_(q), q.status==="ממתין" ? '<button class="ab edit" data-hqx="'+esc(q.id)+'">✕ ביטול הבקשה</button>' : '');
   });
   return out ? '<div class="abox">'+out+'</div>' : '';
 }
@@ -1576,6 +1718,8 @@ function calBind_(el, mk, by){
     var d=el.querySelector(".hcalR .hcdet"); if(d && window.innerWidth<900) d.scrollIntoView({behavior:"smooth",block:"nearest"});
   }; });
   if($("hc_add")) $("hc_add").onclick=function(){ if(!hoursAdmin()) return hoursReqForm_(hstate.calSel, null); calAddFor_(hstate.calSel, null); };   // (טל 30/11) מדריך: בקשה לרכז, לא שינוי ישיר
+  el.querySelectorAll("[data-hqx]").forEach(function(b){ b.onclick=function(){   // (טל 1/12) ביטול בקשת שעות שעוד ממתינה
+    b.disabled=true; post({action:"hreqCancel", id:b.dataset.hqx, inst:state.who}).then(function(j){ if(j&&j.ok){ var q=(state.hreqs||[]).filter(function(x){ return x.id===b.dataset.hqx; })[0]; if(q) q.status="בוטל"; toast("הבקשה בוטלה", "ok"); renderHoursCal(); } else { b.disabled=false; toast("לא בוטל: "+((j&&j.error)||"")); } }).catch(function(){ b.disabled=false; toast("אין חיבור"); }); }; });
   el.querySelectorAll("[data-cn]").forEach(function(b){ b.onclick=function(){ var x=(hstate.calNew||[])[+b.dataset.cn]; if(!x) return; if(!hoursAdmin()) return hoursReqForm_(hstate.calSel, x); calAddFor_(hstate.calSel, x, true); }; });
   el.querySelectorAll("[data-ce]").forEach(function(b){ b.onclick=function(){ var r=(by[hstate.calSel]||[])[+b.dataset.ce]; if(!hoursAdmin()) return hoursReqForm_(hstate.calSel, r); calAddFor_(hstate.calSel, r); }; });
   el.querySelectorAll("[data-datt]").forEach(function(b){ b.onclick=function(){ openAttOn_(+b.dataset.datt, hstate.calSel); }; });
@@ -2072,7 +2216,7 @@ function wpCalHTML_(all){
   G+='</div>';
   var H='<div class="hcal"><div class="hcalnav"><button class="nav" id="wc_prev" aria-label="חודש קודם">‹</button><b>'+esc(monthLabel(mk))+'</b><button class="nav" id="wc_next" aria-label="חודש הבא">›</button></div>'+G+
     '<div class="hclg"><span><i class="grp"></i>המספר = קבוצות</span><span>🔄 החלפה</span><span>📅 דחייה</span></div></div>';
-  var D = (sel && monthOf(sel)===mk) ? '<div class="hcdet"><b class="hcdt">יום '+esc(HDAY[toDate_(sel).getDay()])+' '+esc(sel)+'</b>'+calWhoHTML_(sel)+'</div>'
+  var D = (sel && monthOf(sel)===mk) ? '<div class="hcdet"><div class="hcdh"><b class="hcdt">יום '+esc(HDAY[toDate_(sel).getDay()])+' '+esc(sel)+'</b>'+(DAYS[toDate_(sel).getDay()] ? '<button type="button" class="hcplus" id="wp_newg" aria-label="קבוצה חדשה ביום הזה">+</button>' : '')+'</div>'+(state.ngOpen===sel ? '<div id="ngform"></div>' : '')+calWhoHTML_(sel)+'</div>'   // (טל 1/12) + = קבוצה חדשה
         : '<div class="hcalpick">👆 לחצו על יום — יופיע מי עובד בו, עם נוכחות / החלפה / דחייה</div>';
   return H+D;
 }
@@ -2152,6 +2296,8 @@ function bindWorkPlan(){
     var d=document.querySelector("#wpinline .hcdet"); if(d) d.scrollIntoView({behavior:"smooth", block:"nearest"});
   }; });
   var cs=state.wpCalSel;
+  if($("wp_newg")) $("wp_newg").onclick=function(){ state.ngOpen = state.ngOpen===cs ? "" : cs; renderWorkPlanInline(); };
+  if($("ngform")) newGroupForm_(cs);
   document.querySelectorAll("#wpinline [data-datt]").forEach(function(b){ b.onclick=function(){ openAttOn_(+b.dataset.datt, cs); }; });
   document.querySelectorAll("#wpinline [data-dsub]").forEach(function(b){ b.onclick=function(){ openReqOn_("sub", +b.dataset.dsub, cs, b); }; });
   document.querySelectorAll("#wpinline [data-dpost]").forEach(function(b){ b.onclick=function(){ openReqOn_("post", +b.dataset.dpost, cs, b); }; });
@@ -3491,11 +3637,14 @@ function renderSubUI(){
   // רק התראות (הצעות / אישורים). הכפתורים "החלפה" ו"דחייה" נמצאים ליד כל קבוצה ברשימה.
   var h='';
   if(offers.length) h += '<div class="rem tap" id="sb_offers">🔔 '+offers.length+' הצעת החלפה פתוחה עבורך — לחצו</div>';
+  var hqp=hreqAdmin_() ? hreqPending_().length : 0;   // (טל 1/12) בקשות שעות — רק ירדן וטל
+  if(hqp) h += '<div class="rem tap urgent" id="sb_hreq">🕐 '+(hqp===1 ? 'בקשת שעות אחת מחכה' : hqp+' בקשות שעות מחכות')+' לך — לחצו</div>';
   if((state.isCoord || hoursAdmin()) && pend.length) h += '<div class="rem tap urgent" id="sb_appr">📥 '+(pend.length===1 ? 'בקשת החלפה / דחייה אחת מחכה' : pend.length+' בקשות החלפה / דחייה מחכות')+' לאישור שלך — לחצו</div>';   // (טל) רכז: למעלה ובאדום
   box.innerHTML=h;
   function toTop(){ var sp=$("subpanel"); if(sp && box.nextSibling!==sp) box.parentNode.insertBefore(sp, box.nextSibling); }
   if($("sb_offers")) $("sb_offers").onclick=function(){ toTop(); attOffers(); };
   if($("sb_appr")) $("sb_appr").onclick=function(){ toTop(); attApprovals(); };
+  if($("sb_hreq")) $("sb_hreq").onclick=function(){ toTop(); hreqInbox_(); };
 }
 // (טל) "דחיית פעילות" — בקשה לרכז לדחות את הפעילות בתאריך מסוים. באישור, השעות של התאריך הזה יורדות.
 function attPostOpen(g, forOther){
