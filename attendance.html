@@ -841,6 +841,7 @@ header h1{font:800 var(--fs-title) var(--ff)!important}
 .wxlink{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 2px;background:none;border:0;color:var(--navy);font:700 var(--fs-sub) var(--ff);cursor:pointer;align-self:flex-start}
 .ab.wx{color:var(--navy);border:1.5px solid color-mix(in srgb,var(--navy) 45%,transparent);border-radius:10px;background:transparent}
 .arow.wpc .wpacts .ab.wx{flex-basis:100%}
+.arow.wpc .wpacts.two .ab,.arow.wpc .wpacts.two .ab.wx{flex:1 1 calc(50% - 4px)}   /* (טל 30/11) נוכחות ותחזית זה ליד זה */
 /* (טל 30/11) סידור עבודה: העט ליד שם המדריך; כל הכפתורים באותו סגנון — רק האייקון שונה */
 .arow.wpc .wphd{display:flex;align-items:center}
 .arow.wpc .wphd .tdn1{width:auto;flex:0 1 auto;min-width:0;max-width:calc(100% - 96px)}
@@ -1119,7 +1120,7 @@ function homeRow(g, k, full){
       '<div class="tddet"'+(op?'':' hidden')+'><div class="tdnm"><span>'+esc(info.join(" · "))+'</span>'+
         (bds.length?'<span class="bdline">🎂 '+bds.map(function(x){ return esc(norm(x.name).split(" ")[0])+(x.b.age?' ('+x.b.age+')':'')+' '+esc(bdayWhen(x.b)); }).join(' · ')+'</span>':'')+
         (cs?(function(){ var nx=nextReqOf_(g); return nx ? '<span>'+undoBtn_(nx)+'</span>' : ''; })():'')+'</div>'+
-      '<div class="wpacts"><button class="ab att" data-hatt="'+gi+'">📋 נוכחות</button><button class="ab sub" data-hsub="'+k+'">🔄 החלפה</button><button class="ab post" data-hpost="'+k+'">📅 דחייה</button>'+
+      '<div class="wpacts two"><button class="ab att" data-hatt="'+gi+'">📋 נוכחות</button>'+   // (טל 30/11 23:54) בקבוצות שלי: נוכחות + תחזית. החלפה / דחייה — רק בשעות שלי
       (nd&&t?wxBtn_(g.branch, nd.date, t.start, t.end):'')+
       (state.ginfoOk?'<button class="pen gname" data-gname="'+gi+'">✏️ '+(typ?'שינוי שם הקבוצה':'לתת שם לקבוצה')+'</button>':'')+'</div></div></div>';
   }
@@ -1418,7 +1419,7 @@ function calDayList_(ds, sl){
     if(!r && !canReq && !rq) return;
     var nk=(!r && t) ? (hstate.calNew=hstate.calNew||[]).push({act:schedActFor(g, state.who), start:t.start, end:t.end})-1 : -1;
     var acts=(r && !r.proj ? '<button class="ab edit" data-ce="'+hi+'">'+(hoursAdmin()?'✏️ שינוי':'✏️ בקשת שינוי')+'</button>' : nk>-1 ? '<button class="ab edit" data-cn="'+nk+'">'+(hoursAdmin()?'✏️ שינוי':'✏️ בקשת שינוי')+'</button>' : '')+(canReq&&!rq ? '<button class="ab sub" data-msub="'+gi+'">🔄 החלפה</button><button class="ab post" data-mpost="'+gi+'">📅 דחייה</button>' : '')+
-      (t && dt>=today0 ? wxBtn_(g.branch, ds, t.start, t.end) : '');
+      '';   // (טל 30/11 23:54) תחזית — רק בקבוצות שלי
     out+=row('m'+gi+'_'+ds, esc(groupType(g)||BRN[g.branch]||g.branch)+(r ? tm(toHHMM(r.start), toHHMM(r.end))+' · '+r2(hn(r))+' שע׳' : (t ? tm(t.start, t.end) : '')), rq ? reqChip_(rq, true) : '', acts);
   });
   hstate.calJobs=[];
@@ -1433,8 +1434,7 @@ function calDayList_(ds, sl){
     var k=hstate.calJobs.push({__act:q.act, __job:(s0&&e0?{start:s0, end:e0, total:String(hrs)}:null), instructor:state.who, day:dn, branch:g.branch, dateCols:[{date:ds}], students:[]})-1;
     var acts=(r && !r.proj ? '<button class="ab edit" data-ce="'+hi+'">'+(hoursAdmin()?'✏️ שינוי':'✏️ בקשת שינוי')+'</button>' : '')+
       (dt<=today0 && !(mq&&mq.status==="בוטל") ? '<button class="ab att" data-satt="'+esc(q.act)+'">📋 נוכחות</button>' : '')+
-      (canReq&&!mq ? '<button class="ab sub" data-jsub="'+k+'">🔄 החלפה</button><button class="ab post" data-jpost="'+k+'">📅 דחייה</button>' : '')+
-      (s0&&e0&&dt>=today0 ? wxBtn_(g.branch, ds, s0, e0) : '');
+      (canReq&&!mq ? '<button class="ab sub" data-jsub="'+k+'">🔄 החלפה</button><button class="ab post" data-jpost="'+k+'">📅 דחייה</button>' : '');   // (טל 30/11 23:54) בלי תחזית בשעות שלי
     out+=row('s'+k+'_'+ds, esc(groupType(g)||BRN[g.branch]||g.branch)+tm(s0, e0)+(hrs?' · '+r2(hrs)+' שע׳':''),
       '<span class="cchip ok">🔄 מחליף את '+esc(cleanInst(q.requester))+'</span>'+(mq ? reqChip_(mq, true) : ''), acts);
   });
