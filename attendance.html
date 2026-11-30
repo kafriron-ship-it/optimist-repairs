@@ -780,6 +780,9 @@ header h1{font:800 var(--fs-title) var(--ff)!important}
 .bdask .bdrow{margin-top:10px}
 .bdask .bdrow[hidden]{display:none!important}
 .hcproj{font:700 var(--fs-foot) var(--ff);color:var(--plan)}
+/* (רון 30/11) "השעות שלי" שוב כרטיס נפרד — אותו כרטיס כמו שאר הכרטיסים */
+#main>#homehours .hhome{background:var(--surface)!important;border:0!important;border-radius:20px!important;box-shadow:var(--sh)!important;padding:14px 16px!important;margin:0!important}
+#main>#homehours+.hlist{margin-top:14px}
 </style>
 </head>
 <body>
@@ -1128,9 +1131,9 @@ function renderHome(groups){
         (canAtt ? '<button class="tdatt" data-hatt="'+giOf(g)+'">📋 נוכחות</button>' : '')+'</div>';
     }).join('')+'</div>';
   // (רון 30/11, לפי אפל) קודם מה שחשוב היום, אחר כך השעות שלי בקצרה, ואז רשימה אחת של כל השאר
-  // (רון 30/11) כרטיס אחד: השעות שלי + הקבוצות שלי + הוספת עבודה. אחריו רשימה נפרדת: סידור עבודה (רכז) + ימי הולדת
-  h += '<div class="hlist hgroup">';
+  // (רון 30/11) השעות שלי בכרטיס משלהן (רון: "ביחד זה לא נוח"). מתחת רשימה אחת: הקבוצות שלי · סידור עבודה (רכז) · ימי הולדת
   h += '<div id="homehours">'+((hstate.rows||[]).length ? '' : skel(1))+'</div>';   // עד שהשעות נטענות — כרטיס אפור
+  h += '<div class="hlist">';
   var mineOwn = mine.filter(function(g){ return !subOnly(g) || state.isCoord; });   // קבוצה שאני רק מחליף בה היום — רק בכרטיס "היום"
   // (טל) "הקבוצות שלי" מקופל — נפתח בלחיצה. (רכז: "כל הקבוצות" ירד — הכול בסידור העבודה, והכפתורים בלחיצה על יום ביומן)
   if(mineOwn.length){
@@ -1146,9 +1149,7 @@ function renderHome(groups){
     }
     h += '</div>';
   }
-  // (רון 30/11) "הוספת עבודה" רק מתוך יום ביומן (לוחצים על יום → "➕ הוסף עבודה ביום הזה") — לא כשורה נפרדת
-  h += '</div>';   // .hgroup
-  h += '<div class="hlist">';
+  // "הוספת עבודה" רק מתוך יום ביומן (לוחצים על יום → "➕ הוסף עבודה ביום הזה")
   if(state.isCoord) h += '<div id="wpinline">'+workPlanHTML()+'</div>';   // (טל) 🗓 סידור עבודה — רק לרכזים
   h += bdayWeekHTML(groups);   // (רכז) 🎂 ימי הולדת השבוע
   h += '</div>';   // .hlist
