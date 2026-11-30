@@ -844,6 +844,7 @@ header h1{font:800 var(--fs-title) var(--ff)!important}
 .wxbox{display:flex;flex-direction:column;gap:3px;margin-top:8px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--navy) 8%,var(--surface));font:600 var(--fs-sub) var(--ff);color:var(--ink);flex-basis:100%}
 .wxbox .wxl{font:700 var(--fs-call) var(--ff)}
 .wxbox .wxm{color:var(--muted);font-size:var(--fs-foot)}
+.wxbox .wxfull{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:6px;border-radius:10px;border:1.5px solid color-mix(in srgb,var(--navy) 45%,transparent);color:var(--navy);font:700 var(--fs-sub) var(--ff);text-decoration:none}
 .wxrow{flex-basis:100%;padding:0 2px}
 .tdc .tddet{flex-wrap:wrap}
 </style>
@@ -1407,6 +1408,22 @@ function calDayList_(ds, sl){
     out+=row('m'+gi+'_'+ds, esc(groupType(g)||BRN[g.branch]||g.branch)+(r ? tm(toHHMM(r.start), toHHMM(r.end))+' · '+r2(hn(r))+' שע׳' : (t ? tm(t.start, t.end) : '')), rq ? reqChip_(rq, true) : '', acts);
   });
   hstate.calJobs=[];
+  // (טל 30/11) מחליף = המדריך של הפעילות באותו יום: נוכחות, החלפה, דחייה ותחזית — כמו בקבוצה שלו
+  (state.reqs||[]).forEach(function(q){
+    if(q.date!==ds || q.status!=="הושלם" || !q.chosen || !matchName(q.chosen, state.who)) return;
+    var g=(state.all||[]).filter(function(x){ return subAct(x)===q.act; })[0]; if(!g || !subOnly(g)) return;
+    var hi=-1; (sl||[]).forEach(function(r,i){ if(hi<0 && !used[i] && norm(r.act)===norm(q.act)) hi=i; }); if(hi>-1) used[hi]=1;
+    var r=hi>-1 ? sl[hi] : null, t=groupSlot(g), s0=(r&&toHHMM(r.start))||(t&&t.start)||"", e0=(r&&toHHMM(r.end))||(t&&t.end)||"";
+    var hrs=(r&&hn(r)>0) ? hn(r) : hmDiff_(s0, e0);
+    var mq=(state.reqs||[]).filter(function(x){ return x!==q && norm(x.act)===norm(q.act) && x.date===ds && matchName(x.requester, state.who) && /^(ממתין|פתוח|אושר|הושלם|ביטול ממתין|בוטל)$/.test(x.status); })[0];
+    var k=hstate.calJobs.push({__act:q.act, __job:(s0&&e0?{start:s0, end:e0, total:String(hrs)}:null), instructor:state.who, day:dn, branch:g.branch, dateCols:[{date:ds}], students:[]})-1;
+    var acts=(r && !r.proj ? '<button class="ab edit" data-ce="'+hi+'">'+(hoursAdmin()?'✏️ שינוי':'✏️ בקשת שינוי')+'</button>' : '')+
+      (dt<=today0 && !(mq&&mq.status==="בוטל") ? '<button class="ab att" data-satt="'+esc(q.act)+'">📋 נוכחות</button>' : '')+
+      (canReq&&!mq ? '<button class="ab sub" data-jsub="'+k+'">🔄 החלפה</button><button class="ab post" data-jpost="'+k+'">📅 דחייה</button>' : '')+
+      (s0&&e0&&dt>=today0 ? wxBtn_(g.branch, ds, s0, e0) : '');
+    out+=row('s'+k+'_'+ds, esc(groupType(g)||BRN[g.branch]||g.branch)+tm(s0, e0)+(hrs?' · '+r2(hrs)+' שע׳':''),
+      '<span class="cchip ok">🔄 מחליף את '+esc(cleanInst(q.requester))+'</span>'+(mq ? reqChip_(mq, true) : ''), acts);
+  });
   (sl||[]).forEach(function(r,i){ if(used[i]) return;
     var act=norm(r.act)||"עבודה", s0=toHHMM(r.start), e0=toHHMM(r.end), rq=rqOf(act);
     var k=hstate.calJobs.push({__act:act, __job:(s0&&e0?{start:s0, end:e0}:null), instructor:state.who, day:dn, branch:"", dateCols:[{date:ds}], students:[]})-1;
@@ -1508,6 +1525,7 @@ function calDayRow_(g, ds, past, canReq){
     '<div class="tddet"'+(wop?'':' hidden')+'><div class="tdnm"><span>'+esc(sub.join(" · "))+'</span>'+(chips?'<div class="cchips">'+chips+'</div>':'')+'</div>'+
     '<div class="wpacts">'+(gi>-1?'<button class="ab att" data-datt="'+gi+'">📋 נוכחות</button>':'')+
       (canReq&&gi>-1?'<button class="ab sub" data-dsub="'+gi+'">🔄 החלפה</button><button class="ab post" data-dpost="'+gi+'">📅 דחייה</button>':'')+
+      (t&&toDate_(ds)>=new Date(new Date().setHours(0,0,0,0))?wxBtn_(g.branch, ds, t.start, t.end):'')+   // (טל 30/11) תחזית גם בסידור העבודה (היום והלאה)
       (gi>-1?'<button class="pen" data-dinst="'+gi+'" title="פרטי הקבוצה">✏️ מדריך</button>':'')+'</div></div></div>';
 }
 // טופס החלפה/דחייה/✏️ נפתח מתחת לשורה ביומן; כשהיומן מצטייר מחדש — הטופס חוזר למקומו (ריק) כדי שלא יימחק
@@ -1538,6 +1556,9 @@ function calBind_(el, mk, by){
   if($("hc_add")) $("hc_add").onclick=function(){ if(!hoursAdmin()) return hoursReqForm_(hstate.calSel, null); calAddFor_(hstate.calSel, null); };   // (טל 30/11) מדריך: בקשה לרכז, לא שינוי ישיר
   el.querySelectorAll("[data-ce]").forEach(function(b){ b.onclick=function(){ var r=(by[hstate.calSel]||[])[+b.dataset.ce]; if(!hoursAdmin()) return hoursReqForm_(hstate.calSel, r); calAddFor_(hstate.calSel, r); }; });
   el.querySelectorAll("[data-datt]").forEach(function(b){ b.onclick=function(){ openAttOn_(+b.dataset.datt, hstate.calSel); }; });
+  el.querySelectorAll("[data-satt]").forEach(function(b){ b.onclick=function(){   // (טל 30/11) נוכחות בקבוצה שאני מחליף בה — גם ביום שכבר עבר
+    var act=b.dataset.satt, g=(state.all||[]).filter(function(x){ return subAct(x)===act; })[0]; if(!g) return;
+    state.subExtra=state.subExtra||{}; state.subExtra[act]=1; state.groups=myGroups(); var gi=giOf(g); if(gi>-1) openAttOn_(gi, hstate.calSel); }; });
   el.querySelectorAll("[data-dsub]").forEach(function(b){ b.onclick=function(){ openReqOn_("sub", +b.dataset.dsub, hstate.calSel, b); }; });
   el.querySelectorAll("[data-dpost]").forEach(function(b){ b.onclick=function(){ openReqOn_("post", +b.dataset.dpost, hstate.calSel, b); }; });
   el.querySelectorAll("[data-msub]").forEach(function(b){ b.onclick=function(){ openReqOn_("sub", +b.dataset.msub, hstate.calSel, b, true); }; });
@@ -1676,7 +1697,8 @@ function myGroups(){
   var all = state.all || [];
   if(state.isCoord) return all.slice();
   var own=all.filter(function(g){ return matchName(g.instructor, state.who) || matchName(cleanInst(g.instructor), state.who); });
-  return own.concat(subTodayGroups().filter(function(g){ return own.indexOf(g)<0; }));   // + קבוצה שאני מחליף בה היום
+  var ex=state.subExtra||{}, extra=all.filter(function(g){ return ex[subAct(g)] && subOnly(g); });   // (טל 30/11) + קבוצה שפתחתי לה נוכחות מהיומן כמחליף
+  return own.concat(subTodayGroups().concat(extra).filter(function(g, i, a){ return own.indexOf(g)<0 && a.indexOf(g)===i; }));   // + קבוצה שאני מחליף בה היום
 }
 
 function render(){
@@ -2535,9 +2557,12 @@ function projRows_(month, rows){
   var p=month.split("-"), Y=+p[0], M=+p[1]; if(M===7||M===8) return [];
   var has={}; (rows||[]).forEach(function(r){ has[norm(r.inst)+"|"+norm(r.act)]=1; });
   var hm=function(t){ var q=String(t||"").split(":"); return (+q[0]||0)+(+q[1]||0)/60; };
+  var gone={}; (state.reqs||[]).forEach(function(q){ if(q.status==="הושלם"||q.status==="בוטל") (gone[norm(q.requester)+"|"+q.date]=gone[norm(q.requester)+"|"+q.date]||[]).push(norm(q.act)); });   // (רון 30/11)
   var out=[], n=new Date(Y,M,0).getDate();
   for(var d=1; d<=n; d++){ var dow=String(new Date(Y,M-1,d).getDay());
     (hstate.sched||[]).forEach(function(r){ if(String(r.dow)!==dow || has[norm(r.inst)+"|"+norm(r.act)]) return;
+      var base=norm(r.act).split(" · ").slice(0,2).join(" · "), gl=gone[norm(r.inst)+"|"+d+"/"+M+"/"+String(Y).slice(2)];
+      if(gl && gl.some(function(a){ return a.indexOf(base)>-1; })) return;
       var t=Math.round((hm(r.end)-hm(r.start))*100)/100; if(!(t>0)) return;
       out.push({inst:r.inst, date:d+"/"+M+"/"+String(Y).slice(2), act:r.act, start:r.start, end:r.end, total:String(t), proj:1}); }); }
   return out;
@@ -2956,9 +2981,38 @@ function autoFillMonth(){
     var filled={}; hstate.rows.forEach(function(r){ var n=norm(r.inst); if(fixed[n] && fixed[n][norm(r.act)]) filled[n]=1; });
     var todo=Object.keys(fixed).filter(function(n){ return !filled[n] && (!me || n===me); });
     if(!todo.length && !newFixed.length) return false;
-    return seq(todo, function(inst){ return post({action:"schedFill", inst:inst, month:cur}); }).then(function(){ return true; });
+    return seq(todo, function(inst){ return post({action:"schedFill", inst:inst, month:cur}); }).then(function(){ return fillFix_(todo, cur); }).then(function(){ return true; });
   })
   .then(function(changed){ if(changed && hstate.month===cur) hoursReload(); });
+}
+// (רון 30/11) החלפה / דחייה שאושרו מראש לחודש שעוד לא מולא: המילוי האוטומטי נותן למבקש גם את היום הזה.
+// אחרי המילוי מתקנים: אצל המבקש היום יורד; אצל המחליף (האחרון בשרשרת) היום נרשם עם השעות הקבועות. דחייה — רק יורד.
+function fillFix_(insts, mk){
+  var set={}; insts.forEach(function(n){ set[norm(n)]=1; });
+  return Promise.all([api({action:"subReqList"}), api({action:"hoursRead", month:mk})]).then(function(res){
+    var reqs=(res[0]&&res[0].rows)||[], rows=(res[1]&&res[1].rows)||[], ops=[];
+    reqs.filter(function(q){ return set[norm(q.requester)] && monthOf(q.date)===mk && (q.status==="בוטל" || (q.status==="הושלם" && q.chosen)); }).forEach(function(q){
+      var g=(state.all||[]).filter(function(x){ return subAct(x)===q.act; })[0];
+      var mine=rows.filter(function(r){ return norm(r.inst)===norm(q.requester) && r.date===q.date; });
+      var R=mine.filter(function(r){ return norm(r.act)===norm(q.act); })[0] || (g && mine.filter(function(r){ return norm(r.act)===norm(schedActFor(g, q.requester)); })[0]);
+      if(!R && g){ var b=norm(schedAct(g)), pre=mine.filter(function(r){ return norm(r.act).indexOf(b)===0; }); if(pre.length===1) R=pre[0]; }
+      if(!R) return;   // אין מה לתקן (כבר תוקן / אין פעילות קבועה)
+      ops.push({action:"hoursSet", month:mk, inst:R.inst, date:q.date, orig:{act:R.act, start:R.start}, act:"", start:"", end:"", total:""});
+      if(q.status!=="הושלם") return;
+      var fin=q.chosen, dead=false;
+      for(var i=0;i<6;i++){
+        if(reqs.some(function(x){ return x.status==="בוטל" && x.act===q.act && x.date===q.date && matchName(x.requester, fin); })){ dead=true; break; }
+        var nx=reqs.filter(function(x){ return x!==q && x.status==="הושלם" && x.chosen && x.act===q.act && x.date===q.date && matchName(x.requester, fin); })[0];
+        if(!nx) break; fin=nx.chosen;
+      }
+      if(dead) return;
+      var C=rows.filter(function(r){ return norm(r.inst)===norm(fin) && r.date===q.date && norm(r.act)===norm(q.act); })[0];
+      var v={act:q.act, start:R.start, end:R.end, total:R.total};
+      ops.push(C ? Object.assign({action:"hoursSet", month:mk, inst:C.inst, date:q.date, orig:{act:C.act, start:C.start}}, v)
+                 : Object.assign({action:"hoursSet", month:mk, inst:norm(fin), date:q.date, add:1}, v));
+    });
+    return ops.reduce(function(p, o){ return p.then(function(){ return post(o).catch(function(){}); }); }, Promise.resolve());
+  }).catch(function(){});
 }
 // ----- סיכום חודשי לרכז (צבירה מכל המדריכים) -----
 function toggleSummary(){
@@ -3375,9 +3429,11 @@ function instsOf(g){ var o=ownerOf(g); return (o?[o]:[]).concat(coInsts(g)); }
 // שם לתצוגה: "ג׳וני גולן + מעין"
 function instLabel(g){ var nm=cleanInst(g.instructor), co=coInsts(g); return co.length ? nm+" + "+co.map(function(n){ return n.split(" ")[0]; }).join(" + ") : nm; }
 // תאריכים של הקבוצה שכבר יש להם בקשת החלפה/דחייה פעילה (מכל אחד)
-function takenDates(g){
+function takenDates(g, owner){
   var act=subAct(g), t={};
-  (state.reqs||[]).forEach(function(r){ if(r.act===act && /^(ממתין|פתוח|הושלם|ביטול ממתין|בוטל)$/.test(r.status)) t[r.date]=r.status; });
+  (state.reqs||[]).forEach(function(r){ if(r.act===act && /^(ממתין|פתוח|הושלם|ביטול ממתין|בוטל)$/.test(r.status)){
+    if(owner && r.status==="הושלם" && r.chosen && matchName(r.chosen, owner)) return;   // (טל 30/11) אני המחליף — אני המדריך של היום הזה ויכול לבקש החלפה / דחייה
+    t[r.date]=r.status; } });
   return t;
 }
 // בורר תאריכים + (לרכז שפועל בשם אחר) בורר "של מי הקבוצה"
@@ -3387,7 +3443,7 @@ function subFormTop(g, forOther, label){
   var want=state.reqWantDs; state.reqWantDs="";
   if(want && dates.indexOf(want)<0 && (state.isCoord || toDate_(want)>=today)) dates.push(want);   // (טל) רכז: גם תאריך שעבר (תיעוד החלפה / דחייה שכבר קרתה). מדריך: יום עתידי שנלחץ ביומן
   dates.sort(function(a,b){ return toDate_(a)-toDate_(b); });
-  var taken=takenDates(g), free=dates.filter(function(d){ return !taken[d]; });
+  var taken=takenDates(g, forOther ? ownerOf(g) : state.who), free=dates.filter(function(d){ return !taken[d]; });
   if(!dates.length) return {err:'אין תאריכי פעילות קרובים לקבוצה הזו.'};
   if(!free.length) return {err:'לכל התאריכים הקרובים של הקבוצה כבר נשלחה בקשה.'};
   var H='';
@@ -3521,7 +3577,7 @@ function attReqSubmit(g){
   var btn=$("ar_send"); btn.disabled=true; btn.textContent="שולח…";
   var month=monthOf(date), coord=!!state.isCoord, hr={};
   api({action:"hoursRead", month:month}).then(function(j){
-    hr=pickJob_((j&&j.rows)||[], date, subAct(g), owner) || defaultTimes(g) || {};
+    hr=reqHrs_((j&&j.rows)||[], date, g, owner);
     return post({action:"subReqCreate", requester:owner, month:month, date:date, act:subAct(g), start:hr.start||"", end:hr.end||"", total:hr.total||"", proposed:proposed});
   }).then(function(res){
     // רכז: מאשרים מיד — הבקשה נפתחת למחליפים בלי שלב אישור נוסף
@@ -3548,7 +3604,7 @@ function attCancelSubmit(g){
   var btn=$("ar_kill"); btn.disabled=true; btn.textContent="שולח…";
   var month=monthOf(date), hrx={};
   api({action:"hoursRead", month:month}).then(function(j){
-    var hr=pickJob_((j&&j.rows)||[], date, subAct(g), owner) || defaultTimes(g) || {}; hrx=hr;
+    var hr=reqHrs_((j&&j.rows)||[], date, g, owner); hrx=hr;
     return post({action:"subReqCancel", requester:owner, month:month, date:date, act:subAct(g), start:hr.start||"", end:hr.end||"", total:hr.total||"", reason:reason});
   }).then(function(res){
     if(res&&res.ok&&res.id) addReq({id:res.id, requester:owner, act:subAct(g), date:date, status:"ביטול ממתין", proposed:[], accepted:[], reason:reason});
@@ -3644,6 +3700,16 @@ function plus4(t){ var m=parseT(t); if(m==null) return ""; m=(m+240)%1440; retur
 var GROUP_SLOTS = [
   // {day:"רביעי", branch:"ta", name:"מיה", slot:"pm"},
 ];
+// (רון 30/11) השעות שנשלחות עם בקשת החלפה / דחייה: מהשורה של היום, ואם אין (חודש שעוד לא מולא) — מהשעות הקבועות של הקבוצה.
+// בלי זה ההחלפה עברה למחליף עם 0 שעות.
+function hmDiff_(a, b){ var f=function(t){ var q=String(t||"").split(":"); return (+q[0]||0)*60+(+q[1]||0); }; var d=(f(b)-f(a))/60; return a&&b&&d>0 ? Math.round(d*100)/100 : 0; }
+function reqHrs_(rows, date, g, owner){
+  var r=pickJob_(rows, date, subAct(g), owner), d=defaultTimes(g);
+  if(!d && !g.__act){ var t=groupSlot(g); if(t) d={start:t.start, end:t.end}; }
+  d=d||{};
+  var s0=(r&&toHHMM(r.start))||d.start||"", e0=(r&&toHHMM(r.end))||d.end||"", n=r ? parseFloat(r.total) : NaN;
+  return {start:s0, end:e0, total: n>0 ? String(r.total) : (parseFloat(d.total)>0 ? String(d.total) : (hmDiff_(s0, e0) ? String(hmDiff_(s0, e0)) : ""))};
+}
 function defaultTimes(g){
   if(g && g.__act) return g.__job || null;   // עבודה שאינה קבוצה — השעות מהיום עצמו
   var gs=GROUP_SLOTS.filter(function(x){ return g && x.day===g.day && x.branch===g.branch && (!x.name || String(g.instructor||"").indexOf(x.name)>-1); })[0];
@@ -3893,8 +3959,9 @@ function wxFetch_(loc, iso){
 function wxHtml_(branch, ds, start, end){
   var dt=toDate_(ds), t0=new Date(); t0.setHours(0,0,0,0);
   if(dt<t0) return Promise.resolve('<span class="wxm">התאריך הזה כבר עבר</span>');
-  if((dt-t0)/864e5>15) return Promise.resolve('<span class="wxm">אין עדיין תחזית — היא מגיעה עד שבועיים קדימה</span>');
-  var loc=WX_LOC[branch]||WX_LOC.jaffa, iso=dt.getFullYear()+"-"+pad2(dt.getMonth()+1)+"-"+pad2(dt.getDate());
+  var loc=WX_LOC[branch]||WX_LOC.jaffa;
+  if((dt-t0)/864e5>15) return Promise.resolve('<span class="wxm">אין עדיין תחזית — היא מגיעה עד שבועיים קדימה</span>'+wxFull_(loc));
+  var iso=dt.getFullYear()+"-"+pad2(dt.getMonth()+1)+"-"+pad2(dt.getDate());
   var h0=parseInt(start,10), h1=parseInt(end,10); if(isNaN(h0)) h0=10; if(isNaN(h1)||h1<=h0) h1=h0+4;
   return wxFetch_(loc, iso).then(function(res){
     var f=res[0], m=res[1]; if(!f || !f.hourly) throw new Error("no data");
@@ -3906,12 +3973,14 @@ function wxHtml_(branch, ds, start, end){
     var w1=mn(ws), w2=mx(ws), lvl=w2<7?"רוח חלשה":w2<=14?"רוח בינונית":w2<=20?"רוח חזקה":"רוח חזקה מאוד";
     var wave=null; if(m && m.hourly && m.hourly.wave_height){ var wv=[]; m.hourly.time.forEach(function(x,i){ var h=+x.slice(11,13); if(h>=h0 && h<h1 && m.hourly.wave_height[i]!=null) wv.push(m.hourly.wave_height[i]); }); if(wv.length) wave=Math.max.apply(null,wv); }
     return '<b class="wxl">'+lvl+'</b>'+
-      '<span>רוח '+(w1===w2?w2:w1+'–'+w2)+' קשר · משבים עד '+mx(gs)+' · מ'+dir+'</span>'+
+      '<span>רוח '+(w1===w2?w2:'\u2066'+w1+'–'+w2+'\u2069')+' קשר · משבים עד '+mx(gs)+' קשר</span><span>כיוון: מ'+dir+'</span>'+   // (טל 30/11 "20 קשר?") — גם למשבים כתוב קשר
       (wave!=null?'<span>גלים עד '+(Math.round(wave*10)/10)+' מ׳</span>':'')+
-      '<span>'+(mn(tp)===mx(tp)?mx(tp):mn(tp)+'–'+mx(tp))+'° · סיכוי לגשם '+mx(pp)+'%</span>'+
-      '<span class="wxm">לשעות ⁦'+pad2(h0)+':00–'+pad2(h1)+':00⁩ · Open-Meteo</span>';
+      '<span>'+(mn(tp)===mx(tp)?mx(tp)+'°':'\u2066'+mn(tp)+'°–'+mx(tp)+'°\u2069')+' · סיכוי לגשם '+mx(pp)+'%</span>'+   // ⁦…⁩ — טווח משמאל לימין (9–10, לא 10–9)
+      '<span class="wxm">לשעות ⁦'+pad2(h0)+':00–'+pad2(h1)+':00⁩ · Open-Meteo</span>'+wxFull_(loc);
   });
 }
+// (טל 30/11) "לתחזית המלאה" — התחזית המפורטת לנקודה של הסניף (Windy: רוח, משבים, גלים לכל השבוע)
+function wxFull_(loc){ var a=loc.lat.toFixed(3), o=loc.lon.toFixed(3); return '<a class="wxfull" href="https://www.windy.com/'+a+'/'+o+'?'+a+','+o+',13" target="_blank" rel="noopener">לתחזית המלאה ←</a>'; }
 document.addEventListener("click", function(e){
   var b=e.target.closest && e.target.closest("[data-wx]"); if(!b) return;
   var host=b.closest(".wpc,.tdrow,.tdc")||b.parentNode, old=host.querySelector(".wxbox");
