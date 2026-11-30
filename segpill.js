@@ -7,7 +7,10 @@
   var st = document.createElement("style");
   st.textContent = ".pilled{position:relative;isolation:isolate}.pilled>button{position:relative;z-index:1}" +
     ".pilled>.segpill{position:absolute;z-index:0;left:0;top:0;width:0;height:0;pointer-events:none;box-sizing:border-box;border:1px solid transparent;opacity:0;transition:opacity .2s ease}" +
-    ".pilled.pilled.pilled>button[aria-pressed=\"true\"],.pilled.pilled.pilled>button.on{background:transparent!important;box-shadow:none!important;border-color:transparent!important}";
+    ".pilled.pilled.pilled>button[aria-pressed=\"true\"],.pilled.pilled.pilled>button.on{background:transparent!important;box-shadow:none!important;border-color:transparent!important}"+
+    /* (רון 1/12) בזמן התנועה הבועה היא טיפת זכוכית מעל האפשרויות (כמו פעם), ובסוף נוחתת ונהיית הבחירה */
+    ".pilled>.segpill.glassy{z-index:2;background:rgba(255,255,255,.22)!important;background-image:none!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.6),inset 0 -6px 12px rgba(255,255,255,.18),0 8px 22px rgba(20,40,80,.22)!important;-webkit-backdrop-filter:saturate(170%) brightness(1.08);backdrop-filter:saturate(170%) brightness(1.08)}"+
+    "@media (prefers-color-scheme:dark){:root:not([data-theme=\"light\"]) .pilled>.segpill.glassy{background:rgba(255,255,255,.12)!important}}:root[data-theme=\"dark\"] .pilled>.segpill.glassy{background:rgba(255,255,255,.12)!important}";
   document.head.appendChild(st);
   var last = new Map(), busy = false;
   function selOf(g){ return [].filter.call(g.querySelectorAll(':scope>button[aria-pressed="true"],:scope>button.on'), function(b){ return b.offsetWidth > 0; })[0] || null; }   // רק כפתור שמוצג
@@ -21,7 +24,8 @@
     var b = selOf(g), p = g.querySelector(":scope>.segpill");
     if (!b || !b.offsetWidth){ if (p) p.style.opacity = "0"; return; }
     if (!p){ p = document.createElement("i"); p.className = "segpill"; p.setAttribute("aria-hidden", "true"); g.insertBefore(p, g.firstChild); }
-    if (!g._look){ var L = g._look = lookOf(g, b);
+    if (!g._look) g._look = lookOf(g, b);
+    if (p._lk !== g._look){ var L = p._lk = g._look;   // (רון 1/12) גם כשהבורר מצטייר מחדש והבועה נוצרת שוב — היא מקבלת את המראה (אחרת נשארה שקופה)
       p.style.backgroundImage = L.bi; p.style.backgroundColor = L.bc; p.style.backgroundOrigin = L.bo; p.style.backgroundClip = L.bcl; p.style.boxShadow = L.sh; p.style.borderRadius = L.br; }
     var r = { l: b.offsetLeft, t: b.offsetTop, w: b.offsetWidth, h: b.offsetHeight }, k = keyOf(g), o = last.get(k); last.set(k, r);
     var f = function(x){ return { left: x.l + "px", top: x.t + "px", width: x.w + "px", height: x.h + "px" }; };
@@ -29,7 +33,10 @@
     if (animate && o && !calm && p.animate && (Math.abs(o.l - r.l) > 1 || Math.abs(o.t - r.t) > 1)){
       var mw = Math.max(o.w, r.w) + Math.abs(r.l - o.l) * .55, mid = { l: (o.l + r.l) / 2 + (Math.max(o.w, r.w) - mw) / 2, t: (o.t + r.t) / 2 + Math.min(o.h, r.h) * .08, w: mw, h: Math.min(o.h, r.h) * .84 };
       var m = f(mid); m.offset = .45;
-      try{ p.animate([f(o), m, f(r)], { duration: 540, easing: "cubic-bezier(.3,1.25,.5,1)" }); }catch(e){}
+      try{ p.classList.add("glassy"); clearTimeout(p._gt);
+        var an=p.animate([f(o), m, f(r)], { duration: 540, easing: "cubic-bezier(.3,1.25,.5,1)" });
+        var land=function(){ clearTimeout(p._gt); p.classList.remove("glassy"); };
+        an.onfinish=land; an.oncancel=land; p._gt=setTimeout(land, 800); }catch(e){ p.classList.remove("glassy"); }
     }
   }
   function scan(animate){ document.querySelectorAll(SEL).forEach(function(g){ if (g.closest("[hidden]")) return; if (!g.classList.contains("pilled")) g.classList.add("pilled"); place(g, animate); }); }
@@ -39,6 +46,10 @@
     scan(false);
     new MutationObserver(later).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-pressed", "class", "hidden"] });
     window.addEventListener("resize", function(){ last.clear(); scan(false); }, { passive: true });
+    // בהיר / כהה התחלף — מודדים שוב את המראה של הבחירה
+    var relook = function(){ document.querySelectorAll(".pilled").forEach(function(g){ g._look = null; }); scan(false); };
+    try{ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function(){ setTimeout(relook, 50); }); }catch(e){}
+    new MutationObserver(function(){ setTimeout(relook, 50); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-glass"] });
   }
   if (document.body) go(); else document.addEventListener("DOMContentLoaded", go);
 })();
