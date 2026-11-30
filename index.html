@@ -428,6 +428,64 @@ textarea{min-height:64px;resize:vertical}
 .recent .skelb{height:48px;border-radius:12px;background:var(--chip)}
 @media (prefers-reduced-motion:no-preference){.skel i,.recent .skelb{animation:shimmer 1.2s ease-in-out infinite}}
 @keyframes shimmer{50%{opacity:.45}}
+/* ===== (טל) עיצוב מודרני — שכבה אחת בסוף, אפשר להסיר בבת אחת ===== */
+:root{--bg:#f2f5f9;--line:#e2e8f0;--chip:#edf1f7;--ink:#0f2138;--muted:#5a6b81;
+  --sh:0 1px 2px rgba(15,33,56,.05),0 3px 10px rgba(15,33,56,.06);--sh2:0 10px 30px rgba(15,33,56,.12);--cl:transparent;--r:16px;
+  --head:linear-gradient(160deg,#2a6fc0 0%,#1f5aa0 100%)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0a121e;--surface:#111c2b;--line:#1f2d40;--chip:#18253a;--ink:#e8eef7;--muted:#8fa2ba;
+  --sh:0 1px 2px rgba(0,0,0,.3);--sh2:0 12px 32px rgba(0,0,0,.5);--cl:#1c2a3d;--head:linear-gradient(160deg,#173d6b 0%,#122f54 100%)}}
+:root[data-theme="dark"]{--bg:#0a121e;--surface:#111c2b;--line:#1f2d40;--chip:#18253a;--ink:#e8eef7;--muted:#8fa2ba;
+  --sh:0 1px 2px rgba(0,0,0,.3);--sh2:0 12px 32px rgba(0,0,0,.5);--cl:#1c2a3d;--head:linear-gradient(160deg,#173d6b 0%,#122f54 100%)}
+body{-webkit-font-smoothing:antialiased}
+/* כותרת: בלי הפס הכתום העבה, פינות מעוגלות למטה */
+header{border-bottom:0;border-radius:0 0 22px 22px;box-shadow:0 6px 18px rgba(20,60,110,.18);padding-bottom:12px}
+html.frametab header{border-radius:0 0 18px 18px}
+.brand h1{letter-spacing:0}
+#menuBtn{border-radius:12px;background:rgba(255,255,255,.16)}
+nav{background:var(--head);border-left:0;box-shadow:-10px 0 30px rgba(0,0,0,.25)}
+nav button,nav a.navlink{border-radius:12px}
+nav button[aria-selected="true"]{background:rgba(255,255,255,.2);box-shadow:none}
+/* כרטיסים: בלי מסגרת אפורה, צל רך ופינות גדולות */
+.bc,.tile,.hero,.bars,.list,.boatcard,.fpanel,.more,.irow,.toggle,.skel,.install,.sentcard{border:1px solid var(--cl);border-radius:var(--r);box-shadow:var(--sh)}
+.bc.stop,.boatcard.stop{border-color:color-mix(in srgb,var(--stop) 45%,transparent);box-shadow:inset 4px 0 0 var(--stop),var(--sh)}
+.install{border:1px solid var(--cl)}
+.sentcard{border:0;box-shadow:inset 0 0 0 2px var(--ok),var(--sh)}
+.sentcard.err{box-shadow:inset 0 0 0 2px var(--stop),var(--sh)}
+.fuelrow{border:0;border-radius:var(--r);background:color-mix(in srgb,var(--flag) 11%,var(--surface));box-shadow:var(--sh)}
+.fuelrow button{border:0;background:var(--surface);box-shadow:var(--sh)}
+.empty{border-radius:var(--r)}
+/* בוררים (סוג סירה, סניף…): מסילה אפורה ובחירה ככפתור צף */
+.types,.branches,.seg2{border:0;background:var(--chip);padding:4px;gap:4px;border-radius:14px}
+.types button,.branches button,.seg2 button{border:0!important;border-radius:11px;padding:11px 4px}
+.types button[aria-pressed="true"],.branches button[aria-pressed="true"],.seg2 button[aria-pressed="true"]{background:var(--navy);box-shadow:0 2px 8px color-mix(in srgb,var(--navy) 35%,transparent)}
+.branches.need{box-shadow:0 0 0 3px color-mix(in srgb,var(--stop) 35%,transparent)}
+.seg{border:0;background:var(--chip);padding:3px;gap:3px;border-radius:11px}
+.seg button{border:0!important;border-radius:9px}
+/* מספרי סירות */
+.recent{gap:10px}
+.recent button{border:1px solid var(--cl);border-radius:14px;box-shadow:var(--sh)}
+.recent button[aria-pressed="true"]{box-shadow:0 4px 12px color-mix(in srgb,var(--navy) 40%,transparent)}
+/* שדות */
+input[type=text],input[type=search],input[type=password],textarea,#boat{border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh)}
+input[type=text]:focus,input[type=search]:focus,input[type=password]:focus,textarea:focus,#boat:focus{border-color:var(--navy);box-shadow:0 0 0 4px color-mix(in srgb,var(--navy) 16%,transparent);outline:0}
+/* כפתורים */
+.primary{border-radius:14px;box-shadow:0 6px 16px color-mix(in srgb,var(--flag) 35%,transparent)}
+.primary:disabled{box-shadow:none}
+.ghost,.fbtn,.undo,.delboat,.iph{border:1px solid var(--cl);border-radius:12px;box-shadow:var(--sh)}
+.fbtn[aria-expanded="true"]{border-color:var(--navy)}
+.chip{border:1px solid var(--cl);box-shadow:var(--sh)}
+.chip.reported{box-shadow:none}
+.fixbtn{border-radius:12px}
+.pill{padding:3px 10px}
+.ttag{border-radius:8px}
+.rows,.row{border-color:var(--line)}
+/* חלונות */
+.pick>div{border-radius:24px;background:var(--surface);box-shadow:var(--sh2)}
+.pick button{border:1px solid var(--line);border-radius:14px}
+#fbModal .fbcard,#shareModal .fbcard{border-top-left-radius:24px;border-top-right-radius:24px}
+.fbnudge{border:1px solid var(--cl);box-shadow:var(--sh2)}
+#fbBtn{box-shadow:0 8px 20px color-mix(in srgb,var(--flag) 45%,transparent)}
+.snack{border-radius:14px}
 </style>
 </head>
 <body>

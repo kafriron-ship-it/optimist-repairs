@@ -479,6 +479,46 @@ body.hoursonly #wpov{background:var(--bg)}
 .wgc .wginf{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.7rem;line-height:1.3}
 .wgt th.wgrh{font-size:.74rem;padding:4px 2px}
 .wgt td > .no{display:block;text-align:center;padding:2px 0}
+/* ===== (טל) עיצוב מודרני — שכבה אחת בסוף, אפשר להסיר בבת אחת ===== */
+:root{--bg:#0a121e;--surface:#111c2b;--line:#1f2d40;--chip:#18253a;--ink:#e8eef7;--muted:#8fa2ba;
+  --sh:0 1px 2px rgba(0,0,0,.3);--sh2:0 12px 32px rgba(0,0,0,.5);--cl:#1c2a3d;--r:16px;--head:linear-gradient(160deg,#173d6b 0%,#122f54 100%)}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#f2f5f9;--surface:#fff;--line:#e2e8f0;--chip:#edf1f7;--ink:#0f2138;--muted:#5a6b81;
+  --sh:0 1px 2px rgba(15,33,56,.05),0 3px 10px rgba(15,33,56,.06);--sh2:0 10px 30px rgba(15,33,56,.12);--cl:transparent;--head:linear-gradient(160deg,#2a6fc0 0%,#1f5aa0 100%)}}
+:root[data-theme="light"]{--bg:#f2f5f9;--surface:#fff;--line:#e2e8f0;--chip:#edf1f7;--ink:#0f2138;--muted:#5a6b81;
+  --sh:0 1px 2px rgba(15,33,56,.05),0 3px 10px rgba(15,33,56,.06);--sh2:0 10px 30px rgba(15,33,56,.12);--cl:transparent;--head:linear-gradient(160deg,#2a6fc0 0%,#1f5aa0 100%)}
+body{-webkit-font-smoothing:antialiased}
+header{border-bottom:0;border-radius:0 0 20px 20px;box-shadow:0 6px 18px rgba(20,60,110,.18)}
+/* כרטיסים: צל רך במקום מסגרת אפורה */
+.clubwrap,.wpday,.card,.abox,.cell,.notes,.bdask,.addf,.sk{border:1px solid var(--cl);border-radius:var(--r);box-shadow:var(--sh);background:var(--surface)}
+.bdask{border:1px dashed #f472b6}
+.clubbody,.wgbody,.abox > * + .arow{border-color:var(--line)}
+.wpopen{border:0;border-radius:var(--r);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--navy) 55%,transparent),var(--sh)}
+.todaycard{border:0;border-radius:var(--r);background:linear-gradient(0deg,color-mix(in srgb,var(--flag) 7%,var(--surface)),color-mix(in srgb,var(--flag) 7%,var(--surface)));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--flag) 55%,transparent),var(--sh)}
+/* לוח השעות */
+.hcal{border:0;padding:4px 0}
+.hcalgrid{gap:5px}
+.hcd{border:0;border-radius:12px;height:56px}
+.hcd.done{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ok) 55%,transparent)}
+.hcd.done .fill{opacity:.26}
+.hcd.done .h{color:var(--ok)}
+.hcd.plan{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--plan) 50%,transparent)}
+.hcd.plan .fill{opacity:.22}
+.hcd.plan .h{color:var(--plan)}
+.hcd.today{box-shadow:inset 0 0 0 2px var(--flag)}
+.hcd.sel{outline:2px solid var(--ink);outline-offset:1px}
+.hcalpick{border-radius:12px}
+/* כפתורים ושדות */
+.hcalnav .nav,.datebar .nav,.wpwk .nav{border:0!important;border-radius:12px}
+.asin,.ghostbtn,.hchip,.actname,.gsel .dayhdr,.ov .x,.ab.inf{border-color:var(--cl)}
+.asin:focus{outline:0;border-color:var(--navy);box-shadow:0 0 0 4px color-mix(in srgb,var(--navy) 18%,transparent)}
+.hchip.on{border-color:var(--flag)}
+.addsave,.tdatt,button.asin.pri{border-radius:14px}
+.tdatt,.addsave:not(:disabled),button.asin.pri{box-shadow:0 6px 16px color-mix(in srgb,var(--flag) 32%,transparent)}
+.naddrow input{border:1px solid var(--line);border-radius:12px}
+.naddrow button{border-radius:12px}
+/* חלונות מלמטה */
+.ov .box{border-top-left-radius:26px;border-top-right-radius:26px;box-shadow:var(--sh2)}
+.toast{border-radius:16px}
 </style>
 </head>
 <body>
