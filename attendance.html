@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>נוכחות חניכים · מרכז דניאל</title>
-<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>/* (רון) מראה: זכוכית (ברירת מחדל, בהיר/כהה לפי הטלפון) · בהיר · כהה */try{var L=localStorage.getItem("look")||"glass",R=document.documentElement;if(L==="light"||L==="dark")R.dataset.theme=L;else R.dataset.glass="1"}catch(e){document.documentElement.dataset.glass="1"}</script>
 <script src="icons.js?v=1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -541,42 +541,42 @@ header{border-bottom:0;border-radius:0 0 20px 20px;box-shadow:0 6px 18px rgba(20
 @keyframes mcell{from{opacity:0;transform:scale(.86)}}
 @keyframes mfill{from{transform:scaleY(0)}}
 /* ===== (רון) אפקט זכוכית כמו של אפל — שכבה אחת, אפשר להסיר בבת אחת ===== */
-:root{--g:rgba(24,38,60,.55);--g2:rgba(26,40,64,.80);--gb:rgba(255,255,255,.09);
+:root:where([data-glass]){--g:rgba(24,38,60,.55);--g2:rgba(26,40,64,.80);--gb:rgba(255,255,255,.09);
   --gh:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(255,255,255,.03);--gs:0 8px 24px rgba(0,0,0,.35);
   --mesh:radial-gradient(60% 45% at 12% 8%,#16345e 0,transparent 70%),radial-gradient(50% 40% at 95% 22%,#3a2614 0,transparent 70%),radial-gradient(60% 45% at 80% 92%,#2a2150 0,transparent 70%),radial-gradient(50% 40% at 5% 75%,#0f3a35 0,transparent 70%),#08101b}
-@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--g:rgba(255,255,255,.58);--g2:rgba(255,255,255,.78);--gb:rgba(255,255,255,.75);
+@media (prefers-color-scheme: light){:root:where([data-glass]):not([data-theme="dark"]){--g:rgba(255,255,255,.58);--g2:rgba(255,255,255,.78);--gb:rgba(255,255,255,.75);
   --gh:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35);--gs:0 1px 1px rgba(20,40,80,.04),0 8px 24px rgba(20,40,80,.08);
   --mesh:radial-gradient(60% 45% at 12% 8%,#c9defc 0,transparent 70%),radial-gradient(50% 40% at 95% 22%,#ffdcc0 0,transparent 70%),radial-gradient(60% 45% at 80% 92%,#dcd3ff 0,transparent 70%),radial-gradient(50% 40% at 5% 75%,#c7f0e4 0,transparent 70%),#edf2f9}}
-:root[data-theme="light"]{--g:rgba(255,255,255,.58);--g2:rgba(255,255,255,.78);--gb:rgba(255,255,255,.75);
+:root:where([data-glass])[data-theme="light"]{--g:rgba(255,255,255,.58);--g2:rgba(255,255,255,.78);--gb:rgba(255,255,255,.75);
   --gh:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35);--gs:0 1px 1px rgba(20,40,80,.04),0 8px 24px rgba(20,40,80,.08);
   --mesh:radial-gradient(60% 45% at 12% 8%,#c9defc 0,transparent 70%),radial-gradient(50% 40% at 95% 22%,#ffdcc0 0,transparent 70%),radial-gradient(60% 45% at 80% 92%,#dcd3ff 0,transparent 70%),radial-gradient(50% 40% at 5% 75%,#c7f0e4 0,transparent 70%),#edf2f9}
-html{background:var(--bg)}
-html::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--mesh);pointer-events:none}
-body{background:transparent}
-header{background:transparent;color:var(--ink);box-shadow:var(--gh),0 6px 22px rgba(20,40,80,.10);isolation:isolate}
-header::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--g2);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);pointer-events:none}
+html:where([data-glass]){background:var(--bg)}
+html:where([data-glass])::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--mesh);pointer-events:none}
+:where([data-glass]) body{background:transparent}
+:where([data-glass]) header{background:transparent;color:var(--ink);box-shadow:var(--gh),0 6px 22px rgba(20,40,80,.10);isolation:isolate}
+:where([data-glass]) header::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--g2);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);pointer-events:none}
 /* כרטיסים: זכוכית חלבית עם קו אור עליון */
-.clubwrap,.wpday,.card,.abox,.cell,.notes,.addf,.sk,.wpopen,.bdask{background:var(--g);border:1px solid var(--gb);box-shadow:var(--gh),var(--gs)}
-.bdask{border:1px dashed #f472b6}
-.wpopen{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--navy) 45%,transparent),var(--gh),var(--gs)}
-.todaycard{background:linear-gradient(0deg,color-mix(in srgb,var(--flag) 12%,transparent),color-mix(in srgb,var(--flag) 12%,transparent)),var(--g);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--flag) 50%,transparent),var(--gh),var(--gs)}
-.clubbody,.wgbody,.abox > * + .arow,.st,.note{border-color:color-mix(in srgb,var(--line) 70%,transparent)}
+:where([data-glass]) .clubwrap,:where([data-glass]) .wpday,:where([data-glass]) .card,:where([data-glass]) .abox,:where([data-glass]) .cell,:where([data-glass]) .notes,:where([data-glass]) .addf,:where([data-glass]) .sk,:where([data-glass]) .wpopen,:where([data-glass]) .bdask{background:var(--g);border:1px solid var(--gb);box-shadow:var(--gh),var(--gs)}
+:where([data-glass]) .bdask{border:1px dashed #f472b6}
+:where([data-glass]) .wpopen{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--navy) 45%,transparent),var(--gh),var(--gs)}
+:where([data-glass]) .todaycard{background:linear-gradient(0deg,color-mix(in srgb,var(--flag) 12%,transparent),color-mix(in srgb,var(--flag) 12%,transparent)),var(--g);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--flag) 50%,transparent),var(--gh),var(--gs)}
+:where([data-glass]) .clubbody,:where([data-glass]) .wgbody,:where([data-glass]) .abox > * + .arow,:where([data-glass]) .st,:where([data-glass]) .note{border-color:color-mix(in srgb,var(--line) 70%,transparent)}
 /* לוח השעות: ימים כמו אבני זכוכית */
-.hcd{background:var(--g);box-shadow:var(--gh)}
-.hcd.done{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ok) 55%,transparent),var(--gh)}
-.hcd.plan{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--plan) 50%,transparent),var(--gh)}
-.hcd.today{box-shadow:inset 0 0 0 2px var(--flag),var(--gh)}
-.hcd.sat{background:color-mix(in srgb,var(--chip) 40%,transparent)}
+:where([data-glass]) .hcd{background:var(--g);box-shadow:var(--gh)}
+:where([data-glass]) .hcd.done{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ok) 55%,transparent),var(--gh)}
+:where([data-glass]) .hcd.plan{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--plan) 50%,transparent),var(--gh)}
+:where([data-glass]) .hcd.today{box-shadow:inset 0 0 0 2px var(--flag),var(--gh)}
+:where([data-glass]) .hcd.sat{background:color-mix(in srgb,var(--chip) 40%,transparent)}
 /* כפתורים ושדות */
-.asin,.ghostbtn,.hchip,.actname,.gsel .dayhdr,.ov .x,.ab.inf,.hcalnav .nav,.datebar .nav,.wpwk .nav{background:var(--g);border:1px solid var(--gb);box-shadow:var(--gh),var(--gs)}
-.hchip,.ghostbtn,.hcalnav .nav,.datebar .nav,.wpwk .nav,.ov .x{border-radius:999px}
-.hchip.on{border-color:var(--flag);background:color-mix(in srgb,var(--flag) 14%,transparent)}
-.tdatt,.addsave:not(:disabled),button.asin.pri{border-radius:999px;background:linear-gradient(180deg,color-mix(in srgb,var(--flag) 82%,#fff),var(--flag));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 20px color-mix(in srgb,var(--flag) 35%,transparent);border:0}
-.wgc{background:color-mix(in srgb,var(--chip) 70%,transparent)}
+:where([data-glass]) .asin,:where([data-glass]) .ghostbtn,:where([data-glass]) .hchip,:where([data-glass]) .actname,:where([data-glass]) .gsel .dayhdr,:where([data-glass]) .ov .x,:where([data-glass]) .ab.inf,:where([data-glass]) .hcalnav .nav,:where([data-glass]) .datebar .nav,:where([data-glass]) .wpwk .nav{background:var(--g);border:1px solid var(--gb);box-shadow:var(--gh),var(--gs)}
+:where([data-glass]) .hchip,:where([data-glass]) .ghostbtn,:where([data-glass]) .hcalnav .nav,:where([data-glass]) .datebar .nav,:where([data-glass]) .wpwk .nav,:where([data-glass]) .ov .x{border-radius:999px}
+:where([data-glass]) .hchip.on{border-color:var(--flag);background:color-mix(in srgb,var(--flag) 14%,transparent)}
+:where([data-glass]) .tdatt,:where([data-glass]) .addsave:not(:disabled),:where([data-glass]) button.asin.pri{border-radius:999px;background:linear-gradient(180deg,color-mix(in srgb,var(--flag) 82%,#fff),var(--flag));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 20px color-mix(in srgb,var(--flag) 35%,transparent);border:0}
+:where([data-glass]) .wgc{background:color-mix(in srgb,var(--chip) 70%,transparent)}
 /* חלונות מלמטה: זכוכית אמיתית מעל התוכן */
-.ov{background:rgba(5,10,20,.32);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.ov .box{background:var(--g2);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:1px solid var(--gb);border-bottom:0;box-shadow:var(--gh),0 -10px 40px rgba(0,0,0,.18)}
-.toast{background:var(--g2);color:var(--ink);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid var(--gb)}
+:where([data-glass]) .ov{background:rgba(5,10,20,.32);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+:where([data-glass]) .ov .box{background:var(--g2);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:1px solid var(--gb);border-bottom:0;box-shadow:var(--gh),0 -10px 40px rgba(0,0,0,.18)}
+:where([data-glass]) .toast{background:var(--g2);color:var(--ink);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid var(--gb)}
 </style>
 </head>
 <body>
