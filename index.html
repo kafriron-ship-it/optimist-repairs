@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261130-1848">
+<meta name="build" content="20261130-1857">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
-<title>תקלות סירות</title>
+<title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=4"></script>
 <script src="sfx.js?v=1"></script>
 <link rel="manifest" href="manifest.json">
@@ -57,7 +57,7 @@ window.addEventListener("message", function(e){ if(e.origin===location.origin &&
 <link rel="icon" type="image/png" href="icon-v3-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="תקלות סירות">
+<meta name="apple-mobile-web-app-title" content="מרכז דניאל">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -815,10 +815,21 @@ nav::before{font:800 var(--fs-head) var(--ff)!important}
 .mesheet #mnName{display:none!important}
 .mesheet button.mehead{width:100%;background:none!important;border:0!important;box-shadow:none!important;padding:4px 4px 12px;text-align:start;color:inherit;cursor:pointer;font:inherit}
 .mesheet button.mehead b{display:block}
+/* (רון 30/11) מסך נעילה בטביעת אצבע — מעל מרכז המדריכים, מתחת לסרגל הלשוניות */
+#bioLock{position:fixed;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;padding:24px 20px 120px;background:var(--mesh,var(--bg))}
+#bioLock[hidden]{display:none!important}
+#bioLock .bl-card{width:min(100%,360px);display:flex;flex-direction:column;text-align:center;padding:28px 22px;border-radius:28px;background:var(--g2,var(--surface));-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);box-shadow:0 20px 50px rgba(10,20,40,.18)}
+#bioLock .bl-ic{width:64px;height:64px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;color:var(--navy);background:color-mix(in srgb,var(--navy) 14%,transparent)}
+#bioLock .bl-ic svg{width:34px;height:34px}
+#bioLock h2{margin:0 0 4px;font:800 var(--fs-title) var(--ff);color:var(--ink)}
+#bioLock p{margin:0 0 18px;font:600 var(--fs-sub) var(--ff);color:var(--muted)}
+#bioLock #bioMsg{min-height:1.4em;margin-top:10px;font:700 var(--fs-sub) var(--ff);color:var(--stop)}
+#bioLock #bioAlt{align-self:center;margin-top:4px;font-size:var(--fs-foot)!important;color:var(--muted)}
 </style>
 </head>
 <body>
 <div id="splash" aria-hidden="true"><div class="spl-rays"><b style="--i:0;--d:-1.00;--c:#2161ad"></b><b style="--i:1;--d:-0.85;--c:#3f86d6"></b><b style="--i:2;--d:-0.69;--c:#6ea6e8"></b><b style="--i:3;--d:-0.54;--c:#ee8f33"></b><b style="--i:4;--d:-0.38;--c:#f5b06b"></b><b style="--i:5;--d:-0.23;--c:#ffffff"></b><b style="--i:6;--d:-0.08;--c:#2e6fb7"></b><b style="--i:7;--d:0.08;--c:#ee8f33"></b><b style="--i:8;--d:0.23;--c:#9cc3ef"></b><b style="--i:9;--d:0.38;--c:#2161ad"></b><b style="--i:10;--d:0.54;--c:#f5b06b"></b><b style="--i:11;--d:0.69;--c:#3f86d6"></b><b style="--i:12;--d:0.85;--c:#ffffff"></b><b style="--i:13;--d:1.00;--c:#ee8f33"></b></div><div class="spl-logo"><svg viewBox="2 7 36 26"><g class="spl-oars" transform="translate(-.55 0)"><path class="o1" d="M11.7 9 L14.5 9 L13.4 15.5 L12.4 15.5 Z"/><path class="o2" d="M16.7 9 L19.5 9 L18.4 15.5 L17.4 15.5 Z"/><path class="o3" d="M21.7 9 L24.5 9 L23.4 15.5 L22.4 15.5 Z"/><path class="o4" d="M26.7 9 L29.5 9 L28.4 15.5 L27.4 15.5 Z"/><path class="o5" d="M12.6 24.5 L13.6 24.5 L14.4 31 L11.6 31 Z"/><path class="o6" d="M17.6 24.5 L18.6 24.5 L19.4 31 L16.6 31 Z"/><path class="o7" d="M22.6 24.5 L23.6 24.5 L24.4 31 L21.6 31 Z"/><path class="o8" d="M27.6 24.5 L28.6 24.5 L29.4 31 L26.6 31 Z"/></g><path class="spl-hull" d="M3 20 Q20 16.6 37 20 Q20 23.4 3 20 Z"/></svg></div></div><script>window.__splT0=(window.performance&&performance.now())||0;</script>
+<div id="bioLock" hidden><div class="bl-card"><div class="bl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 4.6A9 9 0 0 1 20.5 11"/><path d="M3.8 8.5A9 9 0 0 0 3 12.3"/><path d="M6.3 19.6c.9-1.9 1.4-4.1 1.4-6.4a4.3 4.3 0 0 1 8.6 0c0 .9 0 1.8-.1 2.6"/><path d="M12 13.2c0 3-.7 5.8-2 8.1"/><path d="M15.7 18.7c-.3 1-.7 2-1.2 2.9"/><path d="M20.6 15.2c-.2 1.5-.5 2.9-1 4.2"/><path d="M9.8 8.2A4.3 4.3 0 0 1 16 9"/></svg></div><h2>מרכז המדריכים נעול</h2><p>פותחים בטביעת אצבע או בזיהוי פנים</p><button type="button" class="primary" id="bioGo">פתיחה</button><div id="bioMsg" role="status"></div><button type="button" class="linkish" id="bioAlt">לא עובד? כניסה מחדש עם קוד המדריכים</button></div></div>
 
 <div class="wrap">
 <header>
@@ -837,6 +848,7 @@ nav::before{font:800 var(--fs-head) var(--ff)!important}
       <button type="button" id="mnShare"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span>שליחת האפליקציה</span></button>
       <button type="button" id="mnCode" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4"/><path d="m10.4 12.6 9.1-9.1M16.5 6.5l2.5 2.5M14.3 8.7l1.8 1.8"/></svg><span>קוד מדריכים</span></button>
       <button type="button" id="mnPush" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg><span>התראה לפני עבודה</span></button>
+      <button type="button" id="mnBio" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 4.6A9 9 0 0 1 20.5 11"/><path d="M3.8 8.5A9 9 0 0 0 3 12.3"/><path d="M6.3 19.6c.9-1.9 1.4-4.1 1.4-6.4a4.3 4.3 0 0 1 8.6 0c0 .9 0 1.8-.1 2.6"/><path d="M12 13.2c0 3-.7 5.8-2 8.1"/><path d="M15.7 18.7c-.3 1-.7 2-1.2 2.9"/><path d="M20.6 15.2c-.2 1.5-.5 2.9-1 4.2"/><path d="M9.8 8.2A4.3 4.3 0 0 1 16 9"/></svg><span>נעילה בטביעת אצבע · כבויה</span></button>
       <button type="button" id="mnSfx" aria-pressed="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>צלילים · פועלים</span></button>
       <div class="looks" role="group" aria-label="מראה">
         <button type="button" data-look="glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 14 9l5.5 2-5.5 2-2 5.5-2-5.5L4.5 11 10 9z"/><path d="M19 3.5v3M17.5 5h3"/></svg>זכוכית</button>
@@ -1003,7 +1015,7 @@ nav::before{font:800 var(--fs-head) var(--ff)!important}
   <div id="boatsList" style="display:flex;flex-direction:column;gap:10px"></div>
 </section>
 
-<div class="footlogo"><svg class="logo" id="danielLogo" viewBox="0 0 40 40" role="img" aria-label="מרכז דניאל"><rect width="40" height="40" rx="9" fill="#fff"/><path d="M3 20 Q20 16.6 37 20 Q20 23.4 3 20 Z" fill="#ec8f33"/><g fill="#2e6fb7"><path d="M11.7 9 L14.5 9 L13.4 15.5 L12.4 15.5 Z"/><path d="M16.7 9 L19.5 9 L18.4 15.5 L17.4 15.5 Z"/><path d="M21.7 9 L24.5 9 L23.4 15.5 L22.4 15.5 Z"/><path d="M26.7 9 L29.5 9 L28.4 15.5 L27.4 15.5 Z"/><path d="M12.6 24.5 L13.6 24.5 L14.4 31 L11.6 31 Z"/><path d="M17.6 24.5 L18.6 24.5 L19.4 31 L16.6 31 Z"/><path d="M22.6 24.5 L23.6 24.5 L24.4 31 L21.6 31 Z"/><path d="M27.6 24.5 L28.6 24.5 L29.4 31 L26.6 31 Z"/></g></svg></div>   <!-- (טל) הלוגו בתחתית הדף, שקוף קצת — לא למעלה הצפוף -->
+<div class="footlogo"><svg class="logo" id="danielLogo" viewBox="0 0 40 40" role="img" aria-label="מרכז דניאל לחתירה"><rect width="40" height="40" rx="9" fill="#fff"/><path d="M3 20 Q20 16.6 37 20 Q20 23.4 3 20 Z" fill="#ec8f33"/><g fill="#2e6fb7"><path d="M11.7 9 L14.5 9 L13.4 15.5 L12.4 15.5 Z"/><path d="M16.7 9 L19.5 9 L18.4 15.5 L17.4 15.5 Z"/><path d="M21.7 9 L24.5 9 L23.4 15.5 L22.4 15.5 Z"/><path d="M26.7 9 L29.5 9 L28.4 15.5 L27.4 15.5 Z"/><path d="M12.6 24.5 L13.6 24.5 L14.4 31 L11.6 31 Z"/><path d="M17.6 24.5 L18.6 24.5 L19.4 31 L16.6 31 Z"/><path d="M22.6 24.5 L23.6 24.5 L24.4 31 L21.6 31 Z"/><path d="M27.6 24.5 L28.6 24.5 L29.4 31 L26.6 31 Z"/></g></svg></div>   <!-- (טל) הלוגו בתחתית הדף, שקוף קצת — לא למעלה הצפוף -->
 </div>
 <!-- overlays: outside the tabs so they show on every tab -->
 <div class="pick" id="namePick" hidden role="dialog" aria-modal="true" aria-labelledby="nameTitle"><div>
@@ -1100,7 +1112,7 @@ const DEF_PARTS = {
 let curType = (()=>{ let t = null; try{ t = localStorage.getItem(skey("type")); }catch(e){} return t || TYPES[0]; })();
 let partsByType = {}, fleet = {}, fleetB = {}, allReports = [], pending = [];
 function repSig(r){ return brOf(r)+"|"+typeOf(r)+"|"+normBoat(r.boat)+"|"+norm(r.part); }
-let BRANCHES = ["ירקון","מרינה תל אביב","נמל יפו"], DEF_BRANCH = "נמל יפו", CLUB = ORG === "daniel" ? "מרכז דניאל · חוג שייט" : "";
+let BRANCHES = ["ירקון","מרינה תל אביב","נמל יפו"], DEF_BRANCH = "נמל יפו", CLUB = ORG === "daniel" ? "מרכז דניאל לחתירה" : "";   // (רון 30/11) השם: מרכז דניאל לחתירה
 let repBranch = "", viewBranch = "all";
 const SHORT = {"ירקון":"ירקון","מרינה תל אביב":"מרינה","נמל יפו":"יפו"};
 const brOf = r => BRANCHES.includes(r.branch) ? r.branch : DEF_BRANCH;
@@ -1192,6 +1204,7 @@ function showTab(t){
   if(showTab.cur && showTab.cur!==t){ const nv=$("view-"+t); nv.classList.remove("vup"); void nv.offsetWidth; nv.classList.add("vup"); }   // (טל) המסך החדש עולה מלמטה
   showTab.cur = t;
   try{ higTitle_(t); }catch(e){}   // (רון) כותרת גדולה בשם המסך (סגנון אפל)
+  try{ bioGuard(t); }catch(e){}   // (רון 30/11) נעילה בטביעת אצבע
   try{ syncIfModal_(); }catch(e){}
   const ft = t==="att" || t==="hours", root=document.documentElement;   // (רון) גלילה אחת בלבד במסך המוטמע
   if(ft && !root.classList.contains("frametab")) window.scrollTo(0,0);
@@ -1283,7 +1296,7 @@ var HIG_TITLE={report:"דיווח תקלה", boats:"תיקונים", stats:"נת
     if(navx) $("meSlot").appendChild(navx); sh.hidden=false; }
   me.addEventListener("click", open);
   $("meClose").addEventListener("click", close);
-  sh.addEventListener("click", function(e){ if(e.target===sh) return close(); var b=e.target.closest("button"); if(!b || b.closest(".looks") || b.id==="meClose" || b.id==="mnSfx") return;
+  sh.addEventListener("click", function(e){ if(e.target===sh) return close(); var b=e.target.closest("button"); if(!b || b.closest(".looks") || b.id==="meClose" || b.id==="mnSfx" || b.id==="mnBio") return;
     if(b.id==="meFb"){ close(); $("fbBtn").click(); return; }
     if(b.id==="meHead"){ close(); $("mnName").click(); return; }   // (רון 30/11) השם כתוב פעם אחת — לוחצים עליו כדי לשנות
     setTimeout(close, 0); });   // שם / שיתוף / קוד / התראות — החלון שלהם נפתח במקום ההגדרות
@@ -1310,6 +1323,41 @@ window.addEventListener("message", function(e){ if(e.origin===location.origin &&
 (function(){ var b=$("mnSfx"); if(!b) return; var ON='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>', OFF='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></svg>';
   function paint(){ var v=!window.sfxOn || sfxOn(); b.innerHTML=(v?ON:OFF)+'<span>צלילים · '+(v?'פועלים':'כבויים')+'</span>'; b.setAttribute("aria-pressed", v); }
   paint(); b.addEventListener("click", function(){ var v=!(window.sfxOn && sfxOn()); if(window.sfxSet) sfxSet(v); paint(); }); })();
+// (רון 30/11) נעילה בטביעת אצבע / Face ID (לא חובה — מדליקים בחלון הפרופיל): מרכז המדריכים והנוכחות נפתחים רק אחרי זיהוי של הטלפון.
+// הכול מקומי בטלפון (WebAuthn של הטלפון, בלי שינוי בשרת). אחרי 3 דקות ברקע — ננעל שוב. לא עובד? נכנסים מחדש עם קוד המדריכים.
+var BIO_IDLE=3*60e3, bioOK_=0, bioHid_=0, bioAvail_=false, bioBusy_=false;
+function b64u_(buf){ return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
+function unb64u_(s){ s=String(s).replace(/-/g,"+").replace(/_/g,"/"); while(s.length%4) s+="="; var b=atob(s), u=new Uint8Array(b.length); for(var i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u.buffer; }
+function bioRand_(n){ var a=new Uint8Array(n); crypto.getRandomValues(a); return a; }
+function bioOn(){ return stGet("bioOn")==="1" && !!stGet("bioId"); }
+function bioLocked(){ return bioOn() && !bioOK_; }
+function bioPaint(){ var b=$("mnBio"); if(!b) return; var staff=false; try{ staff=staffOK() && (hoursTabAllowed() || attTabAllowed()); }catch(e){}
+  b.hidden = !(bioAvail_ && staff) && !bioOn(); b.querySelector("span").textContent = "נעילה בטביעת אצבע · "+(bioOn() ? "פועלת" : "כבויה"); b.setAttribute("aria-pressed", bioOn()); }
+try{ if(window.PublicKeyCredential && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(function(v){ bioAvail_=!!v; bioPaint(); }).catch(function(){}); }catch(e){}
+function bioGuard(t){ var lk=$("bioLock"); if(!lk) return; var need=(t==="hours"||t==="att") && bioLocked(); if(need && lk.hidden) $("bioMsg").textContent=""; lk.hidden=!need; }
+async function bioCreate_(){ var who=curWho()||"מדריך";
+  var c=await navigator.credentials.create({publicKey:{rp:{name:"מרכז דניאל לחתירה"}, user:{id:bioRand_(16), name:who, displayName:who}, challenge:bioRand_(32),
+    pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}], authenticatorSelection:{authenticatorAttachment:"platform", userVerification:"required", residentKey:"discouraged"}, timeout:60000, attestation:"none"}});
+  if(!c) throw new Error("no credential"); localStorage.setItem("bioId", b64u_(c.rawId)); localStorage.setItem("bioOn","1"); bioOK_=Date.now(); }
+async function bioCheck_(){ var a=await navigator.credentials.get({publicKey:{challenge:bioRand_(32), allowCredentials:[{type:"public-key", id:unb64u_(stGet("bioId"))}], userVerification:"required", timeout:60000}});
+  if(!a) throw new Error("no assertion"); bioOK_=Date.now(); }
+async function bioUnlock(){ if(bioBusy_ || !bioLocked()) return; bioBusy_=true; $("bioMsg").textContent="";
+  try{ await bioCheck_(); bioGuard(showTab.cur); if(window.sfx) sfx("ok"); }
+  catch(e){ if(window.sfx) sfx("err"); $("bioMsg").textContent = /NotAllowed|Abort/.test(String(e&&e.name)) ? "לא נפתח. לוחצים \"פתיחה\" ומנסים שוב." : "טביעת האצבע לא זמינה בטלפון הזה כרגע."; }
+  finally{ bioBusy_=false; } }
+$("bioGo").addEventListener("click", bioUnlock);
+$("bioAlt").addEventListener("click", function(){ if(!confirm("להיכנס מחדש עם קוד המדריכים? הנעילה בטביעת אצבע תכבה.")) return;
+  try{ localStorage.removeItem("bioOn"); localStorage.removeItem("bioId"); }catch(e){} bioOK_=0; $("bioLock").hidden=true; stDrop(); stRefresh(); askName(true); });
+$("mnBio").addEventListener("click", async function(){ if(bioBusy_) return; bioBusy_=true;
+  try{ if(bioOn()){ if(!bioOK_) await bioCheck_(); localStorage.removeItem("bioOn"); localStorage.removeItem("bioId"); toast("הנעילה בטביעת אצבע כבויה"); }
+       else { await bioCreate_(); toast("✓ מרכז המדריכים ננעל בטביעת אצבע"); if(window.sfx) sfx("ok"); } }
+  catch(e){ toast("לא הצלחתי — נסו שוב", true); }
+  finally{ bioBusy_=false; bioPaint(); } });
+// לחיצה על הלשונית כשהיא נעולה — מבקשים טביעת אצבע מיד (יש לחיצה של המשתמש)
+document.querySelectorAll('nav button[data-tab="hours"],nav button[data-tab="att"]').forEach(function(b){ b.addEventListener("click", function(){ if(bioLocked()) setTimeout(bioUnlock, 60); }); });
+document.addEventListener("visibilitychange", function(){ if(document.hidden){ bioHid_=Date.now(); return; }
+  if(bioOK_ && bioHid_ && Date.now()-bioHid_ > BIO_IDLE){ bioOK_=0; bioGuard(showTab.cur); } });
+bioPaint(); bioGuard(showTab.cur);
 // (טל) ☰ תפריט בצד. במחשב: צמוד, ☰ מסתיר/מחזיר (נזכר בין כניסות). בטלפון: ☰ פותח מעל המסך, בחירה / לחיצה בחוץ סוגרת
 (function(){ const r=document.documentElement, mb=$("menuBtn"), mq=matchMedia("(min-width:900px)"); if(!mb) return;
   r.classList.toggle("sidex", store.get("side_closed")==="1");
@@ -1363,7 +1411,7 @@ function stPost(body){ var api=stGet("att_api"); if(!api) return Promise.reject(
 function curWho(){ return ($("who").value||stGet("who")).replace(/\s+/g," ").trim(); }
 function stDrop(){ try{ ["att_tok","att_ok","att_cache","att_hcache","att_roster"].forEach(function(k){ localStorage.removeItem(k); }); localStorage.setItem("att_open","0"); }catch(e){} }   // טוקן לא בתוקף — גם המידע השמור על החניכים נמחק מהטלפון
 function stRefresh(){ updateAttTab(); updateStatsTab(); updateHoursTab(); updCodeMenu(); ["attFrame","hoursFrame"].forEach(function(id){ var f=$(id); if(f) f.dataset.who=""; }); }   // המסכים המוטמעים ייטענו מחדש
-function updCodeMenu(){ try{ $("mnCode").hidden = !(staffOK() && isCodeAdmin(curWho())); }catch(e){} try{ $("mnPush").hidden = !pushWho_(); }catch(e){} }
+function updCodeMenu(){ try{ $("mnCode").hidden = !(staffOK() && isCodeAdmin(curWho())); }catch(e){} try{ bioPaint(); }catch(e){} try{ $("mnPush").hidden = !pushWho_(); }catch(e){} }
 // בכל פתיחה (רק למי שנראה כמו איש צוות): האם הטוקן עדיין בתוקף
 function stCheck(){
   var who=curWho(), had=stTok(), was=stGet("att_open"), api=stGet("att_api");
@@ -1561,7 +1609,7 @@ $("shareCopy").addEventListener("click", ()=>{
   const old=()=>{ const t=document.createElement("textarea"); t.value=url; t.style.position="fixed"; t.style.opacity="0"; document.body.appendChild(t); t.select(); try{ document.execCommand("copy"); done(); }catch(e){} t.remove(); };
   if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, old); else old();
 });
-$("shareMore").addEventListener("click", ()=>{ navigator.share({title:"תקלות סירות", text:shareText().split("\n")[0], url:appLink()}).catch(()=>{}); });
+$("shareMore").addEventListener("click", ()=>{ navigator.share({title:CLUB||"מרכז דניאל לחתירה", text:shareText().split("\n")[0], url:appLink()}).catch(()=>{}); });
 // (רון) הזמנה למשוב מדי פעם: אחרי 3 ימי שימוש, לכל היותר פעם ב־14 יום, ולא אם שלחו משוב ב־30 הימים האחרונים
 const FBN = {
   k: skey("fb_nudge"),
@@ -2356,9 +2404,9 @@ function applySettings(c){
   showClub();
 }
 function showClub(){
-  $("clubName").textContent = CLUB || "תקלות סירות";
+  $("clubName").textContent = CLUB || "מרכז דניאל לחתירה";
   $("danielLogo").style.display = ORG === "daniel" ? "" : "none";
-  document.title = "תקלות סירות" + (CLUB ? " · " + CLUB.split(" · ")[0] : "");
+  document.title = CLUB || "מרכז דניאל לחתירה";
 }
 showClub();
 // show the last data saved on this phone right away, then refresh from the server
