@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261130-1807">
+<meta name="build" content="20261130-1834">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>תקלות סירות</title>
 <script src="icons.js?v=4"></script>
@@ -1150,6 +1150,7 @@ function showTab(t){
   if(t==="parts") t = "boats";
   if(!["report","boats","stats","att","hours"].includes(t)) t = homeTab();   // (רון) בלי בחירה — מסך הבית לפי מי שנכנס
   if(t==="stats" && !statsTabAllowed()) t = "report";   // נתונים — רכזים בלבד
+  if(t==="att" && !attTabAllowed()) t = "report";       // (רון 30/11) חניך עם קישור #att לא רואה נוכחות
   if(t==="att" && hoursLaunched()) t = "hours";            // אחרי ההשקה "לוח פעילות" סגור — עוברים למסך השעות
   if(t==="hours" && !hoursTabAllowed()) t = "report";   // שעות — לפי רשימת היתר
   document.querySelectorAll("nav button[data-tab]").forEach(b=>b.setAttribute("aria-selected", b.dataset.tab===t));
@@ -1382,7 +1383,7 @@ function updateStatsTab(){ try{ $("tab-stats").hidden = !statsTabAllowed(); if($
 // טאב "שעות" — רק למי שברשימת ההיתר (כמו במסך השעות)
 var HOURS_WHO=["רון כפרי","טל הררי","ירדן סדן","עידו חן"];   // (רון 30/11) כל הרכזים רואים לפני ההשקה
 // השקה: מ-1/12/2026 (חצות, לפי השעון בטלפון) מסך השעות נפתח לכל המדריכים והרכזים, ו"לוח פעילות" נסגר — הכול עובר למסך השעות
-var HOURS_LAUNCH=new Date(2026,11,1).getTime();
+var HOURS_LAUNCH=new Date(2026,10,30).getTime();   // (רון 30/11) נפתח לכל המדריכים כבר עכשיו (במקום 1/12)
 function hoursLaunched(){ return Date.now() >= HOURS_LAUNCH; }
 function hoursTabAllowed(){ try{ if(!staffOK()) return false; if(hoursLaunched() && attTabAllowed()) return true; var who=($("who").value||localStorage.getItem("who")||"").replace(/\s+/g," ").trim(); return HOURS_WHO.some(function(c){ return attWords(c).every(function(w){ return attWords(who).indexOf(w)>-1; }); }); }catch(e){ return false; } }
 function updateHoursTab(){ try{ $("tab-hours").hidden = !hoursTabAllowed(); if($("tab-hours").hidden && location.hash==="#hours") showTab("report"); }catch(e){} }
@@ -1508,7 +1509,7 @@ $("reqCancel").addEventListener("click", ()=>{ $("reqPanel").hidden = true; $("r
 $("fbBtn").addEventListener("click", ()=>{ $("fbNudge").hidden=true; $("fbModal").hidden=false; $("fbText").focus(); });
 // (רון) שיתוף הקישור לאפליקציה — וואטסאפ / העתקה / שיתוף של הטלפון. הקישור הכללי בלבד (בלי פרטים אישיים).
 function appLink(){ return location.origin + location.pathname.replace(/index\.html$/,"") + (ORG && ORG!=="daniel" ? "?org="+encodeURIComponent(ORG) : ""); }
-function shareText(){ const club=($("clubName").textContent||"").trim(); return "האפליקציה של "+(club||"החוג")+" (תקלות בסירות, נוכחות ושעות):\n"+appLink(); }
+function shareText(){ const club=($("clubName").textContent||"").trim(); return "האפליקציה של "+(club||"החוג")+" (דיווח תקלות בסירות):\n"+appLink(); }   // (רון 30/11) חניכים לא צריכים לדעת שיש נוכחות
 $("shareBtn").addEventListener("click", ()=>{
   $("shareLink").textContent = appLink();
   $("shareWa").href = "https://wa.me/?text=" + encodeURIComponent(shareText());

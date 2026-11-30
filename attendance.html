@@ -714,6 +714,27 @@ header h1{font:800 var(--fs-title) var(--ff)!important}
   :where([data-glass]) .ov:not([hidden]) .box{animation:lgsheet2 .5s cubic-bezier(.22,1,.36,1)}
   @keyframes lgsheet2{0%{transform:translateY(60px);opacity:.2}45%{opacity:1}100%{opacity:1;transform:none}}
 }
+.hproj{margin:2px 0 10px;padding:9px 12px;border-radius:12px;background:color-mix(in srgb,var(--plan) 12%,transparent);color:var(--ink);font-size:var(--fs-sub);font-weight:600}
+/* (רון 30/11) כרטיס אחד: השעות שלי + הקבוצות שלי + הוספת עבודה */
+.hgroup #homehours .hhome,.hgroup #homehours .sk{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;margin:0!important}
+.hgroup #homehours .hhome{padding:14px!important}
+.hgroup>#homehours:empty{display:none}
+.hgroup>#homehours:empty+*{border-top:0!important}
+.hgroup+.hlist{margin-top:14px}
+/* (רון 30/11) "היום במועדון" לרכז: רק שמות; לחיצה פותחת פרטים */
+.tdc+.tdc{border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.tdc .tdname{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;background:none;border:0;padding:6px 2px;color:var(--ink);text-align:start;cursor:pointer}
+.tdc .tdname::after{content:"‹";font-size:1.375rem;font-weight:600;color:var(--muted);transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.tdc.op .tdname::after{transform:rotate(-90deg)}
+.tdc .tdname b{font:700 var(--fs-head) var(--ff);color:var(--ink)}
+.tdc .tddet{display:flex;align-items:center;gap:10px;padding:0 2px 12px}
+.tdc .tddet[hidden]{display:none}
+.tdc .tddet .tdnm{flex:1;min-width:0}
+@media (prefers-reduced-motion:no-preference){.tdc.op .tddet{animation:tdin .32s cubic-bezier(.22,1,.36,1)}@keyframes tdin{from{opacity:0;transform:translateY(-6px)}}}
+.clubbody:has(.tdc){gap:0}
+.wasent{display:flex;align-items:center;gap:8px;min-height:40px;margin-top:6px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,#25D366 16%,transparent);color:var(--ink);font-weight:700;font-size:var(--fs-sub)}
+.wasent .wabtn2{margin-inline-start:auto;color:var(--muted);font-weight:600;font-size:var(--fs-foot);text-decoration:underline}
+#waoffer.wadone{background:color-mix(in srgb,#25D366 10%,var(--surface))!important}
 </style>
 </head>
 <body>
@@ -999,8 +1020,11 @@ function clubToday(groups, todayName){
     var chips='';
     if(rq) chips+= reqChip_(rq, true);
     if(isToday && !(rq&&rq.status==="בוטל")){ if(marked){ done++; chips+='<span class="cchip ok">✓ נוכחות '+marked+'/'+tot+'</span>'; } else chips+='<span class="cchip warn">⏰ נוכחות לא מולאה</span>'; }
-    return '<div class="tdrow"><div class="tdnm"><b>'+esc(cleanInst(g.instructor))+'</b><span>'+esc(BRN[g.branch]||g.branch)+(t?' · ⁦'+t.start+'–'+t.end+'⁩':'')+(isToday?'':' · '+esc(d))+'</span>'+(chips?'<div class="cchips">'+chips+'</div>':'')+'</div>'+
-      '<button class="tdatt sm" data-hatt="'+giOf(g)+'">📋 נוכחות</button></div>';
+    // (רון 30/11) לרכז: רק השמות של מי שעובד; לחיצה על שם פותחת את הפרטים והכפתורים
+    var k=giOf(g), op=!!(state.tdOpen&&state.tdOpen[k]);
+    return '<div class="tdc'+(op?' op':'')+'"><button class="tdname" data-tdk="'+k+'" aria-expanded="'+op+'"><b>'+esc(cleanInst(g.instructor))+'</b></button>'+
+      '<div class="tddet"'+(op?'':' hidden')+'><div class="tdnm"><span>'+esc(BRN[g.branch]||g.branch)+(t?' · ⁦'+t.start+'–'+t.end+'⁩':'')+(isToday?'':' · '+esc(d))+'</span>'+(chips?'<div class="cchips">'+chips+'</div>':'')+'</div>'+
+      '<button class="tdatt sm" data-hatt="'+k+'">📋 נוכחות</button></div></div>';
   });
   // לשונית קטנה (סגורה כברירת מחדל) — נפתחת בלחיצה, כדי שלא יעמיס על המסך
   var open=!!state.clubOpen, miss=isToday ? list.length-done : 0;
@@ -1013,6 +1037,21 @@ function byDay(list){
   return Object.keys(out).sort(function(a,b){ return DORD.indexOf(a)-DORD.indexOf(b); }).map(function(d){
     return {day:d, groups:out[d].sort(function(a,b){ return (a.branch==="jaffa"?0:1)-(b.branch==="jaffa"?0:1) || norm(a.instructor).localeCompare(norm(b.instructor),"he"); })};
   });
+}
+// (רון 30/11) פתיחת לשונית: נגללת כך שמה שנפתח באמצע המסך (מעל סרגל הלשוניות); סגירה: חוזרים בדיוק למקום שהיינו לפני הפתיחה
+var secBack_={};
+function secToggle_(id, isOpen, apply){
+  var y=window.scrollY||0; apply();
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){
+    var b=$(id); if(!b) return;
+    var smooth=!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) ? "smooth" : "auto";
+    if(isOpen()){
+      secBack_[id]=y;
+      var card=b.closest(".clubwrap,.hhome")||b, r=card.getBoundingClientRect(), vh=window.innerHeight, bottom=(document.documentElement.classList.contains("embed")&&vh<900)?100:0, room=vh-bottom;
+      var top = r.height < room-24 ? (window.scrollY + r.top - (room - r.height)/2) : (window.scrollY + r.top - 12);
+      window.scrollTo({top:Math.max(0,top), behavior:smooth});
+    } else if(secBack_[id]!=null){ window.scrollTo({top:secBack_[id], behavior:smooth}); delete secBack_[id]; }
+  }); });
 }
 function renderHome(groups){
   var mine = state.isCoord ? myOwnGroups() : groups;
@@ -1044,10 +1083,9 @@ function renderHome(groups){
         (canAtt ? '<button class="tdatt" data-hatt="'+giOf(g)+'">📋 נוכחות</button>' : '')+'</div>';
     }).join('')+'</div>';
   // (רון 30/11, לפי אפל) קודם מה שחשוב היום, אחר כך השעות שלי בקצרה, ואז רשימה אחת של כל השאר
+  // (רון 30/11) כרטיס אחד: השעות שלי + הקבוצות שלי + הוספת עבודה. אחריו רשימה נפרדת: סידור עבודה (רכז) + ימי הולדת
+  h += '<div class="hlist hgroup">';
   h += '<div id="homehours">'+((hstate.rows||[]).length ? '' : skel(1))+'</div>';   // עד שהשעות נטענות — כרטיס אפור
-  h += '<div class="hlist">';
-  if(state.isCoord) h += '<div id="wpinline">'+workPlanHTML()+'</div>';   // (טל) 🗓 סידור עבודה — רק לרכזים
-  h += bdayWeekHTML(groups);   // (רכז) 🎂 ימי הולדת השבוע
   var mineOwn = mine.filter(function(g){ return !subOnly(g) || state.isCoord; });   // קבוצה שאני רק מחליף בה היום — רק בכרטיס "היום"
   // (טל) "הקבוצות שלי" מקופל — נפתח בלחיצה. (רכז: "כל הקבוצות" ירד — הכול בסידור העבודה, והכפתורים בלחיצה על יום ביומן)
   if(mineOwn.length){
@@ -1064,6 +1102,10 @@ function renderHome(groups){
     h += '</div>';
   }
   if(hoursOK()) h += '<div class="clubwrap"><button class="clubbar" id="hl_add"><span class="cbl">➕ הוספת עבודה</span><span class="cbc">▾</span></button></div>';
+  h += '</div>';   // .hgroup
+  h += '<div class="hlist">';
+  if(state.isCoord) h += '<div id="wpinline">'+workPlanHTML()+'</div>';   // (טל) 🗓 סידור עבודה — רק לרכזים
+  h += bdayWeekHTML(groups);   // (רכז) 🎂 ימי הולדת השבוע
   h += '</div>';   // .hlist
   h += '<div id="subpanel"></div>';
   if(!mineOwn.length && !state.isCoord) h += '<div class="msg">לא מצאנו קבוצה על השם שלך.</div>';
@@ -1078,9 +1120,11 @@ function renderHome(groups){
   function underRow(b){ var sp=$("subpanel"), row=b.closest(".arow"); row.parentNode.insertBefore(sp, row.nextSibling); return sp; }
   document.querySelectorAll("[data-hsub]").forEach(function(b){ b.onclick=function(){ underRow(b); attReqOpen(state.homeG[+b.dataset.hsub]); }; });
   document.querySelectorAll("[data-hpost]").forEach(function(b){ b.onclick=function(){ underRow(b); attPostOpen(state.homeG[+b.dataset.hpost]); }; });
-  if($("clubbar")) $("clubbar").onclick=function(){ state.clubOpen=!state.clubOpen; render(); };
-  if($("bdbar")) $("bdbar").onclick=function(){ state.bdOpen=!state.bdOpen; render(); };
-  if($("mybar")) $("mybar").onclick=function(){ state.myOpen=!state.myOpen; render(); };
+  if($("clubbar")) $("clubbar").onclick=function(){ secToggle_("clubbar", function(){ return state.clubOpen; }, function(){ state.clubOpen=!state.clubOpen; render(); }); };
+  if($("bdbar")) $("bdbar").onclick=function(){ secToggle_("bdbar", function(){ return state.bdOpen; }, function(){ state.bdOpen=!state.bdOpen; render(); }); };
+  if($("mybar")) $("mybar").onclick=function(){ secToggle_("mybar", function(){ return state.myOpen; }, function(){ state.myOpen=!state.myOpen; render(); }); };
+  document.querySelectorAll("[data-tdk]").forEach(function(b){ b.onclick=function(){ var row=b.closest(".tdc"), op=!row.classList.contains("op"), k=b.dataset.tdk;
+    state.tdOpen=state.tdOpen||{}; state.tdOpen[k]=op; row.classList.toggle("op", op); b.setAttribute("aria-expanded", op); row.querySelector(".tddet").hidden=!op; }; });
   bindWorkPlan();
   bindBdayAsk();
   document.querySelectorAll("[data-cinst]").forEach(function(b){ b.onclick=function(){ underRow(b); setInstOpen(state.groups[+b.dataset.cinst]); }; });
@@ -1130,11 +1174,11 @@ function renderHomeHours(){
   if(hstate.addMsg && Date.now()<hstate.addMsgT){ toast(hstate.addMsg, "ok"); hstate.addMsg=""; }
   if(!closed) h += '<div id="hh_cal"></div>';
   if(sug.length) h += '<div id="hsugbox2" style="margin:'+(closed?'10px':'0')+' 0 8px"><div class="hflbl" style="margin-bottom:6px">📅 בחרו פעם אחת, והשעות יתמלאו לבד כל חודש:</div>'+sugHTML(sug)+'</div>';   // צריך לבחור — מופיע גם כשמצומצם
-  if(!closed) h += hstate.add ? '<div id="hh_form"></div>' : '<button class="ghostbtn" id="hh_add" style="width:100%;justify-content:center;border-color:var(--flag);color:var(--flag)">➕ הוסף עבודה</button>';
+  if(!closed && hstate.add) h += '<div id="hh_form"></div>';   // (רון 30/11) "הוספת עבודה" — שורה אחת באותו כרטיס, לא כפתור כפול
   h += '</div>';
   box.innerHTML=h;
   if($("hh_more")) $("hh_more").onclick=function(){ openHours(); };
-  $("hh_tog").onclick=function(){ hstate.hhClosed=!hstate.hhClosed; try{ localStorage.setItem("att_hh_closed2", hstate.hhClosed?"1":"0"); }catch(e){} renderHomeHours(); };
+  $("hh_tog").onclick=function(){ secToggle_("hh_tog", function(){ return !hstate.hhClosed; }, function(){ hstate.hhClosed=!hstate.hhClosed; try{ localStorage.setItem("att_hh_closed2", hstate.hhClosed?"1":"0"); }catch(e){} renderHomeHours(); }); };
   if($("hh_nums")) $("hh_nums").onclick=function(){ $("hh_tog").click(); };
   if($("hh_cal")) renderHoursCal();
   if($("hh_add")) $("hh_add").onclick=function(){ hstate.add={date:todayDmy(), act:"", start:"", end:"", slot:""}; renderHomeHours(); $("hh_form").scrollIntoView({behavior:"smooth",block:"start"}); };
@@ -1858,7 +1902,7 @@ function workPlanHTML(){
   return '<div class="clubwrap wgbox">'+bar+'<div class="wgbody">'+nav+T+(A||'<div class="wglg">לחיצה על קבוצה — נוכחות / החלפה / דחייה לאותו תאריך · בטלפון גוללים הצידה</div>')+'</div></div>';
 }
 function bindWorkPlan(){
-  if($("wpbar")) $("wpbar").onclick=function(){ state.wpOpen=!wpOpenState(); try{ localStorage.setItem("att_wp_open", state.wpOpen?"1":"0"); }catch(e){} renderWorkPlanInline(); };
+  if($("wpbar")) $("wpbar").onclick=function(){ secToggle_("wpbar", function(){ return wpOpenState(); }, function(){ state.wpOpen=!wpOpenState(); try{ localStorage.setItem("att_wp_open", state.wpOpen?"1":"0"); }catch(e){} renderWorkPlanInline(); }); };
   var go=function(n){ state.wpWeek=n; state.wpSel=null; renderWorkPlanInline(); };
   if($("wp_prev")) $("wp_prev").onclick=function(){ go((state.wpWeek||0)-1); };
   if($("wp_next")) $("wp_next").onclick=function(){ go((state.wpWeek||0)+1); };
@@ -2266,7 +2310,7 @@ function saveReason(s, cur, date, reason){
 function closeCard(){ $("ov").hidden = true; }
 
 // ===================== שעות עבודה =====================
-var HOURS_ON = Date.now() >= new Date(2026,11,1).getTime();   // נפתח לכולם לבד ב-1/12/2026 בחצות (עד אז רק HOURS_WHO)
+var HOURS_ON = Date.now() >= new Date(2026,10,30).getTime();   // (רון 30/11) פתוח לכולם כבר עכשיו   // נפתח לכולם לבד ב-1/12/2026 בחצות (עד אז רק HOURS_WHO)
 var HOURS_WHO = ["רון כפרי","טל הררי","ירדן סדן","עידו חן"];   // (רון 30/11) כל הרכזים רואים לפני ההשקה   // משתמשים שרואים את מסך השעות גם כשהוא סגור לכולם
 function hoursOK(){ try{ return HOURS_ON || HOURS_WHO.indexOf(norm(state.who))>-1; }catch(e){ return HOURS_ON; } }
 // (טל/רון) שעות של כולם, סיכום, ייצוא ואישור בקשות — רק לרכזים. HOURS_WHO נותן רק גישה מוקדמת למסך, לא הרשאות רכז ("אני לא רכז")
@@ -2300,10 +2344,26 @@ function loadHours(){
     hstate.rows = (j&&j.ok&&j.rows) ? j.rows : [];
     hstate.sched = (s&&s.rows) ? s.rows : []; if(s&&s.rows) hstate.schedOk=true;
     hstate.reqs = (q&&q.rows) ? q.rows : [];
+    hstate.rows = hstate.rows.concat(projRows_(hstate.month, hstate.rows));   // (רון 30/11) חודש עתידי עד סוף יוני — תכנון לפי הפעילויות הקבועות
     renderHours();
     if(hstate.openAdd){ hstate.openAdd=false; openDayForm("", null); }   // "➕ הוסף עבודה" מהמסך המשולב
     autoFillMonth();
   }).catch(function(){ $("hovbox").innerHTML='<div class="top"><div><div class="nm">🕐 שעות עבודה</div></div><button class="x" id="hx">סגור</button></div><div class="msg">אין חיבור כרגע. <button class="linkbtn" id="hretry">נסו שוב</button></div>'; $("hx").onclick=closeHours; $("hretry").onclick=loadHours; });
+}
+// (רון 30/11) שנת פעילות = 1/9 עד 30/6. חודש עתידי (עד סוף יוני) מראה כבר עכשיו את השעות המתוכננות לפי הפעילויות הקבועות.
+// מחושב בטלפון בלבד — לא נכתב לגיליון. ב־1 לחודש הוא מתמלא באמת (autoFillMonth) ואז אפשר לערוך כרגיל.
+function seasonEndKey_(){ var d=new Date(); return (d.getFullYear()+(d.getMonth()>=6?1:0))+"-06"; }
+function projRows_(month, rows){
+  var cur=monthKey(new Date()); if(!month || month<=cur || month>seasonEndKey_()) return [];
+  var p=month.split("-"), Y=+p[0], M=+p[1]; if(M===7||M===8) return [];
+  var has={}; (rows||[]).forEach(function(r){ has[norm(r.inst)+"|"+norm(r.act)]=1; });
+  var hm=function(t){ var q=String(t||"").split(":"); return (+q[0]||0)+(+q[1]||0)/60; };
+  var out=[], n=new Date(Y,M,0).getDate();
+  for(var d=1; d<=n; d++){ var dow=String(new Date(Y,M-1,d).getDay());
+    (hstate.sched||[]).forEach(function(r){ if(String(r.dow)!==dow || has[norm(r.inst)+"|"+norm(r.act)]) return;
+      var t=Math.round((hm(r.end)-hm(r.start))*100)/100; if(!(t>0)) return;
+      out.push({inst:r.inst, date:d+"/"+M+"/"+String(Y).slice(2), act:r.act, start:r.start, end:r.end, total:String(t), proj:1}); }); }
+  return out;
 }
 // השורה הקבועה של המדריך הנבחר ליום-בשבוע של תאריך נתון (אם יש)
 function schedFor(date){
@@ -2341,6 +2401,7 @@ function renderHours(){
   if(hstate.flash){ toast(hstate.flash, "ok"); hstate.flash=""; }
   var sugM=schedSuggestions();
   if(sugM.length) h += '<div id="hsugbox" style="margin-bottom:12px"><div class="hflbl" style="margin-bottom:6px">📅 בחרו פעם אחת, והשעות יתמלאו לבד כל חודש:</div>'+sugHTML(sugM)+'</div>';
+  if(mine.some(function(r){ return r.proj; })) h += '<div class="hproj">🗓 תכנון לפי הפעילויות הקבועות · יתמלא לבד ב־1 לחודש, ואז אפשר לערוך</div>';
   h += '<div id="hlist">';
   if(!mine.length) h += '<div class="msg" style="padding:14px 6px;text-align:right;color:var(--muted)">אין עדיין שעות לחודש הזה</div>';
   if(done.length) h += '<div class="hsec">✅ עבדתי</div>'+done.map(card).join('');
@@ -2380,7 +2441,7 @@ function renderHours(){
   if(hstate.schedOpen) renderSched(hstate.schedMsg);
   if($("hsugbox")) bindSug($("hsugbox"), sugM);
   if($("hsum")) $("hsum").onclick=toggleSummary;
-  document.querySelectorAll("[data-he]").forEach(function(el){ el.onclick=function(){ var r=mine[+el.dataset.he]; openDayForm(r.date, r); }; });
+  document.querySelectorAll("[data-he]").forEach(function(el){ el.onclick=function(){ var r=mine[+el.dataset.he]; if(r.proj){ toast("זה תכנון לפי הפעילויות הקבועות — ב־1 לחודש הוא יתמלא ואפשר יהיה לערוך", "ok"); return; } openDayForm(r.date, r); }; });
 }
 function findRow_(inst, date){ for(var i=0;i<hstate.rows.length;i++){ var r=hstate.rows[i]; if(norm(r.inst)===norm(inst) && r.date===date) return r; } return null; }
 function daysWithHours(inst){ return hstate.rows.filter(function(r){ return norm(r.inst)===norm(inst); }).sort(function(a,b){ return toDate_(a.date)-toDate_(b.date); }); }
@@ -2839,7 +2900,7 @@ function exportHoursXls(list, grand){
     var nm=cleanInst(x.inst), sn=nm.replace(/[\[\]:*?\/\\']/g,"").trim().slice(0,31) || "מדריך", k=2;
     while(used[sn]) sn=sn.slice(0,28)+" "+(k++); used[sn]=1;
     var byDay={};
-    hstate.rows.forEach(function(r){ if(norm(r.inst)!==x.inst) return; var p=String(r.date).split("/"); if(+p[1]!==M) return; (byDay[+p[0]]=byDay[+p[0]]||[]).push(r); });
+    hstate.rows.forEach(function(r){ if(r.proj || norm(r.inst)!==x.inst) return; var p=String(r.date).split("/"); if(+p[1]!==M) return; (byDay[+p[0]]=byDay[+p[0]]||[]).push(r); });
     var rows=[["תאריך","סוג פעילות","שעת התחלה","שעת סיום","סה\"כ"]];
     for(var d=1; d<=N; d++){
       var es=(byDay[d]||[]).sort(function(a,b){ return String(toHHMM(a.start)).localeCompare(String(toHHMM(b.start))); });
@@ -2943,16 +3004,18 @@ function waLines_(act, date, start, end){
   var out=["• "+(p[1] ? "יום "+p[1]+" " : "")+d]; if(t||br) out.push("• "+[t,br].filter(Boolean).join(" · "));
   return out;
 }
+// (רון 30/11) קישור לאפליקציה בהודעה — לוחצים ונכנסים ישר למרכז המדריכים (שם מאשרים / לוקחים)
+function appLink_(){ try{ var o=new URLSearchParams(location.search).get("org"); return location.origin+location.pathname.replace(/attendance\.html$/,"")+(o&&o!=="daniel"?"?org="+encodeURIComponent(o):"")+"#hours"; }catch(e){ return ""; } }
 function waReqText(kind, act, date, reason, start, end){
   return ["היי "+waFirst(WA_COORD)+" 👋", kind==="cancel" ? "ביקשתי באפליקציה לדחות פעילות:" : "ביקשתי באפליקציה החלפה:"]
-    .concat(waLines_(act, date, start, end), reason ? ["• סיבה: "+reason] : [], ["", "אפשר לאשר במרכז מדריכים 🙏"]).join("\n");
+    .concat(waLines_(act, date, start, end), reason ? ["• סיבה: "+reason] : [], ["", "לאישור באפליקציה 🙏", appLink_()]).join("\n");
 }
 function waOfferText(to, r){
   return ["היי "+waFirst(to)+" 👋", "יש החלפה פתוחה בשבילך:", "• הקבוצה של "+waOwner(r.act, r.requester)]
-    .concat(waLines_(r.act, r.date, r.start, r.end), ["", "מתאים לך? אפשר לקחת באפליקציה, במרכז מדריכים 🙏"]).join("\n");
+    .concat(waLines_(r.act, r.date, r.start, r.end), ["", "מתאים לך? לוקחים באפליקציה 🙏", appLink_()]).join("\n");
 }
 function waTakeText(r){
-  return ["היי "+waFirst(r.requester)+" 👋", "לקחתי את ההחלפה שלך:"].concat(waLines_(r.act, r.date, r.start, r.end), ["", "זה כבר רשום באפליקציה ✓"]).join("\n");
+  return ["היי "+waFirst(r.requester)+" 👋", "לקחתי את ההחלפה שלך:"].concat(waLines_(r.act, r.date, r.start, r.end), ["", "זה כבר רשום באפליקציה ✓", appLink_()]).join("\n");
 }
 // (טל) אחרי שהרכז מאשר / דוחה בקשה — הודעה מוכנה למדריך שביקש
 function waDecisionText(r, ok, subs){
@@ -2960,7 +3023,7 @@ function waDecisionText(r, ok, subs){
   var head = ok ? (post ? "בקשת הדחייה שלך אושרה ✓" : "בקשת ההחלפה שלך אושרה ✓") : "בקשת "+what+" שלך לא אושרה:";
   var tail = ok ? (post ? ["", "השעות של היום הזה ירדו באפליקציה"] : (subs&&subs.length ? ["", "שלחתי הצעה ל"+subs.map(waFirst).join(", ")+" — כשמישהו לוקח, זה יופיע באפליקציה"] : []))
                : ["", "אפשר לדבר איתי על זה 🙏"];
-  return ["היי "+waFirst(r.requester)+" 👋", head].concat(waLines_(r.act, r.date, r.start, r.end), tail).join("\n");
+  return ["היי "+waFirst(r.requester)+" 👋", head].concat(waLines_(r.act, r.date, r.start, r.end), tail, [appLink_()]).join("\n");
 }
 // (טל) פעילות נדחתה → הודעה מוכנה לקבוצת ההורים (וואטסאפ נפתח, בוחרים את הקבוצה)
 function waParentsText(act, date, start, end, reason){
@@ -2970,14 +3033,28 @@ function waOffer(items){ items=(items||[]).filter(function(it){ return it && (it
 function waLink(to, text){ return "https://wa.me/"+staffPhone(to)+"?text="+encodeURIComponent(text); }
 function waOfferHTML(){
   var o=state.waOffer; if(!o || Date.now()-o.t > 30*60e3) return '';
-  var H='<div class="card" id="waoffer" style="border-color:#25D366;margin-top:10px"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1">💬 לעדכן בוואטסאפ</b><button class="wax" onclick="waDismiss()" aria-label="סגור">✕</button></div>'+
-    '<div style="color:var(--muted);font-size:.8125rem;margin:2px 0 4px">ההודעה כבר כתובה — פותחים ולוחצים שלח.</div>';
-  o.items.forEach(function(it){
-    if(it.grp){ H+='<a class="asin wabtn" href="'+esc("https://wa.me/?text="+encodeURIComponent(it.text))+'" target="_blank" rel="noopener">שלח לקבוצת ההורים</a><div style="color:var(--muted);font-size:.75rem;margin-top:2px">וואטסאפ ייפתח — בוחרים את קבוצת ההורים של הקבוצה</div>'; return; }
+  var all=o.items.every(function(it){ return it.sent; });   // (רון 30/11) אחרי ששולחים — אישור שההודעה נשלחה
+  var H='<div class="card'+(all?' wadone':'')+'" id="waoffer" style="border-color:#25D366;margin-top:10px"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1">'+(all?'✓ ההודעה נשלחה':'💬 לעדכן בוואטסאפ')+'</b><button class="wax" onclick="waDismiss()" aria-label="סגור">✕</button></div>'+
+    (all?'':'<div style="color:var(--muted);font-size:.8125rem;margin:2px 0 4px">ההודעה כבר כתובה — פותחים ולוחצים שלח.</div>');
+  o.items.forEach(function(it, i){
+    var who = it.grp ? 'לקבוצת ההורים' : 'ל'+esc(waFirst(it.to)), href = it.grp ? "https://wa.me/?text="+encodeURIComponent(it.text) : waLink(it.to, it.text);
+    if(it.sent){ H+='<div class="wasent">✓ נשלח '+who+' <a class="wabtn2" data-wai="'+i+'" href="'+esc(href)+'" target="_blank" rel="noopener">שלח שוב</a></div>'; return; }
+    if(it.grp){ H+='<a class="asin wabtn" data-wai="'+i+'" href="'+esc(href)+'" target="_blank" rel="noopener">שלח לקבוצת ההורים</a><div style="color:var(--muted);font-size:.75rem;margin-top:2px">וואטסאפ ייפתח — בוחרים את קבוצת ההורים של הקבוצה</div>'; return; }
     var has=!!staffPhone(it.to);
-    H+='<a class="asin wabtn" href="'+esc(waLink(it.to, it.text))+'" target="_blank" rel="noopener">שלח ל'+esc(waFirst(it.to))+'</a>'+(has?'':'<div style="color:var(--muted);font-size:.75rem;margin-top:2px">אין מספר של '+esc(waFirst(it.to))+' — בוחרים אותו בוואטסאפ</div>'); });
+    H+='<a class="asin wabtn" data-wai="'+i+'" href="'+esc(href)+'" target="_blank" rel="noopener">שלח ל'+esc(waFirst(it.to))+'</a>'+(has?'':'<div style="color:var(--muted);font-size:.75rem;margin-top:2px">אין מספר של '+esc(waFirst(it.to))+' — בוחרים אותו בוואטסאפ</div>'); });
   return H+'</div>';
 }
+// לחיצה על "שלח" → כשחוזרים מוואטסאפ: "✓ נשלח ל…"; כשהכול נשלח — "✓ ההודעה נשלחה" והכרטיס נסגר לבד
+document.addEventListener("click", function(e){
+  var a=e.target.closest && e.target.closest("#waoffer [data-wai]"); if(!a || !state.waOffer) return;
+  var it=state.waOffer.items[+a.dataset.wai]; if(!it) return; it.sent=1;
+  var fired=false, done=function(){ if(fired) return; fired=true; document.removeEventListener("visibilitychange", vis);
+    var b=$("waoffer"); if(!b || !state.waOffer) return; var all=state.waOffer.items.every(function(x){ return x.sent; });
+    b.outerHTML=waOfferHTML(); toast(all ? "✓ ההודעה נשלחה" : "✓ נשלח "+(it.grp?"לקבוצת ההורים":"ל"+waFirst(it.to)), "ok");
+    if(all) setTimeout(function(){ var c=$("waoffer"); if(c && c.classList.contains("wadone")) waDismiss(); }, 6000); };
+  var vis=function(){ if(!document.hidden) setTimeout(done, 350); };
+  document.addEventListener("visibilitychange", vis); setTimeout(function(){ if(!document.hidden) done(); }, 1500);
+}, true);
 function waDismiss(){ state.waOffer=null; var b=$("waoffer"); if(b) b.remove(); }
 function reqErr(j){
   var e=String((j&&j.error)||"");
