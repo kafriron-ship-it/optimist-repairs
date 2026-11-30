@@ -93,7 +93,7 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var
 #view-att:not([hidden])~.footlogo,#view-hours:not([hidden])~.footlogo{display:none}
 /* (רון) מסך מוטמע (נוכחות / מרכז מדריכים): הדף עצמו לא נגלל — רק המסך שבפנים. קודם היו שתי גלילות אחת בתוך השנייה ("עצירה באמצע הגלילה") */
 html.frametab,html.frametab body{height:100%;overflow:hidden;overscroll-behavior:none}
-html.frametab .wrap{height:100vh;height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:0}
+html.frametab .wrap{height:100vh;height:100%;box-sizing:border-box;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:0}
 html.frametab header{position:relative;top:0;flex:none}
 html.frametab #view-att,html.frametab #view-hours{flex:1 1 auto;min-height:0}
 html.frametab #attFrame,html.frametab #hoursFrame{height:100%!important}
@@ -656,6 +656,8 @@ nav .looks::before{content:"";grid-column:2;grid-row:1;width:1px;align-self:stre
 nav .looks [data-look="glass"]{grid-column:1;grid-row:1}
 nav .looks [data-look="light"]{grid-column:3;grid-row:1}
 nav .looks [data-look="dark"]{grid-column:4;grid-row:1}
+/* (רון) מסך מוטמע: הכותרת עם ☰ תמיד במסך — גם אם הדף זז (מקלדת / גובה מסך שונה בטלפון) */
+html.frametab header{position:sticky;top:env(safe-area-inset-top,0px)}
 </style>
 </head>
 <body>
@@ -1079,6 +1081,17 @@ document.querySelectorAll("nav button[data-tab]").forEach(b=>b.addEventListener(
     apply(); }));
   if(mq.addEventListener) mq.addEventListener("change", apply);
   apply();
+})();
+// (רון) במסך מוטמע (נוכחות / מרכז מדריכים) הדף עצמו לא אמור לזוז — אם זז (פוקוס בתוך המסך, מקלדת שנסגרה), מחזירים למעלה.
+// לא בזמן הקלדה בתוך המסך, כדי לא להסתיר את השדה מאחורי המקלדת.
+(function(){
+  var R=document.documentElement;
+  function typing(){ try{ var f=document.activeElement; if(!f || f.tagName!=="IFRAME") return false; var a=f.contentDocument && f.contentDocument.activeElement; return !!a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable); }catch(e){ return false; } }
+  function pin(){ if(!R.classList.contains("frametab") || typing()) return; var se=document.scrollingElement||R; if(se.scrollTop || window.scrollY){ window.scrollTo(0,0); se.scrollTop=0; } var w=document.querySelector(".wrap"); if(w && w.scrollTop) w.scrollTop=0; if(document.body.scrollTop) document.body.scrollTop=0; }
+  window.addEventListener("scroll", function(){ requestAnimationFrame(pin); }, {passive:true, capture:true});   // capture: גם גלילה של body עצמו
+  if(window.visualViewport) visualViewport.addEventListener("resize", function(){ setTimeout(pin, 350); });
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) setTimeout(pin, 300); });
+  setInterval(pin, 2000);
 })();
 // (טל) ☰ תפריט בצד. במחשב: צמוד, ☰ מסתיר/מחזיר (נזכר בין כניסות). בטלפון: ☰ פותח מעל המסך, בחירה / לחיצה בחוץ סוגרת
 (function(){ const r=document.documentElement, mb=$("menuBtn"), mq=matchMedia("(min-width:900px)"); if(!mb) return;
@@ -1987,20 +2000,30 @@ function pushEnable(){
                                                  : "בטלפון או בדפדפן הזה אי אפשר לקבל התראות.");
     return;
   }
-  var b=$("pushOn"), old=b.textContent; b.disabled=true; b.textContent="מפעיל…"; pushMsg_("");
+  var b=$("pushOn"), old=b.textContent, stp="הרשאה"; b.disabled=true; b.textContent="מפעיל…"; pushMsg_("");
   var done=function(m){ b.disabled=false; b.textContent=old; pushMsg_(m); pushUI_(); };
+  // (רון) מנוי לפוש — אם נכשל, מנסים פעם נוספת אחרי ניקוי המנוי הישן
+  var sub=function(reg, key){ return reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey:pushKeyBytes_(key) }); };
   Notification.requestPermission().then(function(p){
     if(p!=="granted") throw { msg: "ההתראות לא אושרו. אפשר לאשר בהגדרות הטלפון ← התראות, ולנסות שוב." };
-    return Promise.all([ stPost({action:"pushKey", tok:stTok()}), pushReg_() ]);
+    stp="שרת"; return Promise.all([ stPost({action:"pushKey", tok:stTok()}), pushReg_() ]);
   }).then(function(r){
     var j=r[0], reg=r[1]; if(!(j && j.ok && j.key)) throw { msg: "אין חיבור לשרת. נסו שוב." };
+    stp="רישום בטלפון";
     return reg.pushManager.getSubscription().then(function(s){
       if(s && pushSameKey_(s, j.key)) return s;
-      return (s ? s.unsubscribe() : Promise.resolve()).then(function(){ return reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey:pushKeyBytes_(j.key) }); });
+      return (s ? s.unsubscribe() : Promise.resolve()).then(function(){ return sub(reg, j.key); })
+        .catch(function(){ return reg.pushManager.getSubscription().then(function(s2){ return s2 ? s2.unsubscribe() : null; })
+          .then(function(){ return new Promise(function(ok){ setTimeout(ok, 900); }); }).then(function(){ return sub(reg, j.key); }); });
     });
-  }).then(pushSave_).then(function(){
+  }).then(function(s){ stp="שמירה בשרת"; return pushSave_(s); }).then(function(){
     done(""); snack("ההתראות הופעלו ✓"); try{ $("sinelPush").hidden=true; }catch(e){}
-  }).catch(function(e){ done((e && e.msg) || "לא הצליח להפעיל. נסו שוב."); });
+  }).catch(function(e){
+    if(e && e.msg) return done(e.msg);
+    var why=((e && e.name && e.name!=="Error" ? e.name+": " : "")+((e && e.message) || String(e||""))).slice(0,120);
+    try{ errReport("התראה לפני עבודה — "+stp+": "+why, "pushEnable", "התראות"); }catch(x){}
+    done("לא הצליח להפעיל ("+stp+": "+why+"). נסו שוב.");
+  });
 }
 function pushDisable(){
   try{ localStorage.removeItem("push_on"); }catch(e){}
