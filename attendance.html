@@ -2664,14 +2664,21 @@ function zipParts_(files){   // files: [{name, data}] → מערך חלקים ב
 }
 function xesc_(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,""); }
 function xcol_(i){ var s=""; i++; while(i>0){ var m=(i-1)%26; s=String.fromCharCode(65+m)+s; i=Math.floor((i-1)/26); } return s; }
-function xsheet_(rows, widths){   // מספר = תא מספרי, אחרת טקסט. שורה ראשונה מודגשת (סגנון 1)
-  var x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0" rightToLeft="1"/></sheetViews>';
+function xsheet_(rows, widths, freeze){   // תא: מספר / טקסט / {v, s:סגנון, f:נוסחה}. שורה ראשונה ושורות bold — סגנון 1
+  var x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0" rightToLeft="1">'+
+    (freeze ? '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>' : '')+'</sheetView></sheetViews>';
   if(widths) x+='<cols>'+widths.map(function(w,i){ return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>'; }).join('')+'</cols>';
   x+='<sheetData>';
   rows.forEach(function(r,ri){
     x+='<row r="'+(ri+1)+'">';
-    r.forEach(function(v,ci){ if(v==="" || v==null) return; var ref=xcol_(ci)+(ri+1), st=(ri===0||r.bold)?' s="1"':'';
-      x += (typeof v==="number" && isFinite(v)) ? '<c r="'+ref+'"'+st+'><v>'+v+'</v></c>' : '<c r="'+ref+'"'+st+' t="inlineStr"><is><t xml:space="preserve">'+xesc_(v)+'</t></is></c>'; });
+    r.forEach(function(c,ci){
+      var o=(c && typeof c==="object") ? c : {v:c}, v=o.v; if((v==="" || v==null) && !o.f && o.s==null) return;
+      var ref=xcol_(ci)+(ri+1), sn=(o.s!=null) ? o.s : ((ri===0||r.bold) ? 1 : null), st=(sn!=null) ? ' s="'+sn+'"' : '';
+      if(o.f) x+='<c r="'+ref+'"'+st+'><f>'+xesc_(o.f)+'</f>'+((typeof v==="number" && isFinite(v)) ? '<v>'+v+'</v>' : '')+'</c>';
+      else if(v==="" || v==null) x+='<c r="'+ref+'"'+st+'/>';
+      else if(typeof v==="number" && isFinite(v)) x+='<c r="'+ref+'"'+st+'><v>'+v+'</v></c>';
+      else x+='<c r="'+ref+'"'+st+' t="inlineStr"><is><t xml:space="preserve">'+xesc_(v)+'</t></is></c>';
+    });
     x+='</row>';
   });
   return x+'</sheetData></worksheet>';
@@ -2686,29 +2693,48 @@ function xlsxParts_(sheets){   // sheets: [{name, rows, widths}]
     {name:"xl/_rels/workbook.xml.rels", data:X+'<Relationships xmlns="'+NS+'package/2006/relationships">'+
       sheets.map(function(s,i){ return '<Relationship Id="rId'+(i+1)+'" Type="'+NS+'officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>'; }).join('')+
       '<Relationship Id="rId'+(sheets.length+1)+'" Type="'+NS+'officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
-    {name:"xl/styles.xml", data:X+'<styleSheet xmlns="'+NS+'spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'}
+    {name:"xl/styles.xml", data:X+'<styleSheet xmlns="'+NS+'spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/><numFmt numFmtId="165" formatCode="hh:mm"/></numFmts>'+
+      '<fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font></fonts>'+
+      '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>'+
+      '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color auto="1"/></left><right style="thin"><color auto="1"/></right><top style="thin"><color auto="1"/></top><bottom style="thin"><color auto="1"/></bottom><diagonal/></border></borders>'+
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7">'+
+      '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'+
+      '<xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'+
+      '<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>'+
+      '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/>'+
+      '<xf numFmtId="165" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>'+
+      '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>'+
+      '<xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>'+
+      '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'}
   ];
-  sheets.forEach(function(s,i){ files.push({name:"xl/worksheets/sheet"+(i+1)+".xml", data:xsheet_(s.rows, s.widths)}); });
+  sheets.forEach(function(s,i){ files.push({name:"xl/worksheets/sheet"+(i+1)+".xml", data:xsheet_(s.rows, s.widths, s.freeze)}); });
   return zipParts_(files);
 }
 function exportHoursXls(list, grand){
-  // (רון) סיכום + לשונית נפרדת לכל מדריך (עם הפירוט שלו בלבד), באותו סדר כמו בסיכום
-  var r2=function(n){ return Math.round(n*100)/100; }, num=function(v){ var n=parseFloat(v); return isNaN(n) ? (v||"") : n; };
-  var DAYS=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"], mon=monthLabel(hstate.month);
-  var sum=[["מדריך","ימים","סה״כ שעות"]].concat(list.map(function(x){ return [cleanInst(x.inst), x.days, r2(x.total)]; }));
-  var tot=["סה״כ","",r2(grand)]; tot.bold=true; sum.push(tot);
-  sum.push([]); sum.push(["פירוט לכל מדריך — בלשוניות למטה"]);
-  var sheets=[{name:"סיכום", rows:sum, widths:[22,8,12]}], used={"סיכום":1};
-  list.forEach(function(x){
+  // (רון) כמו קובץ השעות של ירדן: לשונית לכל מדריך — כל יום בחודש בשורה (תאריך · סוג פעילות · שעת התחלה · שעת סיום · סה״כ), בטבלה עם מסגרות.
+  // תאריכים ושעות הם תאריך/שעה אמיתיים באקסל; למטה סה״כ (נוסחה). הסיכום של כל המדריכים — בלשונית האחרונה.
+  var r2=function(n){ return Math.round(n*100)/100; }, num=function(v){ var n=parseFloat(v); return isNaN(n) ? "" : n; };
+  var mon=monthLabel(hstate.month), Y=+hstate.month.slice(0,4), M=+hstate.month.slice(5,7), N=new Date(Y,M,0).getDate();
+  var serial=function(d){ return (Date.UTC(Y,M-1,d)-Date.UTC(1899,11,30))/86400000; };
+  var tm=function(v){ var t=toHHMM(v)||norm(v||""), m=/^(\d{1,2}):(\d{2})$/.exec(t); return m ? {v:(+m[1]*60 + +m[2])/1440, s:4} : {v:t, s:3}; };
+  var sheets=[], used={"סיכום":1};
+  list.slice().sort(function(a,b){ return cleanInst(a.inst).localeCompare(cleanInst(b.inst),"he"); }).forEach(function(x){
     var nm=cleanInst(x.inst), sn=nm.replace(/[\[\]:*?\/\\']/g,"").trim().slice(0,31) || "מדריך", k=2;
     while(used[sn]) sn=sn.slice(0,28)+" "+(k++); used[sn]=1;
-    var rs=hstate.rows.filter(function(r){ return norm(r.inst)===x.inst; }).sort(function(a,b){ return toDate_(a.date)-toDate_(b.date); });
-    var head=["תאריך","יום","פעילות","התחלה","סיום","שעות"]; head.bold=true;
-    var rows=[[nm+" · "+mon], [], head].concat(rs.map(function(r){ var d=toDate_(r.date);
-      return [r.date, isNaN(d) ? "" : DAYS[d.getDay()], norm(r.act||""), toHHMM(r.start)||norm(r.start||""), toHHMM(r.end)||norm(r.end||""), num(r.total)]; }));
-    var t=["סה״כ", x.days+" ימים", "", "", "", r2(x.total)]; t.bold=true; rows.push([]); rows.push(t);
-    sheets.push({name:sn, rows:rows, widths:[11,8,30,8,8,8]});
+    var byDay={};
+    hstate.rows.forEach(function(r){ if(norm(r.inst)!==x.inst) return; var p=String(r.date).split("/"); if(+p[1]!==M) return; (byDay[+p[0]]=byDay[+p[0]]||[]).push(r); });
+    var rows=[["תאריך","סוג פעילות","שעת התחלה","שעת סיום","סה\"כ"]];
+    for(var d=1; d<=N; d++){
+      var es=(byDay[d]||[]).sort(function(a,b){ return String(toHHMM(a.start)).localeCompare(String(toHHMM(b.start))); });
+      if(!es.length) rows.push([{v:serial(d),s:2},{v:"",s:3},{v:"",s:4},{v:"",s:4},{v:"",s:5}]);
+      es.forEach(function(r){ rows.push([{v:serial(d),s:2},{v:norm(r.act||""),s:3},tm(r.start),tm(r.end),{v:num(r.total),s:5}]); });
+    }
+    var last=rows.length; rows.push([{v:"סה\"כ",s:1},{v:x.days+" ימים",s:1},{v:"",s:1},{v:"",s:1},{f:"SUM(E2:E"+last+")",v:r2(x.total),s:6}]);
+    sheets.push({name:sn, rows:rows, widths:[13,30,12,12,9], freeze:true});
   });
+  var sum=[["מדריך","ימים","סה״כ שעות"]].concat(list.map(function(x){ return [{v:cleanInst(x.inst),s:3},{v:x.days,s:5},{v:r2(x.total),s:5}]; }));
+  sum.push([{v:"סה״כ",s:1},{v:"",s:1},{v:r2(grand),s:6}]);
+  sheets.push({name:"סיכום", rows:sum, widths:[22,8,12], freeze:true});
   var fname="שעות-"+mon.replace(/\s+/g,"-")+".xlsx";
   try{
     var type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -2723,7 +2749,7 @@ function xlsxOpen_(blob, fname){
   var can=false; try{ can=!!(file && navigator.canShare && navigator.canShare({files:[file]})); }catch(e){}
   if(!can){ dl(); toast(/Android/i.test(navigator.userAgent||"") ? "הקובץ ירד — לוחצים \"פתיחה\" בהודעה ובוחרים Excel או Google Sheets" : "הקובץ ירד — פותחים אותו באקסל, או ב-Google Sheets (קובץ ← ייבוא)"); return; }
   var ov=document.createElement("div"); ov.className="ov";
-  ov.innerHTML='<div class="box"><div class="top"><div><div class="nm">'+esc(fname)+'</div><div class="sub">סיכום + לשונית לכל מדריך</div></div><button class="x" type="button">סגירה</button></div>'+
+  ov.innerHTML='<div class="box"><div class="top"><div><div class="nm">'+esc(fname)+'</div><div class="sub">לשונית לכל מדריך + סיכום</div></div><button class="x" type="button">סגירה</button></div>'+
     '<div style="display:flex;flex-direction:column;gap:8px"><button class="asin pri" type="button" data-a="share">פתיחה באקסל / Google Sheets</button><button class="asin" type="button" data-a="dl">הורדה למכשיר</button></div>'+
     '<div style="color:var(--muted);font-size:.8rem;margin-top:10px">ב"פתיחה" בוחרים Excel או Sheets מהרשימה.</div></div>';
   document.body.appendChild(ov);
