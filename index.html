@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261130-1241">
+<meta name="build" content="20261130-1321">
 <script>/* (רון) מראה: זכוכית = מתג (דולק כברירת מחדל) · בהיר/כהה = בחירה נפרדת (בלי בחירה — לפי הטלפון) */try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if(L==="light"||L==="dark"){S.setItem("glass","0");S.setItem("theme",L);S.removeItem("look")}var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t;if(S.getItem("glass")!=="0")R.dataset.glass="1"}catch(e){document.documentElement.dataset.glass="1"}</script>
 <title>תקלות סירות</title>
 <script src="icons.js?v=1"></script>
@@ -1032,7 +1032,7 @@ function showTab(t){
   document.querySelectorAll("nav button[data-tab]").forEach(b=>b.setAttribute("aria-selected", b.dataset.tab===t));
   const cb=$("tab-"+t); if(cb){ const nm=[...cb.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join("").trim(), ic=cb.querySelector(".tic");
     if($("curTab")) $("curTab").textContent = nm;
-    if(ic && $("menuBtn")){ $("menuBtn").innerHTML = ic.outerHTML + MENU_MINI; $("menuBtn").title = nm+" · תפריט"; $("menuBtn").setAttribute("aria-label", "תפריט · עכשיו: "+nm); } }   // (רון) כפתור התפריט מראה את האייקון של המסך הנוכחי
+    if(ic && $("menuBtn")){ $("menuBtn").title = nm+" · תפריט"; $("menuBtn").setAttribute("aria-label", "תפריט · עכשיו: "+nm); } }   // (רון 30/11) כפתור התפריט = רק סמל ☰ (בלי אייקון המסך). קודם: מראה את האייקון של המסך הנוכחי
   ["report","boats","stats","att","hours"].forEach(v=>$("view-"+v).hidden = v!==t);
   if(showTab.cur && showTab.cur!==t){ const nv=$("view-"+t); nv.classList.remove("vup"); void nv.offsetWidth; nv.classList.add("vup"); }   // (טל) המסך החדש עולה מלמטה
   showTab.cur = t;
