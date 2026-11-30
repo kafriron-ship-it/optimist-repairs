@@ -412,6 +412,18 @@ body.hoursonly #wpov{background:var(--bg)}
 .hcard .mid .a{font-weight:700;font-size:.875rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hcard .mid .t{font-size:.75rem;color:var(--muted)}
 .hcard .hrs{font:800 1rem 'Assistant';color:var(--flag);white-space:nowrap}
+/* (טל 1/12) שעות עבודה: מינימלי, שקוף, כחול כהה — בלי קופסאות צבעוניות; הסיכום למעלה קטן */
+#hovbox .hwho{font:800 var(--fs-head,1.125rem) var(--ff)!important;color:var(--navy)!important;margin:8px 2px 6px!important}
+#hovbox .hsumc{gap:8px!important;margin:2px 0 8px!important}
+#hovbox .hsumc .c,#hovbox .hsumc .c.cd,#hovbox .hsumc .c.cp{display:flex!important;align-items:baseline!important;gap:6px!important;flex-wrap:wrap!important;padding:6px 10px!important;border-radius:10px!important;background:transparent!important;border:1px solid color-mix(in srgb,var(--navy) 22%,transparent)!important}
+#hovbox .hsumc .c .v,#hovbox .hsumc .c.cd .v,#hovbox .hsumc .c.cp .v{font:800 1.0625rem var(--ff)!important;color:var(--navy)!important;order:2!important}
+#hovbox .hsumc .c .k{font:600 var(--fs-foot,.75rem) var(--ff)!important;color:var(--muted)!important}
+#hovbox .hsumc .c .k:first-child{order:1}#hovbox .hsumc .c .k:last-child{order:3!important}
+#hovbox .hsec{color:var(--navy)!important;margin:12px 2px 2px!important}
+#hovbox .hcard,#hovbox .hcard.plan{background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;margin:0!important;padding:10px 2px!important;box-shadow:none!important}
+#hovbox .hcard .dt b{font-size:1rem!important;color:var(--navy)!important}
+#hovbox .hcard .mid .a{color:var(--ink)!important}
+#hovbox .hcard .hrs,#hovbox .hcard.plan .hrs{color:var(--navy)!important;font-size:.9375rem!important}
 .hcard .hrs small{font-size:.6875rem;color:var(--muted);margin-inline-start:2px}
 .hrow{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;padding:10px 6px;border-bottom:1px solid var(--line);cursor:pointer}
 .hrow .hd{font-weight:700;font-size:.875rem;min-width:54px}
@@ -2758,10 +2770,7 @@ function renderHours(){
   var h = '<div class="top"><div><div class="nm">🕐 שעות עבודה</div></div><button class="x" id="hx">סגור</button></div>';
   h += '<div class="datebar"><button class="nav" id="hprev">‹</button><div class="dctr"><b>'+esc(monthLabel(hstate.month))+'</b></div><button class="nav" id="hnext">›</button></div>';
   if(hoursAdmin()){
-    var opts = HSTAFF.concat(hMineExtras());
-    h += '<div style="margin:10px 0 6px"><select id="hinst" class="asin">'+
-      opts.map(function(n){ return '<option'+(norm(n)===norm(hstate.inst)?' selected':'')+'>'+esc(n)+'</option>'; }).join('')+
-      '<option value="__other__">➕ שם אחר…</option></select></div>';
+    h += '<div class="hwho">'+esc(cleanInst(hstate.inst))+'</div>';   // (טל 1/12) בלי תפריט מדריכים — בוחרים מדריך מתוך הסיכום
     h += '<button class="ghostbtn" id="hsum" style="margin:0 0 6px">📊 סיכום כל המדריכים לחודש</button>';
     h += '<div id="sumbox" hidden style="margin:0 0 10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px"></div>';
   }
