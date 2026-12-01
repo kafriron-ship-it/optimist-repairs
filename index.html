@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261201-2027">
+<meta name="build" content="20261201-2037">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=8"></script>
@@ -1007,6 +1007,10 @@ html.prole nav,html.prole #meBtn,html.prole #fbBtn{display:none!important}html.p
 .landing .lhead p{margin:0;color:var(--muted);font:600 1rem/1.35 var(--body)}
 .landing .rolebtn{min-height:76px;box-shadow:0 6px 18px rgba(20,40,80,.08)}
 .landing .lfoot{margin:6px 0 0;text-align:center}
+.mesheet .meset{margin-top:0!important}
+.mesheet .meset .mechev{width:18px!important;height:18px!important;margin-inline-start:auto;color:var(--muted)!important;transition:transform .2s ease}
+.mesheet .meset[aria-expanded="true"] .mechev{transform:rotate(180deg)}
+.mesheet #meSlot{margin-top:-4px}
 .mesheet .mehead .meout{display:inline-flex!important;align-items:center;gap:6px;color:var(--navy)!important;font-weight:700!important}
 .mesheet .mehead .meout svg{width:16px;height:16px;flex:none}
 #outPick #outYes{background:var(--navy);color:var(--bg);border:0;box-shadow:0 6px 16px color-mix(in srgb,var(--navy) 26%,transparent)}
@@ -1545,7 +1549,9 @@ var HIG_TITLE={report:"דיווח תקלה", boats:"תיקונים", stats:"נת
   var t=document.createElement("div"); t.className="higt"; t.innerHTML='<div class="lt" id="higTitle"></div><div class="ls" id="higSub"></div>'; brand.appendChild(t);
   var me=document.createElement("button"); me.type="button"; me.id="meBtn"; me.setAttribute("aria-label","הגדרות ופרופיל"); brand.appendChild(me);
   var sh=document.createElement("div"); sh.className="pick mesheet"; sh.id="meSheet"; sh.hidden=true;
-  sh.innerHTML='<div><button type="button" class="mehead" id="meHead" aria-label="התנתקות"><span class="meav" id="meAv"></span><div><b id="meName"></b><span class="meout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"/><path d="M4 12h10"/><path d="M8 8l-4 4 4 4"/></svg><span>התנתק</span></span></div></button><div id="meSlot"></div>'+
+  sh.innerHTML='<div><button type="button" class="mehead" id="meHead" aria-label="התנתקות"><span class="meav" id="meAv"></span><div><b id="meName"></b><span class="meout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"/><path d="M4 12h10"/><path d="M8 8l-4 4 4 4"/></svg><span>התנתק</span></span></div></button>'+
+    /* (טל 1/12 20:29) ההגדרות בתפריט מצומצם עם סימן הגדרות — נפתח בלחיצה, וסגור בכל פתיחה של הפרופיל */
+    '<button type="button" class="mefb meset" id="meSet" aria-expanded="false" aria-controls="meSlot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33 1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82 1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>הגדרות<svg class="mechev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div id="meSlot" hidden></div>'+
     '<button type="button" class="mefb" id="meFb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5.1A8 8 0 1 1 21 12z"/></svg>משוב / רעיון לשיפור</button>'+
     '<button type="button" id="meClose">סגירה</button></div>';
   document.body.appendChild(sh);
@@ -1553,10 +1559,12 @@ var HIG_TITLE={report:"דיווח תקלה", boats:"תיקונים", stats:"נת
   function close(){ sh.hidden=true; if(navx && home && navx.parentNode!==home) home.appendChild(navx); }
   function open(){ var who=""; try{ who=(typeof curWho==="function"?curWho():"")||""; }catch(e){}
     $("meName").textContent=who||"אורח"; $("meAv").textContent=higInit_(who);
-    if(navx) $("meSlot").appendChild(navx); sh.hidden=false; }
+    if(navx) $("meSlot").appendChild(navx); meSet_(false); sh.hidden=false; }
+  function meSet_(on){ $("meSlot").hidden=!on; $("meSet").setAttribute("aria-expanded", on ? "true" : "false"); }
   me.addEventListener("click", open);
   $("meClose").addEventListener("click", close);
   sh.addEventListener("click", function(e){ if(e.target===sh) return close(); var b=e.target.closest("button"); if(!b || b.closest(".looks") || b.id==="meClose" || b.id==="mnSfx" || b.id==="mnBio" || b.id==="mnPush") return;
+    if(b.id==="meSet"){ meSet_($("meSlot").hidden); return; }
     if(b.id==="meFb"){ close(); $("fbBtn").click(); return; }
     if(b.id==="meHead"){ close(); logoutAsk_(); return; }   // (טל 1/12 19:55) מתחת לשם כתוב "התנתק" — חוזרים לדף הכניסה
     setTimeout(close, 0); });   // שם / שיתוף / קוד / התראות — החלון שלהם נפתח במקום ההגדרות
