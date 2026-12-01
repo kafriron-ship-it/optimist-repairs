@@ -967,6 +967,31 @@ a.ab.cam{text-decoration:none;align-items:center;gap:0;min-height:44px;font:inhe
 .pmfoot{padding:0 4px}
 .pmlinks{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 .pmlinks .linkbtn{min-height:44px;justify-content:flex-start}
+/* (טל / רון 1/12) סבב שוקו */
+.pmshoko{display:flex;flex-direction:column;border-top:1px solid var(--line);padding-top:10px}
+.pmshh{display:flex;flex-direction:column;gap:1px;margin-bottom:4px}
+.pmshh small{font:600 var(--fs-foot) var(--ff);color:var(--muted)}
+.pmsr{display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid var(--line)}
+.pmsr:last-of-type{border-bottom:0}
+.pmsr b{flex:0 0 4.200em;font:800 var(--fs-sub) var(--ff);color:var(--ink);font-variant-numeric:tabular-nums}
+.pmsr span{flex:1;min-width:0;font:600 var(--fs-sub) var(--ff);color:var(--ink)}
+.pmsr span.free{color:var(--muted)}
+.pmsr.mine span{font-weight:800;color:var(--ok-ink,var(--ok))}
+.pmsb{flex:none;min-height:44px;padding:0 14px;border-radius:999px;font:700 var(--fs-sub) var(--ff);cursor:pointer;background:transparent;color:var(--navy);border:1.500px solid color-mix(in srgb,var(--navy) 38%,transparent)}
+.pmsb.pri{background:color-mix(in srgb,var(--navy) 10%,transparent);border-color:transparent;font-weight:800}
+.pmsb:disabled{opacity:.6}
+.pmshmore{align-self:flex-start;min-height:44px}
+.pmswitch{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:60px;padding:10px 16px;border-radius:20px;border:1px solid var(--cl,transparent);background:var(--surface);box-shadow:var(--sh);color:var(--ink);text-align:start;cursor:pointer;font:inherit}
+.pmswitch span{display:flex;flex-direction:column;gap:1px;min-width:0}
+.pmswitch b{font:700 var(--fs-head) var(--ff)}
+.pmswitch small{font:600 var(--fs-foot)/1.300 var(--ff);color:var(--muted)}
+.pmswitch i{flex:none;width:51px;height:31px;border-radius:999px;background:color-mix(in srgb,var(--muted) 35%,transparent);position:relative;transition:background .2s ease}
+.pmswitch i::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .22s ease}
+.pmswitch[aria-pressed="true"] i{background:var(--ok)}
+.pmswitch[aria-pressed="true"] i::after{transform:translateX(-20px)}
+:root[dir="ltr"] .pmswitch[aria-pressed="true"] i::after{transform:translateX(20px)}
+.pmswitch:disabled{opacity:.7}
+@media (prefers-reduced-motion:reduce){.pmswitch i,.pmswitch i::after{transition:none}}
 /* ===== (טל 1/12) טופס שעות אחד ומצומצם: שינוי של עבודה רשומה = כותרת עם היום, הפעילות בשורה אחת, השעות, שמירה ===== */
 .afact{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font:700 var(--fs-head,.9375rem) var(--ff,'Assistant',sans-serif);text-align:start;cursor:pointer}
 .afact span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1144,13 +1169,14 @@ function parentBoot_(){
   if(c && c.k===key && c.d) parentApply_(c.d, kids); else main.innerHTML=skel(2);
   Promise.all(kids.map(function(n){ return fetch(API+"?action=kidFind&name="+encodeURIComponent(n)).then(function(r){ return r.json(); }); })).then(function(res){
     if(res.some(function(j){ return !j || !j.ok; })) throw new Error("srv");
-    var d={kids:[], groups:[], sched:[], ginfo:[]}, seen={};
+    var d={kids:[], groups:[], sched:[], ginfo:[], shoko:[]}, seen={};
     res.forEach(function(j, qi){
       (j.kids||[]).forEach(function(k){ var id=k.name+"|"+k.branch+"|"+k.day+"|"+k.head; if(!seen["k"+id]){ seen["k"+id]=1; d.kids.push({name:k.name, branch:k.branch, day:k.day, head:k.head, q:qi}); } });
       (j.groups||[]).forEach(function(g){ var id="g"+g.branch+"|"+g.day+"|"+g.head, o=seen[id];
         if(!o){ seen[id]=g; d.groups.push(g); } else (g.students||[]).forEach(function(st){ if(!o.students.some(function(x){ return x.name===st.name; })) o.students.push(st); }); });
       (j.sched||[]).forEach(function(r){ var id="s"+r.inst+"|"+r.dow+"|"+r.act; if(!seen[id]){ seen[id]=1; d.sched.push(r); } });
       (j.ginfo||[]).forEach(function(r){ var id="i"+r.key; if(!seen[id]){ seen[id]=1; d.ginfo.push(r); } });
+      (j.shoko||[]).forEach(function(r){ var id="h"+r.branch+"|"+r.day+"|"+r.head+"|"+r.date, o=seen[id]; if(!o){ seen[id]=r; d.shoko.push(r); } else if(r.mine) o.mine=true; });
     });
     d.none=kids.filter(function(n, qi){ return !d.kids.some(function(k){ return k.q===qi; }); });
     try{ localStorage.setItem("pk_cache", JSON.stringify({k:key, t:Date.now(), d:d})); }catch(e){}
@@ -1180,6 +1206,38 @@ function pwxSimple_(branch, ds, t){
     return { wind: w<PWIND[0] ? "חלשה" : w<=PWIND[1] ? "בינונית" : "חזקה", wave: wave==null ? "" : wave<PWAVE[0] ? "נמוכים" : wave<=PWAVE[1] ? "בינוניים" : "גבוהים", temp: a===b ? b+"°" : a+"°–"+b+"°" };
   });
 }
+// (טל / רון 1/12) סבב שוקו: לכל פעילות הורה אחד מתנדב להביא שוקו ונשנושים. רואים מי נרשם (שם פרטי של הילד), נרשמים ומבטלים בלחיצה
+function shokoHTML_(d, k, g, ci, fut){
+  if(!fut.length) return '';
+  var WD=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"], more=!!(state.shMore&&state.shMore[ci]), list=fut.slice(0, more?16:4);
+  var rows=list.map(function(x){ var ds=x.getDate()+"/"+(x.getMonth()+1)+"/"+String(x.getFullYear()).slice(2);
+    var r=(d.shoko||[]).filter(function(q){ return q.branch===k.branch && q.day===k.day && String(q.head)===String(k.head) && q.date===ds; })[0];
+    return '<div class="pmsr'+(r&&r.mine?' mine':'')+'"><b>'+WD[x.getDay()]+' '+x.getDate()+'/'+(x.getMonth()+1)+'</b>'+
+      (r ? '<span>'+(r.mine?'אתם מביאים':'המשפחה של '+esc(r.by))+'</span>'+(r.mine?'<button type="button" class="pmsb" data-shx="'+ci+'|'+ds+'">ביטול</button>':'')
+         : '<span class="free">עוד אין מתנדב</span><button type="button" class="pmsb pri" data-shk="'+ci+'|'+ds+'">אני מביא/ה</button>')+'</div>'; }).join('');
+  return '<div class="pmshoko"><div class="pmshh"><span class="pmlab">סבב שוקו</span><small>הורה מתנדב מביא שוקו ונשנושים לסוף הפעילות</small></div>'+rows+
+    (!more && fut.length>4 ? '<button type="button" class="linkbtn pmshmore" data-shmore="'+ci+'">עוד תאריכים</button>' : '')+'</div>';
+}
+function shokoAct_(b, kids){
+  var take=b.dataset.shk!=null, p=(take?b.dataset.shk:b.dataset.shx).split("|"), d=state.pk||{}, k=(d.kids||[])[+p[0]]; if(!k) return;
+  var lbl=b.textContent; b.disabled=true; b.textContent=take?"רושם…":"מבטל…";
+  fetch(API, {method:"POST", body:JSON.stringify({action:take?"shokoTake":"shokoCancel", name:k.name, branch:k.branch, day:k.day, head:k.head, date:p[1]})}).then(function(r){ return r.json(); }).then(function(j){
+    if(j && j.shoko){   // התמונה המעודכנת של הקבוצה הזו
+      d.shoko=(d.shoko||[]).filter(function(q){ return !(q.branch===k.branch && q.day===k.day && String(q.head)===String(k.head)); })
+        .concat(j.shoko.filter(function(q){ return q.branch===k.branch && q.day===k.day && String(q.head)===String(k.head); }));
+      try{ localStorage.setItem("pk_cache", JSON.stringify({k:kids.join("|"), t:Date.now(), d:d})); }catch(e){}
+    }
+    if(j && j.ok){ toast(take ? "✓ נרשמתם. תודה!" : "✓ הרישום בוטל", "ok"); if(take && !(function(){ try{ return localStorage.getItem("pk_push")==="1"; }catch(e){ return false; } })()) state.shHint=1; }
+    else toast(j && j.error==="taken" ? "משפחה אחרת כבר נרשמה לתאריך הזה" : j && j.error==="busy" ? "יותר מדי ניסיונות כרגע. נסו שוב בעוד כמה דקות" : "לא נשמר. נסו שוב", "bad");
+    renderParentHome_(kids);
+  }).catch(function(){ b.disabled=false; b.textContent=lbl; toast("אין חיבור. נסו שוב", "bad"); });
+}
+// האפליקציה הראשית מפעילה / מכבה את ההתראות ומודיעה כאן
+window.addEventListener("message", function(e){
+  if(e.origin!==location.origin || !e.data || e.data.type!=="parentPush" || !PARENT_MODE) return;
+  if(e.data.msg) toast(e.data.msg, e.data.ok?"ok":"bad"); else if(e.data.ok) toast(e.data.on ? "✓ תזכורות הופעלו" : "התזכורות כובו", "ok");
+  renderParentHome_(pKids_());
+});
 var PM_IC={ wind:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h10.500a2.500 2.500 0 1 0-2.400-3.200"/><path d="M3 14h15a2.500 2.500 0 1 1-2.400 3.200"/></svg>',
   wave:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8c2 0 2.500-1.500 5-1.500S10 8 12 8s2.500-1.500 5-1.500S20 8 22 8"/><path d="M2 13c2 0 2.500-1.500 5-1.500S10 13 12 13s2.500-1.500 5-1.500S20 13 22 13"/><path d="M2 18c2 0 2.500-1.500 5-1.500S10 18 12 18s2.500-1.500 5-1.500S20 18 22 18"/></svg>',
   temp:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.500V5a2 2 0 0 1 4 0v8.500a4 4 0 1 1-4 0z"/></svg>',
@@ -1205,10 +1263,13 @@ function renderParentHome_(kids){
       '<div class="pmacts">'+(BCAM[g.branch]?'<a class="pmbtn pri" href="'+BCAM[g.branch]+'" target="_blank" rel="noopener">'+PM_IC.cam+'מצלמת חוף</a>':'')+
         (plan?'<button type="button" class="pmbtn" data-pmplan="'+ci+'" aria-expanded="false">כל התאריכים</button>':'')+'</div>'+
       (plan?'<div class="pmplan" id="pmplan'+ci+'" hidden><span class="pmlab">תאריכי הפעילות עד סוף השנה</span>'+plan+'</div>':'')+
+      shokoHTML_(d, k, g, ci, fut)+
     '</div>';
   }).join('');
+  var anyShoko=(d.kids||[]).length>0, pushOn=false; try{ pushOn=localStorage.getItem("pk_push")==="1"; }catch(e){}
   var none=(d.none||[]).map(function(n){ return '<div class="pmcard"><div class="pmkid"><b>'+esc(n)+'</b></div><div class="pmmsg">לא מצאנו את השם הזה ברשימות. בדקו שהוא כתוב כמו בהרשמה, או פנו לרכז.</div></div>'; }).join('');
   main.innerHTML='<div class="pmwrap">'+cards+none+
+    (anyShoko?'<button type="button" class="pmswitch" id="pm_push" role="switch" aria-pressed="'+pushOn+'"><span><b>התראות סבב שוקו</b><small>כשזה התור שלכם (יום לפני ובבוקר), וכשלפעילות של מחר עוד אין מתנדב</small></span><i aria-hidden="true"></i></button>':'')+
     '<p class="pmmsg pmfoot">התחזית היא לשעות הפעילות ומתעדכנת במהלך היום. הודעות על שינויים וביטולים נשלחות בוואטסאפ.</p>'+
     '<div class="pmlinks">'+((kids||[]).length<4?'<button type="button" class="linkbtn" id="pm_add">+ ילד נוסף</button>':'')+
       (kids||[]).map(function(n,i){ return (kids.length>1?'<button type="button" class="linkbtn" data-pmrm="'+i+'">הסרת '+esc(n)+'</button>':''); }).join('')+
@@ -1222,6 +1283,9 @@ function renderParentHome_(kids){
   });
   main.querySelectorAll("[data-pmplan]").forEach(function(b){ b.onclick=function(){ var p=$("pmplan"+b.dataset.pmplan), op=p.hidden; p.hidden=!op; b.setAttribute("aria-expanded", op); b.textContent=op?"הסתרת התאריכים":"כל התאריכים"; }; });
   main.querySelectorAll("[data-pmrm]").forEach(function(b){ b.onclick=function(){ pSay_("remove", +b.dataset.pmrm); }; });
+  main.querySelectorAll("[data-shk],[data-shx]").forEach(function(b){ b.onclick=function(){ shokoAct_(b, kids); }; });
+  main.querySelectorAll("[data-shmore]").forEach(function(b){ b.onclick=function(){ (state.shMore=state.shMore||{})[b.dataset.shmore]=1; renderParentHome_(kids); }; });
+  if($("pm_push")) $("pm_push").onclick=function(){ var on=this.getAttribute("aria-pressed")!=="true"; this.disabled=true; pSay_("push", on?1:0); };
   if($("pm_add")) $("pm_add").onclick=function(){ pSay_("add"); };
   if($("pm_out")) $("pm_out").onclick=function(){ pSay_("out"); };
 }

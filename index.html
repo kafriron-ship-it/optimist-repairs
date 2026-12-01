@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261201-1107">
+<meta name="build" content="20261201-1203">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=8"></script>
@@ -1804,6 +1804,7 @@ function pgSave_(){
     if(ks.indexOf(nm)<0) ks.push(nm);
     try{ localStorage.setItem("pkids", JSON.stringify(ks.slice(0,4))); localStorage.setItem("role","parent"); localStorage.removeItem("pk_cache"); }catch(e){}
     $("namePick").hidden=true; tabPicked=false; showTab("parent");
+    try{ if(localStorage.getItem("pk_push")==="1") parentPush_(true); }catch(e){}   // ילד נוסף — גם התזכורות שלו
   }).catch(function(){ clearTimeout(slow); btn.disabled=false; btn.textContent=lbl; pgErr_("אין חיבור. נסו שוב"); });
 }
 $("roleSeg").addEventListener("click", function(e){ var b=e.target.closest("[data-role]"); if(!b) return; if(b.dataset.role==="parent") pgOpen_(-1); else rolePane_("kid"); });
@@ -1811,11 +1812,35 @@ $("pgSave").addEventListener("click", pgSave_);
 $("pkFirst").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); $("pkLast").focus(); } });
 $("pkLast").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); pgSave_(); } });
 $("pgCancel").addEventListener("click", function(){ $("namePick").hidden=true; });
+// (טל / רון 1/12) תזכורות סבב שוקו להורה: מנוי להתראות על הטלפון הזה, רשום על שמות הילדים (pushSubP). מחזיר {ok, on, msg}
+function parentPush_(on){
+  var off=function(){ try{ localStorage.removeItem("pk_push"); }catch(e){} };
+  if(!on){
+    if(!pushCan_()){ off(); return Promise.resolve({ok:true, on:false}); }
+    return pushReg_().then(function(reg){ return reg.pushManager.getSubscription(); }).then(function(sb){ return sb ? stPost({action:"pushUnsubP", endpoint:sb.endpoint}).catch(function(){}) : null; })
+      .then(function(){ off(); return {ok:true, on:false}; }).catch(function(){ off(); return {ok:true, on:false}; });
+  }
+  if(!pushCan_()) return Promise.resolve({ok:false, on:false, msg: pushIOS_() && !navigator.standalone ? "באייפון זה עובד רק מהאפליקציה שעל מסך הבית: בספארי לוחצים שיתוף ← \"הוספה למסך הבית\", ופותחים משם." : "בטלפון או בדפדפן הזה אי אפשר לקבל התראות."});
+  var sub=function(reg, key){ return reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey:pushKeyBytes_(key) }); };
+  return Notification.requestPermission().then(function(pm){
+    if(pm!=="granted") throw { msg:"ההתראות לא אושרו. אפשר לאשר בהגדרות הטלפון ← התראות, ולנסות שוב." };
+    return Promise.all([ stPost({action:"pushKey"}), pushReg_() ]);
+  }).then(function(r){
+    var j=r[0], reg=r[1]; if(!(j && j.ok && j.key)) throw { msg:"אין חיבור לשרת. נסו שוב." };
+    return reg.pushManager.getSubscription().then(function(sb){
+      if(sb && pushSameKey_(sb, j.key)) return sb;
+      return (sb ? sb.unsubscribe() : Promise.resolve()).then(function(){ return sub(reg, j.key); });
+    });
+  }).then(function(sb){ return stPost({action:"pushSubP", kids:pKids(), endpoint:sb.endpoint, ua:pushDev_()}); })
+    .then(function(j){ if(!(j && j.ok)) throw { msg:"לא נשמר בשרת. נסו שוב." }; try{ localStorage.setItem("pk_push","1"); }catch(e){} return {ok:true, on:true}; })
+    .catch(function(e){ return {ok:false, on:false, msg:(e && e.msg) || "לא הצלחנו להפעיל התראות. נסו שוב."}; });
+}
 // המסך של ההורה (בתוך המסגרת) מבקש: ילד נוסף / הסרה / חזרה לכניסת חניכים וצוות
 window.addEventListener("message", function(e){
   if(e.origin!==location.origin || !e.data || e.data.type!=="parentAct") return;
   if(e.data.act==="add") return pgOpen_(-1);
-  if(e.data.act==="remove"){ var ks=pKids(); ks.splice(+e.data.i,1); try{ localStorage.setItem("pkids", JSON.stringify(ks)); localStorage.removeItem("pk_cache"); if(!ks.length) localStorage.setItem("role","kid"); }catch(x){} tabPicked=false; showTab(homeTab()); return; }
+  if(e.data.act==="push") return void parentPush_(!!e.data.i).then(function(r){ try{ $("parentFrame").contentWindow.postMessage({type:"parentPush", ok:r.ok, on:r.on, msg:r.msg||""}, location.origin); }catch(x){} });
+  if(e.data.act==="remove"){ var ks=pKids(); ks.splice(+e.data.i,1); try{ localStorage.setItem("pkids", JSON.stringify(ks)); localStorage.removeItem("pk_cache"); if(!ks.length) localStorage.setItem("role","kid"); if(localStorage.getItem("pk_push")==="1") parentPush_(ks.length>0); }catch(x){} tabPicked=false; showTab(homeTab()); return; }
   if(e.data.act==="out"){ try{ localStorage.setItem("role","kid"); }catch(x){} tabPicked=false; showTab(homeTab()); if($("who").value.trim().split(" ").filter(Boolean).length<2) askName(); }
 });
 updateAttTab(); updateStatsTab(); updateHoursTab(); ensureRoster(); updCodeMenu(); stCheck();
