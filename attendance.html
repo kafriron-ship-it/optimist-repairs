@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>מרכז דניאל לחתירה</title>
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
-<script src="icons.js?v=7"></script>
+<script src="icons.js?v=8"></script>
 <script src="sfx.js?v=1" defer></script>
 <script>window.SEGPILL_SEL=".wpdays,.seg2,.types,.hchips";</script>
 <script src="segpill.js?v=7" defer></script>
@@ -914,6 +914,8 @@ input.asin,select.asin,textarea.asin,#nin{font-size:16px!important;min-height:44
 .ab.wx{color:var(--navy);border:1.5px solid color-mix(in srgb,var(--navy) 45%,transparent);border-radius:10px;background:transparent}
 .arow.wpc .wpacts .ab.wx{flex-basis:100%}
 .arow.wpc .wpacts.two .ab,.arow.wpc .wpacts.two .ab.wx{flex:1 1 calc(50% - 4px)}   /* (טל 30/11) נוכחות ותחזית זה ליד זה */
+.arow.wpc .wpacts.three .ab,.arow.wpc .wpacts.three .ab.wx{flex:1 1 calc(33.3% - 6px);padding-inline:4px!important;white-space:nowrap}   /* (טל 1/12) נוכחות · מצלמה · תחזית */
+a.ab.cam{text-decoration:none;align-items:center;gap:0;min-height:44px;font:inherit;font-weight:700}
 /* (טל 30/11) סידור עבודה: העט ליד שם המדריך; כל הכפתורים באותו סגנון — רק האייקון שונה */
 .arow.wpc .wphd{display:flex;align-items:center}
 .arow.wpc .wphd .tdn1{width:auto;flex:0 1 auto;min-width:0;max-width:calc(100% - 96px)}
@@ -1234,7 +1236,8 @@ function homeRow(g, k, full){
       '<div class="tddet"'+(op?'':' hidden')+'><div class="tdnm"><span>'+esc(info.join(" · "))+'</span>'+
         (bds.length?'<span class="bdline">🎂 '+bds.map(function(x){ return esc(norm(x.name).split(" ")[0])+(x.b.age?' ('+x.b.age+')':'')+' '+esc(bdayWhen(x.b)); }).join(' · ')+'</span>':'')+
         (cs?(function(){ var nx=nextReqOf_(g); return nx ? '<span>'+undoBtn_(nx)+'</span>' : ''; })():'')+'</div>'+
-      '<div class="wpacts two"><button class="ab att" data-hatt="'+gi+'">📋 נוכחות</button>'+   // (טל 30/11 23:54) בקבוצות שלי: נוכחות + תחזית. החלפה / דחייה — רק בשעות שלי
+      '<div class="wpacts '+(camBtn_(g.branch)&&nd&&t?'three':'two')+'"><button class="ab att" data-hatt="'+gi+'">📋 נוכחות</button>'+   // (טל 30/11 23:54) בקבוצות שלי: נוכחות + תחזית. החלפה / דחייה — רק בשעות שלי
+      camBtn_(g.branch)+   // (טל 1/12) שלושה כפתורים: נוכחות · מצלמת חוף · תחזית
       (nd&&t?wxBtn_(g.branch, nd.date, t.start, t.end):'')+
       (state.ginfoOk?'<button class="pen gname" data-gname="'+gi+'">✏️ '+(typ?'שינוי שם הקבוצה':'לתת שם לקבוצה')+'</button>':'')+'</div></div></div>';
   }
@@ -1646,6 +1649,9 @@ function hreqInbox_(){
 }
 // (טל 30/11) יום ביומן: שורה אחת לכל עבודה — קבוצה (עם השעות שלה) או עבודה אחרת. לחיצה על השורה פותחת: שינוי · החלפה · דחייה
 // (רון 30/11) כפתור התחזית מוגדר כאן (בסקריפט הראשי) — מסך הבית מצטייר לפני שהסקריפט של התחזית בסוף הדף נטען
+// (טל 1/12) מצלמת חוף לפי הסניף של הקבוצה: תל אביב — המרינה, יפו — חוף יפו. נפתח בדפדפן
+var BCAM={ta:"https://www.telaviv-marina.com/live-1/", jaffa:"https://beachcam.co.il/yafo.html"};
+function camBtn_(branch){ var u=BCAM[branch]; return u ? '<a class="ab cam" href="'+u+'" target="_blank" rel="noopener" aria-label="מצלמת חוף — '+(branch==="ta"?"מרינה תל אביב":"חוף יפו")+' (נפתח בדפדפן)">🎥 מצלמה</a>' : ''; }
 function wxBtn_(branch, ds, start, end, link){ return '<button type="button" class="'+(link?'wxlink':'ab wx')+'" data-wx="'+esc([branch,ds,start,end].join("|"))+'">🌤 תחזית</button>'; }
 function calDayList_(ds, sl){
   var dt=toDate_(ds), dn=DAYS[dt.getDay()], today0=new Date(); today0.setHours(0,0,0,0);

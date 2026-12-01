@@ -34,12 +34,13 @@
     tool:  '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
     down:  '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
     chat:  '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
-    up:    '<path d="m5 12 7-7 7 7M12 19V5"/>'
+    up:    '<path d="m5 12 7-7 7 7M12 19V5"/>',
+    cam:   '<path d="m16 13 5.22 3.48a.5.5 0 0 0 .78-.42V7.87a.5.5 0 0 0-.75-.43L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/>'
   };
   var E = {
     "📅":"cal","🗓":"cal","➕":"plus","🔄":"swap","🎂":"cake","📋":"clip","☀":"sun","🌤":"csun","✏":"pen","⛵":"boat",
     "📍":"pin","🕐":"clock","🗑":"trash","📊":"grid","⏰":"alarm","⚠":"warn","❓":"help","🔔":"bell","📥":"inbox","🔗":"link",
-    "⏱":"timer","⭐":"star","⏳":"hour","📞":"phone","📝":"note","✅":"okc","🧰":"tool","⬇":"down","💬":"chat","⬆":"up",
+    "⏱":"timer","⭐":"star","⏳":"hour","📞":"phone","📝":"note","✅":"okc","🧰":"tool","⬇":"down","💬":"chat","⬆":"up","🎥":"cam",
     "🔴":"dot:#ef4444","🟠":"dot:#f59e0b","🟡":"dot:#eab308","🟢":"dot:#22c55e","🙋":"", "👥":"", "🙂":""
   };
   var RE = new RegExp("(" + Object.keys(E).join("|") + ")\\uFE0F?( ?)", "g");
