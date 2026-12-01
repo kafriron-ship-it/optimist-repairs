@@ -963,6 +963,18 @@ a.ab.cam{text-decoration:none;align-items:center;gap:0;min-height:44px;font:inhe
 .tdrow.tdi .tdic .ab.ico .si{width:24px!important;height:24px!important;margin:0!important}
 .tdrow.tdi .tdic .ab.ico:active{background:color-mix(in srgb,var(--navy) 12%,transparent)!important}
 .tdrow.tdi .wxbox{margin-top:2px}
+/* (טל 1/12 21:28) בקשות לאישור: ✓ / ✕ כסמלים בלי מסגרת, והטקסט באותו גופן וגודל של שאר המסך */
+.apxic{display:flex;justify-content:center;align-items:center;gap:22px;margin-top:6px}
+.apxb{flex:0 0 44px;width:44px;height:44px;padding:0;border:0;background:none;border-radius:12px;color:var(--navy);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.apxb svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.apxb:active{background:color-mix(in srgb,var(--navy) 12%,transparent)}.apxb:disabled{opacity:.4}
+.apxt{font:600 var(--fs-head,1rem) var(--ff,'Assistant',sans-serif);color:var(--ink)}.apxt b{font-weight:700}
+.apxs{font:600 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);color:var(--muted);margin-top:2px}.apxs b{color:var(--ink);font-weight:700}
+.hcd .ric.red{color:var(--stop)}
+/* (טל 1/12 21:34) "החץ הזה שונה מכולם": אותו חץ בכל הכותרות הנפתחות (השעות שלי, היום במועדון) */
+.hhtog .cbc,.clubbar .cbc{font-size:0!important}
+.hhtog .cbc::after,.clubbar .cbc::after{content:"‹";font-size:1.375rem;font-weight:600;color:var(--muted);display:inline-block;transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.hhtog[aria-expanded="true"] .cbc::after,.clubbar[aria-expanded="true"] .cbc::after{transform:rotate(-90deg)}
 .gask{display:inline-flex;align-items:center;min-height:36px;margin:8px 0 0;padding:6px 12px;border:1px dashed color-mix(in srgb,var(--navy) 45%,transparent);border-radius:999px;background:none;color:var(--navy);font:700 .875rem 'Assistant',sans-serif;cursor:pointer}
 .arow.wpc .wpacts .ab,.arow.wpc .wpacts .ab.att,.arow.wpc .wpacts .ab.sub,.arow.wpc .wpacts .ab.post,.arow.wpc .wpacts .ab.wx,.arow.wpc .wpacts .ab.edit{background:transparent!important;color:var(--navy)!important;border:1.5px solid color-mix(in srgb,var(--navy) 38%,transparent)!important;border-radius:10px!important;padding:8px 9px!important;box-shadow:none!important}
 .wxbox{display:flex;flex-direction:column;gap:3px;margin-top:8px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--navy) 8%,var(--surface));font:600 var(--fs-sub) var(--ff);color:var(--ink);flex-basis:100%}
@@ -1740,7 +1752,7 @@ function renderHoursCal(){
     G+='<button class="'+cls+'" data-cd="'+ds+'"'+(gn?' aria-label="'+dt.getDate()+' — '+(gn.post?'הפעילות נדחתה':'הוחלפה')+'" title="'+(gn.post?'הפעילות נדחתה':'הוחלפה')+'"':'')+'><span class="n">'+dt.getDate()+'</span>'+
        (gn ? '<span class="fill" style="height:'+Math.max(12, Math.min(100, Math.round((gh||4)/8*100)))+'%"></span><span class="h">'+(gh||"")+'</span><span class="gx" aria-hidden="true"></span>' : '')+
        (list.length>1 ? '<span class="plus" title="כמה עבודות ביום">+</span>' : '')+
-       (ic ? '<span class="ric" title="'+(ic.sub?'החלפה':'')+(ic.sub&&ic.post?' + ':'')+(ic.post?'דחייה':'')+'">'+(ic.sub?'🔄':'')+(ic.post?'📆':'')+'</span>' : '')+
+       (ic && !gn ? '<span class="ric" title="'+(ic.sub?'החלפה':'')+(ic.sub&&ic.post?' + ':'')+(ic.post?'דחייה':'')+'">'+(ic.sub?'🔄':'')+(ic.post?'📆':'')+'</span>' : '')+   // (טל 1/12 21:33) יום עם איקס — בלי הסמל הקטן בצד ("לא צריך פעמיים")
        (list.length ? '<span class="fill" style="height:'+Math.max(12, Math.min(100, Math.round(hrs/8*100)))+'%"></span><span class="h">'+(hrs||"✓")+'</span>' : '')+'</button>';
   });
   G+='</div>';
@@ -2649,7 +2661,7 @@ function wpCalHTML_(all){
   days.forEach(function(ds){
     var dt=toDate_(ds), n=cnt[DAYS[dt.getDay()]]||0, ic=ric[ds];
     G+='<button class="hcd'+(n?' grp':'')+(ds===tdy?' today':'')+(sel===ds?' sel':'')+(dt.getDay()===6?' sat':'')+'" data-wcd="'+ds+'"><span class="n">'+dt.getDate()+'</span>'+
-      (ic ? '<span class="ric" title="'+(ic.sub?'החלפה':'')+(ic.sub&&ic.post?' + ':'')+(ic.post?'דחייה':'')+'">'+(ic.sub?'🔄':'')+(ic.post?'📆':'')+'</span>' : '')+
+      (ic ? '<span class="ric red" title="'+(ic.sub?'החלפה':'')+(ic.sub&&ic.post?' + ':'')+(ic.post?'דחייה':'')+'">'+(ic.sub?'🔄':'')+(ic.post?'📆':'')+'</span>' : '')+   // (טל 1/12 21:35) לרכז, בסידור העבודה — סמל קטן אדום
       (n ? '<span class="fill" style="height:'+Math.max(20, Math.round(n/mx*100))+'%"></span><span class="h">'+n+'</span>' : '')+'</button>';
   });
   G+='</div>';
@@ -4253,11 +4265,11 @@ function attApprovals(){
   if(!pend.length) H+='<div style="color:var(--muted);font-size:.875rem">אין בקשות ממתינות.</div>';
   pend.forEach(function(r){
     if(r.status==="ביטול ממתין"){
-      H+='<div style="border:1px solid color-mix(in srgb,var(--stop) 38%,var(--line));background:color-mix(in srgb,var(--stop) 7%,transparent);border-radius:12px;padding:10px;margin-bottom:8px"><div>📆 <b>'+esc(cleanInst(r.requester))+'</b> מבקש לדחות פעילות</div><div style="color:var(--muted);font-size:.875rem">'+esc(r.date)+' · '+esc(r.act||"")+'</div>'+(r.reason?'<div style="font-size:.875rem;margin-top:4px">סיבה: <b>'+esc(r.reason)+'</b></div>':'')+'<div style="display:flex;gap:8px;margin-top:8px"><button class="asin dng apx_cok" data-id="'+esc(r.id)+'">אשר דחייה</button><button class="asin apx_no" data-id="'+esc(r.id)+'" style="flex:0 0 76px">דחה</button></div></div>';
+      H+='<div style="border:1px solid color-mix(in srgb,var(--stop) 38%,var(--line));background:color-mix(in srgb,var(--stop) 7%,transparent);border-radius:12px;padding:10px;margin-bottom:8px"><div class="apxt">📆 <b>'+esc(cleanInst(r.requester))+'</b> '+gx_('מבקש','מבקשת',r.requester)+' לדחות פעילות</div><div class="apxs">'+esc(r.date)+' · '+esc(r.act||"")+'</div>'+(r.reason?'<div class="apxs">סיבה: <b>'+esc(r.reason)+'</b></div>':'')+'<div class="apxic"><button type="button" class="apxb apx_cok" data-id="'+esc(r.id)+'" aria-label="אישור הדחייה" title="אישור הדחייה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button><button type="button" class="apxb apx_no" data-id="'+esc(r.id)+'" aria-label="לא לאשר" title="לא לאשר"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div></div>';   // (טל 1/12 21:28) כמו כל הכפתורים: בלי מסגרת, רק ✓ או ✕
       return;
     }
     var opts=r.proposed.map(function(n){ return '<label style="display:flex;gap:8px;align-items:center;padding:4px 2px"><input type="checkbox" class="apx_p" data-id="'+esc(r.id)+'" value="'+esc(n)+'" checked>'+esc(cleanInst(n))+'</label>'; }).join('');
-    H+='<div style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px"><div><b>'+esc(cleanInst(r.requester))+'</b> ביקש החלפה</div><div style="color:var(--muted);font-size:.875rem">'+esc(r.date)+' · '+esc(r.act||"")+'</div><div style="font-size:.8125rem;color:var(--muted);margin-top:6px">אשרו אילו מהמוצעים יכולים להחליף:</div><div style="margin:4px 0 6px">'+opts+'</div><div style="display:flex;gap:8px;margin-top:4px"><button class="asin pri apx_ok" data-id="'+esc(r.id)+'">אשר ופתח</button><button class="asin apx_no" data-id="'+esc(r.id)+'" style="flex:0 0 76px;border-color:var(--stop);color:var(--stop)">דחה</button></div></div>';
+    H+='<div style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px"><div class="apxt"><b>'+esc(cleanInst(r.requester))+'</b> '+gx_('ביקש','ביקשה',r.requester)+' החלפה</div><div class="apxs">'+esc(r.date)+' · '+esc(r.act||"")+'</div><div class="apxs" style="margin-top:6px">אשרו אילו מהמוצעים יכולים להחליף:</div><div style="margin:4px 0 6px">'+opts+'</div><div class="apxic"><button type="button" class="apxb apx_ok" data-id="'+esc(r.id)+'" aria-label="אישור ופתיחה למחליפים" title="אישור ופתיחה למחליפים"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button><button type="button" class="apxb apx_no" data-id="'+esc(r.id)+'" aria-label="לא לאשר" title="לא לאשר"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div></div>';
   });
   H+='<button class="asin" id="ar_close2">סגור</button></div>';
   p.innerHTML=H; p.scrollIntoView({behavior:"smooth",block:"center"});
@@ -4269,14 +4281,14 @@ function attApprovals(){
   document.querySelectorAll(".apx_no").forEach(function(b){ b.onclick=function(){ attReject(b.dataset.id); }; });
   document.querySelectorAll(".apx_cok").forEach(function(b){ b.onclick=function(){
     if(!confirm("לאשר את הדחייה? השעות של המדריך לתאריך הזה יירדו.")) return;
-    b.disabled=true; b.textContent="מאשר…";
-    post({action:"subReqCancelApprove", id:b.dataset.id}).then(function(j){ if(j&&j.ok){ var r0=reqById(b.dataset.id); if(r0) waOffer([{to:r0.requester, text:waDecisionText(r0, true)}, {grp:1, text:waParentsText(r0.act, r0.date, r0.start, r0.end, r0.reason)}]); setReq(b.dataset.id, {status:"בוטל"}); afterSub("הדחייה אושרה ✓"); } else { b.disabled=false; b.textContent="אשר דחייה"; toast("לא בוצע: "+reqErr(j)); } }).catch(function(){ b.disabled=false; b.textContent="אשר דחייה"; toast("אין חיבור"); });
+    b.disabled=true;
+    post({action:"subReqCancelApprove", id:b.dataset.id}).then(function(j){ if(j&&j.ok){ var r0=reqById(b.dataset.id); if(r0) waOffer([{to:r0.requester, text:waDecisionText(r0, true)}, {grp:1, text:waParentsText(r0.act, r0.date, r0.start, r0.end, r0.reason)}]); setReq(b.dataset.id, {status:"בוטל"}); afterSub("הדחייה אושרה ✓"); } else { b.disabled=false; toast("לא בוצע: "+reqErr(j)); } }).catch(function(){ b.disabled=false; toast("אין חיבור"); });
   }; });
 }
 function attApprove(id, approved, btn){
   if(!approved.length){ toast("בחרו לפחות מדריך אחד לאשר"); return; }
-  btn.disabled=true; btn.textContent="מאשר…";
-  post({action:"subReqApprove", id:id, approved:approved}).then(function(j){ if(j&&j.ok){ setReq(id, {status:"פתוח", accepted:approved}); var r=reqById(id); if(r) waOffer([{to:r.requester, text:waDecisionText(r, true, approved)}].concat(approved.map(function(n){ return {to:n, text:waOfferText(n, r)}; }))); afterSub("אושר ✓ ההצעה נפתחה למחליפים."); } else { btn.disabled=false; btn.textContent="אשר ופתח"; toast("לא בוצע: "+reqErr(j)); } }).catch(function(){ btn.disabled=false; btn.textContent="אשר ופתח"; toast("אין חיבור"); });
+  btn.disabled=true;
+  post({action:"subReqApprove", id:id, approved:approved}).then(function(j){ if(j&&j.ok){ setReq(id, {status:"פתוח", accepted:approved}); var r=reqById(id); if(r) waOffer([{to:r.requester, text:waDecisionText(r, true, approved)}].concat(approved.map(function(n){ return {to:n, text:waOfferText(n, r)}; }))); afterSub("אושר ✓ ההצעה נפתחה למחליפים."); } else { btn.disabled=false; toast("לא בוצע: "+reqErr(j)); } }).catch(function(){ btn.disabled=false; toast("אין חיבור"); });
 }
 document.addEventListener("change", function(e){ var c=e.target; if(c && c.closest && c.closest(".pickl")) c.closest("label").classList.toggle("on", c.checked); });
 document.addEventListener("click", function(e){
