@@ -9,7 +9,7 @@
     ".pilled>.segpill{position:absolute;z-index:0;left:0;top:0;width:0;height:0;pointer-events:none;box-sizing:border-box;border:1px solid transparent;opacity:0;transition:opacity .2s ease}" +
     ".pilled.pilled.pilled>button[aria-pressed=\"true\"],.pilled.pilled.pilled>button[aria-selected=\"true\"],.pilled.pilled.pilled>button.on,.pilled.pilled.pilled>.segopt.on{background:transparent!important;box-shadow:none!important;border-color:transparent!important}"+
     /* (רון 1/12) בזמן התנועה הבועה היא טיפת זכוכית מעל האפשרויות (כמו פעם), ובסוף נוחתת ונהיית הבחירה */
-    ".pilled>.segpill.glassy{z-index:2;background:rgba(255,255,255,.22)!important;background-image:none!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.6),inset 0 -6px 12px rgba(255,255,255,.18),0 8px 22px rgba(20,40,80,.22)!important;-webkit-backdrop-filter:saturate(170%) brightness(1.08);backdrop-filter:saturate(170%) brightness(1.08)}"+
+    ".pilled>.segpill.glassy{z-index:2;background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.12) 50%,rgba(255,255,255,.24))!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.98),inset 0 -1px 1px rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.55),inset 0 -8px 14px -6px rgba(255,255,255,.5),0 12px 26px rgba(20,40,80,.26)!important;-webkit-backdrop-filter:saturate(190%) brightness(1.12) contrast(1.04);backdrop-filter:saturate(190%) brightness(1.12) contrast(1.04)}"+
     "@media (prefers-color-scheme:dark){:root:not([data-theme=\"light\"]) .pilled>.segpill.glassy{background:rgba(255,255,255,.12)!important}}:root[data-theme=\"dark\"] .pilled>.segpill.glassy{background:rgba(255,255,255,.12)!important}";
   document.head.appendChild(st);
   var last = new Map(), busy = false;
@@ -35,10 +35,11 @@
     var f = function(x){ var o2 = { top: x.t + "px", width: x.w + "px", height: x.h + "px" }; o2[side] = x.l + "px"; return o2; };
     var s = f(r); p.style[rtl ? "left" : "right"] = "auto"; p.style[side] = s[side]; p.style.top = s.top; p.style.width = s.width; p.style.height = s.height; p.style.opacity = "1";
     if (animate && o && !calm && p.animate && (Math.abs(o.l - r.l) > 1 || Math.abs(o.t - r.t) > 1)){
-      var mw = Math.max(o.w, r.w) + Math.abs(r.l - o.l) * .55, mid = { l: (o.l + r.l) / 2 + (Math.max(o.w, r.w) - mw) / 2, t: (o.t + r.t) / 2 + Math.min(o.h, r.h) * .08, w: mw, h: Math.min(o.h, r.h) * .84 };
-      var m = f(mid); m.offset = .45;
+      // (רון 1/12, כמו אצל אפל) בדרך הבועה נמתחת ומתרוממת (גדלה מעט, צל עמוק) — ונוחתת עם קפיצה קטנה
+      var mw = Math.max(o.w, r.w) + Math.abs(r.l - o.l) * .5, mid = { l: (o.l + r.l) / 2 + (Math.max(o.w, r.w) - mw) / 2, t: (o.t + r.t) / 2, w: mw, h: Math.max(o.h, r.h) };
+      var m = f(mid); m.offset = .42; m.transform = "scale(1.03,1.16)"; var k0 = f(o), k1 = f(r); k0.transform = "scale(1)"; k1.transform = "scale(1)";
       try{ p.classList.add("glassy"); clearTimeout(p._gt);
-        var an=p.animate([f(o), m, f(r)], { duration: 540, easing: "cubic-bezier(.3,1.25,.5,1)" });
+        var an=p.animate([k0, m, k1], { duration: 560, easing: "cubic-bezier(.3,1.3,.5,1)" });
         var land=function(){ clearTimeout(p._gt); p.classList.remove("glassy"); };
         an.onfinish=land; an.oncancel=land; p._gt=setTimeout(land, 800); }catch(e){ p.classList.remove("glassy"); }
     }

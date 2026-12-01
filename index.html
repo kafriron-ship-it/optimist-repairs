@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261201-0216">
+<meta name="build" content="20261201-0241">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=7"></script>
 <script src="sfx.js?v=1" defer></script>
-<script src="segpill.js?v=6" defer></script>
+<script src="segpill.js?v=7" defer></script>
 <link rel="manifest" href="manifest.json">
 <script>
 // One app for many clubs: the link ends with ?org=<code>, and the phone remembers the club.
@@ -817,6 +817,51 @@ nav::before{font:800 var(--fs-head) var(--ff)!important}
 /* (רון 30/11) מסך נעילה בטביעת אצבע — מעל מרכז המדריכים, מתחת לסרגל הלשוניות */
 #bioLock{position:fixed;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;padding:24px 20px 120px;background:var(--mesh,var(--bg))}
 #bioLock[hidden]{display:none!important}
+/* ===== (רון 1/12) Liquid Glass קרוב יותר לשל אפל =====
+   זכוכית צלולה (פחות "חלבית"), שפה מוארת סביב, עומק (צל פנימי + צל רך), בועת בחירה מזכוכית שמתרוממת בתנועה,
+   התוכן מתמוסס ומיטשטש לפני הסרגל (scroll edge), והכפתורים "נושמים" בלחיצה. שחזור: git tag pre-glass3-20261201 */
+:root{--lg-t1:rgba(255,255,255,.52);--lg-t2:rgba(255,255,255,.20);--lg-t3:rgba(255,255,255,.36);
+  --lg-in:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.45),inset 0 -10px 16px -10px rgba(255,255,255,.6),inset 0 0 0 .5px rgba(255,255,255,.35);
+  --lg-out:0 14px 34px rgba(15,35,75,.22),0 2px 6px rgba(15,35,75,.12),0 0 0 .5px rgba(15,35,75,.10);
+  --lg-cap:linear-gradient(180deg,rgba(255,255,255,.97),rgba(255,255,255,.78));
+  --lg-capsh:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(255,255,255,.55),0 3px 10px rgba(20,40,80,.16);
+  --lg-ink:color-mix(in srgb,var(--ink) 84%,transparent);--lg-sel:var(--navy)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--lg-t1:rgba(60,76,104,.52);--lg-t2:rgba(22,32,50,.34);--lg-t3:rgba(34,46,70,.46);
+  --lg-in:inset 0 1px 1px rgba(255,255,255,.28),inset 0 -1px 1px rgba(255,255,255,.08),inset 0 -10px 16px -10px rgba(255,255,255,.12),inset 0 0 0 .5px rgba(255,255,255,.10);
+  --lg-out:0 14px 34px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.3);
+  --lg-cap:linear-gradient(180deg,rgba(120,140,175,.46),rgba(70,88,120,.40));
+  --lg-capsh:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.06),0 3px 10px rgba(0,0,0,.35);--lg-sel:color-mix(in srgb,var(--navy) 38%,#fff)}}
+:root[data-theme="dark"]{--lg-t1:rgba(60,76,104,.52);--lg-t2:rgba(22,32,50,.34);--lg-t3:rgba(34,46,70,.46);
+  --lg-in:inset 0 1px 1px rgba(255,255,255,.28),inset 0 -1px 1px rgba(255,255,255,.08),inset 0 -10px 16px -10px rgba(255,255,255,.12),inset 0 0 0 .5px rgba(255,255,255,.10);
+  --lg-out:0 14px 34px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.3);
+  --lg-cap:linear-gradient(180deg,rgba(120,140,175,.46),rgba(70,88,120,.40));
+  --lg-capsh:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.06),0 3px 10px rgba(0,0,0,.35);--lg-sel:color-mix(in srgb,var(--navy) 38%,#fff)}
+@media (max-width:899px){
+  /* סרגל הלשוניות: זכוכית צלולה — כהה-בהיר-כהה מלמעלה למטה (כמו עדשה), שפה מוארת מסתובבת, עומק */
+  nav[role=tablist]{background:linear-gradient(180deg,var(--lg-t1),var(--lg-t2) 46%,var(--lg-t3)) padding-box,
+      conic-gradient(from var(--ra,200deg),var(--hl,rgba(255,255,255,.98)),var(--hm,rgba(255,255,255,.22)) 22%,var(--hd,rgba(255,255,255,.06)) 48%,var(--hm,rgba(255,255,255,.22)) 74%,var(--hl,rgba(255,255,255,.98))) border-box!important;
+    border:1.5px solid transparent!important;
+    -webkit-backdrop-filter:blur(14px) saturate(190%) brightness(1.06)!important;backdrop-filter:var(--lgf,blur(14px) saturate(190%) brightness(1.06))!important;
+    box-shadow:var(--lg-in),var(--lg-out)!important}
+  /* הלשוניות: כיתוב כהה וברור (כמו אצל אפל), הנבחרת בצבע המותג על קפסולת זכוכית */
+  nav[role=tablist] button[data-tab]{color:var(--lg-ink)!important;transition:min-width .35s cubic-bezier(.22,1,.36,1),padding .35s cubic-bezier(.22,1,.36,1),background-color .25s ease,transform .32s var(--spring,cubic-bezier(.34,1.56,.64,1))!important}
+  nav[role=tablist] button[data-tab][aria-selected="true"]{background:var(--lg-cap)!important;color:var(--lg-sel)!important;box-shadow:var(--lg-capsh)!important}
+  nav[role=tablist] button[data-tab]:active{transform:scale(1.1)}
+  /* כפתור הפרופיל — אותה זכוכית */
+  #meBtn{background:linear-gradient(180deg,var(--lg-t1),var(--lg-t2) 46%,var(--lg-t3)) padding-box,
+      conic-gradient(from var(--ra,200deg),var(--hl,rgba(255,255,255,.98)),var(--hm,rgba(255,255,255,.22)) 22%,var(--hd,rgba(255,255,255,.06)) 48%,var(--hm,rgba(255,255,255,.22)) 74%,var(--hl,rgba(255,255,255,.98))) border-box!important;
+    border:1.5px solid transparent!important;-webkit-backdrop-filter:blur(12px) saturate(190%) brightness(1.06);backdrop-filter:blur(12px) saturate(190%) brightness(1.06);
+    box-shadow:var(--lg-in),0 6px 18px rgba(15,35,75,.16)!important;color:var(--lg-sel)!important;transition:transform .32s var(--spring,cubic-bezier(.34,1.56,.64,1))}
+  #meBtn:active{transform:scale(1.1)}
+  /* scroll edge: לפני הסרגל התוכן מיטשטש ומתמוסס לרקע — הסרגל נשאר קריא גם כשהוא צלול */
+  html::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(92px + env(safe-area-inset-bottom,0px));z-index:3;pointer-events:none;
+    -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+    -webkit-mask-image:linear-gradient(to top,#000 30%,transparent);mask-image:linear-gradient(to top,#000 30%,transparent);
+    background:linear-gradient(to top,color-mix(in srgb,var(--bg) 46%,transparent),color-mix(in srgb,var(--bg) 14%,transparent) 55%,transparent);transition:opacity .25s ease}
+  html.onetab::after,html.ifmodal::after{opacity:0}
+}
+@media (prefers-reduced-motion:reduce){nav[role=tablist] button[data-tab]:active,#meBtn:active{transform:none}}
+@media (prefers-reduced-transparency:reduce){ @media (max-width:899px){ nav[role=tablist]{background:var(--surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important} html::after{-webkit-backdrop-filter:none;backdrop-filter:none} } }
 /* ===== (רון 1/12) בדיקה מלאה לפי כללי העיצוב של אפל ===== */
 .pick>div{--muted:color-mix(in srgb,var(--ink) 74%,transparent)}   /* חלון זכוכית: טקסט ההסבר כהה יותר (ניגודיות 4.5:1) */
 .iph{min-height:44px}
