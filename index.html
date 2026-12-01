@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261201-0904">
+<meta name="build" content="20261201-0928">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=7"></script>
@@ -1621,13 +1621,17 @@ var ATT_COORDS=["טל הררי","ירדן סדן","עידו חן"];
 var NAME_ALIAS={"יונתן":"ג׳וני","ג'וני":"ג׳וני","גוני":"ג׳וני"};
 function attWords(s){ return String(s||"").replace(/\s+/g," ").trim().split(" ").filter(Boolean).map(function(w){ return NAME_ALIAS[w]||w; }); }
 function attIsCoord(who){ var b=attWords(who); return ATT_COORDS.some(function(c){ return attWords(c).every(function(w){ return b.indexOf(w)>-1; }); }); }
-function attMatchName(instr, who){ var a=attWords(instr), b=attWords(who); if(b.length<2 || !a.length) return false; return a.indexOf(b[0])>-1 || b.every(function(w){return a.indexOf(w)>-1;}) || a.every(function(w){return b.indexOf(w)>-1;}); }
+// (טל 1/12) שם פרטי זהה לשל מדריך מספיק רק למי שבאמת מהצוות (רשימת המדריכים / הרכזים). ילד בשם "טל כהן" לא מקבל את המסך של טל הררי —
+// למי שלא ברשימה נדרש שם מלא שמופיע בשם הקבוצה.
+function attMatchName(instr, who){ var a=attWords(instr), b=attWords(who); if(b.length<2 || !a.length) return false;
+  var st=looksStaff(who) || attIsCoord(who);
+  return (st && a.indexOf(b[0])>-1) || b.every(function(w){return a.indexOf(w)>-1;}) || ((st || a.length>1) && a.every(function(w){return b.indexOf(w)>-1;})); }
 function attRosterMatch(who){ try{ var c=JSON.parse(localStorage.getItem("att_roster")||"null"); return !!(c&&c.names&&c.names.some(function(n){ return attMatchName(n,who); })); }catch(e){ return false; } }
 /* ---------- (רון) קוד מדריכים: קוד אחד לכל הצוות ----------
    הקוד עצמו נבדק ונשמר רק בשרת. בטלפון נשמר רק טוקן (att_tok). רכז מחליף קוד → הטוקן הישן מת → כולם מתבקשים להזין את החדש.
    שדה הקוד מופיע רק כשהשם דומה לשם של מדריך (גם עם שגיאת כתיב), כדי שילדים לא יראו אותו בכלל. */
 // שמות הצוות — רק כדי להחליט אם להציג את שדה הקוד (מדריך חדש? להוסיף כאן וגם ל-HSTAFF במסך השעות)
-var STAFF_HINT=["רון כפרי","ג׳וני גולן","מעין גלעד","ליאל עזרן","יעל שטייגמן","גלי מלכא","מיה זהבי","יסמין קרסנובסקי","איתמר ברייר","גאיה בן סימון","מירב לבנוני","ארז איתן","עידו חן","טל הררי","ירדן סדן","אסרא","אלמא","לילו"];
+var STAFF_HINT=["רון כפרי","ג׳וני גולן","מעין גלעד","ליאל עזרן","יעל שטייגמן","גלי מלכא","מיה זהבי","יסמין קרסנובסקי","איתמר ברייר","גאיה בן סימון","מירב לבנוני","ארז איתן","עידו חן","טל הררי","ירדן סדן","אמיתי וייס חורש","אסרא","אלמא","לילו"];
 var CODE_ADMINS=ATT_COORDS.concat(["רון כפרי"]);   // מי יכול להחליף את הקוד
 function stGet(k){ try{ return localStorage.getItem(k)||""; }catch(e){ return ""; } }
 function stTok(){ return stGet("att_tok"); }
@@ -1665,6 +1669,13 @@ window.addEventListener("message", function(e){
   var n=String(e.data.name||"").replace(/\s+/g," ").trim().slice(0,40); if(!n) return;
   var by=($("who").value||localStorage.getItem("who")||"").trim();
   api("request",{text:"מדריך חדש: "+n+" — "+by+" הוסיף/ה בסידור העבודה. להוסיף לרשימת המדריכים באפליקציה", by, type:(typeof curType!=="undefined"?curType:""), kind:"app"}).catch(function(){});
+});
+// (טל 1/12) המסך המוטמע זיהה שהשם הוא לא של מדריך / רכז → הלשונית נסגרת ונשאר רק דיווח התקלות
+window.addEventListener("message", function(e){
+  if(e.origin!==location.origin || !e.data || e.data.type!=="notStaff") return;
+  try{ localStorage.removeItem("att_ok"); }catch(x){}
+  updateAttTab(); updateStatsTab(); updCodeMenu();
+  if($("tab-hours").hidden && $("tab-att").hidden && (!$("view-hours").hidden || !$("view-att").hidden)) showTab("report");
 });
 // המסך המוטמע קיבל "אין הרשאה" מהשרת (הקוד הוחלף)
 window.addEventListener("message", function(e){

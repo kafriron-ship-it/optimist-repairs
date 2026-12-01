@@ -1026,10 +1026,27 @@ function nameWords(s){ return norm(s).split(/\s+/).filter(Boolean).map(canonWord
 function matchName(instructor, who){
   var iw = nameWords(instructor), ww = nameWords(who);
   if(!iw.length || ww.length < 2) return false;
-  if(iw.indexOf(ww[0]) > -1) return true;   // השם הפרטי של המדריך מופיע בשם הקבוצה (גם בשמות מבולגנים)
+  var st = staffLike_(who);
+  if(st && iw.indexOf(ww[0]) > -1) return true;   // השם הפרטי של המדריך מופיע בשם הקבוצה (גם בשמות מבולגנים) — (טל 1/12) רק למי שמהצוות
   var allWin = ww.every(function(w){ return iw.indexOf(w) > -1; });
-  var allIin = iw.every(function(w){ return ww.indexOf(w) > -1; });
+  var allIin = (st || iw.length > 1) && iw.every(function(w){ return ww.indexOf(w) > -1; });   // שם קבוצה של מילה אחת ("מיה") לא מספיק למי שלא מהצוות
   return allWin || allIin;
+}
+// (טל 1/12) מי "מהצוות": רכז, או שם שדומה לשם ברשימת המדריכים (גם עם שגיאת כתיב קטנה — כמו בבדיקת קוד המדריכים באפליקציה הראשית).
+// ילד בשם "טל כהן" לא נחשב "טל הררי", ולא רואה את הקבוצות ואת השעות שלו.
+var STAFF_ONE = ["אסרא","אלמא","לילו"];   // ידוע רק שם פרטי (כמו STAFF_HINT באפליקציה הראשית)
+function sFold_(s){ return String(s||"").toLowerCase().replace(/[׳'"״`.\-]/g,"").replace(/ך/g,"כ").replace(/ם/g,"מ").replace(/ן/g,"נ").replace(/ף/g,"פ").replace(/ץ/g,"צ").replace(/\s+/g," ").trim(); }
+function sLev_(a,b){ var d=[],i,j; for(j=0;j<=b.length;j++) d[j]=j; for(i=1;i<=a.length;i++){ var p=d[0]; d[0]=i; for(j=1;j<=b.length;j++){ var t=d[j]; d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1)); p=t; } } return d[b.length]; }
+function sNear_(a,b){ if(!a||!b) return false; return sLev_(a,b) <= (Math.max(a.length,b.length)>=5 ? 2 : 1); }
+var staffLikeC_ = {};
+function staffLike_(name){
+  var list = COORDS.concat((typeof HSTAFF!=="undefined" && HSTAFF) || [], STAFF_ONE), key = list.length+"|"+name;
+  if(key in staffLikeC_) return staffLikeC_[key];
+  var w = nameWords(name).map(sFold_), ok = false;
+  if(w.length >= 2) ok = list.some(function(s){ var p = nameWords(s).map(sFold_);
+    if(p.length===1) return sNear_(w[0], p[0]);
+    return sNear_(w[0], p[0]) && sNear_(w.slice(1).join(" "), p.slice(1).join(" ")); });
+  return (staffLikeC_[key] = ok);
 }
 function isCoordName(who){
   var ww = nameWords(who); if(ww.length < 2) return false;
@@ -1995,6 +2012,12 @@ function render(){
   state.groups = groups;
   // דגל "מדריך מוכר" — לפיו האפליקציה הראשית מחליטה אם להציג את תאב הנוכחות
   try{ if(state.isCoord || groups.length) localStorage.setItem("att_ok", norm(state.who)); else localStorage.removeItem("att_ok"); }catch(e){}
+  // (טל 1/12) מי שלא מדריך / רכז של המרכז (למשל ילד שנכנס בטלפון שיש בו קוד מדריכים) — בלי שעות, בלי קבוצות, בלי סידור עבודה. נשאר לו רק דיווח התקלות
+  if(HOURS_MODE && Array.isArray(state.all) && !state.isCoord && !groups.length && !staffLike_(state.who)){
+    $("main").innerHTML = '<div class="msg">המסך הזה למדריכים של המרכז בלבד.<br>לדיווח על תקלה — לשונית "דיווח".</div>';
+    try{ if(window.parent!==window) window.parent.postMessage({type:"notStaff"}, location.origin); }catch(e){}
+    return;
+  }
   $("hsub").textContent = "מרכז דניאל לחתירה · יפו" + (state.isCoord ? " · כל הקבוצות" : "");
   if(!groups.length && !(HOURS_MODE && state.view!=="att")){
     $("main").innerHTML = '<div class="who">שלום <b>'+esc(state.who)+'</b></div>'+
@@ -2805,7 +2828,7 @@ var HOURS_WHO = ["רון כפרי","טל הררי","ירדן סדן","עידו �
 function hoursOK(){ try{ return HOURS_ON || HOURS_WHO.indexOf(norm(state.who))>-1; }catch(e){ return HOURS_ON; } }
 // (טל/רון) שעות של כולם, סיכום, ייצוא ואישור בקשות — רק לרכזים. HOURS_WHO נותן רק גישה מוקדמת למסך, לא הרשאות רכז ("אני לא רכז")
 function hoursAdmin(){ return !!state.isCoord; }
-var HSTAFF = ["רון כפרי","ג׳וני גולן","מעין גלעד","ליאל עזרן","יעל שטייגמן","גלי מלכא","מיה זהבי","יסמין קרסנובסקי","איתמר ברייר","גאיה בן סימון","מירב לבנוני","ארז איתן","עידו חן","טל הררי"]
+var HSTAFF = ["רון כפרי","ג׳וני גולן","מעין גלעד","ליאל עזרן","יעל שטייגמן","גלי מלכא","מיה זהבי","יסמין קרסנובסקי","איתמר ברייר","גאיה בן סימון","מירב לבנוני","ארז איתן","עידו חן","טל הררי","אמיתי וייס חורש"]
 // (טל) מדריך חדש: רכז מוסיף בסידור העבודה → מופיע מיד בכל הרשימות בטלפון שלו, ונשלחת בקשה לרון להוסיף אותו אצל כולם
 function hstaffAdd_(n){ n=norm(n); if(n && HSTAFF.map(norm).indexOf(n)<0) HSTAFF.push(n); }
 try{ JSON.parse(localStorage.getItem("att_newstaff")||"[]").forEach(hstaffAdd_); }catch(e){};
