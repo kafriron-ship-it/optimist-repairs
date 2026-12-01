@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261201-1101">
+<meta name="build" content="20261201-1107">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=8"></script>
@@ -982,6 +982,13 @@ nav button#tab-report .badge:empty{display:none}
 #namePick .seg2 button,#namePick .seg button{min-height:44px}
 #namePick .primary.pgo{background:var(--navy);color:var(--bg);box-shadow:0 6px 16px color-mix(in srgb,var(--navy) 26%,transparent)}
 html.prole nav,html.prole #meBtn,html.prole #fbBtn{display:none!important}html.prole::after{opacity:0!important}
+/* (רון 1/12) חלון "מי נכנס?" — שני כפתורים גדולים */
+.rolebtn{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:12px 14px;border-radius:16px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);text-align:start;cursor:pointer;font:inherit}
+.rolebtn svg{flex:none;width:40px;height:40px;padding:8px;box-sizing:border-box;border-radius:12px;background:color-mix(in srgb,var(--navy) 10%,transparent);fill:none;stroke:var(--navy);stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}
+.rolebtn span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rolebtn b{font:800 1.125rem/1.2 var(--body)}
+.rolebtn small{font:600 .875rem/1.3 var(--body);color:var(--muted)}
+.rolebtn:active{border-color:var(--navy)}
 /* הבחירה בולטת: רק האפשרות שנבחרה היא "גלולה" */
 #namePick .seg2 button:not([aria-pressed="true"]),#namePick .seg button:not([aria-pressed="true"]){background:transparent!important;box-shadow:none!important;border-color:transparent!important}
 /* חלון בלי "קרן אור" באמצע (שכבת השפה המוארת נראתה דרך הזכוכית) */
@@ -1240,6 +1247,12 @@ html.prole nav,html.prole #meBtn,html.prole #fbBtn{display:none!important}html.p
   <div class="needmsg" id="newCodeErr" hidden></div>
   <button type="button" class="primary" id="newCodeSave" style="padding:14px">החלפת הקוד</button>
   <button type="button" class="ghost" id="newCodeCancel">ביטול</button>
+</div></div>
+<div class="pick" id="rolePick" hidden role="dialog" aria-modal="true" aria-labelledby="roleTitle"><div>   <!-- (רון 1/12) בכניסה שואלים: חניך / צוות או הורה -->
+  <h2 id="roleTitle">מי נכנס?</h2>
+  <button type="button" class="rolebtn" data-rp="kid"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.200"/><path d="M5.500 20a6.500 6.500 0 0 1 13 0"/></svg><span><b>חניך או צוות</b><small>דיווח על תקלה בסירה, ומסך המדריכים לצוות</small></span></button>
+  <button type="button" class="rolebtn" data-rp="parent"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.500" cy="8" r="2.800"/><circle cx="16.500" cy="10" r="2.200"/><path d="M3 20a5.500 5.500 0 0 1 11 0"/><path d="M14.500 20a4 4 0 0 1 6.500-3.100"/></svg><span><b>הורה</b><small>הקבוצה של הילד, תחזית ומצלמת חוף</small></span></button>
+  <p class="inote" style="margin:0">שואלים פעם אחת. אפשר לשנות אחר כך בפרופיל, בשינוי השם.</p>
 </div></div>
 <div class="pick lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="תמונה של התקלה"><div><img id="lbImg" alt="תמונה של התקלה"><div class="status" id="lbMsg"></div><button type="button" class="ghost" id="lbClose">סגור</button></div></div>
 <div class="snack" id="snack" role="status" hidden><span id="snackMsg"></span><button type="button" id="snackUndo">בטל</button></div>
@@ -1751,6 +1764,15 @@ var PARENTS_ON=true; try{ if(/[?&]parents=0/.test(location.search)) localStorage
 function pKids(){ try{ var a=JSON.parse(localStorage.getItem("pkids")||"[]"); return Array.isArray(a) ? a.map(function(n){ return String(n||"").replace(/\s+/g," ").trim(); }).filter(function(n){ return n.split(" ").length>1; }).slice(0,4) : []; }catch(e){ return []; } }
 function isParent(){ try{ return PARENTS_ON && localStorage.getItem("role")==="parent" && pKids().length>0; }catch(e){ return false; } }
 function parentFrame_(){ var f=$("parentFrame"), k=pKids().join("|"); if(!f || (f.getAttribute("src") && f.dataset.who===k)) return; f.dataset.who=k; f.setAttribute("src", "attendance.html?embed=1&parent=1"+(BUILD?"&b="+BUILD:"")+"&r="+Date.now()); }
+// (רון 1/12: "לא הייתה הקפצה של אתה חניך או הורה") חלון שאלה בכניסה, פעם אחת לכל טלפון: role = "kid" (חניך / צוות) או "parent"
+function roleAsk_(){ try{ return PARENTS_ON && !isParent() && !localStorage.getItem("role"); }catch(e){ return false; } }
+$("rolePick").addEventListener("click", function(e){
+  var b=e.target.closest("[data-rp]"); if(!b) return;
+  $("rolePick").hidden=true;
+  if(b.dataset.rp==="parent") return pgOpen_(-1);
+  try{ localStorage.setItem("role","kid"); }catch(x){}
+  if($("who").value.trim().split(" ").filter(Boolean).length < 2) askName();
+});
 var pgI=-1;
 function rolePane_(r){
   document.querySelectorAll("#roleSeg [data-role]").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.role===r); });
@@ -1793,8 +1815,8 @@ $("pgCancel").addEventListener("click", function(){ $("namePick").hidden=true; }
 window.addEventListener("message", function(e){
   if(e.origin!==location.origin || !e.data || e.data.type!=="parentAct") return;
   if(e.data.act==="add") return pgOpen_(-1);
-  if(e.data.act==="remove"){ var ks=pKids(); ks.splice(+e.data.i,1); try{ localStorage.setItem("pkids", JSON.stringify(ks)); localStorage.removeItem("pk_cache"); if(!ks.length) localStorage.removeItem("role"); }catch(x){} tabPicked=false; showTab(homeTab()); return; }
-  if(e.data.act==="out"){ try{ localStorage.removeItem("role"); }catch(x){} tabPicked=false; showTab(homeTab()); if($("who").value.trim().split(" ").filter(Boolean).length<2) askName(); }
+  if(e.data.act==="remove"){ var ks=pKids(); ks.splice(+e.data.i,1); try{ localStorage.setItem("pkids", JSON.stringify(ks)); localStorage.removeItem("pk_cache"); if(!ks.length) localStorage.setItem("role","kid"); }catch(x){} tabPicked=false; showTab(homeTab()); return; }
+  if(e.data.act==="out"){ try{ localStorage.setItem("role","kid"); }catch(x){} tabPicked=false; showTab(homeTab()); if($("who").value.trim().split(" ").filter(Boolean).length<2) askName(); }
 });
 updateAttTab(); updateStatsTab(); updateHoursTab(); ensureRoster(); updCodeMenu(); stCheck();
 window.addEventListener("hashchange",()=>showTab(location.hash.slice(1)));
@@ -2045,6 +2067,7 @@ function saveName(){ const f=$("nameFirst").value.trim().replace(/\s+/g," "), l=
   }).catch(()=>{ btn.disabled=false; btn.textContent="שמור"; $("codeErr").textContent="אין חיבור. נסו שוב"; $("codeErr").hidden=false; });
 }
 function finishName(n, gotCode){
+  try{ if(localStorage.getItem("role")!=="parent" || !pKids().length) localStorage.setItem("role","kid"); }catch(e){}   // נכנס בשם דרך הטופס הרגיל — לא שואלים אותו שוב "מי נכנס?"
   $("who").value = n; $("fixer").value = n; store.set("who", n); $("namePick").hidden = true; showName();
   if(gotCode) stRefresh(); else { updateAttTab(); updateStatsTab(); updateHoursTab(); updCodeMenu(); }
   ensureRoster();
@@ -2080,7 +2103,9 @@ function saveNewCode(){
 }
 $("newCodeSave").addEventListener("click", saveNewCode);
 $("newCode").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); saveNewCode(); } });
-showName(); if(!isParent() && $("who").value.trim().split(" ").filter(Boolean).length < 2) askName();   // שם מלא חובה — גם למי ששמר רק שם פרטי
+showName();
+if(roleAsk_()) $("rolePick").hidden=false;   // (רון 1/12) קודם שואלים "מי נכנס?" — גם למי שכבר יש לו שם (פעם אחת)
+else if(!isParent() && $("who").value.trim().split(" ").filter(Boolean).length < 2) askName();   // שם מלא חובה — גם למי ששמר רק שם פרטי
 // the send button stays clickable; pressing it with something missing says what is missing
 const hasBoat = () => !!$("boat").value.trim();
 const hasPart = () => !!(selected.size || customs.length || $("other").value.trim());
