@@ -947,6 +947,10 @@ a.ab.cam{text-decoration:none;align-items:center;gap:0;min-height:44px;font:inhe
 .arow.wpc .wphd .tdfill{width:auto;flex:1 1 0;justify-content:flex-end;min-width:44px}
 .arow.wpc .wphd .wpin{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;margin:0;padding:0;font-size:1rem}
 .arow.wpc:not(.op) .wphd .wpin{display:none!important}
+/* (טל 1/12 16:37) "הקבוצות שלי": עט ליד שם הקבוצה במקום הכיתוב "שינוי שם הקבוצה"; השם לא נחתך — יורד שורה אם צריך */
+.arow.wpc .wphd.mg .tdn1 b{white-space:normal;overflow:visible;text-overflow:clip}
+.arow.wpc:not(.op) .wphd.mg .tdn1{max-width:calc(100% - 48px)}
+.arow.wpc .wphd.mg .wpin{color:var(--navy)}
 .arow.wpc .wpacts .ab,.arow.wpc .wpacts .ab.att,.arow.wpc .wpacts .ab.sub,.arow.wpc .wpacts .ab.post,.arow.wpc .wpacts .ab.wx,.arow.wpc .wpacts .ab.edit{background:transparent!important;color:var(--navy)!important;border:1.5px solid color-mix(in srgb,var(--navy) 38%,transparent)!important;border-radius:10px!important;padding:8px 9px!important;box-shadow:none!important}
 .wxbox{display:flex;flex-direction:column;gap:3px;margin-top:8px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--navy) 8%,var(--surface));font:600 var(--fs-sub) var(--ff);color:var(--ink);flex-basis:100%}
 .wxbox .wxl{font:700 var(--fs-call) var(--ff)}
@@ -1471,13 +1475,16 @@ function homeRow(g, k, full){
     var chips=(bds.length?'<span class="tchip bdc">🎂 '+bds.map(function(x){ return esc(norm(x.name).split(" ")[0])+' '+esc(x.b.days===0?'היום':bdayWhen(x.b)); }).join(' · ')+'</span>':'')+   // (רון 1/12) יום הולדת בקבוצה שלי — רואים בלי לפתוח
       (miss?'<span class="tchip miss">⏰ נוכחות לא מולאה</span>':'')+(cs?'<span class="scchip sc-'+cs+'">'+esc(SUBLBL[cs])+'</span>':'');
     var ages=groupAges(g), info=[typ?(BRN[g.branch]||g.branch):'', ages?'גיל ⁦'+ages+'⁩':'', g.students.length+' חניכים'].filter(Boolean); if(nd && !isToday) info.push("הבא: "+nd.date.replace(/\/\d+$/,""));
-    return '<div class="arow wpc'+(op?' op':'')+'"><button type="button" class="tdname" data-wtk="'+wk+'" aria-expanded="'+op+'"><span class="dl"><b>'+title+'</b>'+(chips?'<span class="cchips">'+chips+'</span>':'')+'</span></button>'+
+    var gnl=typ?'שינוי שם הקבוצה':'לתת שם לקבוצה';   // (טל 1/12 16:37) בלי כיתוב — רק עט ליד שם הקבוצה (מופיע כשהשורה פתוחה)
+    return '<div class="arow wpc'+(op?' op':'')+'"><div class="wphd mg"><button type="button" class="tdname tdn1" data-wtk="'+wk+'" aria-expanded="'+op+'"><span class="dl"><b>'+title+'</b>'+(chips?'<span class="cchips">'+chips+'</span>':'')+'</span></button>'+
+      (state.ginfoOk?'<button type="button" class="pen wpin" data-gname="'+gi+'" aria-label="'+gnl+'" title="'+gnl+'">✏️</button>':'')+
+      '<button type="button" class="tdname tdfill" data-wtk="'+wk+'" tabindex="-1" aria-hidden="true"></button></div>'+
       '<div class="tddet"'+(op?'':' hidden')+'><div class="tdnm"><span>'+esc(info.join(" · "))+'</span>'+
         (bds.length?'<span class="bdline">🎂 '+bds.map(function(x){ return esc(norm(x.name).split(" ")[0])+(x.b.age?' ('+x.b.age+')':'')+' '+esc(bdayWhen(x.b)); }).join(' · ')+'</span>':'')+
         (cs?(function(){ var nx=nextReqOf_(g); return nx ? '<span>'+undoBtn_(nx)+'</span>' : ''; })():'')+'</div>'+
       '<div class="wpacts icx">'+   // (טל 30/11 23:54) בקבוצות שלי: נוכחות + תחזית. החלפה / דחייה — רק בשעות שלי
       icoPair_(nd&&t?wxBtn_(g.branch, nd.date, t.start, t.end, false, true):'', camBtn_(g.branch, true), attIco_('data-hatt="'+gi+'"'))+   // (טל 1/12 14:23) גם נוכחות — רק סימן, בלי כיתוב   // (טל 1/12) נוכחות · תחזית · מצלמה; (10:48) תחזית ומצלמה — רק אייקונים
-      (state.ginfoOk?'<button class="pen gname" data-gname="'+gi+'">✏️ '+(typ?'שינוי שם הקבוצה':'לתת שם לקבוצה')+'</button>':'')+'</div></div></div>';
+      '</div></div></div>';
   }
   var sub=[BRN[g.branch]||g.branch]; if(t) sub.push("\u2066"+t.start+"–"+t.end+"\u2069");   // ⁦…⁩ = שעות משמאל לימין גם בתוך עברית
   if(nd && !isToday) sub.push("הבא: "+nd.date.replace(/\/\d+$/,""));
@@ -4498,7 +4505,10 @@ document.addEventListener("click", function(e){
   var g=state.groups[+b.dataset.gname]; if(!g) return; var cur=groupType(g);
   var f=document.createElement("div"); f.className="gnamef";
   f.innerHTML='<input class="asin" maxlength="40" placeholder="למשל: אופטימיסט מתחילים" value="'+esc(cur)+'"><button type="button" class="asin pri">שמור</button><button type="button" class="asin">ביטול</button>';
-  b.replaceWith(f); var inp=f.querySelector("input"); try{ inp.focus(); inp.select(); }catch(e2){}
+  var acts=b.classList.contains("wpin") ? (b.closest(".arow")||document).querySelector(".wpacts") : null;   // (טל 1/12 16:37) העט ליד השם — הטופס נפתח מעל הכפתורים של השורה
+  if(acts){ var old=acts.querySelector(".gnamef"); if(old){ try{ old.querySelector("input").focus(); }catch(e3){} return; } acts.insertBefore(f, acts.firstChild); }
+  else b.replaceWith(f);
+  var inp=f.querySelector("input"); try{ inp.focus(); inp.select(); }catch(e2){}
   f.querySelectorAll("button")[1].onclick=function(){ render(); };
   f.querySelectorAll("button")[0].onclick=function(){ var v=norm(inp.value||"").slice(0,40), btn=this; btn.disabled=true; btn.textContent="שומר…";
     post({action:"groupInfoSet", branch:g.branch, day:g.day, head:g.head, inst:ownerOf(g)||norm(state.who), type:v}).then(function(j){
