@@ -979,10 +979,14 @@ a.ab.cam{text-decoration:none;align-items:center;gap:0;min-height:44px;font:inhe
 .hhome .hh{justify-content:flex-start!important;gap:2px}
 .hhome .hh .hhtog:not(.hhfill){flex:0 1 auto}
 .hhome .hh .hhtog.hhfill{flex:1 1 24px;justify-content:flex-end;min-width:24px}
-.hhome .hh .hhmore{flex:none}
+.hhome .hh .hhmore{flex:none;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important}
+.hhome .hh .hhmore svg{width:24px;height:24px;fill:currentColor;display:block}   /* (טל 1/12 22:44) הנקודות באמצע הגובה של שם החודש */
 /* (טל 1/12 22:08) המספרים ("4 קבוצות", "28 קבוצות · 249 שייטים") — רק כשהתפריט פתוח */
 .clubbar[aria-expanded="false"] .cbs{display:none!important}
 .clubbar .cbc{margin-inline-start:auto}   /* החץ נשאר בקצה גם כשהמספר מוסתר */
+/* (טל 1/12 22:44) "לא באותו קו": החצים של כל הכותרות על אותו קו אנכי */
+.clubbar .cbc,.hhtog .cbc{padding:0!important;width:auto}
+#clubbar .cbc{margin-inline-end:6px}.hhome .hh .hhfill .cbc{margin-inline-end:2px}.hlist .clubbar .cbc{margin-inline-end:4px}
 .clubbar[aria-expanded="true"] .cbs{margin-inline-start:auto}.clubbar[aria-expanded="true"] .cbc{margin-inline-start:8px}
 .gask{display:inline-flex;align-items:center;min-height:36px;margin:8px 0 0;padding:6px 12px;border:1px dashed color-mix(in srgb,var(--navy) 45%,transparent);border-radius:999px;background:none;color:var(--navy);font:700 .875rem 'Assistant',sans-serif;cursor:pointer}
 .arow.wpc .wpacts .ab,.arow.wpc .wpacts .ab.att,.arow.wpc .wpacts .ab.sub,.arow.wpc .wpacts .ab.post,.arow.wpc .wpacts .ab.wx,.arow.wpc .wpacts .ab.edit{background:transparent!important;color:var(--navy)!important;border:1.5px solid color-mix(in srgb,var(--navy) 38%,transparent)!important;border-radius:10px!important;padding:8px 9px!important;box-shadow:none!important}
@@ -1700,7 +1704,7 @@ function renderHomeHours(){
   if(hstate.hhClosed===undefined) hstate.hhClosed=true;   // (רון 30/11) בכל כניסה לאפליקציה: מצומצם (שני מספרים); היומן נפתח רק בלחיצה — לא זוכרים מפעם קודמת
   var closed=hstate.hhClosed, sumD=r2(done.reduce(function(t,r){ return t+hn(r); },0)), sumP=r2(plan.reduce(function(t,r){ return t+hn(r); },0));
   var h='<div class="hhome'+(closed?' closed':'')+'"><div class="hh"><button class="hhtog" id="hh_tog" aria-expanded="'+(!closed)+'"><span class="hht">השעות שלי'+(closed?' · '+esc(HMON[new Date().getMonth()]):'')+'</span></button>'+
-    (hoursAdmin()?'<button class="linkbtn hhmore" id="hh_more" aria-label="השעות של כל המדריכים" title="השעות של כל המדריכים">…</button>':'')+   // (טל 1/12 22:07) שלוש הנקודות — בהמשך שם החודש
+    (hoursAdmin()?'<button class="linkbtn hhmore" id="hh_more" aria-label="השעות של כל המדריכים" title="השעות של כל המדריכים"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button>':'')+   // (טל 1/12 22:07) שלוש הנקודות — בהמשך שם החודש
     '<button type="button" class="hhtog hhfill" id="hh_fill" aria-expanded="'+(!closed)+'" tabindex="-1" aria-hidden="true"><span class="cbc"></span></button></div>';   // (טל) "פירוט" — רק לרכזים
   var wait = !hstate.hhLoaded && !mine.length;   // השעות עוד בדרך מהשרת — לא להראות "0" בינתיים
   var hqn=hreqMine_().filter(function(q){ return q.status==="ממתין"; }).length;   // (טל 1/12) בקשות שעות שלי שמחכות
@@ -3512,7 +3516,7 @@ function openSchedQ(){
       if(td.length) H+='<div style="color:var(--muted);font-size:.75rem">כבר קבוע לך ביום '+DAYS[q.dow]+': '+td.map(function(r){ return esc(r.act)+' <span dir="ltr">'+esc(toHHMM(r.start))+'–'+esc(toHHMM(r.end))+'</span>'; }).join(', ')+'. החדשה תתווסף בנוסף.</div>';
       var dayName=DAYS[q.dow], myG=groupsOfInst(hstate.inst).filter(function(g){ return g.day===dayName; });
       var others=(state.all||[]).filter(function(g){ return g.day===dayName && myG.indexOf(g)<0; });
-      var fixed=["ריכוז","יום עבודה על סירות","ציוד"];
+      var fixed=["ריכוז","יום עבודה על סירות","ציוד","אחראי בטיחות"];   // (טל 1/12 22:42) + אחראי בטיחות
       H+='<div class="hflbl">2. מה הפעילות?</div><div class="hchips">'+
         myG.map(function(g,k){ return '<button type="button" class="hchip'+(q.g===g?' on':'')+'" data-qg="'+k+'">⛵ הקבוצה שלי · '+esc(BRN[g.branch]||g.branch)+'</button>'; }).join('')+
         fixed.map(function(a){ return '<button type="button" class="hchip'+(!q.g&&q.act===a?' on':'')+'" data-qa="'+esc(a)+'">'+esc(a)+'</button>'; }).join('')+'</div>';
