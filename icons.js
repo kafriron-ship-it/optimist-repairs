@@ -7,6 +7,7 @@
   window.BOAT_SVG = {"opti":'<path class="s" d="M7 3.1 16.9 2.4l1.4 11.2H7z"/><path d="M7 11.2 16.7 2.9"/><path d="M7 15.3V2.6"/><path class="h" d="M3.6 15.3h16.2l-.9 2.4c-4.7.9-9.4.9-14.2 0z"/><path d="M11.8 18.4v3.1"/><path d="M19.4 16.4l.6 3.8"/>',"feva":'<path class="s" d="M10.6 3.6C5.3 4.6 1.9 9.4 1.2 15.5c2.6.1 5.3-.3 7.8-1.4z"/><path class="s" d="M11 3c3.6 2.8 6.2 6.8 7.9 11.4H11z"/><path d="M11 15.8V2.4"/><path d="M3.4 15.8 1.2 15.5"/><path class="h" d="M3.4 15.8h17.4l-.8 2.2c-5 .8-10.1.8-14.9 0z"/><path d="M12.6 18.1v2.9"/>',"toura":'<path class="s" d="M10.4 3.4C5 4.5 1.6 9.3 1 15.3c2.7.1 5.5-.3 8-1.5z"/><path class="s" d="M11.2 2.6h3.6l3.7 11.6h-7.3z"/><path d="M11.2 15.4V2.2"/><path d="M2.9 15.4 1 15.3"/><path class="h" d="M2.6 15.4h18.2l-.9 2.6c-5.4 1-10.8 1-16 0z"/><path d="M12.4 18.3v2.8"/>',"imoca":'<path class="s" d="M12.8 2.8c3.1 3.4 5.4 7.6 6.6 12.2h-6.6z"/><path class="s" d="M11.2 5.2 4.6 15h6.6z"/><path d="M12 2.2V16.4"/><path class="h" d="M2.8 16.4h18.4l-1.5 2.8c-.3.6-.9.9-1.5.9H5.8c-.6 0-1.2-.3-1.5-.9z"/>',"rib":'<path class="h" d="M3.2 13.6c.4 3.4 2.2 5.4 5 5.4h10.2a2.4 2.4 0 0 0 0-4.8H5.6z"/><path class="s" d="M9.6 14.2v-3.4h3.6l1.2 3.4z"/><path d="M13.2 10.8l-.9-2.2"/><path d="M20.3 13.4v-2.6h1.9v3.2l-.7 4.4"/>'};
   var P = {
     cal:   '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    calx:  '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9.6 13.4 4.8 4.8M14.4 13.4l-4.8 4.8"/>',   // (טל 1/12 20:56) דחייה = לוח שנה עם איקס באמצע
     plus:  '<path d="M5 12h14M12 5v14"/>',
     swap:  '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
     cake:  '<path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20M7 8v3M12 8v3M17 8v3M7 4h.01M12 4h.01M17 4h.01"/>',
@@ -38,7 +39,7 @@
     cam:   '<path d="m16 13 5.22 3.48a.5.5 0 0 0 .78-.42V7.87a.5.5 0 0 0-.75-.43L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/>'
   };
   var E = {
-    "📅":"cal","🗓":"cal","➕":"plus","🔄":"swap","🎂":"cake","📋":"clip","☀":"sun","🌤":"csun","✏":"pen","⛵":"boat",
+    "📅":"cal","📆":"calx","🗓":"cal","➕":"plus","🔄":"swap","🎂":"cake","📋":"clip","☀":"sun","🌤":"csun","✏":"pen","⛵":"boat",
     "📍":"pin","🕐":"clock","🗑":"trash","📊":"grid","⏰":"alarm","⚠":"warn","❓":"help","🔔":"bell","📥":"inbox","🔗":"link",
     "⏱":"timer","⭐":"star","⏳":"hour","📞":"phone","📝":"note","✅":"okc","🧰":"tool","⬇":"down","💬":"chat","⬆":"up","🎥":"cam",
     "🔴":"dot:#ef4444","🟠":"dot:#f59e0b","🟡":"dot:#eab308","🟢":"dot:#22c55e","🙋":"", "👥":"", "🙂":""

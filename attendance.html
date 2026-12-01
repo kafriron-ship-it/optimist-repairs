@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>מרכז דניאל לחתירה</title>
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
-<script src="icons.js?v=8"></script>
+<script src="icons.js?v=9"></script>
 <script src="sfx.js?v=1" defer></script>
 <script>window.SEGPILL_SEL=".wpdays,.seg2,.types,.hchips";</script>
 <script src="segpill.js?v=7" defer></script>
@@ -1496,8 +1496,8 @@ function homeRow(g, k, full){
       (bds.length?'<span class="bdline">🎂 '+bds.map(function(x){ return esc(norm(x.name).split(" ")[0])+(x.b.age?' ('+x.b.age+')':'')+' '+esc(bdayWhen(x.b)); }).join(' · ')+'</span>':'')+'</div>'+
     '<div class="abtns"><button class="ab att" data-hatt="'+gi+'">📋 נוכחות</button>'+
       // (טל) הכפתורים לא ננעלים אחרי בקשה — התאריך שכבר יש לו בקשה פשוט לא ניתן לבחירה בטופס. רכז רואה אותם גם בקבוצות של אחרים.
-      (full?'<button class="ab sub" data-hsub="'+k+'">🔄 החלפה</button><button class="ab post" data-hpost="'+k+'">📅 דחייה</button>'
-           :state.isCoord&&gi>-1?'<button class="ab sub" data-csub="'+gi+'">🔄 החלפה</button><button class="ab post" data-cpost="'+gi+'">📅 דחייה</button>':'')+
+      (full?'<button class="ab sub" data-hsub="'+k+'">🔄 החלפה</button><button class="ab post" data-hpost="'+k+'">📆 דחייה</button>'
+           :state.isCoord&&gi>-1?'<button class="ab sub" data-csub="'+gi+'">🔄 החלפה</button><button class="ab post" data-cpost="'+gi+'">📆 דחייה</button>':'')+
     '</div></div>';
 }
 // (רכז) "היום במועדון": כל הקבוצות של היום - נוכחות מולאה? יש החלפה/דחייה? בלי פעילות היום - היום הקרוב שיש בו
@@ -1573,10 +1573,10 @@ function renderHome(groups){
     todayG.concat(subG).map(function(g){
       var t=groupSlot(g), rq=todayReq(g), mineG=!subOnly(g), chip='', canAtt=true;
       if(!mineG) chip='<span class="cchip ok">🔄 '+gx_('אתה מחליף את ','את מחליפה את ')+esc(cleanInst(rq&&rq.requester||g.instructor))+'</span>';
-      else if(rq && rq.status==="בוטל"){ chip='<span class="cchip bad">📅 הפעילות נדחתה'+(rq.reason?' · '+esc(rq.reason):'')+'</span>'; canAtt=false; }
+      else if(rq && rq.status==="בוטל"){ chip='<span class="cchip bad">📆 הפעילות נדחתה'+(rq.reason?' · '+esc(rq.reason):'')+'</span>'; canAtt=false; }
       else if(rq && rq.status==="הושלם" && rq.chosen && !matchName(rq.chosen, state.who)){ chip='<span class="cchip ok">🔄 '+esc(cleanInst(rq.chosen))+' מחליף אותך</span>'; canAtt=false; }
       else if(rq && /^(ממתין|פתוח)$/.test(rq.status)) chip='<span class="cchip warn">🔄 מחכה למחליף</span>';
-      else if(rq && rq.status==="ביטול ממתין") chip='<span class="cchip warn">📅 בקשת דחייה ממתינה</span>';
+      else if(rq && rq.status==="ביטול ממתין") chip='<span class="cchip warn">📆 בקשת דחייה ממתינה</span>';
       if(chip && rq) chip += undoBtn_(rq);   // (טל) ✕ בטל
       return '<div class="tdrow'+(canAtt?'':' tdoff')+'"><div class="tdnm"><b>'+esc(groupType(g)||cleanInst(g.instructor))+'</b><span>'+esc(BRN[g.branch]||g.branch)+(t?' · \u2066'+t.start+'–'+t.end+'\u2069':'')+'</span>'+(chip?'<div class="cchips">'+chip+'</div>':'')+(t?wxBtn_(g.branch, todayDmy(), t.start, t.end, true):'')+'</div>'+
         (canAtt ? '<button class="tdatt" data-hatt="'+giOf(g)+'">📋 נוכחות</button>' : '')+'</div>';
@@ -1723,13 +1723,13 @@ function renderHoursCal(){
     var cls='hcd'+(list.length?(fut?' plan':' done'):'')+(ds===tdy?' today':'')+(hstate.calSel===ds?' sel':'')+(dt.getDay()===6?' sat':'');
     G+='<button class="'+cls+'" data-cd="'+ds+'"><span class="n">'+dt.getDate()+'</span>'+
        (list.length>1 ? '<span class="plus" title="כמה עבודות ביום">+</span>' : '')+
-       (ic ? '<span class="ric" title="'+(ic.sub?'החלפה':'')+(ic.sub&&ic.post?' + ':'')+(ic.post?'דחייה':'')+'">'+(ic.sub?'🔄':'')+(ic.post?'📅':'')+'</span>' : '')+
+       (ic ? '<span class="ric" title="'+(ic.sub?'החלפה':'')+(ic.sub&&ic.post?' + ':'')+(ic.post?'דחייה':'')+'">'+(ic.sub?'🔄':'')+(ic.post?'📆':'')+'</span>' : '')+
        (list.length ? '<span class="fill" style="height:'+Math.max(12, Math.min(100, Math.round(hrs/8*100)))+'%"></span><span class="h">'+(hrs||"✓")+'</span>' : '')+'</button>';
   });
   G+='</div>';
   // (טל) סיכום קטן: שורה אחת במקום הריבועים
   H += '<div class="hcaltot"><span class="pd">עבדתי <b>'+r2(hDone)+'</b> שע׳ · '+nDone+' ימים</span>'+(nPlan?'<span class="pp">מתוכנן <b>'+r2(hPlan)+'</b> שע׳ · '+nPlan+' ימים</span>':'')+'</div>'+G;
-  H += '<div class="hclg"><span><i class="done"></i>עבדתי</span><span><i class="plan"></i>מתוכנן</span><span>המספר = שעות</span><span>🔄 החלפה</span><span>📅 דחייה</span></div>';
+  H += '<div class="hclg"><span><i class="done"></i>עבדתי</span><span><i class="plan"></i>מתוכנן</span><span>המספר = שעות</span><span>🔄 החלפה</span><span>📆 דחייה</span></div>';
   var sel=hstate.calSel, D='';
   if(sel && monthOf(sel)===mk){
     var sl=by[sel]||[];
@@ -1910,7 +1910,7 @@ function wxBtn_(branch, ds, start, end, link, ico){ return '<button type="button
 function attIco_(attr){ return '<button type="button" class="ab att ico" '+attr+' aria-label="מילוי נוכחות" title="נוכחות">📋</button>'; }   // (טל 1/12 14:23) נוכחות כסימן בלבד
 // (טל 1/12 19:49) גם החלפה / דחייה / שעות — רק סימנים, באותה שורה של נוכחות · תחזית · מצלמה
 function subIco_(attr){ return '<button type="button" class="ab sub ico" '+attr+' aria-label="החלפה" title="החלפה">🔄</button>'; }
-function postIco_(attr){ return '<button type="button" class="ab post ico" '+attr+' aria-label="דחייה" title="דחייה">📅</button>'; }
+function postIco_(attr){ return '<button type="button" class="ab post ico" '+attr+' aria-label="דחייה" title="דחייה">📆</button>'; }
 function hrsIco_(attr){ return '<button type="button" class="ab edit ico" '+attr+' aria-label="שעות" title="שעות">✏️</button>'; }
 function icos_(s){ return s ? '<span class="icos lead">'+s+'</span>' : ''; }
 function icoPair_(wx, cam, att, more){ att=att||''; more=more||''; return (wx||cam||att||more) ? '<span class="icos'+((att||more)?' lead':'')+'">'+att+wx+cam+more+'</span>' : ''; }
@@ -1979,7 +1979,7 @@ function calMyDay_(ds){
     any=true;
     return '<div class="arow"><div class="nm"><b>'+esc(BRN[g.branch]||g.branch)+(t?' · <span dir="ltr" style="white-space:nowrap">'+esc(t.start)+'–'+esc(t.end)+'</span>':'')+'</b>'+
       '<span>'+esc(groupInfoLine(g))+'</span>'+(rq?'<div class="cchips">'+reqChip_(rq, true)+'</div>':'')+'</div>'+
-      (canReq&&!rq?'<div class="abtns"><button class="ab sub" data-msub="'+gi+'">🔄 החלפה</button><button class="ab post" data-mpost="'+gi+'">📅 דחייה</button></div>':'')+'</div>';
+      (canReq&&!rq?'<div class="abtns"><button class="ab sub" data-msub="'+gi+'">🔄 החלפה</button><button class="ab post" data-mpost="'+gi+'">📆 דחייה</button></div>':'')+'</div>';
   }).join('');
   // (רון) גם עבודה שלא שייכת לקבוצה (למשל "ריכוז" של רכז) — החלפה / דחייה לפי השעות של היום הזה
   var me=norm(state.who), mk=monthOf(ds), hrs=calRows_(mk); hrs=(hrs&&hrs.filter)?hrs:[];
@@ -1992,7 +1992,7 @@ function calMyDay_(ds){
     var k=hstate.calJobs.push({__act:act, __job:(s0&&e0?{start:s0, end:e0}:null), instructor:state.who, day:dn, branch:"", dateCols:[{date:ds}], students:[]})-1;
     return '<div class="arow"><div class="nm"><b>'+esc(act)+(s0&&e0?' · <span dir="ltr" style="white-space:nowrap">'+esc(s0)+'–'+esc(e0)+'</span>':'')+'</b>'+
       (rq?'<div class="cchips">'+reqChip_(rq, true)+'</div>':'')+'</div>'+
-      (canReq&&!rq?'<div class="abtns"><button class="ab sub" data-jsub="'+k+'">🔄 החלפה</button><button class="ab post" data-jpost="'+k+'">📅 דחייה</button></div>':'')+'</div>';
+      (canReq&&!rq?'<div class="abtns"><button class="ab sub" data-jsub="'+k+'">🔄 החלפה</button><button class="ab post" data-jpost="'+k+'">📆 דחייה</button></div>':'')+'</div>';
   }).join('');
   return any ? '<div class="dws" style="margin-top:4px">⛵ '+(jobsHtml?'העבודה שלי ביום הזה':'הקבוצות שלי ביום הזה')+'</div><div class="abox">'+rows+jobsHtml+'</div>' : '';
 }
@@ -2016,8 +2016,8 @@ function reqChip_(rq, undo){
 function reqChip0_(rq){
   var why=rq.reason ? ' · '+rq.reason : '';
   return rq.status==="הושלם" ? '<span class="cchip ok">🔄 '+esc(cleanInst(rq.chosen||""))+' מחליף</span>'
-       : rq.status==="בוטל" ? '<span class="cchip bad">📅 נדחתה'+esc(why)+'</span>'
-       : rq.status==="ביטול ממתין" ? '<span class="cchip warn">📅 בקשת דחייה'+esc(why)+'</span>'
+       : rq.status==="בוטל" ? '<span class="cchip bad">📆 נדחתה'+esc(why)+'</span>'
+       : rq.status==="ביטול ממתין" ? '<span class="cchip warn">📆 בקשת דחייה'+esc(why)+'</span>'
        : rq.status==="אושר" ? '<span class="cchip ok">🔄 החלפה אושרה'+(rq.chosen?' · '+esc(cleanInst(rq.chosen)):'')+'</span>'
        : '<span class="cchip warn">🔄 מחכה למחליף</span>';
 }
@@ -2604,7 +2604,7 @@ function wpOpenState(){
   return state.wpOpen;
 }
 function dmy_(d){ return d.getDate()+"/"+(d.getMonth()+1)+"/"+String(d.getFullYear()).slice(2); }
-// (טל) שבוע עם תאריכים: מדפדפים קדימה/אחורה, ורואים החלפות (🔄) ודחיות (📅). לחיצה על קבוצה → נוכחות / החלפה / דחייה לאותו תאריך
+// (טל) שבוע עם תאריכים: מדפדפים קדימה/אחורה, ורואים החלפות (🔄) ודחיות (📆). לחיצה על קבוצה → נוכחות / החלפה / דחייה לאותו תאריך
 function wpWeekStart_(){ var d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-d.getDay()+7*(state.wpWeek||0)); return d; }
 function wpReq_(g, ds){ var act=subAct(g); return (state.reqs||[]).filter(function(r){ return r.act===act && r.date===ds && /^(ממתין|פתוח|אושר|הושלם|ביטול ממתין|בוטל)$/.test(r.status); })[0]; }
 // (טל) בטלפון הטבלה רחבה מדי — סידור העבודה מוצג כיומן חודשי, כמו "השעות שלי". לחיצה על יום → מי עובד בו, עם נוכחות / החלפה / דחייה
@@ -2619,12 +2619,12 @@ function wpCalHTML_(all){
   days.forEach(function(ds){
     var dt=toDate_(ds), n=cnt[DAYS[dt.getDay()]]||0, ic=ric[ds];
     G+='<button class="hcd'+(n?' grp':'')+(ds===tdy?' today':'')+(sel===ds?' sel':'')+(dt.getDay()===6?' sat':'')+'" data-wcd="'+ds+'"><span class="n">'+dt.getDate()+'</span>'+
-      (ic ? '<span class="ric" title="'+(ic.sub?'החלפה':'')+(ic.sub&&ic.post?' + ':'')+(ic.post?'דחייה':'')+'">'+(ic.sub?'🔄':'')+(ic.post?'📅':'')+'</span>' : '')+
+      (ic ? '<span class="ric" title="'+(ic.sub?'החלפה':'')+(ic.sub&&ic.post?' + ':'')+(ic.post?'דחייה':'')+'">'+(ic.sub?'🔄':'')+(ic.post?'📆':'')+'</span>' : '')+
       (n ? '<span class="fill" style="height:'+Math.max(20, Math.round(n/mx*100))+'%"></span><span class="h">'+n+'</span>' : '')+'</button>';
   });
   G+='</div>';
   var H='<div class="hcal"><div class="hcalnav"><button class="nav" id="wc_prev" aria-label="חודש קודם">‹</button><b>'+esc(monthLabel(mk))+'</b><button class="nav" id="wc_next" aria-label="חודש הבא">›</button></div>'+G+
-    '<div class="hclg"><span><i class="grp"></i>המספר = קבוצות</span><span>🔄 החלפה</span><span>📅 דחייה</span></div></div>';
+    '<div class="hclg"><span><i class="grp"></i>המספר = קבוצות</span><span>🔄 החלפה</span><span>📆 דחייה</span></div></div>';
   var D = (sel && monthOf(sel)===mk) ? '<div class="hcdet"><div class="hcdh"><b class="hcdt">יום '+esc(HDAY[toDate_(sel).getDay()])+' '+esc(sel)+'</b>'+(DAYS[toDate_(sel).getDay()] ? '<button type="button" class="hcplus" id="wp_newg" aria-label="קבוצה חדשה ביום הזה">+</button>' : '')+'</div>'+(state.ngOpen===sel ? '<div id="ngform"></div>' : '')+calWhoHTML_(sel)+'</div>'   // (טל 1/12) + = קבוצה חדשה
         : '<div class="hcalpick">👆 לחצו על יום — יופיע מי עובד בו, עם נוכחות / החלפה / דחייה</div>';
   return H+D;
@@ -2656,7 +2656,7 @@ function workPlanHTML(){
       return '<td'+(ds===tdy?' class="tdy"':'')+'>'+(l.length ? l.map(function(g){
         var gi=giOf(g), nm=instLabel(g), t=groupSlot(g), typ=groupType(g), ages=groupAges(g), rq=wpReq_(g, ds);
         var noDate=!(g.dateCols||[]).some(function(c){ return c.date===ds; }), post=rq && /^(ביטול ממתין|בוטל)$/.test(rq.status), sub=rq && !post;
-        var mark = post ? '<i class="wgi post" title="'+(rq.status==="בוטל"?'נדחתה':'בקשת דחייה')+'">📅</i>' : sub ? '<i class="wgi sub" title="החלפה">🔄</i>' : '';
+        var mark = post ? '<i class="wgi post" title="'+(rq.status==="בוטל"?'נדחתה':'בקשת דחייה')+'">📆</i>' : sub ? '<i class="wgi sub" title="החלפה">🔄</i>' : '';
         var subLine = sub && rq.chosen ? '<span class="wgsub">'+esc(cleanInst(rq.chosen))+' מחליף</span>' : sub ? '<span class="wgsub">מחפשים מחליף</span>' : post ? '<span class="wgsub">'+(rq.status==="בוטל"?'נדחתה':'בקשת דחייה')+(rq.reason?' · '+esc(rq.reason):'')+'</span>' : '';
         var on = sel && sel.gi===gi && sel.ds===ds;
         return '<div class="wgc'+(isMineG(g)?' me':'')+(post&&rq.status==="בוטל"?' off':'')+(noDate?' nod':'')+(on?' on':'')+'"'+(gi>-1?' data-wgi="'+gi+'" data-wds="'+esc(ds)+'" role="button" tabindex="0"':'')+'>'+mark+
@@ -2674,7 +2674,7 @@ function workPlanHTML(){
     if(g){ var rq=wpReq_(g, sel.ds), canReq=state.isCoord || x>=today0;
       A='<div class="arow wpact"><div class="nm"><b>'+esc(instLabel(g))+(g.branch==="jaffa"?' <span class="wpbr">יפו</span>':'')+'</b><span>יום '+esc(HDAY[x.getDay()])+' '+x.getDate()+'/'+(x.getMonth()+1)+' · '+esc(groupInfoLine(g))+'</span>'+(rq?'<div class="cchips">'+reqChip_(rq, true)+'</div>':'')+'</div>'+
         '<button class="wax" id="wp_x" aria-label="סגור">✕</button>'+
-        '<div class="dacts"><button class="ab att" data-watt="'+sel.gi+'">📋 נוכחות</button>'+(canReq?'<button class="ab sub" data-wsub="'+sel.gi+'">🔄 החלפה</button><button class="ab post" data-wpost="'+sel.gi+'">📅 דחייה</button>':'')+'<button class="ab inf" data-winst="'+sel.gi+'">✏️ פרטים</button></div></div>';
+        '<div class="dacts"><button class="ab att" data-watt="'+sel.gi+'">📋 נוכחות</button>'+(canReq?'<button class="ab sub" data-wsub="'+sel.gi+'">🔄 החלפה</button><button class="ab post" data-wpost="'+sel.gi+'">📆 דחייה</button>':'')+'<button class="ab inf" data-winst="'+sel.gi+'">✏️ פרטים</button></div></div>';
     }
   }
   return '<div class="clubwrap wgbox">'+bar+'<div class="wgbody">'+nav+T+(A||'<div class="wglg">לחיצה על קבוצה — נוכחות / החלפה / דחייה לאותו תאריך · בטלפון גוללים הצידה</div>')+'</div></div>';
@@ -4048,7 +4048,7 @@ function attPostOpen(g, forOther){
   var p=$("subpanel"); if(!p) return;
   var top=subFormTop(g, forOther, "איזה תאריך לדחות?");
   if(top.err){ p.innerHTML='<div class="card" style="padding:12px">'+esc(top.err)+' <button class="linkbtn" id="ar_cancel">סגור</button></div>'; $("ar_cancel").onclick=function(){ p.innerHTML=""; }; return; }
-  var H='<div class="card" style="padding:12px"><div class="sumh" style="margin:0 0 8px">📅 דחיית פעילות — '+esc(subAct(g))+'</div>'+top.html;
+  var H='<div class="card" style="padding:12px"><div class="sumh" style="margin:0 0 8px">📆 דחיית פעילות — '+esc(subAct(g))+'</div>'+top.html;
   H+='<label style="font-size:.8125rem;color:var(--muted)">סיבה (לא חובה)</label><input id="ar_reason" class="asin" maxlength="120" placeholder="למשל: מזג אוויר, חג, מחלה" style="margin-bottom:10px">';   // (טל)
   H+='<div style="color:var(--muted);font-size:.75rem;margin-bottom:10px">'+(state.isCoord?gen3_('את/ה רכז/ת','אתה רכז','את רכזת')+' — הדחייה מאושרת מיד והשעות של התאריך יורדות.':'הבקשה עוברת לרכז לאישור.')+'</div>';
   H+='<div style="display:flex;gap:8px"><button id="ar_kill" class="asin dng">שלח בקשת דחייה</button><button id="ar_cancel" class="asin" style="flex:0 0 76px">סגור</button></div></div>';
@@ -4223,7 +4223,7 @@ function attApprovals(){
   if(!pend.length) H+='<div style="color:var(--muted);font-size:.875rem">אין בקשות ממתינות.</div>';
   pend.forEach(function(r){
     if(r.status==="ביטול ממתין"){
-      H+='<div style="border:1px solid #8a2e2e;background:#2a1414;border-radius:12px;padding:10px;margin-bottom:8px"><div>📅 <b>'+esc(cleanInst(r.requester))+'</b> מבקש לדחות פעילות</div><div style="color:var(--muted);font-size:.875rem">'+esc(r.date)+' · '+esc(r.act||"")+'</div>'+(r.reason?'<div style="font-size:.875rem;margin-top:4px">סיבה: <b>'+esc(r.reason)+'</b></div>':'')+'<div style="display:flex;gap:8px;margin-top:8px"><button class="asin dng apx_cok" data-id="'+esc(r.id)+'">אשר דחייה</button><button class="asin apx_no" data-id="'+esc(r.id)+'" style="flex:0 0 76px">דחה</button></div></div>';
+      H+='<div style="border:1px solid color-mix(in srgb,var(--stop) 38%,var(--line));background:color-mix(in srgb,var(--stop) 7%,transparent);border-radius:12px;padding:10px;margin-bottom:8px"><div>📆 <b>'+esc(cleanInst(r.requester))+'</b> מבקש לדחות פעילות</div><div style="color:var(--muted);font-size:.875rem">'+esc(r.date)+' · '+esc(r.act||"")+'</div>'+(r.reason?'<div style="font-size:.875rem;margin-top:4px">סיבה: <b>'+esc(r.reason)+'</b></div>':'')+'<div style="display:flex;gap:8px;margin-top:8px"><button class="asin dng apx_cok" data-id="'+esc(r.id)+'">אשר דחייה</button><button class="asin apx_no" data-id="'+esc(r.id)+'" style="flex:0 0 76px">דחה</button></div></div>';
       return;
     }
     var opts=r.proposed.map(function(n){ return '<label style="display:flex;gap:8px;align-items:center;padding:4px 2px"><input type="checkbox" class="apx_p" data-id="'+esc(r.id)+'" value="'+esc(n)+'" checked>'+esc(cleanInst(n))+'</label>'; }).join('');
