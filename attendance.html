@@ -956,6 +956,13 @@ a.ab.cam{text-decoration:none;align-items:center;gap:0;min-height:44px;font:inhe
 .arow.wpc .wphd.mg .tdn1 b{white-space:normal;overflow:visible;text-overflow:clip}
 .arow.wpc:not(.op) .wphd.mg .tdn1{max-width:calc(100% - 48px)}
 .arow.wpc .wphd.mg .wpin{color:var(--navy)}
+/* (טל 1/12 21:23) כרטיס "היום": נוכחות · תחזית · מצלמה כסמלים בלבד, כמו ב"הקבוצות שלי" */
+.tdrow.tdi{flex-direction:column;align-items:stretch;gap:6px}
+.tdrow.tdi .tdic{display:flex;justify-content:center;align-items:center;gap:10px}
+.tdrow.tdi .tdic .ab.ico{flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:12px!important;color:var(--navy)!important;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.tdrow.tdi .tdic .ab.ico .si{width:24px!important;height:24px!important;margin:0!important}
+.tdrow.tdi .tdic .ab.ico:active{background:color-mix(in srgb,var(--navy) 12%,transparent)!important}
+.tdrow.tdi .wxbox{margin-top:2px}
 .gask{display:inline-flex;align-items:center;min-height:36px;margin:8px 0 0;padding:6px 12px;border:1px dashed color-mix(in srgb,var(--navy) 45%,transparent);border-radius:999px;background:none;color:var(--navy);font:700 .875rem 'Assistant',sans-serif;cursor:pointer}
 .arow.wpc .wpacts .ab,.arow.wpc .wpacts .ab.att,.arow.wpc .wpacts .ab.sub,.arow.wpc .wpacts .ab.post,.arow.wpc .wpacts .ab.wx,.arow.wpc .wpacts .ab.edit{background:transparent!important;color:var(--navy)!important;border:1.5px solid color-mix(in srgb,var(--navy) 38%,transparent)!important;border-radius:10px!important;padding:8px 9px!important;box-shadow:none!important}
 .wxbox{display:flex;flex-direction:column;gap:3px;margin-top:8px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--navy) 8%,var(--surface));font:600 var(--fs-sub) var(--ff);color:var(--ink);flex-basis:100%}
@@ -1585,8 +1592,9 @@ function renderHome(groups){
       else if(rq && /^(ממתין|פתוח)$/.test(rq.status)) chip='<span class="cchip warn">🔄 מחכה למחליף</span>';
       else if(rq && rq.status==="ביטול ממתין") chip='<span class="cchip warn">📆 בקשת דחייה ממתינה</span>';
       if(chip && rq) chip += undoBtn_(rq);   // (טל) ✕ בטל
-      return '<div class="tdrow'+(canAtt?'':' tdoff')+'"><div class="tdnm"><b>'+esc(groupType(g)||cleanInst(g.instructor))+'</b><span>'+esc(BRN[g.branch]||g.branch)+(t?' · \u2066'+t.start+'–'+t.end+'\u2069':'')+'</span>'+(chip?'<div class="cchips">'+chip+'</div>':'')+(t?wxBtn_(g.branch, todayDmy(), t.start, t.end, true):'')+'</div>'+
-        (canAtt ? '<button class="tdatt" data-hatt="'+giOf(g)+'">📋 נוכחות</button>' : '')+'</div>';
+      // (טל 1/12 21:23) "בדיוק כמו בקבוצות שלי": נוכחות · תחזית · מצלמה — סמלים בלבד, בשורה משלהם; התחזית נפתחת מתחת (כפתור הנוכחות כבר לא "יורד" עליה)
+      return '<div class="tdrow tdi'+(canAtt?'':' tdoff')+'"><div class="tdnm"><b>'+esc(groupType(g)||cleanInst(g.instructor))+'</b><span>'+esc(BRN[g.branch]||g.branch)+(t?' · \u2066'+t.start+'–'+t.end+'\u2069':'')+'</span>'+(chip?'<div class="cchips">'+chip+'</div>':'')+'</div>'+
+        '<div class="tdic">'+(canAtt ? attIco_('data-hatt="'+giOf(g)+'"') : '')+(t?wxBtn_(g.branch, todayDmy(), t.start, t.end, false, true):'')+camBtn_(g.branch, true)+'</div></div>';
     }).join('')+'</div>';
   // (רון 30/11, לפי אפל) קודם מה שחשוב היום, אחר כך השעות שלי בקצרה, ואז רשימה אחת של כל השאר
   // (רון 30/11) השעות שלי בכרטיס משלהן (רון: "ביחד זה לא נוח"). מתחת רשימה אחת: הקבוצות שלי · סידור עבודה (רכז) · ימי הולדת
@@ -4590,7 +4598,7 @@ document.addEventListener("click", function(e){
   var host=b.closest(".wpc,.tdrow,.tdc")||b.parentNode, old=host.querySelector(".wxbox");
   if(old){ old.remove(); b.classList.remove("on"); return; }
   var p=b.dataset.wx.split("|"), box=document.createElement("div"); box.className="wxbox"; box.innerHTML='<span class="wxm">טוען תחזית…</span>';
-  var anchor=b.closest(".tddet,.tdnm,.wxrow")||b.parentNode; anchor.appendChild(box); b.classList.add("on");
+  var anchor=b.closest(".tddet,.tdnm,.wxrow")||(b.closest(".tdic") ? b.closest(".tdrow") : null)||b.parentNode; anchor.appendChild(box); b.classList.add("on");   // בכרטיס "היום" — מתחת לשורת הסמלים
   wxHtml_(p[0], p[1], p[2], p[3]).then(function(h){ box.innerHTML=h; }).catch(function(){ box.innerHTML='<span class="wxm">לא הצלחתי לטעון תחזית. בדקו אינטרנט ונסו שוב.</span>'; });
 });
 </script>
