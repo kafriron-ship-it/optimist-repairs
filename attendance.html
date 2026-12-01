@@ -916,6 +916,11 @@ input.asin,select.asin,textarea.asin,#nin{font-size:16px!important;min-height:44
 .arow.wpc .wpacts.two .ab,.arow.wpc .wpacts.two .ab.wx{flex:1 1 calc(50% - 4px)}   /* (טל 30/11) נוכחות ותחזית זה ליד זה */
 .arow.wpc .wpacts.three .ab,.arow.wpc .wpacts.three .ab.wx{flex:1 1 calc(33.3% - 6px);padding-inline:4px!important;white-space:nowrap}   /* (טל 1/12) נוכחות · מצלמה · תחזית */
 a.ab.cam{text-decoration:none;align-items:center;gap:0;min-height:44px;font:inherit;font-weight:700}
+/* (טל 1/12 10:48) תחזית ומצלמה — רק אייקונים, בלי כיתוב ובלי מסגרת, בקצה השורה; גם בסידור העבודה */
+.arow.wpc .wpacts .icos{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;margin-inline-start:auto}
+.arow.wpc .wpacts .icos .ab.ico{flex:0 0 44px!important;width:44px;height:44px;min-height:44px;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:12px!important;color:var(--navy)!important;justify-content:center}
+.arow.wpc .wpacts .icos .ab.ico .si{width:24px!important;height:24px!important;margin:0!important}
+.arow.wpc .wpacts .icos .ab.ico:active{background:color-mix(in srgb,var(--navy) 12%,transparent)!important}
 /* (טל 30/11) סידור עבודה: העט ליד שם המדריך; כל הכפתורים באותו סגנון — רק האייקון שונה */
 .arow.wpc .wphd{display:flex;align-items:center}
 .arow.wpc .wphd .tdn1{width:auto;flex:0 1 auto;min-width:0;max-width:calc(100% - 96px)}
@@ -1365,9 +1370,8 @@ function homeRow(g, k, full){
       '<div class="tddet"'+(op?'':' hidden')+'><div class="tdnm"><span>'+esc(info.join(" · "))+'</span>'+
         (bds.length?'<span class="bdline">🎂 '+bds.map(function(x){ return esc(norm(x.name).split(" ")[0])+(x.b.age?' ('+x.b.age+')':'')+' '+esc(bdayWhen(x.b)); }).join(' · ')+'</span>':'')+
         (cs?(function(){ var nx=nextReqOf_(g); return nx ? '<span>'+undoBtn_(nx)+'</span>' : ''; })():'')+'</div>'+
-      '<div class="wpacts '+(camBtn_(g.branch)&&nd&&t?'three':'two')+'"><button class="ab att" data-hatt="'+gi+'">📋 נוכחות</button>'+   // (טל 30/11 23:54) בקבוצות שלי: נוכחות + תחזית. החלפה / דחייה — רק בשעות שלי
-      (nd&&t?wxBtn_(g.branch, nd.date, t.start, t.end):'')+
-      camBtn_(g.branch)+   // (טל 1/12 10:09) שלושה כפתורים, בסדר הזה: נוכחות · תחזית · מצלמה
+      '<div class="wpacts icx"><button class="ab att" data-hatt="'+gi+'">📋 נוכחות</button>'+   // (טל 30/11 23:54) בקבוצות שלי: נוכחות + תחזית. החלפה / דחייה — רק בשעות שלי
+      icoPair_(nd&&t?wxBtn_(g.branch, nd.date, t.start, t.end, false, true):'', camBtn_(g.branch, true))+   // (טל 1/12) נוכחות · תחזית · מצלמה; (10:48) תחזית ומצלמה — רק אייקונים
       (state.ginfoOk?'<button class="pen gname" data-gname="'+gi+'">✏️ '+(typ?'שינוי שם הקבוצה':'לתת שם לקבוצה')+'</button>':'')+'</div></div></div>';
   }
   var sub=[BRN[g.branch]||g.branch]; if(t) sub.push("\u2066"+t.start+"–"+t.end+"\u2069");   // ⁦…⁩ = שעות משמאל לימין גם בתוך עברית
@@ -1780,8 +1784,11 @@ function hreqInbox_(){
 // (רון 30/11) כפתור התחזית מוגדר כאן (בסקריפט הראשי) — מסך הבית מצטייר לפני שהסקריפט של התחזית בסוף הדף נטען
 // (טל 1/12) מצלמת חוף לפי הסניף של הקבוצה: תל אביב — המרינה, יפו — חוף יפו. נפתח בדפדפן
 var BCAM={ta:"https://www.telaviv-marina.com/live-1/", jaffa:"https://beachcam.co.il/yafo.html"};
-function camBtn_(branch){ var u=BCAM[branch]; return u ? '<a class="ab cam" href="'+u+'" target="_blank" rel="noopener" aria-label="מצלמת חוף — '+(branch==="ta"?"מרינה תל אביב":"חוף יפו")+' (נפתח בדפדפן)">🎥 מצלמה</a>' : ''; }
-function wxBtn_(branch, ds, start, end, link){ return '<button type="button" class="'+(link?'wxlink':'ab wx')+'" data-wx="'+esc([branch,ds,start,end].join("|"))+'">🌤 תחזית</button>'; }
+// (טל 1/12 10:48) ico = רק אייקון, בלי כיתוב ובלי מסגרת (השם נשאר לקורא מסך ובלחיצה ארוכה)
+function camBtn_(branch, ico){ var u=BCAM[branch], lb='מצלמת חוף — '+(branch==="ta"?"מרינה תל אביב":"חוף יפו")+' (נפתח בדפדפן)'; return u ? '<a class="ab cam'+(ico?' ico':'')+'" href="'+u+'" target="_blank" rel="noopener" aria-label="'+lb+'"'+(ico?' title="מצלמת חוף"':'')+'>🎥'+(ico?'':' מצלמה')+'</a>' : ''; }
+function wxBtn_(branch, ds, start, end, link, ico){ return '<button type="button" class="'+(link?'wxlink':'ab wx'+(ico?' ico':''))+'" data-wx="'+esc([branch,ds,start,end].join("|"))+'"'+(ico?' aria-label="תחזית לפעילות" title="תחזית"':'')+'>🌤'+(ico?'':' תחזית')+'</button>'; }
+// שני האייקונים יחד, בקצה השורה של הכפתורים
+function icoPair_(wx, cam){ return (wx||cam) ? '<span class="icos">'+wx+cam+'</span>' : ''; }
 function calDayList_(ds, sl){
   var dt=toDate_(ds), dn=DAYS[dt.getDay()], today0=new Date(); today0.setHours(0,0,0,0);
   var canReq=state.isCoord || dt>=today0, me=norm(state.who), used={}, out='';
@@ -1932,9 +1939,9 @@ function calDayRow_(g, ds, past, canReq){
     (gi>-1?'<button class="pen wpin" data-dinst="'+gi+'" aria-label="מי המדריך של הקבוצה" title="מי המדריך של הקבוצה">✏️</button>':'')+
     '<button type="button" class="tdname tdfill" data-wtk="'+esc(wk)+'" tabindex="-1" aria-hidden="true"></button></div>'+
     '<div class="tddet"'+(wop?'':' hidden')+'><div class="tdnm"><span>'+esc(sub.join(" · "))+'</span>'+(chips?'<div class="cchips">'+chips+'</div>':'')+'</div>'+
-    '<div class="wpacts">'+(gi>-1?'<button class="ab att" data-datt="'+gi+'">📋 נוכחות</button>':'')+
+    '<div class="wpacts icx">'+(gi>-1?'<button class="ab att" data-datt="'+gi+'">📋 נוכחות</button>':'')+
       (canReq&&gi>-1?'<button class="ab sub" data-dsub="'+gi+'">🔄 החלפה</button><button class="ab post" data-dpost="'+gi+'">📅 דחייה</button>':'')+
-      (t&&toDate_(ds)>=new Date(new Date().setHours(0,0,0,0))?wxBtn_(g.branch, ds, t.start, t.end):'')+'</div></div></div>';   // (טל 30/11) תחזית גם בסידור העבודה (היום והלאה)
+      icoPair_(t&&toDate_(ds)>=new Date(new Date().setHours(0,0,0,0))?wxBtn_(g.branch, ds, t.start, t.end, false, true):'', g.__act?'':camBtn_(g.branch, true))+'</div></div></div>';   // (טל 30/11) תחזית גם בסידור העבודה (היום והלאה) · (טל 1/12) + מצלמה, שתיהן כאייקונים
 }
 // טופס החלפה/דחייה/✏️ נפתח מתחת לשורה ביומן; כשהיומן מצטייר מחדש — הטופס חוזר למקומו (ריק) כדי שלא יימחק
 function rescueSub_(container){ var sp=$("subpanel"); if(sp && container && container.contains(sp)){ sp.innerHTML=""; var su=$("subui"); if(su && su.parentNode) su.parentNode.insertBefore(sp, su.nextSibling); } }
