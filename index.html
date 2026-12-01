@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261201-0136">
+<meta name="build" content="20261201-0216">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=7"></script>
@@ -817,6 +817,10 @@ nav::before{font:800 var(--fs-head) var(--ff)!important}
 /* (רון 30/11) מסך נעילה בטביעת אצבע — מעל מרכז המדריכים, מתחת לסרגל הלשוניות */
 #bioLock{position:fixed;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;padding:24px 20px 120px;background:var(--mesh,var(--bg))}
 #bioLock[hidden]{display:none!important}
+/* ===== (רון 1/12) בדיקה מלאה לפי כללי העיצוב של אפל ===== */
+.pick>div{--muted:color-mix(in srgb,var(--ink) 74%,transparent)}   /* חלון זכוכית: טקסט ההסבר כהה יותר (ניגודיות 4.5:1) */
+.iph{min-height:44px}
+.pick input:not([type=checkbox]):not([type=radio]){min-height:44px}
 /* (רון 1/12) מתג כבוי / פועל בחלון הפרופיל — הבועה מחליקה ביניהם */
 .msw{display:inline-flex!important;margin-inline-start:auto!important;flex:none!important;width:auto!important;min-width:0!important;padding:3px!important;gap:2px;border-radius:999px;background:color-mix(in srgb,var(--navy) 9%,transparent)}
 .msw .segopt{display:inline-flex!important;align-items:center;justify-content:center;flex:none!important;min-width:34px;min-height:26px;padding:0 7px!important;margin:0!important;border-radius:999px;font:700 .6875rem/1 var(--ff)!important;color:var(--muted)!important;white-space:nowrap;transition:color .2s}
@@ -911,7 +915,7 @@ html:not(.fgrp) #tab-faults{display:none!important}
   html.fgrp.fanim:not(.fopen) #tab-faults{animation:fxin .32s ease both!important}
 }
 @keyframes fxin{from{opacity:0}to{opacity:1}}   /* (רון 1/12) רק נכנסים בעדינות — הסרגל עצמו מתרחב */
-@media (prefers-reduced-motion:reduce){html.fanim nav button{animation:none!important}}
+@media (prefers-reduced-motion:reduce){html.fanim.fanim.fanim nav #tab-report,html.fanim.fanim.fanim nav #tab-boats,html.fanim.fanim.fanim nav #tab-stats,html.fanim.fanim.fanim nav #tab-faults{animation:none!important}}
 .fseg{display:flex;margin:2px 0 14px;width:100%}
 .fseg[hidden]{display:none!important}
 .fseg button{flex:1;min-height:44px}

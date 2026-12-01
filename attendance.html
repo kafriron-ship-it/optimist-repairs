@@ -830,6 +830,41 @@ header h1{font:800 var(--fs-title) var(--ff)!important}
 .hcalnav .nav,.datebar .nav{min-width:44px!important;min-height:44px!important}
 .cchip.warn,.cbs b,.dwh,.hcd .plus,.tchip.miss,.age.old{color:var(--warn-ink)!important}
 .hcaltot .pd,.hcaltot .pd b{color:var(--ok-ink)!important}
+/* ===== (רון 1/12) בדיקה מלאה לפי כללי העיצוב של אפל =====
+   מטרות מגע 44×44 לפחות · שדות הקלדה 16px (בלי זום באייפון) · ניגודיות 4.5:1 גם על זכוכית */
+:root{--bd-ink:#be185d}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bd-ink:#f9a8d4}}
+:root[data-theme="dark"]{--bd-ink:#f9a8d4}
+/* מטרות מגע */
+.hchip{min-height:44px!important;padding-inline:14px}
+input.asin,select.asin,textarea.asin,#nin{font-size:16px!important;min-height:44px}
+.clubbar{min-height:44px}
+.linkbtn{min-width:44px;justify-content:center}
+.ov .x{min-height:44px!important}
+#nadd{min-height:44px;min-width:44px}
+.addcontact,.rmst{min-height:44px}
+.st .nm{min-height:44px}
+.st .seg button{min-width:44px;min-height:44px;font-size:1.0625rem;padding:0 12px}
+.ngf.ngf .ngchip button{min-width:44px!important;min-height:44px!important}
+#cnt b{color:var(--ok-ink)!important}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .rmst:not(.mvst){color:color-mix(in srgb,var(--stop) 62%,#fff)}}
+:root[data-theme="dark"] .rmst:not(.mvst){color:color-mix(in srgb,var(--stop) 62%,#fff)}
+.scchip.sc-req,.scchip.sc-open{color:var(--warn-ink)!important}.scchip.sc-done{color:var(--ok-ink)!important}.scchip.sc-cancel{color:var(--stop)!important}
+#missln button{min-width:44px;min-height:44px;margin-block:-12px;padding:0 4px;display:inline-flex;align-items:center;justify-content:center;background:none;border:0;color:var(--warn-ink)!important;font:800 var(--fs-sub) var(--ff);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.cell .v.big{color:var(--warn-ink)!important}
+.undobtn.sm{min-height:44px!important;min-width:44px;margin-block:-12px;padding:0 6px!important;display:inline-flex;align-items:center;justify-content:center;border:0!important;background:none!important;text-decoration:underline;text-underline-offset:3px}
+/* יומן: תאים ברוחב 44 לפחות באייפון (375 ומעלה) — הרשת תופסת את כל רוחב הכרטיס */
+.hcalgrid{gap:2px!important}
+#hh_cal .hcalgrid{margin-inline:-12px}
+#wpinline .hcalgrid{margin-inline:-8px}
+@media (max-width:380px){ .bd{padding-inline:8px} }
+/* ניגודיות */
+.hchip.on,.asin.on,.asin.on span{color:var(--warn-ink)!important}
+.dstat.past{color:var(--ok-ink)!important}.dstat.future{color:var(--warn-ink)!important}
+.bday,.bdnow b,.bdsoon b,.tchip.bdc{color:var(--bd-ink)!important}
+.bday,.tchip.bdc{border-color:color-mix(in srgb,var(--bd-ink) 55%,transparent)!important}
+.ov .box{--muted:color-mix(in srgb,var(--ink) 74%,transparent)}   /* חלון זכוכית: טקסט משני כהה יותר, כדי שייקרא */
+#hovbox .hcard .dt b,#hovbox .hcard .hrs,#hovbox .hcard.plan .hrs,#hovbox .hsec,#hovbox .hwho,#hovbox .hsumc .c .v{color:color-mix(in srgb,var(--navy) 55%,var(--ink))!important}
 /* (טל 30/11) יום ביומן מינימליסטי + בלי ⋯ */
 #hh_cal .hcaltot{display:none!important}
 .hcdet .hcdh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 8px}
@@ -1571,7 +1606,7 @@ function calDayList_(ds, sl){
   // (רון 1/12) "הטקסט מבולגן": השם בשורה אחת, ומתחתיו שורה נקייה — שעות (משמאל לימין) · סה"כ
   var tm=function(a,b){ return a&&b ? '<span class="dtm">\u2066'+esc(a)+'–'+esc(b)+'\u2069</span>' : ''; };
   var hr_=function(n){ return n ? '<span class="dtm">'+r2(n)+' שע׳</span>' : ''; };
-  var sub2=function(){ return [].slice.call(arguments).filter(Boolean).join('<i class="dsep">·</i>'); };
+  var sub2=function(){ return [].slice.call(arguments).filter(Boolean).join('<i class="dsep" aria-hidden="true">·</i>'); };
   var row=function(k, label, chips, acts, sub){ var op=!!(acts && state.wtOpen && state.wtOpen[k]);
     return '<div class="arow wpc'+(acts?'':' noact')+(op?' op':'')+'"><button type="button" class="tdname" data-wtk="'+esc(k)+'" aria-expanded="'+op+'"><span class="dl"><b>'+label+'</b>'+(sub?'<span class="dsub">'+sub+'</span>':'')+(chips?'<span class="cchips">'+chips+'</span>':'')+'</span></button>'+
       (acts?'<div class="tddet"'+(op?'':' hidden')+'><div class="wpacts">'+acts+'</div></div>':'')+'</div>'; };
