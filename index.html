@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261201-2037">
+<meta name="build" content="20261201-2103">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=8"></script>
@@ -930,6 +930,10 @@ html.ifmodal #install.ifloat,html.sideopen #install.ifloat{display:none!importan
   nav button[data-tab]{transition:min-width .35s cubic-bezier(.22,1,.36,1),padding .35s cubic-bezier(.22,1,.36,1),background-color .25s ease!important}
   html.tbmin nav button[data-tab] .ts{opacity:0;max-height:0}
   html.tbmin nav button[data-tab]{min-width:48px!important;padding:10px 8px!important}
+  /* (טל 1/12 20:31) הסרגל התחתון — רק סמלים, בלי מלל (בית · מפתח שוודי וגלגל שיניים לתיקונים). השם נשאר לקוראי מסך */
+  nav button[data-tab] .ts{position:absolute!important;width:1px!important;height:1px!important;max-height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;opacity:0!important;white-space:nowrap}
+  nav button[data-tab]{min-width:52px!important;padding:10px 10px!important}
+  nav button[data-tab] .tic{width:27px!important;height:27px!important}
   /* 3. אור על הזכוכית שזז כשמטים את הטלפון */
   nav::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
     background:radial-gradient(90% 160% at calc(50% + var(--gx,0) * 45%) calc(-30% + var(--gy,0) * 25%),rgba(255,255,255,.55),rgba(255,255,255,0) 60%);mix-blend-mode:soft-light}
@@ -1005,8 +1009,12 @@ html.prole nav,html.prole #meBtn,html.prole #fbBtn{display:none!important}html.p
 .landing .lhead img{width:76px;height:76px;border-radius:20px;box-shadow:0 10px 26px rgba(20,40,80,.18)}
 .landing .lhead h2{margin:8px 0 0}
 .landing .lhead p{margin:0;color:var(--muted);font:600 1rem/1.35 var(--body)}
-.landing .rolebtn{min-height:76px;box-shadow:0 6px 18px rgba(20,40,80,.08)}
-.landing .lfoot{margin:6px 0 0;text-align:center}
+.landing .lhead{margin-bottom:18px}
+.landing .lopts{display:flex;flex-direction:column;align-items:center;gap:6px}
+.pick.landing .lopts .lopt{display:block;width:auto;min-width:220px;min-height:60px;padding:12px 28px!important;border:0!important;border-radius:18px!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  font:800 1.5rem/1.2 var(--body)!important;font-size:1.5rem!important;font-weight:800!important;color:var(--ink)!important;text-align:center;cursor:pointer;transition:transform .15s ease,background-color .15s ease}
+.pick.landing .lopts .lopt:active{transform:scale(.97);background:color-mix(in srgb,var(--navy) 9%,transparent)!important}
+.pick.landing .lopts .lopt:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
 .mesheet .meset{margin-top:0!important}
 .mesheet .meset .mechev{width:18px!important;height:18px!important;margin-inline-start:auto;color:var(--muted)!important;transition:transform .2s ease}
 .mesheet .meset[aria-expanded="true"] .mechev{transform:rotate(180deg)}
@@ -1033,8 +1041,8 @@ html.prole nav,html.prole #meBtn,html.prole #fbBtn{display:none!important}html.p
   </div>
   <nav role="tablist">
     <button role="tab" id="tab-report" data-tab="report" aria-selected="true"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 17.5h8l-1.2 1.9 1.4 2.1H6.5a4 4 0 0 1-4-4z"/><path d="M13.2 17.5h8.3a4 4 0 0 1-4 4h-4.5l-1.2-2.1z"/><path d="M11 15V3"/><path d="M11 3.6 18.6 15H11"/></svg>דיווח</button>
-    <button role="tab" id="tab-boats" data-tab="boats" aria-selected="false"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.3 5.2L3.5 17.4a1.9 1.9 0 0 0 2.7 2.7l5.9-5.9a4 4 0 0 0 5.2-5.3l-2.5 2.5-2.3-.4-.4-2.3z"/></svg>תיקונים <span class="badge" id="boatsBadge">0</span></button>
-    <button role="tab" id="tab-faults" data-tab="faults" aria-selected="false" aria-label="תקלות — דיווח ותיקונים" hidden><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 17.5h8l-1.2 1.9 1.4 2.1H6.5a4 4 0 0 1-4-4z"/><path d="M13.2 17.5h8.3a4 4 0 0 1-4 4h-4.5l-1.2-2.1z"/><path d="M11 15V3"/><path d="M11 3.6 18.6 15H11"/></svg>תקלות<span class="badge" id="faultBadge"></span></button>
+    <button role="tab" id="tab-boats" data-tab="boats" aria-selected="false"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.6 4.9a3.6 3.6 0 0 0-4.8 4.7L2.9 14.5a1.7 1.7 0 0 0 2.4 2.4l4.9-4.9a3.6 3.6 0 0 0 4.7-4.8l-2.2 2.2-2.1-.4-.4-2.1z"/><path d="M16.63 14.19 L16.81 13.04 L17.99 13.04 L18.17 14.19 L19.12 14.59 L20.07 13.90 L20.90 14.73 L20.21 15.68 L20.61 16.63 L21.76 16.81 L21.76 17.99 L20.61 18.17 L20.21 19.12 L20.90 20.07 L20.07 20.90 L19.12 20.21 L18.17 20.61 L17.99 21.76 L16.81 21.76 L16.63 20.61 L15.68 20.21 L14.73 20.90 L13.90 20.07 L14.59 19.12 L14.19 18.17 L13.04 17.99 L13.04 16.81 L14.19 16.63 L14.59 15.68 L13.90 14.73 L14.73 13.90 L15.68 14.59z"/><circle cx="17.4" cy="17.4" r="1.3"/></svg>תיקונים <span class="badge" id="boatsBadge">0</span></button>
+    <button role="tab" id="tab-faults" data-tab="faults" aria-selected="false" aria-label="תקלות — דיווח ותיקונים" hidden><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.6 4.9a3.6 3.6 0 0 0-4.8 4.7L2.9 14.5a1.7 1.7 0 0 0 2.4 2.4l4.9-4.9a3.6 3.6 0 0 0 4.7-4.8l-2.2 2.2-2.1-.4-.4-2.1z"/><path d="M16.63 14.19 L16.81 13.04 L17.99 13.04 L18.17 14.19 L19.12 14.59 L20.07 13.90 L20.90 14.73 L20.21 15.68 L20.61 16.63 L21.76 16.81 L21.76 17.99 L20.61 18.17 L20.21 19.12 L20.90 20.07 L20.07 20.90 L19.12 20.21 L18.17 20.61 L17.99 21.76 L16.81 21.76 L16.63 20.61 L15.68 20.21 L14.73 20.90 L13.90 20.07 L14.59 19.12 L14.19 18.17 L13.04 17.99 L13.04 16.81 L14.19 16.63 L14.59 15.68 L13.90 14.73 L14.73 13.90 L15.68 14.59z"/><circle cx="17.4" cy="17.4" r="1.3"/></svg>תקלות<span class="badge" id="faultBadge"></span></button>
     <button role="tab" id="tab-stats" data-tab="stats" aria-selected="false"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5h17"/><path d="M6.5 17v-5M11 17V6.5M15.5 17v-8M20 17v-3"/></svg>נתונים</button>
     <button role="tab" id="tab-att" data-tab="att" aria-selected="false" hidden><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 4.5V3h6v1.5"/><path d="m9 13 2.2 2.2L15.5 11"/></svg>נוכחות שייטים</button>
     <button role="tab" id="tab-hours" data-tab="hours" aria-selected="false" hidden><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.6 12 3.5l8.5 7.1"/><path d="M5.6 9v10.4a1 1 0 0 0 1 1h10.8a1 1 0 0 0 1-1V9"/><path d="M10 20.4v-5.6h4v5.6"/></svg>מרכז מדריכים</button>
@@ -1237,6 +1245,7 @@ html.prole nav,html.prole #meBtn,html.prole #fbBtn{display:none!important}html.p
   <input id="nameFirst" type="text" maxlength="20" placeholder="שם פרטי" autocomplete="given-name" enterkeyhint="next">
   <input id="nameLast" type="text" maxlength="20" placeholder="שם משפחה" autocomplete="family-name" enterkeyhint="done" style="margin-top:8px">
   <div class="needmsg" id="needName" hidden>צריך שם פרטי ושם משפחה</div>
+  <p class="inote" id="kidStaff" style="margin:0" hidden>מדריך או רכז? לוחצים "חזרה" ובוחרים "צוות הדרכה".</p>
   <div id="codeWrap" hidden><input id="staffCode" type="password" maxlength="20" placeholder="קוד מדריכים (מקבלים מהרכז)" autocomplete="off" enterkeyhint="done"><div class="needmsg" id="codeErr" hidden></div></div>
   <div class="genrow"><span class="genlab" id="genLab">איך לפנות אליך?</span><div class="seg2 genseg" role="group" aria-labelledby="genLab"><button type="button" data-gen="m" aria-pressed="false">זכר</button><button type="button" data-gen="f" aria-pressed="false">נקבה</button></div></div>   <!-- (טל 1/12 15:43) פנייה הולמת; נשמר רק בטלפון -->
   <button type="button" class="primary" id="nameSave" style="padding:14px">שמור</button>
@@ -1285,12 +1294,13 @@ html.prole nav,html.prole #meBtn,html.prole #fbBtn{display:none!important}html.p
   <div class="genbtns"><button type="button" class="primary" data-gp="m">זכר</button><button type="button" class="primary" data-gp="f">נקבה</button></div>
   <button type="button" class="ghost" id="genSkip">לא עכשיו</button>
 </div></div>
-<div class="pick landing" id="rolePick" hidden role="dialog" aria-modal="true" aria-labelledby="roleTitle"><div>   <!-- (טל 1/12 19:55) דף כניסה: מדריך / שייט / הורה — לכל אחד כניסה משלו -->
+<div class="pick landing" id="rolePick" hidden role="dialog" aria-modal="true" aria-labelledby="roleTitle"><div>   <!-- (טל 1/12 19:55) דף כניסה · (20:52) נקי: בלי מסגרות, סמלים וכיתובים — שלוש אפשרויות שצפות באמצע -->
   <div class="lhead"><img src="icon-v3-192.png" alt="" width="76" height="76"><h2 id="roleTitle">כניסה</h2><p id="roleClub"></p></div>
-  <button type="button" class="rolebtn" data-rp="staff"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v3H8z"/><path d="M8 5.500H6a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6.500a1 1 0 0 0-1-1h-2"/><path d="M9 13.500l2 2 4-4.500"/></svg><span><b>מדריך</b><small>מדריכים ורכזים · נוכחות ושעות, עם קוד מדריכים</small></span></button>
-  <button type="button" class="rolebtn" data-rp="kid"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.200"/><path d="M5.500 20a6.500 6.500 0 0 1 13 0"/></svg><span><b>שייט</b><small>דיווח על תקלה בסירה</small></span></button>
-  <button type="button" class="rolebtn" data-rp="parent"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.500" cy="8" r="2.800"/><circle cx="16.500" cy="10" r="2.200"/><path d="M3 20a5.500 5.500 0 0 1 11 0"/><path d="M14.500 20a4 4 0 0 1 6.500-3.100"/></svg><span><b>הורה</b><small>הקבוצה של הילד, תחזית, מצלמת חוף וסבב שוקו</small></span></button>
-  <p class="inote lfoot">שואלים פעם אחת. להחלפה אחר כך: בפרופיל, "התנתק".</p>
+  <div class="lopts" role="group" aria-labelledby="roleTitle">
+    <button type="button" class="lopt" data-rp="staff">צוות הדרכה</button>
+    <button type="button" class="lopt" data-rp="kid">שייטת או שייט</button>
+    <button type="button" class="lopt" data-rp="parent">הורה</button>
+  </div>
 </div></div>
 <div class="pick" id="outPick" hidden role="dialog" aria-modal="true" aria-labelledby="outTitle"><div>   <!-- (טל 1/12 19:55) התנתקות — חוזרים לדף הכניסה -->
   <h2 id="outTitle">להתנתק?</h2>
@@ -1848,13 +1858,13 @@ $("rolePick").addEventListener("click", function(e){
    הגדרות הטלפון (בהיר / כהה, צלילים) נשארות. */
 function logoutAsk_(){
   var st=false, pu=false; try{ st=!!stTok(); pu=!!localStorage.getItem("push_on") || localStorage.getItem("pk_push")==="1"; }catch(e){}
-  $("outNote").textContent="חוזרים לדף הכניסה, ושם בוחרים מחדש: מדריך, שייט או הורה."+(st ? " כדי להיכנס שוב כמדריך צריך את קוד המדריכים." : "")+(pu ? " התזכורות בטלפון הזה ייכבו." : "");
+  $("outNote").textContent="חוזרים לדף הכניסה, ושם בוחרים מחדש: צוות הדרכה, שייט או הורה."+(st ? " כדי להיכנס שוב כצוות הדרכה צריך את קוד המדריכים." : "")+(pu ? " התזכורות בטלפון הזה ייכבו." : "");
   $("outYes").disabled=false; $("outPick").hidden=false;
 }
 function logoutDo_(){
   var done=false, btn=$("outYes"); btn.disabled=true;
   var fin=function(){ if(done) return; done=true;
-    try{ ["who","att_who","role","pkids","pname","preg","pk_cache","pk_push","att_tok","att_ok","att_cache","att_hcache","att_roster","att_open","att_gender","att_fem","gen_ask","push_on","push_ep","push_chk","bioOn","bioId","sinel_work","sinel_day"].forEach(function(k){ localStorage.removeItem(k); }); store.set("who",""); store.set("pin",""); }catch(e){}
+    try{ ["who","att_who","role","pkids","pname","preg","pk_cache","pk_push","att_tok","att_ok","att_cache","att_hcache","att_roster","att_gender","att_fem","gen_ask","push_on","push_ep","push_chk","bioOn","bioId","sinel_work","sinel_day"].forEach(function(k){ localStorage.removeItem(k); }); store.set("who",""); store.set("pin",""); localStorage.setItem("att_open","0"); }catch(e){}   // att_open="0": בלי קוד מדריכים — אין מסכי צוות (טל 1/12 20:32)
     try{ history.replaceState(null, "", location.pathname+location.search); }catch(e){}
     location.reload();
   };
@@ -2198,14 +2208,16 @@ function nameLbl_(){ return entryKind ? "כניסה" : "שמור"; }
 function askName(need, kind){ need = need===true; entryKind = (kind==="staff" || kind==="kid") ? kind : "";
   const p=($("who").value||"").split(" ").filter(Boolean); $("nameFirst").value=p[0]||""; $("nameLast").value=p.slice(1).join(" "); $("needName").hidden=true; $("nameFirst").classList.remove("need"); $("nameLast").classList.remove("need");
   $("staffCode").value=""; $("codeErr").hidden=!need; $("codeErr").textContent = need ? "צריך להזין את קוד המדריכים (מקבלים מהרכז)" : ""; codeFieldUpd();
-  $("nameTitle").textContent = entryKind==="staff" ? "כניסת מדריכים" : entryKind==="kid" ? "כניסת שייטים" : "מה השם שלך?";
+  $("nameTitle").textContent = entryKind==="staff" ? "כניסת צוות הדרכה" : entryKind==="kid" ? "כניסת שייטים" : "מה השם שלך?";
   $("nameNote").textContent = entryKind==="staff" ? "שם פרטי ושם משפחה, וקוד המדריכים שמקבלים מהרכז. שואלים רק פעם אחת." : "ככה נדע מי דיווח ומי תיקן. שם פרטי ושם משפחה — שניהם חובה. שואלים רק פעם אחת.";
   $("nameSave").textContent = nameLbl_(); $("nameSave").disabled=false; $("nameBack").hidden = !entryKind;
   $("roleSeg").hidden = true; rolePane_("kid");
   genShow_();
   $("namePick").hidden=false; setTimeout(()=>(need && !$("codeWrap").hidden ? $("staffCode") : $("nameFirst")).focus(), 50); }
 // (רון) שדה הקוד מופיע רק כשהשם דומה לשם של מדריך, ורק אם אין כבר קוד תקף בטלפון
-function codeFieldUpd(){ const n=$("nameFirst").value.trim()+" "+$("nameLast").value.trim(); $("codeWrap").hidden = !(!stTok() && stGet("att_open")!=="1" && (entryKind==="staff" || looksStaff(n))); }   // בכניסת מדריכים — תמיד
+function codeFieldUpd(){ const n=$("nameFirst").value.trim()+" "+$("nameLast").value.trim(), st=looksStaff(n);
+  $("codeWrap").hidden = entryKind==="kid" || !(!stTok() && stGet("att_open")!=="1" && (entryKind==="staff" || st));   // בכניסת צוות — תמיד; בכניסת שייטים — אף פעם (טל 1/12 20:32: בלי קוד נכנסו "חצי צוות" וההתראה נכשלה)
+  $("kidStaff").hidden = !(entryKind==="kid" && st); }
 ["nameFirst","nameLast"].forEach(id=>$(id).addEventListener("input", codeFieldUpd));
 function saveName(){ const f=$("nameFirst").value.trim().replace(/\s+/g," "), l=$("nameLast").value.trim().replace(/\s+/g," ");
   if(!f || !l){ $("nameFirst").classList.toggle("need",!f); $("nameLast").classList.toggle("need",!l); $("needName").hidden=false; return; }
@@ -2220,7 +2232,7 @@ function saveName(){ const f=$("nameFirst").value.trim().replace(/\s+/g," "), l=
   }).catch(()=>{ btn.disabled=false; btn.textContent=nameLbl_(); $("codeErr").textContent="אין חיבור. נסו שוב"; $("codeErr").hidden=false; });
 }
 function finishName(n, gotCode){
-  try{ if(entryKind) localStorage.setItem("role", entryKind); }catch(e){} entryKind="";   // נבחר בדף הכניסה: "staff" / "kid" — לא נשאלים שוב
+  try{ if(entryKind) localStorage.setItem("role", entryKind); if(entryKind==="kid" && !stTok()) localStorage.setItem("att_open","0"); }catch(e){} entryKind="";   // נבחר בדף הכניסה: "staff" / "kid" — לא נשאלים שוב. שייט בלי קוד — בלי מסכי צוות
   $("who").value = n; $("fixer").value = n; store.set("who", n); $("namePick").hidden = true; showName(); try{ higMe_(); }catch(e){}
   // (רון 1/12) אחרי השם: הורה — מעדכנים את השם שלו; מי שלא מדריך ועוד לא נשאל — "חניך או הורה?"
   try{ if(isParent()){ pSync_(); parentReg_(); $("parentFrame").dataset.who=""; showTab("parent"); setTimeout(genMaybe_, 400); return; } if(roleAsk_()) landShow_(); }catch(e){}
@@ -2777,6 +2789,7 @@ function pushPaint_(){ var b=$("mnPush"); if(!b) return; var on=pushOnHere_(), o
   if(o.length===2){ o[0].classList.toggle("on", !on); o[1].classList.toggle("on", on); }
   b.setAttribute("role", "switch"); b.setAttribute("aria-checked", on); }
 function pushOpen(){ document.documentElement.classList.remove("sideopen"); pushMsg_(""); pushUI_(); $("pushPick").hidden=false; }
+var PUSH_NOCODE_='כדי להפעיל את התזכורת צריך להיכנס עם קוד המדריכים: בפרופיל לוחצים "התנתק" ונכנסים כ"צוות הדרכה".';
 function pushEnable(cb){
   var fin=function(m){ if(typeof cb==="function") cb(m||""); };   // (רון 1/12) מהמתג בחלון הפרופיל — מחזירים אם הצליח
   if(!pushCan_()){
@@ -2785,6 +2798,7 @@ function pushEnable(cb){
     pushMsg_(nm); fin(nm);
     return;
   }
+  if(!stTok() && stGet("att_open")!=="1"){ var na=PUSH_NOCODE_; pushMsg_(na); fin(na); return; }   // (טל 1/12 20:32) בלי קוד מדריכים השרת לא שומר את התזכורת ("auth")
   var b=$("pushOn"), old=b.textContent, stp="הרשאה"; b.disabled=true; b.textContent="מפעיל…"; pushMsg_("");
   var done=function(m){ b.disabled=false; b.textContent=old; pushMsg_(m); pushUI_(); fin(m); };
   // (רון) מנוי לפוש — אם נכשל, מנסים פעם נוספת אחרי ניקוי המנוי הישן
@@ -2806,6 +2820,7 @@ function pushEnable(cb){
   }).catch(function(e){
     if(e && e.msg) return done(e.msg);
     var why=((e && e.name && e.name!=="Error" ? e.name+": " : "")+((e && e.message) || String(e||""))).slice(0,120);
+    if(e && e.message==="auth"){ try{ stDrop(); stRefresh(); }catch(x){} return done(PUSH_NOCODE_); }   // (טל 1/12 20:32) הקוד חסר / הוחלף — הודעה ברורה במקום "auth"
     try{ errReport("התראה לפני עבודה — "+stp+": "+why, "pushEnable", "התראות"); }catch(x){}
     if(e && e.name==="AbortError" && /push service/i.test(e.message||""))   // הטלפון לא מצליח להירשם לשירות ההתראות של גוגל (לא בעיה של האפליקציה)
       return done("הטלפון לא הצליח להירשם להתראות של גוגל. נסו: לעדכן את Chrome ואת Google Play Services בחנות, להפעיל מחדש את הטלפון, ולוודא שאין ל-Chrome חיסכון בסוללה או חסימה של \"הפעלה אוטומטית\" (בשיאומי: הגדרות ← אפליקציות ← Chrome). ואז שוב \"הפעלת ההתראות\".");
