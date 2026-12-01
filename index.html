@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261201-2022">
+<meta name="build" content="20261201-2027">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=8"></script>
 <script src="sfx.js?v=1" defer></script>
 <script src="segpill.js?v=7" defer></script>
-<script src="gender.js?v=2" defer></script>
+<script src="gender.js?v=3" defer></script>
 <link rel="manifest" href="manifest.json">
 <script>
 // One app for many clubs: the link ends with ?org=<code>, and the phone remembers the club.
@@ -1032,7 +1032,7 @@ html.prole nav,html.prole #meBtn,html.prole #fbBtn{display:none!important}html.p
     <button role="tab" id="tab-boats" data-tab="boats" aria-selected="false"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.3 5.2L3.5 17.4a1.9 1.9 0 0 0 2.7 2.7l5.9-5.9a4 4 0 0 0 5.2-5.3l-2.5 2.5-2.3-.4-.4-2.3z"/></svg>תיקונים <span class="badge" id="boatsBadge">0</span></button>
     <button role="tab" id="tab-faults" data-tab="faults" aria-selected="false" aria-label="תקלות — דיווח ותיקונים" hidden><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 17.5h8l-1.2 1.9 1.4 2.1H6.5a4 4 0 0 1-4-4z"/><path d="M13.2 17.5h8.3a4 4 0 0 1-4 4h-4.5l-1.2-2.1z"/><path d="M11 15V3"/><path d="M11 3.6 18.6 15H11"/></svg>תקלות<span class="badge" id="faultBadge"></span></button>
     <button role="tab" id="tab-stats" data-tab="stats" aria-selected="false"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5h17"/><path d="M6.5 17v-5M11 17V6.5M15.5 17v-8M20 17v-3"/></svg>נתונים</button>
-    <button role="tab" id="tab-att" data-tab="att" aria-selected="false" hidden><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 4.5V3h6v1.5"/><path d="m9 13 2.2 2.2L15.5 11"/></svg>נוכחות חניכים</button>
+    <button role="tab" id="tab-att" data-tab="att" aria-selected="false" hidden><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 4.5V3h6v1.5"/><path d="m9 13 2.2 2.2L15.5 11"/></svg>נוכחות שייטים</button>
     <button role="tab" id="tab-hours" data-tab="hours" aria-selected="false" hidden><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.6 12 3.5l8.5 7.1"/><path d="M5.6 9v10.4a1 1 0 0 0 1 1h10.8a1 1 0 0 0 1-1V9"/><path d="M10 20.4v-5.6h4v5.6"/></svg>מרכז מדריכים</button>
     <div class="navx" role="presentation">
       <button type="button" id="mnName" hidden title="התנתקות"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span id="mnNameT"></span><span aria-hidden="true" style="opacity:.6">✎</span></button>
@@ -1180,7 +1180,7 @@ html.prole nav,html.prole #meBtn,html.prole #fbBtn{display:none!important}html.p
 </section>
 
 <!-- BOATS -->
-<section id="view-att" hidden><iframe id="attFrame" title="נוכחות חניכים" style="width:100%;height:calc(100dvh - 118px);border:0;display:block"></iframe></section>
+<section id="view-att" hidden><iframe id="attFrame" title="נוכחות שייטים" style="width:100%;height:calc(100dvh - 118px);border:0;display:block"></iframe></section>
 <section id="view-hours" hidden><iframe id="hoursFrame" title="שעות עבודה" style="width:100%;height:calc(100dvh - 118px);border:0;display:block"></iframe></section>
 <section id="view-parent" hidden><iframe id="parentFrame" title="הורים" style="width:100%;height:calc(100dvh - 118px);border:0;display:block"></iframe></section>
 <section id="view-boats" hidden>
@@ -1907,7 +1907,7 @@ function pgSave_(){
   fetch(api+"?action=kidFind&name="+encodeURIComponent(n)).then(function(r){ return r.json(); }).then(function(j){
     clearTimeout(slow); btn.disabled=false; btn.textContent=lbl;
     if(!j || !j.ok) return pgErr_(j && j.error==="busy" ? "יותר מדי ניסיונות כרגע. נסו שוב בעוד כמה דקות" : "לא הצלחנו לבדוק כרגע. נסו שוב");
-    if(!(j.kids||[]).length) return pgErr_("לא מצאנו חניך בשם הזה. בדקו שהשם כתוב כמו בהרשמה, או פנו לרכז");
+    if(!(j.kids||[]).length) return pgErr_("לא מצאנו שייט בשם הזה. בדקו שהשם כתוב כמו בהרשמה, או פנו לרכז");
     var ks=pKids(), nm=j.kids[0].name;   // שומרים את השם כמו שהוא רשום
     if(ks.indexOf(nm)<0) ks.push(nm);
     if(own){ $("who").value=pn; $("fixer").value=pn; store.set("who", pn); showName(); try{ higMe_(); }catch(e){} }   // השם של ההורה נשמר רק אחרי שהילד נמצא

@@ -9,7 +9,7 @@
 <script src="sfx.js?v=1" defer></script>
 <script>window.SEGPILL_SEL=".wpdays,.seg2,.types,.hchips";</script>
 <script src="segpill.js?v=7" defer></script>
-<script src="gender.js?v=2" defer></script>
+<script src="gender.js?v=3" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- (רון 30/11) הגופן נטען בלי לעכב את הציור הראשון — מסך הטעינה של אנדרואיד נעלם מהר יותר -->
@@ -1055,7 +1055,7 @@ html.embed:where([data-glass]) .ov{background:transparent;-webkit-backdrop-filte
 <div class="gate" id="gate" hidden>
   <div class="box">
     <h2>מה השם המלא שלך?</h2>
-    <p>כדי שנראה לך את החניכים של הקבוצה שלך. צריך שם פרטי ושם משפחה.</p>
+    <p>כדי שנראה לך את השייטים של הקבוצה שלך. צריך שם פרטי ושם משפחה.</p>
     <input id="gfirst" placeholder="שם פרטי" autocomplete="given-name">
     <input id="glast" placeholder="שם משפחה" autocomplete="family-name">
     <div class="err" id="gerr"></div>
@@ -1474,7 +1474,7 @@ function homeRow(g, k, full){
     var typ=groupType(g), title=esc(typ||BRN[g.branch]||g.branch)+(t?' · <span dir="ltr" style="white-space:nowrap">'+esc(t.start)+'–'+esc(t.end)+'</span>':'');   // (טל 30/11) שם הקבוצה במקום הסניף
     var chips=(bds.length?'<span class="tchip bdc">🎂 '+bds.map(function(x){ return esc(norm(x.name).split(" ")[0])+' '+esc(x.b.days===0?'היום':bdayWhen(x.b)); }).join(' · ')+'</span>':'')+   // (רון 1/12) יום הולדת בקבוצה שלי — רואים בלי לפתוח
       (miss?'<span class="tchip miss">⏰ נוכחות לא מולאה</span>':'')+(cs?'<span class="scchip sc-'+cs+'">'+esc(SUBLBL[cs])+'</span>':'');
-    var ages=groupAges(g), info=[typ?(BRN[g.branch]||g.branch):'', ages?'גיל ⁦'+ages+'⁩':'', g.students.length+' חניכים'].filter(Boolean); if(nd && !isToday) info.push("הבא: "+nd.date.replace(/\/\d+$/,""));
+    var ages=groupAges(g), info=[typ?(BRN[g.branch]||g.branch):'', ages?'גיל ⁦'+ages+'⁩':'', g.students.length+' שייטים'].filter(Boolean); if(nd && !isToday) info.push("הבא: "+nd.date.replace(/\/\d+$/,""));
     var gnl=typ?'שינוי שם הקבוצה':'לתת שם לקבוצה';   // (טל 1/12 16:37) בלי כיתוב — רק עט ליד שם הקבוצה (מופיע כשהשורה פתוחה)
     return '<div class="arow wpc'+(op?' op':'')+'"><div class="wphd mg"><button type="button" class="tdname tdn1" data-wtk="'+wk+'" aria-expanded="'+op+'"><span class="dl"><b>'+title+'</b>'+(chips?'<span class="cchips">'+chips+'</span>':'')+'</span></button>'+
       (state.ginfoOk?'<button type="button" class="pen wpin" data-gname="'+gi+'" aria-label="'+gnl+'" title="'+gnl+'">✏️</button>':'')+
@@ -1779,7 +1779,7 @@ function ngErr_(e){
   if(e==="no name column") return "הגיליון של היום בנוי אחרת (אין עמודת שם). צריך תיקון קטן בשרת";
   if(e==="no template") return "בגיליון של היום בסניף הזה אין עדיין קבוצה שאפשר להעתיק ממנה את המבנה";
   if(e.indexOf("no day")===0) return "אין גיליון ליום הזה בסניף שנבחר";
-  if(e==="no students") return "הוסיפו לפחות חניך אחד";
+  if(e==="no students") return "הוסיפו לפחות שייט אחד";
   return e||"נסו שוב";
 }
 function newGroupForm_(ds){
@@ -1792,12 +1792,12 @@ function newGroupForm_(ds){
     '<div class="addstep">סניף</div><div class="hchips"><button type="button" class="hchip'+(f.branch==="ta"?' on':'')+'" data-ngb="ta" aria-pressed="'+(f.branch==="ta")+'">תל אביב</button><button type="button" class="hchip'+(f.branch==="jaffa"?' on':'')+'" data-ngb="jaffa" aria-pressed="'+(f.branch==="jaffa")+'">יפו</button></div>'+
     '<div class="addstep">מדריך</div><select id="ng_inst" class="asin"><option value="">בלי מדריך (אפשר לקבוע אחר כך)</option>'+HSTAFF.map(function(n){ return '<option'+(n===f.inst?' selected':'')+'>'+esc(n)+'</option>'; }).join('')+'</select>'+
     '<div class="addstep">שם הקבוצה <span class="ngopt">(לא חובה)</span></div><input id="ng_type" class="asin" maxlength="40" placeholder="למשל: פבה מתחילים" value="'+esc(f.type)+'">'+
-    '<div class="addstep">חניכים'+(f.sel.length?' · '+f.sel.length:'')+'</div>'+
+    '<div class="addstep">שייטים'+(f.sel.length?' · '+f.sel.length:'')+'</div>'+
     (f.sel.length ? '<div class="ngsel">'+f.sel.map(function(x,i){ return '<span class="ngchip">'+esc(x.name)+'<button type="button" data-ngrm="'+i+'" aria-label="להסיר את '+esc(x.name)+'">✕</button></span>'; }).join('')+'</div>' : '')+
-    '<input id="ng_q" class="asin" placeholder="חיפוש חניך לפי שם או טלפון" value="'+esc(f.q)+'" autocomplete="off">'+
-    (res.length ? '<div class="ngres">'+res.map(function(x,i){ return '<button type="button" class="ngr" data-ngadd="'+i+'"><b>'+esc(x.name)+'</b><span>'+esc(x.where)+(x.age?' · גיל '+esc(x.age):'')+'</span></button>'; }).join('')+'</div>' : (q.length>=2 ? '<div class="ngopt">לא נמצא — אפשר להוסיף חניך חדש</div>' : ''))+
-    (f.add ? '<div class="ngnew"><input id="ng_nn" class="asin" maxlength="60" placeholder="שם החניך" value="'+esc(q && !res.length ? f.q : "")+'"><input id="ng_np" class="asin" type="tel" maxlength="20" placeholder="טלפון (לא חובה)"><input id="ng_npar" class="asin" maxlength="40" placeholder="שם ההורה (לא חובה)"><button type="button" class="asin" id="ng_nadd">הוספה</button></div>'
-           : '<button type="button" class="linkbtn" id="ng_new">+ חניך חדש</button>')+
+    '<input id="ng_q" class="asin" placeholder="חיפוש שייט לפי שם או טלפון" value="'+esc(f.q)+'" autocomplete="off">'+
+    (res.length ? '<div class="ngres">'+res.map(function(x,i){ return '<button type="button" class="ngr" data-ngadd="'+i+'"><b>'+esc(x.name)+'</b><span>'+esc(x.where)+(x.age?' · גיל '+esc(x.age):'')+'</span></button>'; }).join('')+'</div>' : (q.length>=2 ? '<div class="ngopt">לא נמצא — אפשר להוסיף שייט חדש</div>' : ''))+
+    (f.add ? '<div class="ngnew"><input id="ng_nn" class="asin" maxlength="60" placeholder="שם השייט" value="'+esc(q && !res.length ? f.q : "")+'"><input id="ng_np" class="asin" type="tel" maxlength="20" placeholder="טלפון (לא חובה)"><input id="ng_npar" class="asin" maxlength="40" placeholder="שם ההורה (לא חובה)"><button type="button" class="asin" id="ng_nadd">הוספה</button></div>'
+           : '<button type="button" class="linkbtn" id="ng_new">+ שייט חדש</button>')+
     '<div id="ng_err" class="ngerr"></div><button type="button" class="asin pri" id="ng_go"'+(f.sel.length?'':' disabled')+'>פתיחת הקבוצה</button></div>';
   el.innerHTML=H;
   var keep=function(){ f.inst=$("ng_inst").value; f.type=$("ng_type").value; };
@@ -1808,10 +1808,10 @@ function newGroupForm_(ds){
   el.querySelectorAll("[data-ngadd]").forEach(function(b){ b.onclick=function(){ f.sel.push(res[+b.dataset.ngadd]); f.q=""; redraw(true); }; });
   var qi=$("ng_q"), tmr=0; qi.oninput=function(){ f.q=qi.value; clearTimeout(tmr); tmr=setTimeout(function(){ redraw(true); }, 180); };
   if($("ng_new")) $("ng_new").onclick=function(){ f.add=true; redraw(); if($("ng_nn")) $("ng_nn").focus(); };
-  if($("ng_nadd")) $("ng_nadd").onclick=function(){ var n=norm($("ng_nn").value); if(n.length<2){ toast("כתבו את שם החניך"); return; }
+  if($("ng_nadd")) $("ng_nadd").onclick=function(){ var n=norm($("ng_nn").value); if(n.length<2){ toast("כתבו את שם השייט"); return; }
     f.sel.push({name:n, phone:norm($("ng_np").value), parent:norm($("ng_npar").value)}); f.add=false; f.q=""; redraw(); };
   $("ng_go").onclick=function(){
-    keep(); if(!f.sel.length){ $("ng_err").textContent="הוסיפו לפחות חניך אחד"; return; }
+    keep(); if(!f.sel.length){ $("ng_err").textContent="הוסיפו לפחות שייט אחד"; return; }
     var b=$("ng_go"); b.disabled=true; b.textContent="פותח…";
     var studs=f.sel.map(function(x){ return {name:x.name, phone:x.phone||"", parent:x.parent||"", age:x.age||"", dob:x.dob||"", gender:x.gender||"", shirt:x.shirt||""}; });
     post({action:"createGroup", branch:f.branch, day:day, inst:f.inst, students:studs}).then(function(j){
@@ -2355,14 +2355,14 @@ function render(){
   h += '<div style="margin:0 2px 10px;display:flex;gap:8px;flex-wrap:wrap"><button id="allp" class="ghostbtn">✓ סמן את כולם נוכחים</button><button id="clrm" class="ghostbtn" hidden>✕ נקה סימונים</button></div>';   // (טל) ניקוי מה שסומן בתאריך הזה
   h += '<div id="stlist"></div>';
   if(state.isCoord || !subOnly(cur)){   // הוספת חניך — רכזים, ו(טל) גם מדריך בקבוצה שלו (לא בקבוצה שהוא רק מחליף בה היום)
-    h += '<div style="margin:12px 2px 0"><button id="addst" class="ghostbtn">➕ הוסף חניך</button></div>'+
+    h += '<div style="margin:12px 2px 0"><button id="addst" class="ghostbtn">➕ הוסף שייט</button></div>'+
       '<div id="addform" hidden style="margin-top:10px;display:flex;flex-direction:column;gap:8px">'+
-        '<input id="as_name" class="asin" placeholder="שם החניך (חובה)">'+
+        '<input id="as_name" class="asin" placeholder="שם השייט (חובה)">'+
         '<input id="as_parent" class="asin" placeholder="שם הורה">'+
         '<input id="as_phone" class="asin" type="tel" placeholder="טלפון הורה">'+
         '<div style="display:flex;gap:8px"><input id="as_shirt" class="asin" placeholder="מידת חולצה"><input id="as_age" class="asin" placeholder="גיל"></div>'+
         '<div id="as_err" style="color:var(--stop);font-size:.8125rem;font-weight:700;min-height:1em"></div>'+
-        '<div style="display:flex;gap:8px"><button id="as_save" class="asin pri">שמור חניך</button><button id="as_cancel" class="asin" style="flex:0 0 90px">ביטול</button></div>'+
+        '<div style="display:flex;gap:8px"><button id="as_save" class="asin pri">שמור שייט</button><button id="as_cancel" class="asin" style="flex:0 0 90px">ביטול</button></div>'+
       '</div>';
   }
   h += '</div>';
@@ -2536,7 +2536,7 @@ function groupType(g){
 // קבוצה שכל התאריכים בגיליון שלה כבר עברו (תאריכים של שנה שעברה) — הנוכחות שלה נרשמת לתאריך הלא נכון
 function groupStale(g){ var t=new Date(); t.setHours(0,0,0,0); var c=g.dateCols||[]; return !c.length || !c.some(function(d){ try{ return toDate_(d.date)>=t; }catch(e){ return false; } }); }
 // שורת מידע לקבוצה: אפיון · גילאים · כמה חניכים
-function groupInfoLine(g){ var ages=groupAges(g), typ=groupType(g); return [typ, ages?'גיל ⁦'+ages+'⁩':'', g.students.length+' חניכים'].filter(Boolean).join(' · '); }
+function groupInfoLine(g){ var ages=groupAges(g), typ=groupType(g); return [typ, ages?'גיל ⁦'+ages+'⁩':'', g.students.length+' שייטים'].filter(Boolean).join(' · '); }
 // 🗓 סידור עבודה (טל) — מסך נפרד: כל המדריכים, לפי ימים. 📋 רשימה (יום אחד, בוקר/צהריים) או 📊 טבלה (כל השבוע).
 function wpOpenBtn(){
   if(hoursOK()) loadGInfo();
@@ -2564,15 +2564,15 @@ function renderSchedule(){
       if(!rows.length) return;
       h+='<div class="aday">'+s[1]+'</div><div class="abox">'+rows.map(function(x){ kids+=x.g.students.length; return wpRow(x.g); }).join('')+'</div>';
     });
-    h+='<div class="wpsum" style="margin-top:10px">יום '+esc(state.wpDay)+': <b>'+kids+'</b> חניכים · '+list.length+' קבוצות</div>';
+    h+='<div class="wpsum" style="margin-top:10px">יום '+esc(state.wpDay)+': <b>'+kids+'</b> שייטים · '+list.length+' קבוצות</div>';
   } else {   // 📊 טבלה — כל יום בכרטיס משלו, בתוך היום: בוקר / צהריים (השעה בכותרת אם לכולם אותה שעה)
     var tk=0, tg=0;
     h+='<div class="wpdays" style="margin-top:10px">'+days.map(function(d,i){ return '<button class="wpd'+(d===todayName?' on':'')+'" data-wpj="'+i+'">'+esc(d)+'</button>'; }).join('')+'</div>';
     days.forEach(function(d,i){
       var dg=all.filter(function(g){ return g.day===d; }), dk=dg.reduce(function(n,g){ return n+g.students.length; },0); tk+=dk; tg+=dg.length;
-      h+='<div class="wpday" id="wpd'+i+'"><div class="wpdh">'+esc(d)+(d===todayName?'<span class="wptoday">היום</span>':'')+'<span class="wptn">'+dg.length+' קבוצות · '+dk+' חניכים</span></div>'+
+      h+='<div class="wpday" id="wpd'+i+'"><div class="wpdh">'+esc(d)+(d===todayName?'<span class="wptoday">היום</span>':'')+'<span class="wptn">'+dg.length+' קבוצות · '+dk+' שייטים</span></div>'+
         '<table class="wpt"><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"></colgroup>'+
-        '<thead><tr><th>מדריך</th><th class="c">גיל</th><th class="c">חניכים</th><th>אפיון</th></tr></thead><tbody>';
+        '<thead><tr><th>מדריך</th><th class="c">גיל</th><th class="c">שייטים</th><th>אפיון</th></tr></thead><tbody>';
       [["am","☀️ בוקר"],["pm","🌤 צהריים"],["","❓ עוד לא נקבע מתי"]].forEach(function(sl){
         var rows=dg.filter(function(g){ return slotKind(groupSlot(g))===sl[0]; }).sort(function(a,b){ return slotMin(a)-slotMin(b) || (a.branch==="jaffa"?1:0)-(b.branch==="jaffa"?1:0) || cleanInst(a.instructor).localeCompare(cleanInst(b.instructor),"he"); });
         if(!rows.length) return;
@@ -2590,7 +2590,7 @@ function renderSchedule(){
       });
       h+='</tbody></table></div>';
     });
-    h+='<div class="wpsum" style="margin-top:12px">כל השבוע: <b>'+tk+'</b> חניכים · '+tg+' קבוצות</div>';
+    h+='<div class="wpsum" style="margin-top:12px">כל השבוע: <b>'+tk+'</b> שייטים · '+tg+' קבוצות</div>';
   }
   $("wpbox").innerHTML=h;
   $("wpx").onclick=closeSchedule;
@@ -2635,7 +2635,7 @@ function workPlanHTML(){
   var all=state.all||state.groups||[], open=wpOpenState(), tdy=todayDmy();
   var days=DORD.filter(function(d){ return all.some(function(g){ return g.day===d; }); });
   var kids=all.reduce(function(n,g){ return n+g.students.length; },0);
-  var bar='<button class="clubbar" id="wpbar" aria-expanded="'+open+'"><span class="cbl" style="color:var(--navy)">🗓 סידור עבודה</span><span class="cbs">'+all.length+' קבוצות · '+kids+' חניכים</span><span class="cbc">'+(open?'▴':'▾')+'</span></button>';
+  var bar='<button class="clubbar" id="wpbar" aria-expanded="'+open+'"><span class="cbl" style="color:var(--navy)">🗓 סידור עבודה</span><span class="cbs">'+all.length+' קבוצות · '+kids+' שייטים</span><span class="cbc">'+(open?'▴':'▾')+'</span></button>';
   if(!open || !days.length) return '<div class="clubwrap">'+bar+'</div>';
   if(wpCalMode_()) return '<div class="clubwrap wgbox">'+bar+'<div class="wgbody wpcalbody">'+wpCalHTML_(all)+'</div></div>';   // (טל) בטלפון — יומן
   var ws=wpWeekStart_(), we=new Date(ws); we.setDate(ws.getDate()+6);
@@ -2661,7 +2661,7 @@ function workPlanHTML(){
         var on = sel && sel.gi===gi && sel.ds===ds;
         return '<div class="wgc'+(isMineG(g)?' me':'')+(post&&rq.status==="בוטל"?' off':'')+(noDate?' nod':'')+(on?' on':'')+'"'+(gi>-1?' data-wgi="'+gi+'" data-wds="'+esc(ds)+'" role="button" tabindex="0"':'')+'>'+mark+
           '<b>'+(nm==="קבוצה"?'<span class="no">בלי מדריך</span>':esc(nm))+(g.branch==="jaffa"?' <span class="wpbr">יפו</span>':'')+'</b>'+subLine+
-          (function(){ var inf=(typ?typ+' · ':'')+(ages?'גיל ⁦'+ages+'⁩ · ':'')+g.students.length+' חניכים'+(t&&!one?' · ⁦'+t.start+'–'+t.end+'⁩':'');   // (טל) שורה אחת — טבלה צפופה יותר
+          (function(){ var inf=(typ?typ+' · ':'')+(ages?'גיל ⁦'+ages+'⁩ · ':'')+g.students.length+' שייטים'+(t&&!one?' · ⁦'+t.start+'–'+t.end+'⁩':'');   // (טל) שורה אחת — טבלה צפופה יותר
             return '<span class="wginf" title="'+esc(inf)+'">'+esc(inf)+'</span>'; })()+'</div>';
       }).join('') : '<span class="no">—</span>')+'</td>';
     }).join('')+'</tr>';
@@ -2936,7 +2936,7 @@ function clearMarks(){
 function addStudent(){
   var cur=state.groups[state.gi];
   var name=norm($("as_name").value);
-  if(!name){ $("as_err").textContent="צריך שם חניך"; return; }
+  if(!name){ $("as_err").textContent="צריך שם שייט"; return; }
   var btn=$("as_save"), old=btn.textContent; btn.disabled=true; btn.textContent="שומר…"; $("as_err").textContent="";
   post({action:"addStudent", branch:cur.branch, day:cur.day, group:cur.instructor, name:name,
     parent:norm($("as_parent").value), phone:norm($("as_phone").value), shirt:norm($("as_shirt").value), age:norm($("as_age").value)
@@ -2950,7 +2950,7 @@ function doSearch(q){
   if(q.length<2){ box.innerHTML=""; return; }
   var pool = state.isCoord ? (state.all||[]) : (state.groups||[]);   // רכז: כל הקבוצות · מדריך: שלו בלבד
   var res=[]; pool.forEach(function(g){ g.students.forEach(function(s){ if(norm(s.name).indexOf(q)>-1) res.push({s:s,g:g}); }); });
-  box.innerHTML = res.length ? res.slice(0,15).map(function(r,i){ return '<div class="sr" data-si="'+i+'"><b>'+esc(r.s.name)+'</b><span>'+esc(cleanInst(r.g.instructor))+' · '+esc(r.g.day)+'</span></div>'; }).join("") : '<div style="color:var(--muted);font-size:.875rem;padding:8px 2px">לא נמצא חניך</div>';
+  box.innerHTML = res.length ? res.slice(0,15).map(function(r,i){ return '<div class="sr" data-si="'+i+'"><b>'+esc(r.s.name)+'</b><span>'+esc(cleanInst(r.g.instructor))+' · '+esc(r.g.day)+'</span></div>'; }).join("") : '<div style="color:var(--muted);font-size:.875rem;padding:8px 2px">לא נמצא שייט</div>';
   box.querySelectorAll("[data-si]").forEach(function(el){ el.onclick=function(){ var r=res[+el.dataset.si]; openCard(r.s,r.g); }; });
 }
 function toDate_(ds){ var p=ds.split("/"); return new Date(2000+ +p[2], p[1]-1, +p[0]); }
@@ -2979,7 +2979,7 @@ function openCard(s, cur){
   h += '<div class="notes"><div class="h"><span class="k">הערות</span></div><div id="nlist">'+notesHtml(s)+'</div>'+
     '<div class="naddrow"><input id="nin" placeholder="הוסף הערה…"><button id="nadd">הוסף</button></div></div>';
   if(state.isCoord) h += '<button class="rmst mvst" id="mvst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4"/></svg>העבר לקבוצה אחרת</button><div id="mv_box"></div>'+
-    '<button class="rmst" id="rmst">🗑️ הסר חניך מהקבוצה</button>';   // רכזים בלבד
+    '<button class="rmst" id="rmst">🗑️ הסר שייט מהקבוצה</button>';   // רכזים בלבד
   $("ovbox").innerHTML = h;
   $("ov").hidden = false;
   $("ovx").onclick = closeCard;
@@ -3020,7 +3020,7 @@ function moveForm(s, cur){
   gs.sort(function(p,q){ return (p.branch===cur.branch?0:1)-(q.branch===cur.branch?0:1) || dayIdx_(p.day)-dayIdx_(q.day) || cleanInst(p.instructor).localeCompare(cleanInst(q.instructor),"he"); });
   b.innerHTML='<div class="dobf"><label>לאיזו קבוצה להעביר את '+esc(norm(s.name).split(" ")[0])+'?</label><select id="mv_sel" class="asin"><option value="">בחרו קבוצה…</option>'+
     gs.map(function(g,i){ return '<option value="'+i+'">'+esc(cleanInst(g.instructor)+' · '+g.day+' · '+brName_(g.branch))+'</option>'; }).join('')+'</select>'+
-    '<div style="color:var(--muted);font-size:.8125rem">הנוכחות הקודמת נשמרת בהערות של החניך</div>'+
+    '<div style="color:var(--muted);font-size:.8125rem">הנוכחות הקודמת נשמרת בהערות של השייט</div>'+
     '<div id="mv_err" style="color:var(--stop);font-size:.8125rem;font-weight:700;min-height:1em"></div><button id="mv_go" class="asin pri">העבר</button></div>';
   $("mv_go").onclick=function(){
     var v=$("mv_sel").value; if(v===""){ $("mv_err").textContent="בחרו קבוצה"; return; }
@@ -3873,7 +3873,7 @@ function setInstOpen(g){
   var own=ownerOf(g), cur=groupSlot(g), curK=slotKind(cur), typ=groupType(g), coNow=coInsts(g);
   state.siSlot=curK;
   var H='<div class="card" style="padding:12px"><div class="sumh" style="margin:0 0 8px">✏️ פרטי הקבוצה</div>'+
-    '<div style="color:var(--muted);font-size:.8125rem;margin-bottom:10px">'+esc(g.day)+' · '+esc(BRN[g.branch]||g.branch)+' · כרגע רשום: <b>'+esc(g.instructor||"(בלי שם)")+'</b> · '+g.students.length+' חניכים</div>'+
+    '<div style="color:var(--muted);font-size:.8125rem;margin-bottom:10px">'+esc(g.day)+' · '+esc(BRN[g.branch]||g.branch)+' · כרגע רשום: <b>'+esc(g.instructor||"(בלי שם)")+'</b> · '+g.students.length+' שייטים</div>'+
     '<label class="silbl">מדריך</label>'+
     '<select id="si_name" class="asin" style="margin-bottom:10px">'+(own?'':'<option value="">בחרו מדריך…</option>')+
       subInstList().map(function(n){ return '<option value="'+esc(n)+'"'+(norm(n)===norm(own)?' selected':'')+'>'+esc(cleanInst(n))+'</option>'; }).join('')+'<option value="__new">➕ מדריך חדש…</option></select>'+
