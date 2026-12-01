@@ -1160,7 +1160,7 @@ function boot(){
 // וכאן מחשבים בדיוק כמו אצל המדריכים: שם הקבוצה, השעות, התאריך הקרוב. תחזית פשוטה (טל): רוח חלשה / בינונית / חזקה · גלים · טמפרטורה.
 var PWIND=[7,14], PWAVE=[0.5,1];   // קשר: עד 7 חלשה, עד 14 בינונית, מעל — חזקה · מטר: עד חצי נמוכים, עד מטר בינוניים, מעל — גבוהים
 function pKids_(){ try{ var a=JSON.parse(localStorage.getItem("pkids")||"[]"); return Array.isArray(a) ? a.map(norm).filter(function(n){ return nameWords(n).length>1; }).slice(0,4) : []; }catch(e){ return []; } }
-function pmName_(){ try{ return norm(localStorage.getItem("pname")||""); }catch(e){ return ""; } }   // (רון 1/12) שם ההורה
+function pmName_(){ try{ var w=norm(localStorage.getItem("who")||""); return nameWords(w).length>1 ? w : norm(localStorage.getItem("pname")||""); }catch(e){ return ""; } }   // (רון 1/12) שם ההורה = השם שנכתב בכניסה
 function pSay_(act, i){ try{ if(window.parent!==window) window.parent.postMessage({type:"parentAct", act:act, i:i}, location.origin); }catch(e){} }
 function parentBoot_(){
   document.documentElement.classList.add("pmode");
