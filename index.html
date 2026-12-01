@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261201-1010">
+<meta name="build" content="20261201-1030">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=8"></script>
@@ -100,8 +100,8 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var
 html.frametab,html.frametab body{height:100%;overflow:hidden;overscroll-behavior:none}
 html.frametab .wrap{height:100vh;height:100%;box-sizing:border-box;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:0}
 html.frametab header{position:relative;top:0;flex:none}
-html.frametab #view-att,html.frametab #view-hours{flex:1 1 auto;min-height:0}
-html.frametab #attFrame,html.frametab #hoursFrame{height:100%!important}
+html.frametab #view-att,html.frametab #view-hours,html.frametab #view-parent{flex:1 1 auto;min-height:0}
+html.frametab #attFrame,html.frametab #hoursFrame,html.frametab #parentFrame{height:100%!important}
 nav{display:flex;gap:4px;margin-top:12px}
 nav button{flex:1;min-width:0;background:none;border:0;color:var(--head-ink);opacity:.88;font:600 .9375rem var(--body);padding:10px 2px 12px;white-space:nowrap;border-bottom:3px solid transparent;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:6px}
 nav button[aria-selected="true"]{opacity:1;border-bottom-color:var(--flag)}
@@ -977,34 +977,15 @@ nav button#tab-report .badge:empty{display:none}
   .mesheet #meClose{display:none!important}
 }
 @media (min-width:900px){.pick>div>.grab{display:none}}
-/* ===== (טל / רון 1/12) כניסת הורים: בחירת קבוצה (בלי שם ובלי טלפון) ומסך אחד — הפעילות הקרובה, תחזית פשוטה ומצלמת חוף ===== */
+/* ===== (טל / רון 1/12) כניסת הורים: בחלון הכניסה בוחרים "חניכים וצוות" או "הורים" וכותבים את שם הילד. המסך עצמו: attendance.html?parent=1 ===== */
 .pane{display:contents}.pane[hidden]{display:none}
-.plab{font:800 .8125rem var(--body);color:var(--muted);margin-bottom:-6px}
 #namePick .seg2 button,#namePick .seg button{min-height:44px}
-.seg.pgday{border-radius:999px;padding:3px}.seg.pgday button{flex:1;padding:6px 0;font:700 .9375rem var(--body);border-radius:999px;border:0}
-#namePick .primary.pgo,#parentBody .pcam{background:var(--navy);color:var(--bg);box-shadow:0 6px 16px color-mix(in srgb,var(--navy) 26%,transparent)}
+#namePick .primary.pgo{background:var(--navy);color:var(--bg);box-shadow:0 6px 16px color-mix(in srgb,var(--navy) 26%,transparent)}
 html.prole nav,html.prole #meBtn,html.prole #fbBtn{display:none!important}html.prole::after{opacity:0!important}
-#parentBody{display:flex;flex-direction:column;gap:14px;padding-bottom:40px}
-.pcard{background:var(--surface);border:1px solid var(--cl,transparent);border-radius:20px;box-shadow:var(--sh);padding:16px;display:flex;flex-direction:column;gap:12px}
-.pcard .ppk{font:800 .8125rem var(--body);color:var(--muted)}
-.pcard .ppv{font:800 1.375rem/1.25 var(--body);color:var(--ink)}
-.pcard .ppv small{display:block;font:600 .9375rem/1.35 var(--body);color:var(--muted);margin-top:2px}
 /* הבחירה בולטת: רק האפשרות שנבחרה היא "גלולה" */
 #namePick .seg2 button:not([aria-pressed="true"]),#namePick .seg button:not([aria-pressed="true"]){background:transparent!important;box-shadow:none!important;border-color:transparent!important}
 /* חלון בלי "קרן אור" באמצע (שכבת השפה המוארת נראתה דרך הזכוכית) */
 :where([data-glass]) .pick>div{background:var(--gl);border:1.5px solid var(--gb)}
-.pwx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.pwx>div{background:color-mix(in srgb,var(--navy) 8%,var(--surface));border-radius:14px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;min-width:0}
-.pwx svg{width:22px;height:22px;fill:none;stroke:var(--navy);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.pwx span{font:700 .75rem var(--body);color:var(--muted)}
-.pwx b{font:800 1.0625rem/1.2 var(--body);color:var(--ink)}
-.pmsg{font:600 .875rem/1.4 var(--body);color:var(--muted)}
-.pacts{display:flex;gap:8px;flex-wrap:wrap}
-.pacts>*{flex:1 1 0;min-width:0;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;font:700 .9375rem var(--body);text-decoration:none;cursor:pointer;padding:8px 10px;white-space:nowrap}
-#parentBody .pcam{border:0}
-#parentBody .pcam svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.pfoot{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
-.plink{background:none;border:0;padding:0 2px;min-height:44px;color:var(--navy);font:700 .9375rem var(--body);cursor:pointer;display:inline-flex;align-items:center}
 </style>
 </head>
 <body>
@@ -1172,7 +1153,7 @@ html.prole nav,html.prole #meBtn,html.prole #fbBtn{display:none!important}html.p
 <!-- BOATS -->
 <section id="view-att" hidden><iframe id="attFrame" title="נוכחות חניכים" style="width:100%;height:calc(100dvh - 118px);border:0;display:block"></iframe></section>
 <section id="view-hours" hidden><iframe id="hoursFrame" title="שעות עבודה" style="width:100%;height:calc(100dvh - 118px);border:0;display:block"></iframe></section>
-<section id="view-parent" hidden><div id="parentBody"></div></section>
+<section id="view-parent" hidden><iframe id="parentFrame" title="הורים" style="width:100%;height:calc(100dvh - 118px);border:0;display:block"></iframe></section>
 <section id="view-boats" hidden>
   <input id="fixer" type="hidden">
   <div class="fuelnag" id="fuelNag2" hidden></div>
@@ -1207,14 +1188,10 @@ html.prole nav,html.prole #meBtn,html.prole #fbBtn{display:none!important}html.p
   <div class="seg2" id="roleSeg" role="group" aria-label="סוג הכניסה" hidden><button type="button" data-role="kid" aria-pressed="true">חניכים וצוות</button><button type="button" data-role="parent" aria-pressed="false">הורים</button></div>
   <div class="pane" id="parentPane" hidden>
     <h2 id="pgTitle">כניסת הורים</h2>
-    <p class="inote" style="margin:0">בוחרים את הקבוצה של הילד או הילדה. בלי שם ובלי טלפון.</p>
-    <div class="plab" id="pgBranchL">סניף</div>
-    <div class="seg2" id="pgBranch" role="group" aria-labelledby="pgBranchL"><button type="button" data-pb="ta" aria-pressed="true">תל אביב</button><button type="button" data-pb="jaffa" aria-pressed="false">יפו</button></div>
-    <div class="plab" id="pgDayL">יום</div>
-    <div class="seg pgday" id="pgDay" role="group" aria-labelledby="pgDayL"><button type="button" data-pd="0" aria-pressed="false" aria-label="ראשון">א׳</button><button type="button" data-pd="1" aria-pressed="false" aria-label="שני">ב׳</button><button type="button" data-pd="2" aria-pressed="false" aria-label="שלישי">ג׳</button><button type="button" data-pd="3" aria-pressed="false" aria-label="רביעי">ד׳</button><button type="button" data-pd="4" aria-pressed="false" aria-label="חמישי">ה׳</button><button type="button" data-pd="5" aria-pressed="false" aria-label="שישי">ו׳</button></div>
-    <div class="plab" id="pgSlotL">שעה</div>
-    <div class="seg2" id="pgSlot" role="group" aria-labelledby="pgSlotL"><button type="button" data-ps="am" aria-pressed="false">בוקר <span dir="ltr">10–14</span></button><button type="button" data-ps="pm" aria-pressed="false">צהריים <span dir="ltr">14–18</span></button></div>
-    <div class="needmsg" id="pgNeed" hidden>בחרו יום ושעה</div>
+    <p class="inote" style="margin:0" id="pgNote">כותבים את השם של הילד או הילדה, כמו בהרשמה. שואלים רק פעם אחת.</p>
+    <input id="pkFirst" type="text" maxlength="20" placeholder="שם פרטי של הילד/ה" autocomplete="off" enterkeyhint="next">
+    <input id="pkLast" type="text" maxlength="30" placeholder="שם משפחה" autocomplete="off" enterkeyhint="done" style="margin-top:8px">
+    <div class="needmsg" id="pgNeed" hidden></div>
     <button type="button" class="primary pgo" id="pgSave" style="padding:14px">כניסה</button>
     <button type="button" class="ghost" id="pgCancel" hidden>ביטול</button>
   </div>
@@ -1404,7 +1381,6 @@ function showTab(t){
     if(ic && $("menuBtn")){ $("menuBtn").title = nm+" · תפריט"; $("menuBtn").setAttribute("aria-label", "תפריט · עכשיו: "+nm); } }   // (רון 30/11) כפתור התפריט = רק סמל ☰ (בלי אייקון המסך). קודם: מראה את האייקון של המסך הנוכחי
   ["report","boats","stats","att","hours","parent"].forEach(v=>$("view-"+v).hidden = v!==t);
   document.documentElement.classList.toggle("prole", t==="parent");
-  if(t==="parent"){ try{ renderParent(); }catch(e){} }
   if(showTab.cur && showTab.cur!==t){ const nv=$("view-"+t); nv.classList.remove("vup"); void nv.offsetWidth; nv.classList.add("vup"); }   // (טל) המסך החדש עולה מלמטה
   showTab.cur = t;
   try{ higTitle_(t); }catch(e){}   // (רון) כותרת גדולה בשם המסך (סגנון אפל)
@@ -1433,11 +1409,12 @@ function showTab(t){
     document.documentElement.classList.toggle("onetab", [].filter.call(document.querySelectorAll("nav button[data-tab]"), function(b){ return !b.hidden; }).length<=1); }catch(e){}
   try{ bioGuard(t); }catch(e){}   // (רון 30/11) נעילה בטביעת אצבע
   try{ syncIfModal_(); }catch(e){}
-  const ft = t==="att" || t==="hours", root=document.documentElement;   // (רון) גלילה אחת בלבד במסך המוטמע
+  const ft = t==="att" || t==="hours" || t==="parent", root=document.documentElement;   // (רון) גלילה אחת בלבד במסך המוטמע
   if(ft && !root.classList.contains("frametab")) window.scrollTo(0,0);
   root.classList.toggle("frametab", ft);
   if(t==="att") loadFrame("attFrame", "attendance.html?embed=1");
   if(t==="hours") loadFrame("hoursFrame", "attendance.html?embed=1&hours=1");
+  if(t==="parent") parentFrame_();
 }
 // (טל) המסך המוטמע נטען מחדש אם השם השתנה מאז שנטען — אחרת הוא ממשיך להציג את הקבוצות של השם הקודם
 function frameWho(){ return ($("who").value||"").replace(/\s+/g," ").trim(); }
@@ -1767,100 +1744,57 @@ function hoursTabAllowed(){ try{ if(!staffOK()) return false; if(hoursLaunched()
 function updateHoursTab(){ try{ $("tab-hours").hidden = !hoursTabAllowed(); $("tab-faults").hidden = $("tab-hours").hidden; document.documentElement.classList.toggle("fgrp", !$("tab-hours").hidden); if($("tab-hours").hidden && location.hash==="#hours") showTab("report"); }catch(e){} }
 
 /* ---------- (טל / רון 1/12) כניסת הורים ----------
-   בכניסה שואלים: "חניכים וצוות" או "הורים". הורה בוחר סניף, יום ושעה — בלי שם ובלי טלפון — ורואה מסך אחד: הפעילות הקרובה,
-   תחזית פשוטה (רוח חלשה / בינונית / חזקה · גלים נמוכים / בינוניים / גבוהים · טמפרטורה) ומצלמת חוף. אין במסך מידע אישי, ולכן אין זיהוי.
+   בכניסה בוחרים "חניכים וצוות" או "הורים". הורה כותב פעם אחת את שם הילד (רון: "יכתוב את השם של הילד שלו ואז הוא יישאר, יראה אותו ואת כל הנתונים
+   לגבי הקבוצה"). השרת מוצא את הילד (kidFind) ומחזיר רק את הקבוצה שלו; המסך עצמו הוא attendance.html?parent=1.
    בינתיים בתצוגה מוקדמת: נפתח רק בקישור ‎?parents=1‎ (נשמר בטלפון; ‎?parents=0‎ מכבה). */
 var PARENTS_ON=false; try{ if(/[?&]parents=1/.test(location.search)) localStorage.setItem("parents","1"); if(/[?&]parents=0/.test(location.search)) localStorage.removeItem("parents"); PARENTS_ON=localStorage.getItem("parents")==="1"; }catch(e){}
-var PBR={ta:"תל אביב", jaffa:"יפו"}, PSL={am:{l:"בוקר", s:10, e:14}, pm:{l:"צהריים", s:14, e:18}}, PDAY=["ראשון","שני","שלישי","רביעי","חמישי","שישי"];
-var PLOC={jaffa:{lat:32.0545, lon:34.7504}, ta:{lat:32.0857, lon:34.7686}}, PCAM={ta:"https://www.telaviv-marina.com/live-1/", jaffa:"https://beachcam.co.il/yafo.html"};
-var PWIND=[7,14], PWAVE=[0.5,1];   // קשר: עד 7 חלשה, עד 14 בינונית, מעל — חזקה (כמו בתחזית של המדריכים) · מטר: עד חצי נמוכים, עד מטר בינוניים, מעל — גבוהים
-function pGroups(){ try{ var a=JSON.parse(localStorage.getItem("pgroups")||"[]"); return Array.isArray(a) ? a.filter(function(g){ return g && PBR[g.b] && PSL[g.s] && g.d>=0 && g.d<=5; }).slice(0,4) : []; }catch(e){ return []; } }
-function isParent(){ try{ return PARENTS_ON && localStorage.getItem("role")==="parent" && pGroups().length>0; }catch(e){ return false; } }
-var pgSt={b:"ta", d:-1, s:"", i:-1};
-function pgPaint_(){
-  document.querySelectorAll("#pgBranch [data-pb]").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.pb===pgSt.b); });
-  document.querySelectorAll("#pgDay [data-pd]").forEach(function(b){ b.setAttribute("aria-pressed", +b.dataset.pd===pgSt.d); });
-  document.querySelectorAll("#pgSlot [data-ps]").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.ps===pgSt.s); });
-}
+function pKids(){ try{ var a=JSON.parse(localStorage.getItem("pkids")||"[]"); return Array.isArray(a) ? a.map(function(n){ return String(n||"").replace(/\s+/g," ").trim(); }).filter(function(n){ return n.split(" ").length>1; }).slice(0,4) : []; }catch(e){ return []; } }
+function isParent(){ try{ return PARENTS_ON && localStorage.getItem("role")==="parent" && pKids().length>0; }catch(e){ return false; } }
+function parentFrame_(){ var f=$("parentFrame"), k=pKids().join("|"); if(!f || (f.getAttribute("src") && f.dataset.who===k)) return; f.dataset.who=k; f.setAttribute("src", "attendance.html?embed=1&parent=1"+(BUILD?"&b="+BUILD:"")+"&r="+Date.now()); }
+var pgI=-1;
 function rolePane_(r){
   document.querySelectorAll("#roleSeg [data-role]").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.role===r); });
   $("parentPane").hidden = r!=="parent"; $("kidPane").hidden = r==="parent";
   $("namePick").setAttribute("aria-labelledby", r==="parent" ? "pgTitle" : "nameTitle");
-  if(r==="parent"){ $("pgNeed").hidden=true; pgPaint_(); }
+  if(r==="parent"){ $("pgNeed").hidden=true; setTimeout(function(){ try{ $("pkFirst").focus(); }catch(e){} }, 50); }
 }
-// פותח את בחירת הקבוצה: i = איזו קבוצה משנים (‎-1‎ = קבוצה חדשה)
+// פותח את חלון שם הילד: i = איזה ילד מחליפים (‎-1‎ = ילד חדש)
 function pgOpen_(i){
-  var gs=pGroups(), g=gs[i];
-  pgSt = g ? {b:g.b, d:g.d, s:g.s, i:i} : {b:"ta", d:-1, s:"", i:-1};
-  $("pgTitle").textContent = g ? "שינוי קבוצה" : gs.length ? "קבוצה נוספת" : "כניסת הורים";
-  $("pgSave").textContent = (g || gs.length) ? "שמירה" : "כניסה";
+  var ks=pKids(); pgI = ks[i] ? i : -1;
+  $("pkFirst").value=""; $("pkLast").value="";
+  $("pgTitle").textContent = isParent() ? "ילד נוסף" : "כניסת הורים";
+  $("pgSave").textContent = isParent() ? "הוספה" : "כניסה"; $("pgSave").disabled=false;
   $("roleSeg").hidden = isParent() || !PARENTS_ON; $("pgCancel").hidden = !isParent();
   rolePane_("parent"); $("namePick").hidden=false;
 }
+function pgErr_(m){ $("pgNeed").textContent=m; $("pgNeed").hidden=false; }
+function pgSave_(){
+  var f=$("pkFirst").value.trim().replace(/\s+/g," "), l=$("pkLast").value.trim().replace(/\s+/g," "), btn=$("pgSave"), api=stGet("att_api");
+  if(!f || !l) return pgErr_("צריך שם פרטי ושם משפחה של הילד/ה");
+  if(!api) return pgErr_("לא הצלחנו לבדוק כרגע. נסו שוב");
+  var n=f+" "+l, lbl=btn.textContent; btn.disabled=true; btn.textContent="מחפש…"; $("pgNeed").hidden=true;
+  fetch(api+"?action=kidFind&name="+encodeURIComponent(n)).then(function(r){ return r.json(); }).then(function(j){
+    btn.disabled=false; btn.textContent=lbl;
+    if(!j || !j.ok) return pgErr_(j && j.error==="busy" ? "יותר מדי ניסיונות כרגע. נסו שוב בעוד כמה דקות" : "לא הצלחנו לבדוק כרגע. נסו שוב");
+    if(!(j.kids||[]).length) return pgErr_("לא מצאנו חניך בשם הזה. בדקו שהשם כתוב כמו בהרשמה, או פנו לרכז");
+    var ks=pKids(), nm=j.kids[0].name;   // שומרים את השם כמו שהוא רשום
+    if(ks.indexOf(nm)<0) ks.push(nm);
+    try{ localStorage.setItem("pkids", JSON.stringify(ks.slice(0,4))); localStorage.setItem("role","parent"); localStorage.removeItem("pk_cache"); }catch(e){}
+    $("namePick").hidden=true; tabPicked=false; showTab("parent");
+  }).catch(function(){ btn.disabled=false; btn.textContent=lbl; pgErr_("אין חיבור. נסו שוב"); });
+}
 $("roleSeg").addEventListener("click", function(e){ var b=e.target.closest("[data-role]"); if(!b) return; if(b.dataset.role==="parent") pgOpen_(-1); else rolePane_("kid"); });
-$("pgBranch").addEventListener("click", function(e){ var b=e.target.closest("[data-pb]"); if(b){ pgSt.b=b.dataset.pb; pgPaint_(); } });
-$("pgDay").addEventListener("click", function(e){ var b=e.target.closest("[data-pd]"); if(b){ pgSt.d=+b.dataset.pd; $("pgNeed").hidden=true; pgPaint_(); } });
-$("pgSlot").addEventListener("click", function(e){ var b=e.target.closest("[data-ps]"); if(b){ pgSt.s=b.dataset.ps; $("pgNeed").hidden=true; pgPaint_(); } });
+$("pgSave").addEventListener("click", pgSave_);
+$("pkFirst").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); $("pkLast").focus(); } });
+$("pkLast").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); pgSave_(); } });
 $("pgCancel").addEventListener("click", function(){ $("namePick").hidden=true; });
-$("pgSave").addEventListener("click", function(){
-  if(pgSt.d<0 || !pgSt.s){ $("pgNeed").hidden=false; return; }
-  var gs=pGroups(), g={b:pgSt.b, d:pgSt.d, s:pgSt.s};
-  if(pgSt.i>-1 && gs[pgSt.i]) gs[pgSt.i]=g; else if(!gs.some(function(x){ return x.b===g.b && x.d===g.d && x.s===g.s; })) gs.push(g);
-  try{ localStorage.setItem("pgroups", JSON.stringify(gs)); localStorage.setItem("role","parent"); }catch(e){}
-  $("namePick").hidden=true; tabPicked=false; showTab("parent");
+// המסך של ההורה (בתוך המסגרת) מבקש: ילד נוסף / הסרה / חזרה לכניסת חניכים וצוות
+window.addEventListener("message", function(e){
+  if(e.origin!==location.origin || !e.data || e.data.type!=="parentAct") return;
+  if(e.data.act==="add") return pgOpen_(-1);
+  if(e.data.act==="remove"){ var ks=pKids(); ks.splice(+e.data.i,1); try{ localStorage.setItem("pkids", JSON.stringify(ks)); localStorage.removeItem("pk_cache"); if(!ks.length) localStorage.removeItem("role"); }catch(x){} tabPicked=false; showTab(homeTab()); return; }
+  if(e.data.act==="out"){ try{ localStorage.removeItem("role"); }catch(x){} tabPicked=false; showTab(homeTab()); if($("who").value.trim().split(" ").filter(Boolean).length<2) askName(); }
 });
-function pNext_(g){   // התאריך הקרוב של היום הקבוע (היום — אם הפעילות עוד לא נגמרה)
-  var now=new Date(), d=new Date(now.getFullYear(), now.getMonth(), now.getDate()), add=(g.d-d.getDay()+7)%7;
-  if(add===0 && now.getHours()>=PSL[g.s].e) add=7;
-  d.setDate(d.getDate()+add); return {date:d, add:add};
-}
-var pWxC_={};
-function pWx_(g, d){
-  var loc=PLOC[g.b], iso=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"), k=g.b+"|"+iso+"|"+g.s;
-  if(pWxC_[k] && Date.now()-pWxC_[k].t<30*60e3) return pWxC_[k].p;
-  var q="latitude="+loc.lat+"&longitude="+loc.lon+"&timezone=Asia%2FJerusalem&start_date="+iso+"&end_date="+iso, h0=PSL[g.s].s, h1=PSL[g.s].e;
-  var pick=function(j, key){ var out=[]; if(j && j.hourly && j.hourly[key]) j.hourly.time.forEach(function(x,i){ var h=+x.slice(11,13), v=j.hourly[key][i]; if(h>=h0 && h<h1 && v!=null) out.push(v); }); return out; };
-  var p=Promise.all([
-    fetch("https://api.open-meteo.com/v1/forecast?"+q+"&hourly=wind_speed_10m,temperature_2m&wind_speed_unit=kn").then(function(r){ return r.json(); }),
-    fetch("https://marine-api.open-meteo.com/v1/marine?"+q+"&hourly=wave_height").then(function(r){ return r.json(); }).catch(function(){ return null; })
-  ]).then(function(res){
-    var ws=pick(res[0],"wind_speed_10m"), tp=pick(res[0],"temperature_2m"), wv=pick(res[1],"wave_height"); if(!ws.length || !tp.length) throw new Error("no data");
-    var w=Math.max.apply(null,ws), t0=Math.round(Math.min.apply(null,tp)), t1=Math.round(Math.max.apply(null,tp)), wave=wv.length ? Math.max.apply(null,wv) : null;
-    return { wind: w<PWIND[0] ? "חלשה" : w<=PWIND[1] ? "בינונית" : "חזקה", wave: wave==null ? "" : wave<PWAVE[0] ? "נמוכים" : wave<=PWAVE[1] ? "בינוניים" : "גבוהים", temp: t0===t1 ? t1+"°" : t0+"°–"+t1+"°" };
-  });
-  pWxC_[k]={t:Date.now(), p:p}; p.catch(function(){ delete pWxC_[k]; }); return p;
-}
-var P_IC={ wind:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h10.5a2.5 2.5 0 1 0-2.4-3.2"/><path d="M3 14h15a2.5 2.5 0 1 1-2.4 3.2"/></svg>',
-  wave:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8c2 0 2.5-1.5 5-1.5S10 8 12 8s2.500-1.500 5-1.500S20 8 22 8"/><path d="M2 13c2 0 2.500-1.500 5-1.500S10 13 12 13s2.500-1.500 5-1.500S20 13 22 13"/><path d="M2 18c2 0 2.500-1.500 5-1.500S10 18 12 18s2.500-1.500 5-1.500S20 18 22 18"/></svg>',
-  temp:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.500V5a2 2 0 0 1 4 0v8.500a4 4 0 1 1-4 0z"/></svg>',
-  cam:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 13 5.220 3.480a.5.5 0 0 0 .78-.42V7.870a.5.5 0 0 0-.75-.43L16 10.500"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>' };
-function renderParent(){
-  var box=$("parentBody"), gs=pGroups(); if(!box) return;
-  var H=gs.map(function(g,i){
-    var nx=pNext_(g), d=nx.date, when = nx.add===0 ? "היום" : nx.add===1 ? "מחר" : "יום "+PDAY[g.d];
-    return '<div class="pcard"><span class="ppk">הפעילות הקרובה</span>'+
-      '<div class="ppv">'+when+' · '+d.getDate()+'/'+(d.getMonth()+1)+'<small>'+(nx.add<2?'יום '+PDAY[g.d]+' · ':'')+'<span dir="ltr">'+PSL[g.s].s+':00–'+PSL[g.s].e+':00</span> · '+PBR[g.b]+'</small></div>'+
-      '<div class="pwxbox" data-pwx="'+i+'"><div class="pmsg">טוען תחזית…</div></div>'+
-      '<div class="pacts"><a class="pcam" href="'+PCAM[g.b]+'" target="_blank" rel="noopener">'+P_IC.cam+'מצלמת חוף</a><button type="button" class="ghost" data-pge="'+i+'">שינוי קבוצה</button>'+(gs.length>1?'<button type="button" class="ghost" data-pgx="'+i+'">הסרה</button>':'')+'</div></div>';
-  }).join("");
-  H+='<p class="pmsg" style="margin:0 4px">התחזית היא לשעות הפעילות ומתעדכנת במהלך היום. הודעות על שינויים וביטולים נשלחות בוואטסאפ.</p>'+
-     '<div class="pfoot">'+(gs.length<4?'<button type="button" class="plink" id="pgAdd">+ קבוצה נוספת (ילד נוסף)</button>':'')+'<button type="button" class="plink" id="pgOut">כניסת חניכים וצוות</button></div>';
-  box.innerHTML=H;
-  gs.forEach(function(g,i){ var el=box.querySelector('[data-pwx="'+i+'"]');
-    pWx_(g, pNext_(g).date).then(function(x){ if(!el.isConnected) return;
-      el.innerHTML='<div class="pwx"><div>'+P_IC.wind+'<span>רוח</span><b>'+x.wind+'</b></div><div>'+P_IC.wave+'<span>גלים</span><b>'+(x.wave||"—")+'</b></div><div>'+P_IC.temp+'<span>טמפרטורה</span><b dir="ltr">'+x.temp+'</b></div></div>';
-    }).catch(function(){ if(!el.isConnected) return; el.innerHTML='<div class="pmsg">אין תחזית כרגע. <button type="button" class="plink" data-pwr="1" style="min-height:0;display:inline">נסו שוב</button></div>'; });
-  });
-}
-$("parentBody").addEventListener("click", function(e){
-  var b=e.target.closest("button"); if(!b) return;
-  if(b.dataset.pge!=null) return pgOpen_(+b.dataset.pge);
-  if(b.dataset.pgx!=null){ var gs=pGroups(); gs.splice(+b.dataset.pgx,1); try{ localStorage.setItem("pgroups", JSON.stringify(gs)); }catch(x){} return renderParent(); }
-  if(b.dataset.pwr) return renderParent();
-  if(b.id==="pgAdd") return pgOpen_(-1);
-  if(b.id==="pgOut"){ try{ localStorage.removeItem("role"); }catch(x){} tabPicked=false; showTab(homeTab()); if($("who").value.trim().split(" ").filter(Boolean).length<2) askName(); }
-});
-document.addEventListener("visibilitychange", function(){ if(!document.hidden && isParent() && !$("view-parent").hidden) renderParent(); });
 updateAttTab(); updateStatsTab(); updateHoursTab(); ensureRoster(); updCodeMenu(); stCheck();
 window.addEventListener("hashchange",()=>showTab(location.hash.slice(1)));
 showTab(location.hash.slice(1));
