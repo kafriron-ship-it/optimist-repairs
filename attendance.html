@@ -940,6 +940,9 @@ input.asin,select.asin,textarea.asin,#nin{font-size:16px!important;min-height:44
 .addf.aed #af_bottom>.addwarn,.addf.aed #af_bottom>.adderr{flex:0 0 100%}
 .addf.aed #af_bottom>.adderr:empty{display:none}
 .addf.aed #af_bottom>.addsave{flex:1 1 auto}
+/* (טל 1/12) "פתיחת הקבוצה" בצבע של שאר הדף (כחול), לא בכתום */
+.ngf #ng_go.asin.pri{background:var(--navy)!important;color:var(--bg)!important;border:0!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 20px color-mix(in srgb,var(--navy) 28%,transparent)!important}
+.ngf #ng_go.asin.pri:disabled{background:var(--chip)!important;color:var(--muted)!important;box-shadow:none!important}
 /* (טל 1/12) חלון נקי: בלי "קרן אור" באמצע (שכבת השפה המוארת נראתה דרך הזכוכית השקופה), משטח רגוע ואטום יותר (כמו גיליון גבוה אצל אפל),
    ובלי מסגרת כהה מסביב כשהעמוד מוטמע (ההאפלה כיסתה רק את אזור העמוד הפנימי ונראתה כמו מסגרת) */
 :where([data-glass]) .ov .box{background:var(--cs);border:1px solid var(--gb)}
@@ -1504,6 +1507,15 @@ function ngIndex_(){
     out.push({name:norm(st.name), phone:st.phone||"", parent:st.parent||"", age:st.age||"", dob:st.dob||"", gender:st.gender||"", shirt:st.shirt||"", where:g.day+" · "+(BRN[g.branch]||g.branch)}); }); });
   return out;
 }
+// (טל 1/12) שגיאה מהשרת — בעברית ברורה (במקום "no name column")
+function ngErr_(e){
+  e=String(e||"");
+  if(e==="no name column") return "הגיליון של היום בנוי אחרת (אין עמודת שם). צריך תיקון קטן בשרת";
+  if(e==="no template") return "בגיליון של היום בסניף הזה אין עדיין קבוצה שאפשר להעתיק ממנה את המבנה";
+  if(e.indexOf("no day")===0) return "אין גיליון ליום הזה בסניף שנבחר";
+  if(e==="no students") return "הוסיפו לפחות חניך אחד";
+  return e||"נסו שוב";
+}
 function newGroupForm_(ds){
   var el=$("ngform"); if(!el) return;
   var day=DAYS[toDate_(ds).getDay()], f=state.ng=(state.ng && state.ng.ds===ds) ? state.ng : {ds:ds, branch:"ta", inst:"", type:"", sel:[], q:"", add:false};
@@ -1537,7 +1549,7 @@ function newGroupForm_(ds){
     var b=$("ng_go"); b.disabled=true; b.textContent="פותח…";
     var studs=f.sel.map(function(x){ return {name:x.name, phone:x.phone||"", parent:x.parent||"", age:x.age||"", dob:x.dob||"", gender:x.gender||"", shirt:x.shirt||""}; });
     post({action:"createGroup", branch:f.branch, day:day, inst:f.inst, students:studs}).then(function(j){
-      if(!(j&&j.ok)){ b.disabled=false; b.textContent="פתיחת הקבוצה"; $("ng_err").textContent="לא נפתחה: "+((j&&j.error)||"נסו שוב"); return; }
+      if(!(j&&j.ok)){ b.disabled=false; b.textContent="פתיחת הקבוצה"; $("ng_err").textContent="לא נפתחה: "+ngErr_(j&&j.error); return; }
       var done=function(){ state.ngOpen=""; state.ng=null; state.homeMsg="הקבוצה נפתחה ✓ "+day+" · "+(BRN[f.branch]||f.branch); state.homeMsgT=Date.now()+6000; state.touched=false; load(); };
       if(f.type && j.head) post({action:"groupInfoSet", branch:f.branch, day:day, head:j.head, inst:f.inst, type:norm(f.type)}).then(function(){ (state.ginfo=state.ginfo||[]).push({key:f.branch+"|"+day+"|"+j.head, branch:f.branch, day:day, head:String(j.head), inst:f.inst, type:norm(f.type)}); state.ginfoOk=true; done(); }).catch(done); else done();
     }).catch(function(){ b.disabled=false; b.textContent="פתיחת הקבוצה"; $("ng_err").textContent="אין חיבור"; });
