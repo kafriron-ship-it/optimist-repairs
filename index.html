@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261202-0057">
+<meta name="build" content="20261202-0141">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=9"></script>
@@ -1448,7 +1448,7 @@ function showTab(t){
   if(t==="stats" && !statsTabAllowed()) t = "report";   // נתונים — רכזים בלבד
   if(t==="att" && !attTabAllowed()) t = "report";       // (רון 30/11) חניך עם קישור #att לא רואה נוכחות
   if(t==="att" && hoursLaunched()) t = "hours";            // אחרי ההשקה "לוח פעילות" סגור — עוברים למסך השעות
-  if(t==="hours" && !hoursTabAllowed()) t = "report";   // שעות — לפי רשימת היתר
+  if(t==="hours" && !hoursTabAllowed() && !sailorHome_()) t = "report";   // שעות — לפי רשימת היתר (או כרטיס שייט)
   document.querySelectorAll("nav button[data-tab]").forEach(b=>b.setAttribute("aria-selected", b.dataset.tab===t));
   const cb=$("tab-"+t); if(cb){ const nm=cb.dataset.name || [...cb.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join("").trim(), ic=cb.querySelector(".tic");
     if($("curTab")) $("curTab").textContent = nm;
@@ -1487,7 +1487,7 @@ function showTab(t){
   if(ft && !root.classList.contains("frametab")) window.scrollTo(0,0);
   root.classList.toggle("frametab", ft);
   if(t==="att") loadFrame("attFrame", "attendance.html?embed=1");
-  if(t==="hours") loadFrame("hoursFrame", "attendance.html?embed=1&hours=1");
+  if(t==="hours") loadFrame("hoursFrame", hoursUrl_());
   if(t==="parent") parentFrame_();
 }
 // (טל) המסך המוטמע נטען מחדש אם השם השתנה מאז שנטען — אחרת הוא ממשיך להציג את הקבוצות של השם הקודם
@@ -1515,7 +1515,7 @@ function checkUpdate_(onResume){
 setTimeout(()=>checkUpdate_(false), 200);
 document.addEventListener("visibilitychange", ()=>{ if(document.hidden){ hiddenAt_=Date.now(); return; } if(hiddenAt_ && Date.now()-hiddenAt_>60000) checkUpdate_(true); });
 // (רון) מסך ברירת מחדל: מדריכים → מרכז מדריכים (לפני ההשקה מי שעוד לא רואה אותו → נוכחות חניכים); כל השאר (חניכים) → דיווח כרגיל
-function homeTab(){ try{ if(isParent()) return "parent"; if(hoursTabAllowed()) return "hours"; if(!hoursLaunched() && attTabAllowed()) return "att"; }catch(e){} return "report"; }
+function homeTab(){ try{ if(isParent()) return "parent"; if(hoursTabAllowed() || sailorHome_()) return "hours"; if(!hoursLaunched() && attTabAllowed()) return "att"; }catch(e){} return "report"; }
 var tabPicked = false;
 // הרשימה מהשרת מגיעה אחרי הטעינה — אם עוד לא בחרו טאב ולא התחילו למלא דיווח, עוברים למסך הבית
 function maybeHome(){ try{ if(tabPicked || location.hash.length>1 || $("view-report").hidden || $("boat").value || selected.size) return; var h=homeTab(); if(h!=="report") showTab(h); }catch(e){} }
@@ -1819,7 +1819,11 @@ var HOURS_WHO=["רון כפרי","טל הררי","ירדן סדן","עידו ח�
 var HOURS_LAUNCH=new Date(2026,10,30).getTime();   // (רון 30/11) נפתח לכל המדריכים כבר עכשיו (במקום 1/12)
 function hoursLaunched(){ return Date.now() >= HOURS_LAUNCH; }
 function hoursTabAllowed(){ try{ if(!staffOK()) return false; if(hoursLaunched() && attTabAllowed()) return true; var who=($("who").value||localStorage.getItem("who")||"").replace(/\s+/g," ").trim(); return HOURS_WHO.some(function(c){ return attWords(c).every(function(w){ return attWords(who).indexOf(w)>-1; }); }); }catch(e){ return false; } }
-function updateHoursTab(){ try{ $("tab-hours").hidden = !hoursTabAllowed(); $("tab-faults").hidden = $("tab-hours").hidden; document.documentElement.classList.toggle("fgrp", !$("tab-hours").hidden); if($("tab-hours").hidden && location.hash==="#hours") showTab("report"); }catch(e){} }
+// (רון 2/12) כרטיס שייט: שייט (נכנס כ"שייט", עם שם מלא, בלי הרשאת צוות) מקבל מסך בית — הכרטיס שלו — וסרגל "בית + תקלות" כמו של מדריך (טל 1/12 21:18).
+// המסך עצמו: attendance.html במצב שייט, באותה מסגרת של מרכז המדריכים. הפרטים נפתחים רק אחרי אימות חד-פעמי של הטלפון הרשום (כמו אצל ההורים).
+function sailorHome_(){ try{ return PARENTS_ON && localStorage.getItem("role")==="kid" && pNameOk_(curWho()) && !stTok(); }catch(e){ return false; } }   // מי שיש לו קוד מדריכים — תמיד מרכז המדריכים
+function hoursUrl_(){ return (sailorHome_() ? "attendance.html?embed=1&parent=1&sailor=1" : "attendance.html?embed=1&hours=1"); }
+function updateHoursTab(){ try{ $("tab-hours").hidden = !(hoursTabAllowed() || sailorHome_()); $("tab-hours").setAttribute("aria-label", sailorHome_() ? "הכרטיס שלי" : "מרכז מדריכים"); $("tab-faults").hidden = $("tab-hours").hidden; document.documentElement.classList.toggle("fgrp", !$("tab-hours").hidden); if($("tab-hours").hidden && location.hash==="#hours") showTab("report"); }catch(e){} }
 
 /* ---------- (טל / רון 1/12) כניסת הורים ----------
    בכניסה בוחרים "חניכים וצוות" או "הורים". הורה כותב פעם אחת את שם הילד (רון: "יכתוב את השם של הילד שלו ואז הוא יישאר, יראה אותו ואת כל הנתונים
@@ -2021,7 +2025,7 @@ window.addEventListener("message", function(e){
   if(e.origin!==location.origin || !e.data || e.data.type!=="parentAct") return;
   if(e.data.act==="add") return pgOpen_(-1, "add");
   if(e.data.act==="pname") return askName();   // שינוי השם של ההורה — חלון השם הרגיל
-  if(e.data.act==="push") return void parentPush_(!!e.data.i).then(function(r){ try{ $("parentFrame").contentWindow.postMessage({type:"parentPush", ok:r.ok, on:r.on, msg:r.msg||""}, location.origin); }catch(x){} });
+  if(e.data.act==="push") return void parentPush_(!!e.data.i).then(function(r){ try{ (e.source || $("parentFrame").contentWindow).postMessage({type:"parentPush", ok:r.ok, on:r.on, msg:r.msg||""}, location.origin); }catch(x){} });   // עונים למסך ששאל (הורים / כרטיס שייט)
   if(e.data.act==="remove"){ var ks=pKids(); pPhoneSet_(ks[+e.data.i], ""); ks.splice(+e.data.i,1); try{ localStorage.setItem("pkids", JSON.stringify(ks)); localStorage.removeItem("pk_cache"); if(!ks.length) localStorage.removeItem("role"); if(localStorage.getItem("pk_push")==="1") parentPush_(ks.length>0); }catch(x){} tabPicked=false; showTab(homeTab()); if(!ks.length && roleAsk_()) landShow_(); return; }   // הילד האחרון הוסר — שוב דף הכניסה
   if(e.data.act==="out") return logoutAsk_();   // (טל 1/12 19:55) "התנתק" במסך ההורים
 });
@@ -2306,7 +2310,7 @@ function finishName(n, gotCode){
   if(gotCode){ const h=homeTab(); if(h!=="report" && location.hash!=="#"+h){ location.hash=h; return; } }   // נכנס עם קוד — ישר למסך שלו
   // אם מסך הנוכחות/מרכז המדריכים פתוח עכשיו — טוענים אותו מחדש עם השם החדש
   if(!$("view-att").hidden) loadFrame("attFrame", "attendance.html?embed=1");
-  if(!$("view-hours").hidden) loadFrame("hoursFrame", "attendance.html?embed=1&hours=1"); }
+  if(!$("view-hours").hidden) loadFrame("hoursFrame", hoursUrl_()); }
 $("nameSave").addEventListener("click", saveName);
 $("nameBack").addEventListener("click", ()=>{ landShow_(); });
 $("nameFirst").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); $("nameLast").focus(); } });

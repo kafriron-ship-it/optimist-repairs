@@ -1150,6 +1150,7 @@ var MQ = { pend:{}, held:{}, busy:false, timer:null, fails:0, many:true, shown:f
 try{ if(/[?&]embed=/.test(location.search)) document.documentElement.classList.add("embed"); }catch(e){}
 var HOURS_MODE=false; try{ HOURS_MODE=/[?&]hours=1/.test(location.search); }catch(e){}   // טאב "שעות" נפרד
 var PARENT_MODE=false; try{ PARENT_MODE=/[?&]parent=1/.test(location.search); }catch(e){}   // (רון 1/12) מסך הורים: הילד והקבוצה שלו
+var SAILOR_MODE=false; try{ SAILOR_MODE=PARENT_MODE && /[?&]sailor=1/.test(location.search); }catch(e){}   // (רון 2/12) כרטיס שייט: אותו מסך, לשייט עצמו (השם שלו = הילד)
 var BRANCH = "jaffa";
 try{ var mb=/[#&?]branch=([^&]+)/.exec(location.search); if(mb) BRANCH=decodeURIComponent(mb[1]); }catch(e){}
 var COORDS = ["טל הררי","ירדן סדן","עידו חן"];   // רכזים (שם מלא)
@@ -1231,7 +1232,8 @@ function boot(){
 // ההורה הקליד את שם הילד בכניסה (נשמר בטלפון: pkids). השרת מחזיר רק את הקבוצות של אותו יום וסניף — בלי חניכים אחרים —
 // וכאן מחשבים בדיוק כמו אצל המדריכים: שם הקבוצה, השעות, התאריך הקרוב. תחזית פשוטה (טל): רוח חלשה / בינונית / חזקה · גלים · טמפרטורה.
 var PWIND=[7,14], PWAVE=[0.5,1];   // קשר: עד 7 חלשה, עד 14 בינונית, מעל — חזקה · מטר: עד חצי נמוכים, עד מטר בינוניים, מעל — גבוהים
-function pKids_(){ try{ var a=JSON.parse(localStorage.getItem("pkids")||"[]"); return Array.isArray(a) ? a.map(norm).filter(function(n){ return nameWords(n).length>1; }).slice(0,4) : []; }catch(e){ return []; } }
+function pKids_(){ if(SAILOR_MODE){ var w=pmName_(); return nameWords(w).length>1 ? [w] : []; }
+  try{ var a=JSON.parse(localStorage.getItem("pkids")||"[]"); return Array.isArray(a) ? a.map(norm).filter(function(n){ return nameWords(n).length>1; }).slice(0,4) : []; }catch(e){ return []; } }
 function pmName_(){ try{ var w=norm(localStorage.getItem("who")||""); return nameWords(w).length>1 ? w : norm(localStorage.getItem("pname")||""); }catch(e){ return ""; } }   // (רון 1/12) שם ההורה = השם שנכתב בכניסה
 // (טל / רון 1/12 ערב) אימות הורה: המספר שאומת לכל ילד שמור בטלפון (pphones) ונשלח עם כל בקשה (ב-POST, לא בכתובת)
 function pPhones_(){ try{ var o=JSON.parse(localStorage.getItem("pphones")||"{}"); return (o && typeof o==="object") ? o : {}; }catch(e){ return {}; } }
@@ -1242,7 +1244,7 @@ function pSay_(act, i){ try{ if(window.parent!==window) window.parent.postMessag
 function parentBoot_(){
   document.documentElement.classList.add("pmode");
   var kids=pKids_(), key=kids.join("|"), main=$("main");
-  if(!kids.length){ main.innerHTML='<div class="msg">לא נבחר ילד.</div>'; return; }
+  if(!kids.length){ main.innerHTML='<div class="msg">'+(SAILOR_MODE?'כדי לפתוח את הכרטיס צריך שם מלא.':'לא נבחר ילד.')+'</div>'; return; }
   var c=null; try{ c=JSON.parse(localStorage.getItem("pk_cache")||"null"); }catch(e){}
   if(c && c.k===key && c.d) parentApply_(c.d, kids); else main.innerHTML=skel(2);
   var phs=pPhones_();
@@ -1296,15 +1298,15 @@ function shokoHTML_(d, k, g, ci, fut){
   var rOf=function(x){ var ds=dsOf(x); return (d.shoko||[]).filter(function(q){ return q.branch===k.branch && q.day===k.day && String(q.head)===String(k.head) && q.date===ds; })[0]; };
   // (טל 1/12 14:42) מצומצם: שורה אחת שאומרת מה המצב; לחיצה פותחת את התאריכים
   var myX=fut.slice(0,16).filter(function(x){ var r=rOf(x); return r && r.mine; })[0], r0=rOf(fut[0]);
-  var sum = myX ? 'אתם מביאים ב־'+lblOf(myX) : lblOf(fut[0])+' · '+(r0 ? 'המשפחה של '+esc(r0.by) : 'עוד אין מתנדב');
+  var sum = myX ? (SAILOR_MODE?'התור שלי ב־':'אתם מביאים ב־')+lblOf(myX) : lblOf(fut[0])+' · '+(r0 ? (SAILOR_MODE?'':'המשפחה של ')+esc(r0.by) : 'עוד אין מתנדב');
   var hd='<button type="button" class="pmshh" data-shtog="'+ci+'" aria-expanded="'+op+'"><span><span class="pmlab">סבב שוקו</span><small>'+sum+'</small></span></button>';
   if(!op) return '<div class="pmshoko">'+hd+'</div>';
   var rows=list.map(function(x){ var ds=dsOf(x);
     var r=rOf(x);
     return '<div class="pmsr'+(r&&r.mine?' mine':'')+'"><b>'+WD[x.getDay()]+' '+x.getDate()+'/'+(x.getMonth()+1)+'</b>'+
-      (r ? '<span>'+(r.mine?'אתם מביאים':'המשפחה של '+esc(r.by))+'</span>'+(r.mine?'<button type="button" class="pmsb" data-shx="'+ci+'|'+ds+'">ביטול</button>':'')
+      (r ? '<span>'+(r.mine?(SAILOR_MODE?'התור שלי':'אתם מביאים'):(SAILOR_MODE?'':'המשפחה של ')+esc(r.by))+'</span>'+(r.mine?'<button type="button" class="pmsb" data-shx="'+ci+'|'+ds+'">ביטול</button>':'')
          : '<span class="free">עוד אין מתנדב</span><button type="button" class="pmsb pri" data-shk="'+ci+'|'+ds+'">'+gen3_('אני מביא/ה','אני מביא','אני מביאה')+'</button>')+'</div>'; }).join('');
-  return '<div class="pmshoko op">'+hd+'<small class="pmshd">הורה מתנדב מביא שוקו ונשנושים לסוף הפעילות</small>'+rows+
+  return '<div class="pmshoko op">'+hd+'<small class="pmshd">'+(SAILOR_MODE?'בכל פעילות שייט אחר מביא שוקו ונשנושים':'הורה מתנדב מביא שוקו ונשנושים לסוף הפעילות')+'</small>'+rows+
     (!more && fut.length>4 ? '<button type="button" class="linkbtn pmshmore" data-shmore="'+ci+'">עוד תאריכים</button>' : '')+'</div>';
 }
 function shokoAct_(b, kids){
@@ -1318,7 +1320,7 @@ function shokoAct_(b, kids){
         .concat(j.shoko.filter(function(q){ return q.branch===k.branch && q.day===k.day && String(q.head)===String(k.head); }));
       try{ localStorage.setItem("pk_cache", JSON.stringify({k:kids.join("|"), t:Date.now(), d:d})); }catch(e){}
     }
-    if(j && j.ok){ toast(take ? "✓ נרשמתם. תודה!" : "✓ הרישום בוטל", "ok"); if(take && !(function(){ try{ return localStorage.getItem("pk_push")==="1"; }catch(e){ return false; } })()) state.shHint=1; }
+    if(j && j.ok){ toast(take ? (SAILOR_MODE ? "✓ נרשמת. תודה!" : "✓ נרשמתם. תודה!") : "✓ הרישום בוטל", "ok"); if(take && !(function(){ try{ return localStorage.getItem("pk_push")==="1"; }catch(e){ return false; } })()) state.shHint=1; }
     else toast(j && j.error==="taken" ? "משפחה אחרת כבר נרשמה לתאריך הזה" : j && j.error==="busy" ? "יותר מדי ניסיונות כרגע. נסו שוב בעוד כמה דקות" : "לא נשמר. נסו שוב", "bad");
     renderParentHome_(kids);
   }).catch(function(){ b.disabled=false; b.textContent=lbl; toast("אין חיבור. נסו שוב", "bad"); });
@@ -1333,6 +1335,7 @@ var PM_IC={ wind:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h10.5
   wave:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8c2 0 2.500-1.500 5-1.500S10 8 12 8s2.500-1.500 5-1.500S20 8 22 8"/><path d="M2 13c2 0 2.500-1.500 5-1.500S10 13 12 13s2.500-1.500 5-1.500S20 13 22 13"/><path d="M2 18c2 0 2.500-1.500 5-1.500S10 18 12 18s2.500-1.500 5-1.500S20 18 22 18"/></svg>',
   temp:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.500V5a2 2 0 0 1 4 0v8.500a4 4 0 1 1-4 0z"/></svg>',
   cam:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 13 5.220 3.480a.500.500 0 0 0 .780-.420V7.870a.500.500 0 0 0-.750-.430L16 10.500"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>' };
+function pmIsOpen_(ci){ var o=state.pmOpen||{}; return (ci in o) ? !!o[ci] : SAILOR_MODE; }   // אצל שייט הכרטיס פתוח מההתחלה; אצל הורה — מצומצם (טל 1/12)
 function renderParentHome_(kids){
   var d=state.pk||{}, main=$("main"), MON=HMON, t0=new Date(); t0.setHours(0,0,0,0);
   var cards=(d.kids||[]).map(function(k, ci){
@@ -1343,7 +1346,7 @@ function renderParentHome_(kids){
     fut.forEach(function(x){ var mk=x.getFullYear()+"-"+x.getMonth(); if(!by[mk]){ by[mk]=[]; order.push(mk); } by[mk].push(x.getDate()); });
     var plan=order.map(function(mk){ var p=mk.split("-"); return '<div class="pmmo"><b>'+MON[+p[1]]+'</b><span dir="ltr">'+by[mk].join(" · ")+'</span></div>'; }).join('');
     // (טל 1/12 14:27, 14:42) הכול מצומצם: שם הילד, היום והפעילות. לחיצה פותחת מתי / איפה / תחזית / מצלמה / שוקו
-    var op=!!(state.pmOpen&&state.pmOpen[ci]), plOp=!!(state.plOpen&&state.plOpen[ci]);
+    var op=pmIsOpen_(ci), plOp=!!(state.plOpen&&state.plOpen[ci]);
     var hd='<button type="button" class="pmhd" data-pmtog="'+ci+'" aria-expanded="'+op+'"><span class="pmkid"><b>'+esc(k.name)+'</b><span>'+(typ && typ.indexOf(g.day)>-1 ? esc(typ) : 'יום '+esc(g.day)+(typ?' · '+esc(typ):''))+(add===0?' · היום':add===1?' · מחר':'')+'</span></span></button>';
     if(!op) return '<div class="pmcard">'+hd+'</div>';
     return '<div class="pmcard op">'+hd+
@@ -1361,17 +1364,17 @@ function renderParentHome_(kids){
     '</div>';
   }).join('');
   var anyShoko=(d.kids||[]).length>0, pushOn=false; try{ pushOn=localStorage.getItem("pk_push")==="1"; }catch(e){}
-  var verify=(d.verify||[]).map(function(v, vi){ return '<div class="pmcard pmver"><div class="pmkid"><b>'+esc(v.name)+'</b></div><div class="pmmsg">כדי לראות את הפרטים, כותבים פעם אחת את מספר הטלפון שרשום בהרשמה (של אחד ההורים).</div>'+
+  var verify=(d.verify||[]).map(function(v, vi){ return '<div class="pmcard pmver"><div class="pmkid"><b>'+esc(v.name)+'</b></div><div class="pmmsg">'+(SAILOR_MODE?'כדי לפתוח את הכרטיס שלך, כותבים פעם אחת את מספר הטלפון שרשום בהרשמה (של אחד ההורים).':'כדי לראות את הפרטים, כותבים פעם אחת את מספר הטלפון שרשום בהרשמה (של אחד ההורים).')+'</div>'+
     '<div class="pmvrow"><input type="tel" inputmode="tel" class="asin" maxlength="20" dir="ltr" placeholder="מספר הטלפון" aria-label="מספר הטלפון שרשום בהרשמה" data-pvi="'+vi+'"><button type="button" class="asin pri" data-pvok="'+vi+'">אישור</button></div>'+
     '<div class="pmverr" data-pve="'+vi+'"'+(PPHONE_ERR_[v.err] && v.err!=="need phone" ? '' : ' hidden')+'>'+esc((v.err!=="need phone" && PPHONE_ERR_[v.err])||"")+'</div></div>'; }).join('');
-  var none=(d.none||[]).map(function(n){ return '<div class="pmcard"><div class="pmkid"><b>'+esc(n)+'</b></div><div class="pmmsg">לא מצאנו את השם הזה ברשימות. בדקו שהוא כתוב כמו בהרשמה, או פנו לרכז.</div></div>'; }).join('');
+  var none=(d.none||[]).map(function(n){ return '<div class="pmcard"><div class="pmkid"><b>'+esc(n)+'</b></div><div class="pmmsg">'+(SAILOR_MODE?'לא מצאנו את השם הזה ברשימות. בפרופיל לוחצים "התנתק" ונכנסים שוב עם השם כמו בהרשמה, או פונים למדריך.':'לא מצאנו את השם הזה ברשימות. בדקו שהוא כתוב כמו בהרשמה, או פנו לרכז.')+'</div></div>'; }).join('');
   main.innerHTML='<div class="pmwrap">'+verify+cards+none+
-    (anyShoko?'<button type="button" class="pmswitch" id="pm_push" role="switch" aria-pressed="'+pushOn+'"><span><b>התראות סבב שוקו</b><small>כשזה התור שלכם (יום לפני ובבוקר), וכשלפעילות של מחר עוד אין מתנדב</small></span><i aria-hidden="true"></i></button>':'')+
+    (anyShoko?'<button type="button" class="pmswitch" id="pm_push" role="switch" aria-pressed="'+pushOn+'"><span><b>התראות סבב שוקו</b><small>'+(SAILOR_MODE?'כשזה התור שלך (יום לפני ובבוקר), וכשלפעילות של מחר עוד אין מתנדב':'כשזה התור שלכם (יום לפני ובבוקר), וכשלפעילות של מחר עוד אין מתנדב')+'</small></span><i aria-hidden="true"></i></button>':'')+
     '<p class="pmmsg pmfoot">התחזית היא לשעות הפעילות ומתעדכנת במהלך היום. הודעות על שינויים וביטולים נשלחות בוואטסאפ.</p>'+
-    '<div class="pmlinks">'+((kids||[]).length<4?'<button type="button" class="linkbtn" id="pm_add">+ ילד נוסף</button>':'')+
+    (SAILOR_MODE ? '</div>' : '<div class="pmlinks">'+((kids||[]).length<4?'<button type="button" class="linkbtn" id="pm_add">+ ילד נוסף</button>':'')+
       (kids||[]).map(function(n,i){ return (kids.length>1?'<button type="button" class="linkbtn" data-pmrm="'+i+'">הסרת '+esc(n)+'</button>':''); }).join('')+
       (pmName_()?'<button type="button" class="linkbtn" id="pm_name">השם שלך: '+esc(pmName_())+' (שינוי)</button>':'')+
-      '<button type="button" class="linkbtn" id="pm_out">התנתק</button></div></div>';   // (טל 1/12 19:55) חוזרים לדף הכניסה: מדריך / שייט / הורה
+      '<button type="button" class="linkbtn" id="pm_out">התנתק</button></div></div>');   // (טל 1/12 19:55) חוזרים לדף הכניסה: מדריך / שייט / הורה
   (d.kids||[]).forEach(function(k, ci){ var el=main.querySelector('[data-pmwx="'+ci+'"]'); if(!el) return;
     var g=(state.all||[]).filter(function(x){ return x.branch===k.branch && x.day===k.day && String(x.head)===String(k.head); })[0], nd=g&&nextDateOf(g); if(!nd) return;
     pwxSimple_(g.branch, nd.date, groupSlot(g)).then(function(x){ if(!el.isConnected) return;
@@ -1380,7 +1383,7 @@ function renderParentHome_(kids){
     }).catch(function(){ if(el.isConnected) el.innerHTML='<div class="pmmsg">אין תחזית כרגע.</div>'; });
   });
   main.querySelectorAll("[data-pmplan]").forEach(function(b){ b.onclick=function(){ var p=$("pmplan"+b.dataset.pmplan), op=p.hidden; p.hidden=!op; (state.plOpen=state.plOpen||{})[b.dataset.pmplan]=op; b.setAttribute("aria-expanded", op); b.textContent=op?"הסתרת התאריכים":"כל התאריכים"; }; });
-  var tog=function(attr, key){ main.querySelectorAll("["+attr+"]").forEach(function(b){ b.onclick=function(){ var i=b.getAttribute(attr), o=(state[key]=state[key]||{}); o[i]=!o[i]; renderParentHome_(kids);
+  var tog=function(attr, key){ main.querySelectorAll("["+attr+"]").forEach(function(b){ b.onclick=function(){ var i=b.getAttribute(attr), o=(state[key]=state[key]||{}); o[i]=!(key==="pmOpen" ? pmIsOpen_(i) : o[i]); renderParentHome_(kids);
     var nb=$("main").querySelector("["+attr+'="'+i+'"]'); if(nb){ try{ nb.focus({preventScroll:true}); }catch(e){} } }; }); };
   tog("data-pmtog", "pmOpen"); tog("data-shtog", "shOpen");
   main.querySelectorAll("[data-pmrm]").forEach(function(b){ b.onclick=function(){ pSay_("remove", +b.dataset.pmrm); }; });
@@ -1391,7 +1394,7 @@ function renderParentHome_(kids){
       if(ph.replace(/\D/g,"").length<9){ say("צריך מספר טלפון מלא."); try{ inp.focus(); }catch(e){} return; }
       b.disabled=true; b.textContent="בודק…"; say("");
       pKidFind_(v.name, ph).then(function(j){
-        if(j && j.ok && (j.kids||[]).length){ pPhoneSet_(v.name, ph); try{ localStorage.removeItem("pk_cache"); }catch(e){} toast("✓ אומת", "ok"); parentBoot_(); return; }
+        if(j && j.ok && (j.kids||[]).length){ pPhoneSet_(v.name, ph); try{ localStorage.removeItem("pk_cache"); if(SAILOR_MODE) localStorage.setItem("pkids", JSON.stringify([v.name])); }catch(e){} toast("✓ אומת", "ok"); parentBoot_(); return; }
         b.disabled=false; b.textContent="אישור";
         say(j && !j.ok && PPHONE_ERR_[j.error] ? PPHONE_ERR_[j.error] : j && j.ok ? "לא מצאנו את השם הזה ברשימות. פנו לרכז." : j && j.error==="busy" ? "יותר מדי ניסיונות כרגע. נסו שוב בעוד כמה דקות." : "לא הצלחנו לבדוק כרגע. נסו שוב.");
         if(j && j.error==="phone"){ try{ inp.select(); }catch(e){} }
