@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261201-1030">
+<meta name="build" content="20261201-1043">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=8"></script>
@@ -1773,15 +1773,16 @@ function pgSave_(){
   if(!f || !l) return pgErr_("צריך שם פרטי ושם משפחה של הילד/ה");
   if(!api) return pgErr_("לא הצלחנו לבדוק כרגע. נסו שוב");
   var n=f+" "+l, lbl=btn.textContent; btn.disabled=true; btn.textContent="מחפש…"; $("pgNeed").hidden=true;
+  var slow=setTimeout(function(){ if(btn.disabled) btn.textContent="עוד רגע, מחפש ברשימות…"; }, 4000);   // החיפוש הראשון קורא את כל הרשימות — יכול לקחת כ-20 שניות
   fetch(api+"?action=kidFind&name="+encodeURIComponent(n)).then(function(r){ return r.json(); }).then(function(j){
-    btn.disabled=false; btn.textContent=lbl;
+    clearTimeout(slow); btn.disabled=false; btn.textContent=lbl;
     if(!j || !j.ok) return pgErr_(j && j.error==="busy" ? "יותר מדי ניסיונות כרגע. נסו שוב בעוד כמה דקות" : "לא הצלחנו לבדוק כרגע. נסו שוב");
     if(!(j.kids||[]).length) return pgErr_("לא מצאנו חניך בשם הזה. בדקו שהשם כתוב כמו בהרשמה, או פנו לרכז");
     var ks=pKids(), nm=j.kids[0].name;   // שומרים את השם כמו שהוא רשום
     if(ks.indexOf(nm)<0) ks.push(nm);
     try{ localStorage.setItem("pkids", JSON.stringify(ks.slice(0,4))); localStorage.setItem("role","parent"); localStorage.removeItem("pk_cache"); }catch(e){}
     $("namePick").hidden=true; tabPicked=false; showTab("parent");
-  }).catch(function(){ btn.disabled=false; btn.textContent=lbl; pgErr_("אין חיבור. נסו שוב"); });
+  }).catch(function(){ clearTimeout(slow); btn.disabled=false; btn.textContent=lbl; pgErr_("אין חיבור. נסו שוב"); });
 }
 $("roleSeg").addEventListener("click", function(e){ var b=e.target.closest("[data-role]"); if(!b) return; if(b.dataset.role==="parent") pgOpen_(-1); else rolePane_("kid"); });
 $("pgSave").addEventListener("click", pgSave_);
