@@ -9,6 +9,7 @@
 <script src="sfx.js?v=1" defer></script>
 <script>window.SEGPILL_SEL=".wpdays,.seg2,.types,.hchips";</script>
 <script src="segpill.js?v=7" defer></script>
+<script src="gender.js?v=1" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- (רון 30/11) הגופן נטען בלי לעכב את הציור הראשון — מסך הטעינה של אנדרואיד נעלם מהר יותר -->
@@ -1246,7 +1247,7 @@ function shokoHTML_(d, k, g, ci, fut){
     var r=rOf(x);
     return '<div class="pmsr'+(r&&r.mine?' mine':'')+'"><b>'+WD[x.getDay()]+' '+x.getDate()+'/'+(x.getMonth()+1)+'</b>'+
       (r ? '<span>'+(r.mine?'אתם מביאים':'המשפחה של '+esc(r.by))+'</span>'+(r.mine?'<button type="button" class="pmsb" data-shx="'+ci+'|'+ds+'">ביטול</button>':'')
-         : '<span class="free">עוד אין מתנדב</span><button type="button" class="pmsb pri" data-shk="'+ci+'|'+ds+'">אני מביא/ה</button>')+'</div>'; }).join('');
+         : '<span class="free">עוד אין מתנדב</span><button type="button" class="pmsb pri" data-shk="'+ci+'|'+ds+'">'+gen3_('אני מביא/ה','אני מביא','אני מביאה')+'</button>')+'</div>'; }).join('');
   return '<div class="pmshoko op">'+hd+'<small class="pmshd">הורה מתנדב מביא שוקו ונשנושים לסוף הפעילות</small>'+rows+
     (!more && fut.length>4 ? '<button type="button" class="linkbtn pmshmore" data-shmore="'+ci+'">עוד תאריכים</button>' : '')+'</div>';
 }
@@ -1817,8 +1818,14 @@ function newGroupForm_(ds){
 var HREQ_ADMINS=["ירדן סדן","טל הררי"];
 // (טל 1/12) מדריכה — פונים אליה בלשון נקבה
 var FEM_STAFF=["יעל שטייגמן","גלי מלכא","מיה זהבי","יסמין קרסנובסקי","גאיה בן סימון","מירב לבנוני"];
-function isFem_(n){ try{ var o=localStorage.getItem("att_fem"); if(o!=null && nameIs_(state.who, n||state.who) && !n) return o==="1"; }catch(e){} return FEM_STAFF.some(function(x){ return nameIs_(x, n||state.who); }); }
+// (טל 1/12 15:43) על עצמי — לפי מה שנבחר ב"איך לפנות אליך?" (att_fem, נשמר בטלפון). לא נבחר → לפי רשימת המדריכות; על מישהו אחר — תמיד לפי הרשימה
+function genMine_(){ try{ var o=localStorage.getItem("att_fem"); return o==="1" ? "f" : o==="0" ? "m" : ""; }catch(e){ return ""; } }
+function isFem_(n){ if(!n){ var g=genMine_(); if(g) return g==="f"; } return FEM_STAFF.some(function(x){ return nameIs_(x, n||state.who); }); }
 function gx_(m, f, n){ return isFem_(n) ? f : m; }
+function gen3_(neutral, m, f){ var g=genMine_(); return g==="f" ? f : g==="m" ? m : neutral; }   // לא נבחר → הנוסח לשני המינים
+// נבחרה / שונתה הפנייה — מציירים מחדש עם הנוסח הנכון
+function genRedraw_(){ try{ if(PARENT_MODE){ if(state.pk) renderParentHome_(pKids_()); } else if(Array.isArray(state.all) && $("hov").hidden) render(); }catch(e){} }
+window.addEventListener("message", function(e){ if(e.origin===location.origin && e.data && e.data.type==="gender") genRedraw_(); });
 function nameIs_(a, b){ var A=nameWords(a), B=nameWords(b); return A.length>1 && A.every(function(w){ return B.indexOf(w)>-1; }); }
 function hreqAdmin_(){ return HREQ_ADMINS.some(function(n){ return nameIs_(n, state.who); }); }
 function loadHreqs_(){
@@ -3845,7 +3852,7 @@ function waDismiss(){ state.waOffer=null; var b=$("waoffer"); if(b) b.remove(); 
 function reqErr(j){
   var e=String((j&&j.error)||"");
   if(/not pending|not open|not a pending cancel/.test(e)) return "הבקשה הזו כבר טופלה. רעננו את המסך.";
-  if(/not approved|not proposed/.test(e)) return "את/ה לא ברשימת המחליפים של הבקשה הזו.";
+  if(/not approved|not proposed/.test(e)) return gen3_("את/ה","אתה","את")+" לא ברשימת המחליפים של הבקשה הזו.";
   if(/not found/.test(e)) return "הבקשה לא נמצאה (אולי בוטלה).";
   return e || "נסו שוב";
 }
@@ -4032,7 +4039,7 @@ function attPostOpen(g, forOther){
   if(top.err){ p.innerHTML='<div class="card" style="padding:12px">'+esc(top.err)+' <button class="linkbtn" id="ar_cancel">סגור</button></div>'; $("ar_cancel").onclick=function(){ p.innerHTML=""; }; return; }
   var H='<div class="card" style="padding:12px"><div class="sumh" style="margin:0 0 8px">📅 דחיית פעילות — '+esc(subAct(g))+'</div>'+top.html;
   H+='<label style="font-size:.8125rem;color:var(--muted)">סיבה (לא חובה)</label><input id="ar_reason" class="asin" maxlength="120" placeholder="למשל: מזג אוויר, חג, מחלה" style="margin-bottom:10px">';   // (טל)
-  H+='<div style="color:var(--muted);font-size:.75rem;margin-bottom:10px">'+(state.isCoord?'את/ה רכז/ת — הדחייה מאושרת מיד והשעות של התאריך יורדות.':'הבקשה עוברת לרכז לאישור.')+'</div>';
+  H+='<div style="color:var(--muted);font-size:.75rem;margin-bottom:10px">'+(state.isCoord?gen3_('את/ה רכז/ת','אתה רכז','את רכזת')+' — הדחייה מאושרת מיד והשעות של התאריך יורדות.':'הבקשה עוברת לרכז לאישור.')+'</div>';
   H+='<div style="display:flex;gap:8px"><button id="ar_kill" class="asin dng">שלח בקשת דחייה</button><button id="ar_cancel" class="asin" style="flex:0 0 76px">סגור</button></div></div>';
   p.innerHTML=H; p.scrollIntoView({behavior:"smooth",block:"center"});
   $("ar_cancel").onclick=function(){ p.innerHTML=""; };
@@ -4049,7 +4056,7 @@ function attReqOpen(g, forOther){
      '<div id="ar_plist" class="pickl">'+   // (רון) צ׳יפים בסגנון האפליקציה במקום רשימת תיבות
        subInstList().map(function(n){ return '<label><input type="checkbox" class="ar_p" value="'+esc(n)+'">'+esc(cleanInst(n))+'</label>'; }).join('')+'</div>'+
      '<div id="ar_busy" style="color:var(--muted);font-size:.75rem;min-height:1em;margin-bottom:8px"></div>';
-  if(state.isCoord) H+='<div id="ar_cnote" style="color:var(--muted);font-size:.75rem;margin-bottom:6px">את/ה רכז/ת — הבקשה נפתחת מיד למחליפים שסימנת.</div>';
+  if(state.isCoord) H+='<div id="ar_cnote" style="color:var(--muted);font-size:.75rem;margin-bottom:6px">'+gen3_('את/ה רכז/ת','אתה רכז','את רכזת')+' — הבקשה נפתחת מיד למחליפים שסימנת.</div>';
   H+='<div id="ar_err" style="color:var(--stop);font-size:.8125rem;font-weight:700;min-height:1em"></div>';
   H+='<div style="display:flex;gap:8px"><button id="ar_send" class="asin pri">שלח בקשה</button><button id="ar_cancel" class="asin" style="flex:0 0 76px">סגור</button></div></div>';
   p.innerHTML=H; p.scrollIntoView({behavior:"smooth",block:"center"});
@@ -4093,7 +4100,7 @@ function arPast_(){ var d=$("ar_date"); if(!state.isCoord || !d || !d.value) ret
 function arMode_(){
   var past=arPast_();
   if($("ar_plbl")) $("ar_plbl").textContent = past ? "מי החליף בפועל? (מדריך אחד)" : "למי להציע? (אפשר כמה)";
-  if($("ar_cnote")) $("ar_cnote").textContent = past ? "עדכון בדיעבד — ההחלפה נרשמת מיד והשעות עוברות למי שבחרת." : "את/ה רכז/ת — הבקשה נפתחת מיד למחליפים שסימנת.";
+  if($("ar_cnote")) $("ar_cnote").textContent = past ? "עדכון בדיעבד — ההחלפה נרשמת מיד והשעות עוברות למי שבחרת." : gen3_("את/ה רכז/ת","אתה רכז","את רכזת")+" — הבקשה נפתחת מיד למחליפים שסימנת.";
   if($("ar_send") && !$("ar_send").disabled) $("ar_send").textContent = past ? "רשום החלפה" : "שלח בקשה";
   if(past){ var on=[].slice.call(document.querySelectorAll(".ar_p:checked")); on.slice(1).forEach(function(c){ c.checked=false; c.closest("label").classList.remove("on"); }); }
 }

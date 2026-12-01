@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261201-1548">
+<meta name="build" content="20261201-1605">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=8"></script>
 <script src="sfx.js?v=1" defer></script>
 <script src="segpill.js?v=7" defer></script>
+<script src="gender.js?v=1" defer></script>
 <link rel="manifest" href="manifest.json">
 <script>
 // One app for many clubs: the link ends with ?org=<code>, and the phone remembers the club.
@@ -244,6 +245,13 @@ mark{background:none;color:var(--navy);font-weight:800}
 .seg2 button{background:none;border:0;color:var(--ink);font:700 .9375rem var(--body);padding:10px 4px;cursor:pointer}
 .seg2 button+button{border-inline-start:1.5px solid var(--line)}
 .seg2 button[aria-pressed="true"]{background:var(--navy);color:var(--bg)}
+/* (טל 1/12 15:43) פנייה: זכר / נקבה */
+.genrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.genrow .genlab{font:700 .9375rem var(--body);color:var(--ink)}
+.genrow .genseg{flex:0 0 58%}
+.genbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.genbtns .primary{padding:14px 8px;min-height:52px}
+nav .looks.gens{grid-template-columns:repeat(2,1fr)}
 .bc{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .bc.stop{border-color:var(--stop);box-shadow:inset 4px 0 0 var(--stop)}
 .bh{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:var(--ink);padding:12px 14px;cursor:pointer;text-align:start;font:inherit}
@@ -1020,6 +1028,7 @@ html.prole nav,html.prole #meBtn,html.prole #fbBtn{display:none!important}html.p
       <button type="button" id="mnPush" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg><span>התראה לפני עבודה</span><span class="msw" aria-hidden="true"><span class="segopt on">כבוי</span><span class="segopt">פועל</span></span></button>
       <button type="button" id="mnBio" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 4.6A9 9 0 0 1 20.5 11"/><path d="M3.8 8.5A9 9 0 0 0 3 12.3"/><path d="M6.3 19.6c.9-1.9 1.4-4.1 1.4-6.4a4.3 4.3 0 0 1 8.6 0c0 .9 0 1.8-.1 2.6"/><path d="M12 13.2c0 3-.7 5.8-2 8.1"/><path d="M15.7 18.7c-.3 1-.7 2-1.2 2.9"/><path d="M20.6 15.2c-.2 1.5-.5 2.9-1 4.2"/><path d="M9.8 8.2A4.3 4.3 0 0 1 16 9"/></svg><span>נעילה בטביעת אצבע</span><span class="msw" aria-hidden="true"><span class="segopt on">כבוי</span><span class="segopt">פועל</span></span></button>
       <button type="button" id="mnSfx" aria-pressed="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>צלילים · פועלים</span></button>
+      <div class="looks gens" role="group" aria-label="פנייה"><button type="button" data-gen="m" aria-pressed="false">פנייה: זכר</button><button type="button" data-gen="f" aria-pressed="false">פנייה: נקבה</button></div>
       <div class="looks" role="group" aria-label="מראה">
         <button type="button" data-look="glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 14 9l5.5 2-5.5 2-2 5.5-2-5.5L4.5 11 10 9z"/><path d="M19 3.5v3M17.5 5h3"/></svg>זכוכית</button>
         <button type="button" data-look="light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>בהיר</button>
@@ -1212,6 +1221,7 @@ html.prole nav,html.prole #meBtn,html.prole #fbBtn{display:none!important}html.p
   <input id="nameLast" type="text" maxlength="20" placeholder="שם משפחה" autocomplete="family-name" enterkeyhint="done" style="margin-top:8px">
   <div class="needmsg" id="needName" hidden>צריך שם פרטי ושם משפחה</div>
   <div id="codeWrap" hidden><input id="staffCode" type="password" maxlength="20" placeholder="קוד מדריכים (מקבלים מהרכז)" autocomplete="off" enterkeyhint="done"><div class="needmsg" id="codeErr" hidden></div></div>
+  <div class="genrow"><span class="genlab" id="genLab">איך לפנות אליך?</span><div class="seg2 genseg" role="group" aria-labelledby="genLab"><button type="button" data-gen="m" aria-pressed="false">זכר</button><button type="button" data-gen="f" aria-pressed="false">נקבה</button></div></div>   <!-- (טל 1/12 15:43) פנייה הולמת; נשמר רק בטלפון -->
   <button type="button" class="primary" id="nameSave" style="padding:14px">שמור</button>
   </div>
 </div></div>
@@ -1250,6 +1260,12 @@ html.prole nav,html.prole #meBtn,html.prole #fbBtn{display:none!important}html.p
   <div class="needmsg" id="newCodeErr" hidden></div>
   <button type="button" class="primary" id="newCodeSave" style="padding:14px">החלפת הקוד</button>
   <button type="button" class="ghost" id="newCodeCancel">ביטול</button>
+</div></div>
+<div class="pick" id="genPick" hidden role="dialog" aria-modal="true" aria-labelledby="genTitle"><div>   <!-- (טל 1/12 15:43) שואלים פעם אחת כל מדריך / שייט / הורה: זכר או נקבה, לצורך פנייה הולמת -->
+  <h2 id="genTitle">איך לפנות אליך?</h2>
+  <p class="inote" style="margin:0">כדי שהאפליקציה תפנה אליך בלשון הנכונה. נשמר רק בטלפון הזה, ואפשר לשנות בכל רגע.</p>
+  <div class="genbtns"><button type="button" class="primary" data-gp="m">זכר</button><button type="button" class="primary" data-gp="f">נקבה</button></div>
+  <button type="button" class="ghost" id="genSkip">לא עכשיו</button>
 </div></div>
 <div class="pick" id="rolePick" hidden role="dialog" aria-modal="true" aria-labelledby="roleTitle"><div>   <!-- (רון 1/12) קודם שם לכולם; מי שלא מדריך נשאל: חניך או הורה -->
   <h2 id="roleTitle">שייט או הורה?</h2>
@@ -1619,7 +1635,7 @@ bioPaint(); bioGuard(showTab.cur);
 // (טל 30/11) ידית הגרירה עובדת: גוררים את הגיליון למטה וזה נסגר (במקום כפתור "סגירה"). רק בחלונות שיש להם סגירה
 (function(){
   function closer(sh){ var p=sh.parentElement; if(p && p.id==="meSheet") return document.getElementById("meClose");
-    return [].filter.call(sh.querySelectorAll("button"), function(b){ return /^(ביטול|סגירה|סגור|לא עכשיו|אחר כך)$/.test(b.textContent.trim()) || /(Cancel|Close|Skip)$/.test(b.id||""); })[0] || null; }
+    return [].filter.call(sh.querySelectorAll("button"), function(b){ return /^(ביטול|סגירה|סגור|סגרי|לא עכשיו|אחר כך)$/.test(b.textContent.trim()) || /(Cancel|Close|Skip)$/.test(b.id||""); })[0] || null; }
   function mark(){ document.querySelectorAll(".pick>div").forEach(function(sh){ var ok=!!closer(sh), g=sh.querySelector(":scope>.grab");
     if(ok && !g){ g=document.createElement("div"); g.className="grab"; g.setAttribute("aria-hidden","true"); sh.insertBefore(g, sh.firstChild); }
     sh.classList.toggle("candrag", ok); }); }
@@ -1771,11 +1787,27 @@ function parentFrame_(){ var f=$("parentFrame"), k=pKids().join("|"); if(!f || (
 // הורה כותב אחר כך את שם הילד; השם שנכתב בהתחלה הוא שם ההורה — כך יודעים מי נכנס ומי התחייב לסבב השוקו.
 function roleStaff_(n){ try{ return looksStaff(n) || attIsCoord(n); }catch(e){ return false; } }
 function roleAsk_(){ try{ var n=curWho(); return PARENTS_ON && !isParent() && !localStorage.getItem("role") && pNameOk_(n) && !roleStaff_(n); }catch(e){ return false; } }
+// (טל 1/12 15:43) פנייה לפי מין: שואלים פעם אחת כל מדריך / שייט / הורה — בחלון השם, ומי שכבר רשום — בחלון קטן. נשמר רק בטלפון
+// ("att_fem": "1" נקבה / "0" זכר; "gen_ask": כבר נשאל). gender.js מתאים את הכפתורים, ומסך המדריכים / ההורים — את המשפטים.
+function genGet_(){ try{ var v=localStorage.getItem("att_fem"); return v==="1" ? "f" : v==="0" ? "m" : ""; }catch(e){ return ""; } }
+function genShow_(){ var g=genGet_(); document.querySelectorAll("[data-gen]").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.gen===g); }); }
+function genSet_(g){
+  try{ if(g==="f" || g==="m") localStorage.setItem("att_fem", g==="f" ? "1" : "0"); localStorage.setItem("gen_ask", "1"); }catch(e){}
+  genShow_(); try{ if(window.genx) genx.refresh(); }catch(e){}
+  ["attFrame","hoursFrame","parentFrame"].forEach(function(id){ var f=$(id); try{ if(f && f.contentWindow && f.getAttribute("src")) f.contentWindow.postMessage({type:"gender"}, location.origin); }catch(e){} });
+}
+function genMaybe_(){ try{ if(localStorage.getItem("gen_ask") || genGet_() || !pNameOk_(curWho())) return; if(document.querySelector(".pick:not([hidden])")) return; $("genPick").hidden=false; }catch(e){} }
+document.addEventListener("click", function(e){ var b=e.target.closest && e.target.closest("[data-gen]"); if(b) genSet_(b.dataset.gen); });
+$("genPick").addEventListener("click", function(e){
+  var b=e.target.closest("[data-gp]"); if(b){ $("genPick").hidden=true; genSet_(b.dataset.gp); return; }
+  if(e.target.closest("#genSkip")){ $("genPick").hidden=true; genSet_(""); }
+});
 $("rolePick").addEventListener("click", function(e){
   var b=e.target.closest("[data-rp]"); if(!b) return;
   $("rolePick").hidden=true;
   if(b.dataset.rp==="parent") return pgOpen_(-1, "enter");
   try{ localStorage.setItem("role","kid"); }catch(x){}
+  setTimeout(genMaybe_, 350);
 });
 var pgI=-1;
 function rolePane_(r){
@@ -1824,7 +1856,7 @@ function pgSave_(){
     if(ks.indexOf(nm)<0) ks.push(nm);
     try{ localStorage.setItem("pkids", JSON.stringify(ks.slice(0,4))); localStorage.setItem("role","parent"); localStorage.setItem("pname", pn); localStorage.removeItem("pk_cache"); localStorage.removeItem("preg"); }catch(e){}
     parentReg_();
-    $("namePick").hidden=true; tabPicked=false; showTab("parent");
+    $("namePick").hidden=true; tabPicked=false; showTab("parent"); setTimeout(genMaybe_, 600);
     try{ if(localStorage.getItem("pk_push")==="1") parentPush_(true); }catch(e){}   // ילד נוסף — גם התזכורות שלו
   }).catch(function(){ clearTimeout(slow); btn.disabled=false; btn.textContent=lbl; pgErr_("אין חיבור. נסו שוב"); });
 }
@@ -1966,7 +1998,7 @@ $("issues").addEventListener("click", e=>{
 });
 $("itemPhoto").addEventListener("change", async e=>{
   const f = e.target.files && e.target.files[0]; const p = photoTarget; photoTarget = null; if(!f || !p) return;
-  try{ photoByPart[p] = await shrink(f); renderIssues(); }catch(err){ toast("לא הצלחתי לפתוח את התמונה. נסה אחרת.", true); }
+  try{ photoByPart[p] = await shrink(f); renderIssues(); }catch(err){ toast("לא הצלחתי לפתוח את התמונה. נסו תמונה אחרת.", true); }
 });
 function renderAdmin(){
   $("adminBox").hidden = !pin; $("reqOpen").hidden = !!pin;
@@ -2034,7 +2066,7 @@ $("reqSend").addEventListener("click", ()=>{
   if(!db){ toast("אין חיבור",true); return; }
   const by=$("who").value.trim(), type=curType, kind=reqKind;
   $("reqText").value=""; $("reqPanel").hidden=true; $("reqOpen").hidden=false; toast("הבקשה נשלחה, תודה!");
-  api("request",{text, by, type, kind}).catch(e=> toast("הבקשה לא נשלחה, נסה שוב",true));
+  api("request",{text, by, type, kind}).catch(e=> toast("הבקשה לא נשלחה, נסו שוב",true));
 });
 $("pinGo").addEventListener("click", async ()=>{
   const p = $("pinIn").value.trim(); if(!p) return;
@@ -2099,6 +2131,7 @@ function showName(){ const n = $("who").value.trim(); if($("mnName")){ $("mnName
 function askName(need){ need = need===true; const p=($("who").value||"").split(" ").filter(Boolean); $("nameFirst").value=p[0]||""; $("nameLast").value=p.slice(1).join(" "); $("needName").hidden=true; $("nameFirst").classList.remove("need"); $("nameLast").classList.remove("need");
   $("staffCode").value=""; $("codeErr").hidden=!need; $("codeErr").textContent = need ? "צריך להזין את קוד המדריכים (מקבלים מהרכז)" : ""; codeFieldUpd();
   $("roleSeg").hidden = !PARENTS_ON || need || isParent() || !pNameOk_($("who").value) || !localStorage.getItem("role"); rolePane_("kid");
+  genShow_();
   $("namePick").hidden=false; setTimeout(()=>(need && !$("codeWrap").hidden ? $("staffCode") : $("nameFirst")).focus(), 50); }
 // (רון) שדה הקוד מופיע רק כשהשם דומה לשם של מדריך, ורק אם אין כבר קוד תקף בטלפון
 function codeFieldUpd(){ const n=$("nameFirst").value.trim()+" "+$("nameLast").value.trim(); $("codeWrap").hidden = !(!stTok() && stGet("att_open")!=="1" && looksStaff(n)); }
@@ -2117,7 +2150,8 @@ function saveName(){ const f=$("nameFirst").value.trim().replace(/\s+/g," "), l=
 function finishName(n, gotCode){
   $("who").value = n; $("fixer").value = n; store.set("who", n); $("namePick").hidden = true; showName();
   // (רון 1/12) אחרי השם: הורה — מעדכנים את השם שלו; מי שלא מדריך ועוד לא נשאל — "חניך או הורה?"
-  try{ if(isParent()){ pSync_(); parentReg_(); $("parentFrame").dataset.who=""; showTab("parent"); return; } if(roleAsk_()) $("rolePick").hidden=false; }catch(e){}
+  try{ if(isParent()){ pSync_(); parentReg_(); $("parentFrame").dataset.who=""; showTab("parent"); setTimeout(genMaybe_, 400); return; } if(roleAsk_()) $("rolePick").hidden=false; }catch(e){}
+  setTimeout(genMaybe_, 400);   // (טל 1/12 15:43) מי שלא בחר "זכר / נקבה" בחלון השם — נשאל פעם אחת
   if(gotCode) stRefresh(); else { updateAttTab(); updateStatsTab(); updateHoursTab(); updCodeMenu(); }
   ensureRoster();
   if(gotCode){ const h=homeTab(); if(h!=="report" && location.hash!=="#"+h){ location.hash=h; return; } }   // נכנס עם קוד — ישר למסך שלו
@@ -2156,7 +2190,8 @@ showName();
 try{ var _pn=localStorage.getItem("pname")||""; if(isParent() && !pNameOk_($("who").value) && pNameOk_(_pn)){ $("who").value=_pn; $("fixer").value=_pn; store.set("who", _pn); showName(); } }catch(e){}   // הורה שכתב את שמו בגרסה הקודמת
 if($("who").value.trim().split(" ").filter(Boolean).length < 2) askName();   // (רון 1/12) קודם שם לכולם — שם מלא חובה, גם להורה
 else if(isParent()){ pSync_(); parentReg_(); }
-else if(roleAsk_()) $("rolePick").hidden=false;   // יש שם, לא מדריך, ועוד לא נשאל: "חניך או הורה?"
+else if(roleAsk_()) $("rolePick").hidden=false;
+try{ genShow_(); setTimeout(genMaybe_, 2200); }catch(e){}   // (טל 1/12 15:43) מי שכבר רשום ועוד לא נשאל "זכר / נקבה" — נשאל פעם אחת   // יש שם, לא מדריך, ועוד לא נשאל: "חניך או הורה?"
 // the send button stays clickable; pressing it with something missing says what is missing
 const hasBoat = () => !!$("boat").value.trim();
 const hasPart = () => !!(selected.size || customs.length || $("other").value.trim());
@@ -2201,7 +2236,7 @@ function clearPhoto(){ photoData=null; $("photo").value=""; $("pv").hidden=true;
 $("photo").addEventListener("change", async e=>{
   const f = e.target.files && e.target.files[0]; if(!f) return;
   try{ photoData = await shrink(f); $("pvImg").src = photoData; $("pv").hidden = false; }
-  catch(err){ clearPhoto(); toast("לא הצלחתי לפתוח את התמונה. נסה תמונה אחרת.", true); }
+  catch(err){ clearPhoto(); toast("לא הצלחתי לפתוח את התמונה. נסו תמונה אחרת.", true); }
 });
 $("pvX").addEventListener("click", clearPhoto);
 
@@ -2248,7 +2283,7 @@ $("send").addEventListener("click", async ()=>{
     pending = pending.filter(p=>!ids.has(p.id));
     allReports = allReports.filter(r=>!ids.has(r.id));
     applyView(); render();
-    toast("השליחה נכשלה. הדיווח לא נשמר, נסה שוב.", true);
+    toast("השליחה נכשלה. הדיווח לא נשמר, נסו שוב.", true);
     showSent(false, "הדיווח לא נשמר. בדקו אינטרנט ונסו שוב.");
   });
 });
@@ -2332,7 +2367,7 @@ $("exportXlsx").addEventListener("click", async ()=>{
     wb.Workbook = {Views:[{RTL:true}]};
     const d = new Date(), name = `${ORG}-boats-${d.getDate()}-${d.getMonth()+1}-${d.getFullYear()}.xlsx`;
     X.writeFile(wb, name);
-  }catch(e){ snack("הייצוא נכשל, בדוק אינטרנט"); }
+  }catch(e){ snack("הייצוא נכשל, בדקו את החיבור לאינטרנט"); }
   btn.disabled = false; btn.textContent = "ייצוא כל הנתונים לאקסל";
 });
 
@@ -2345,7 +2380,7 @@ function snack(msg, undo, label){
 $("snackUndo").addEventListener("click", ()=>{ const u = snackUndo; snackUndo = null; $("snack").hidden = true; if(u) u(); });
 async function commitDel(id){
   if(!pendingDel.has(id)) return; pendingDel.delete(id);
-  try{ await api("delete",{id}); }catch(e){ snack("המחיקה נכשלה, בדוק אינטרנט"); load(); }
+  try{ await api("delete",{id}); }catch(e){ snack("המחיקה נכשלה, בדקו את החיבור לאינטרנט"); load(); }
 }
 async function commitBoatDel(k){
   if(!pendingBoat.has(k)) return;
@@ -2355,7 +2390,7 @@ async function commitBoatDel(k){
     const l = (fleetB[branch]||{})[type]; if(Array.isArray(l)) fleetB[branch][type] = l.filter(n=>normBoat(n)!==boat);
     allReports = allReports.filter(r=>boatKey(brOf(r), typeOf(r), r.boat)!==k);
     pendingBoat.delete(k); applyView(); render(); load();
-  }catch(e){ pendingBoat.delete(k); applyView(); render(); snack("מחיקת הסירה נכשלה, בדוק אינטרנט"); load(); }
+  }catch(e){ pendingBoat.delete(k); applyView(); render(); snack("מחיקת הסירה נכשלה, בדקו את החיבור לאינטרנט"); load(); }
 }
 function flushDeletes(){ for(const [id,t] of [...pendingDel]){ clearTimeout(t); commitDel(id); } for(const [k,t] of [...pendingBoat]){ clearTimeout(t); commitBoatDel(k); } }
 document.addEventListener("visibilitychange", ()=>{ if(document.hidden) flushDeletes(); });
@@ -2366,7 +2401,7 @@ async function sendComment(id){
   const by = $("who").value.trim();
   r.comments = [...(r.comments||[]), {by, text, at:Date.now()}]; inp.blur(); renderBoats();
   try{ const j = await api("comment",{id, text, by}); r.comments = j.comments || r.comments; renderBoats(); }
-  catch(e){ r.comments = r.comments.slice(0,-1); renderBoats(); snack("ההערה לא נשמרה, בדוק אינטרנט"); }
+  catch(e){ r.comments = r.comments.slice(0,-1); renderBoats(); snack("ההערה לא נשמרה, בדקו את החיבור לאינטרנט"); }
 }
 $("boatsList").addEventListener("keydown", e=>{ if(e.key==="Enter" && e.target.dataset.cin){ e.preventDefault(); sendComment(e.target.dataset.cin); } });
 
@@ -2456,7 +2491,7 @@ function renderBoats(){
         <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       </button>
       ${exp?`<div class="rows">${c.rs.map(r=>itemRow(r, groupBy==="boat" ? r.part : (byName(typeOf(r)) ? bname(r) : "סירה "+bname(r)))).join("")}</div>`:""}
-      ${exp && groupBy==="boat" ? `<div class="delboatrow"><button type="button" class="bmore" data-bmore="${esc(c.key)}" aria-expanded="${openBoatMore.has(c.key)}">⋯ עוד</button>${openBoatMore.has(c.key)?`<button type="button" class="delboat" data-delboat="${esc(c.key)}" data-title="${esc(title)}">🗑 הסירה הזו לא קיימת? מחק אותה</button>`:""}</div>` : ""}
+      ${exp && groupBy==="boat" ? `<div class="delboatrow"><button type="button" class="bmore" data-bmore="${esc(c.key)}" aria-expanded="${openBoatMore.has(c.key)}">⋯ עוד</button>${openBoatMore.has(c.key)?`<button type="button" class="delboat" data-delboat="${esc(c.key)}" data-title="${esc(title)}">🗑 הסירה הזו לא קיימת? מחיקת הסירה</button>`:""}</div>` : ""}
     </div>`;
   }).join("");
   observeThumbs();
@@ -2503,7 +2538,7 @@ $("boatsList").addEventListener("click", async e=>{
     r.status = st; r.fixedAt = st==="fixed" ? Date.now() : null; r.fixedBy = st==="fixed" ? by : ""; render();
     if(st==="fixed") snack(`${r.part} סומן כתוקן`, async ()=>{ r.status="open"; r.fixedAt=null; render(); try{ await api("update",{id, status:"open"}); }catch(e){ load(); } });
     try{ await api("update",{id, status:st, by}); }
-    catch(err){ Object.assign(r, prev); render(); snack("השמירה נכשלה, בדוק אינטרנט"); }
+    catch(err){ Object.assign(r, prev); render(); snack("השמירה נכשלה, בדקו את החיבור לאינטרנט"); }
     return;
   }
   const ph = e.target.closest("[data-photo]");
@@ -2512,7 +2547,7 @@ $("boatsList").addEventListener("click", async e=>{
   if(cs && db){ sendComment(cs.dataset.csend); return; }
   const dbt = e.target.closest("[data-delboat]");
   if(dbt && db){
-    if(!dbt.classList.contains("arm")){ dbt.classList.add("arm"); dbt.textContent="בטוח? כל הדיווחים על הסירה יימחקו. לחץ שוב"; setTimeout(()=>{ if(dbt.isConnected){ dbt.classList.remove("arm"); dbt.textContent="🗑 הסירה הזו לא קיימת? מחק אותה"; } },4000); return; }
+    if(!dbt.classList.contains("arm")){ dbt.classList.add("arm"); dbt.textContent="למחוק? כל הדיווחים על הסירה יימחקו. לחצו שוב"; setTimeout(()=>{ if(dbt.isConnected){ dbt.classList.remove("arm"); dbt.textContent="🗑 הסירה הזו לא קיימת? מחיקת הסירה"; } },4000); return; }
     const key = dbt.dataset.delboat, title = dbt.dataset.title;
     const keys = [...new Set(reports.filter(r=>"b|"+typeOf(r)+"|"+bname(r)===key).map(r=>boatKey(brOf(r), typeOf(r), r.boat)))];
     if(!keys.length) return;
@@ -2522,7 +2557,7 @@ $("boatsList").addEventListener("click", async e=>{
     return;
   }
   const b = e.target.closest("[data-del]"); if(!b||!db) return;
-  if(!b.classList.contains("arm")){ b.classList.add("arm"); b.textContent="בטוח? לחץ שוב"; setTimeout(()=>{b.classList.remove("arm");b.textContent="מחק דיווח";},3000); return; }
+  if(!b.classList.contains("arm")){ b.classList.add("arm"); b.textContent="למחוק? לחצו שוב"; setTimeout(()=>{b.classList.remove("arm");b.textContent="מחק דיווח";},3000); return; }
   const id=b.dataset.del, r = reports.find(x=>x.id===id); if(!r) return;
   reports = reports.filter(x=>x.id!==id); openMore.delete(id);
   pendingDel.set(id, setTimeout(()=>commitDel(id), 6000)); render();
@@ -2768,7 +2803,7 @@ document.addEventListener("click", async e=>{
   buzz([15,40,15]); if(window.sfx) sfx("ok"); r.status="fixed"; r.fixedAt=Date.now(); r.fixedBy=by; render();
   snack(`${normBoat(r.boat)} תודלקה ✓`, async ()=>{ Object.assign(r, prev); render(); try{ await api("update",{id, status:"open"}); }catch(err){ load(); } });
   try{ await api("update",{id, status:"fixed", by}); }
-  catch(err){ Object.assign(r, prev); render(); snack("השמירה נכשלה, בדוק אינטרנט"); }
+  catch(err){ Object.assign(r, prev); render(); snack("השמירה נכשלה, בדקו את החיבור לאינטרנט"); }
 });
 render();
 
@@ -2803,7 +2838,7 @@ async function load(){
     try{ localStorage.setItem(skey("cache"), JSON.stringify({reports:j.reports, requests:j.requests, config:j.config})); }catch(e){}
     applyData(j);
     booting = false; db = true; $("conn").textContent = ""; render(); hideSplash();
-  }catch(e){ booting = false; render(); hideSplash(); $("conn").textContent = db ? "אין חיבור כרגע, מנסה שוב…" : (cached ? "מציג נתונים שמורים, אין חיבור כרגע…" : "לא מצליח להתחבר לטבלה. בדוק אינטרנט."); }
+  }catch(e){ booting = false; render(); hideSplash(); $("conn").textContent = db ? "אין חיבור כרגע, מנסה שוב…" : (cached ? "מציג נתונים שמורים, אין חיבור כרגע…" : "אין חיבור לטבלה. בדקו את החיבור לאינטרנט."); }
   finally{ loading = false; }
 }
 function applySettings(c){
