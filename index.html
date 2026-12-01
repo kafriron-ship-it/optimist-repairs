@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261201-2118">
+<meta name="build" content="20261201-2125">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=9"></script>
@@ -934,6 +934,7 @@ html.ifmodal #install.ifloat,html.sideopen #install.ifloat{display:none!importan
   nav button[data-tab] .ts{position:absolute!important;width:1px!important;height:1px!important;max-height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;opacity:0!important;white-space:nowrap}
   nav button[data-tab]{min-width:52px!important;padding:10px 10px!important}
   nav button[data-tab] .tic{width:27px!important;height:27px!important}
+  nav button[data-tab] .badge{display:none!important}   /* (טל 1/12 21:19) בלי המספר הכתום על סמל התקלות */
   /* 3. אור על הזכוכית שזז כשמטים את הטלפון */
   nav::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
     background:radial-gradient(90% 160% at calc(50% + var(--gx,0) * 45%) calc(-30% + var(--gy,0) * 25%),rgba(255,255,255,.55),rgba(255,255,255,0) 60%);mix-blend-mode:soft-light}

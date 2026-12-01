@@ -184,6 +184,11 @@ button.asin.dng{background:var(--stop);color:#fff;border-color:var(--stop)}
 .hcd.today .n{color:var(--flag)}
 .hcd.sel{outline:2px solid var(--ink);outline-offset:1px}
 .hcd.sat{opacity:.5}
+/* (טל 1/12 21:10) יום שהבקשה שלי בו אושרה (נדחה / הוחלף): נראה כמו פעילות, עם איקס עליה */
+.hcd.gone .fill{opacity:.22}.hcd.gone .h{opacity:.5}.hcd.gone{border-style:dashed}
+.hcd .gx{position:absolute;inset:16px 9px 5px;z-index:3;pointer-events:none;background:
+  linear-gradient(to top right,transparent calc(50% - 1.1px),var(--stop) calc(50% - 1.1px),var(--stop) calc(50% + 1.1px),transparent calc(50% + 1.1px)),
+  linear-gradient(to top left,transparent calc(50% - 1.1px),var(--stop) calc(50% - 1.1px),var(--stop) calc(50% + 1.1px),transparent calc(50% + 1.1px))}
 .hclg{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font:700 .75rem 'Assistant',sans-serif;color:var(--muted);margin-top:8px}
 .hclg span{display:inline-flex;align-items:center;gap:5px}
 .hclg i{display:inline-block;width:12px;height:12px;border-radius:3px}
@@ -951,6 +956,7 @@ a.ab.cam{text-decoration:none;align-items:center;gap:0;min-height:44px;font:inhe
 .arow.wpc .wphd.mg .tdn1 b{white-space:normal;overflow:visible;text-overflow:clip}
 .arow.wpc:not(.op) .wphd.mg .tdn1{max-width:calc(100% - 48px)}
 .arow.wpc .wphd.mg .wpin{color:var(--navy)}
+.gask{display:inline-flex;align-items:center;min-height:36px;margin:8px 0 0;padding:6px 12px;border:1px dashed color-mix(in srgb,var(--navy) 45%,transparent);border-radius:999px;background:none;color:var(--navy);font:700 .875rem 'Assistant',sans-serif;cursor:pointer}
 .arow.wpc .wpacts .ab,.arow.wpc .wpacts .ab.att,.arow.wpc .wpacts .ab.sub,.arow.wpc .wpacts .ab.post,.arow.wpc .wpacts .ab.wx,.arow.wpc .wpacts .ab.edit{background:transparent!important;color:var(--navy)!important;border:1.5px solid color-mix(in srgb,var(--navy) 38%,transparent)!important;border-radius:10px!important;padding:8px 9px!important;box-shadow:none!important}
 .wxbox{display:flex;flex-direction:column;gap:3px;margin-top:8px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--navy) 8%,var(--surface));font:600 var(--fs-sub) var(--ff);color:var(--ink);flex-basis:100%}
 .wxbox .wxl{font:700 var(--fs-call) var(--ff)}
@@ -1473,15 +1479,16 @@ function homeRow(g, k, full){
     var wk='h'+gi, op=!!(state.wtOpen&&state.wtOpen[wk]);
     var typ=groupType(g), title=esc(typ||BRN[g.branch]||g.branch)+(t?' · <span dir="ltr" style="white-space:nowrap">'+esc(t.start)+'–'+esc(t.end)+'</span>':'');   // (טל 30/11) שם הקבוצה במקום הסניף
     var chips=(bds.length?'<span class="tchip bdc">🎂 '+bds.map(function(x){ return esc(norm(x.name).split(" ")[0])+' '+esc(x.b.days===0?'היום':bdayWhen(x.b)); }).join(' · ')+'</span>':'')+   // (רון 1/12) יום הולדת בקבוצה שלי — רואים בלי לפתוח
-      (miss?'<span class="tchip miss">⏰ נוכחות לא מולאה</span>':'')+(cs?'<span class="scchip sc-'+cs+'">'+esc(SUBLBL[cs])+'</span>':'');
-    var ages=groupAges(g), info=[typ?(BRN[g.branch]||g.branch):'', ages?'גיל ⁦'+ages+'⁩':'', g.students.length+' שייטים'].filter(Boolean); if(nd && !isToday) info.push("הבא: "+nd.date.replace(/\/\d+$/,""));
+      (cs?'<span class="scchip sc-'+cs+'">'+esc(SUBLBL[cs])+'</span>':'');   // (טל 1/12 21:12) בלי "נוכחות לא מולאה"
+    var ages=groupAges(g), info=[typ?(BRN[g.branch]||g.branch):'', ages?'גיל ⁦'+ages+'⁩':'', g.students.length+' שייטים'].filter(Boolean);   // (טל 1/12 21:12) מספר השייטים נשאר, בלי התאריך הבא
     var gnl=typ?'שינוי שם הקבוצה':'לתת שם לקבוצה';   // (טל 1/12 16:37) בלי כיתוב — רק עט ליד שם הקבוצה (מופיע כשהשורה פתוחה)
     return '<div class="arow wpc'+(op?' op':'')+'"><div class="wphd mg"><button type="button" class="tdname tdn1" data-wtk="'+wk+'" aria-expanded="'+op+'"><span class="dl"><b>'+title+'</b>'+(chips?'<span class="cchips">'+chips+'</span>':'')+'</span></button>'+
-      (state.ginfoOk?'<button type="button" class="pen wpin" data-gname="'+gi+'" aria-label="'+gnl+'" title="'+gnl+'">✏️</button>':'')+
+      '<button type="button" class="pen wpin" data-gname="'+gi+'" aria-label="'+gnl+'" title="'+gnl+'">✏️</button>'+   // (טל 1/12 21:13) העט תמיד שם (גם אם שמות הקבוצות עוד לא נטענו)
       '<button type="button" class="tdname tdfill" data-wtk="'+wk+'" tabindex="-1" aria-hidden="true"></button></div>'+
       '<div class="tddet"'+(op?'':' hidden')+'><div class="tdnm"><span>'+esc(info.join(" · "))+'</span>'+
         (bds.length?'<span class="bdline">🎂 '+bds.map(function(x){ return esc(norm(x.name).split(" ")[0])+(x.b.age?' ('+x.b.age+')':'')+' '+esc(bdayWhen(x.b)); }).join(' · ')+'</span>':'')+
         (cs?(function(){ var nx=nextReqOf_(g); return nx ? '<span>'+undoBtn_(nx)+'</span>' : ''; })():'')+'</div>'+
+      (!typ && state.ginfoOk ? '<button type="button" class="gask" data-gname="'+gi+'">מה שם הקבוצה?</button>' : '')+   // (טל 1/12 21:13) שואלים את המדריך; אחרי שנתן שם — נשאר רק העט
       '<div class="wpacts icx">'+   // (טל 30/11 23:54) בקבוצות שלי: נוכחות + תחזית. החלפה / דחייה — רק בשעות שלי
       icoPair_(nd&&t?wxBtn_(g.branch, nd.date, t.start, t.end, false, true):'', camBtn_(g.branch, true), attIco_('data-hatt="'+gi+'"'))+   // (טל 1/12 14:23) גם נוכחות — רק סימן, בלי כיתוב   // (טל 1/12) נוכחות · תחזית · מצלמה; (10:48) תחזית ומצלמה — רק אייקונים
       '</div></div></div>';
@@ -1714,14 +1721,16 @@ function renderHoursCal(){
   var hn=function(r){ var n=parseFloat(r.total); return isNaN(n)?0:n; }, r2=function(n){ return Math.round(n*100)/100; };
   var by={}; rows.forEach(function(r){ if(norm(r.inst)===me && r.date) (by[r.date]=by[r.date]||[]).push(r); });
   var today0=new Date(); today0.setHours(0,0,0,0); var tdy=todayDmy();
-  var days=monthDays(mk), first=toDate_(days[0]).getDay(), hDone=0, nDone=0, hPlan=0, nPlan=0, ric=calReqIcons_();
+  var days=monthDays(mk), first=toDate_(days[0]).getDay(), hDone=0, nDone=0, hPlan=0, nPlan=0, ric=calReqIcons_(), gone=calGone_();
   var G='<div class="hcalgrid">'+["א","ב","ג","ד","ה","ו","ש"].map(function(x){ return '<div class="hcw">'+x+'</div>'; }).join('');
   for(var i=0;i<first;i++) G+='<div></div>';
   days.forEach(function(ds){
     var list=by[ds]||[], hrs=r2(list.reduce(function(t,r){ return t+hn(r); },0)), dt=toDate_(ds), fut=dt>today0, ic=ric[ds];
     if(list.length){ if(fut){ hPlan+=hrs; nPlan++; } else { hDone+=hrs; nDone++; } }
-    var cls='hcd'+(list.length?(fut?' plan':' done'):'')+(ds===tdy?' today':'')+(hstate.calSel===ds?' sel':'')+(dt.getDay()===6?' sat':'');
-    G+='<button class="'+cls+'" data-cd="'+ds+'"><span class="n">'+dt.getDate()+'</span>'+
+    var gn=!list.length ? gone[ds] : null, gh=gn ? r2(gn.hrs) : 0;   // אין לי שעות ביום הזה כי הבקשה שלי אושרה — מוצג כמו פעילות, עם איקס
+    var cls='hcd'+(list.length?(fut?' plan':' done'):'')+(gn?(fut?' plan':' done')+' gone':'')+(ds===tdy?' today':'')+(hstate.calSel===ds?' sel':'')+(dt.getDay()===6?' sat':'');
+    G+='<button class="'+cls+'" data-cd="'+ds+'"'+(gn?' aria-label="'+dt.getDate()+' — '+(gn.post?'הפעילות נדחתה':'הוחלפה')+'" title="'+(gn.post?'הפעילות נדחתה':'הוחלפה')+'"':'')+'><span class="n">'+dt.getDate()+'</span>'+
+       (gn ? '<span class="fill" style="height:'+Math.max(12, Math.min(100, Math.round((gh||4)/8*100)))+'%"></span><span class="h">'+(gh||"")+'</span><span class="gx" aria-hidden="true"></span>' : '')+
        (list.length>1 ? '<span class="plus" title="כמה עבודות ביום">+</span>' : '')+
        (ic ? '<span class="ric" title="'+(ic.sub?'החלפה':'')+(ic.sub&&ic.post?' + ':'')+(ic.post?'דחייה':'')+'">'+(ic.sub?'🔄':'')+(ic.post?'📆':'')+'</span>' : '')+
        (list.length ? '<span class="fill" style="height:'+Math.max(12, Math.min(100, Math.round(hrs/8*100)))+'%"></span><span class="h">'+(hrs||"✓")+'</span>' : '')+'</button>';
@@ -1997,6 +2006,19 @@ function calMyDay_(ds){
   return any ? '<div class="dws" style="margin-top:4px">⛵ '+(jobsHtml?'העבודה שלי ביום הזה':'הקבוצות שלי ביום הזה')+'</div><div class="abox">'+rows+jobsHtml+'</div>' : '';
 }
 // (טל) סימן ביומן לפי מה שקורה ביום: 🔄 החלפה, 📅 דחייה. ב"השעות שלי" — רק שלי (ביקשתי / מחליף). בסידור העבודה (all) — רכז רואה של כולם
+// (טל 1/12 21:10) "למדריך שאישרו לו החלפה או דחייה עדיין צריך להופיע פה כאילו יש פעילות, אבל עם איקס עליה":
+// בקשה שלי שאושרה והשעות ירדו ממני — דחייה שאושרה ("בוטל"), או החלפה שמישהו אחר לקח ("הושלם"). מחזיר {hrs, post} לפי תאריך
+function calGone_(){
+  var out={};
+  (state.reqs||[]).forEach(function(r){
+    if(!r.date || !matchName(r.requester||"", state.who)) return;
+    var post=r.status==="בוטל", sub=r.status==="הושלם" && !!r.chosen && !matchName(r.chosen, state.who);
+    if(!post && !sub) return;
+    var h=parseFloat(r.total); if(isNaN(h) || h<=0) h=hmDiff_(toHHMM(r.start), toHHMM(r.end));
+    var o=out[r.date]=out[r.date]||{hrs:0, post:false, sub:false}; o.hrs+=h||0; if(post) o.post=true; else o.sub=true;
+  });
+  return out;
+}
 function calReqIcons_(all){
   var out={};
   (state.reqs||[]).forEach(function(r){
@@ -2524,7 +2546,7 @@ function loadGInfo(){
     state.ginfo=(j&&j.ok&&j.rows)||[]; state.ginfoOk=!!(j&&j.ok);
     if($("wpov") && !$("wpov").hidden) renderSchedule();
     else if(HOURS_MODE && state.view!=="att" && !($("subpanel") && $("subpanel").innerHTML) && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")) render();
-  }).catch(function(){ state.ginfo=[]; });
+  }).catch(function(){ state.ginfo=[]; });   // לא נטען — העט ינסה שוב בלחיצה
 }
 function groupType(g){
   var rows=state.ginfo||[], key=g.branch+"|"+g.day+"|"+g.head;
@@ -4507,9 +4529,10 @@ boot();
 document.addEventListener("click", function(e){
   var b=e.target.closest && e.target.closest("[data-gname]"); if(!b) return;
   var g=state.groups[+b.dataset.gname]; if(!g) return; var cur=groupType(g);
+  if(!state.ginfoOk){ state.ginfo=undefined; try{ loadGInfo(); }catch(e0){} toast("טוען את שמות הקבוצות — נסו שוב בעוד רגע"); return; }   // השמות לא נטענו (אין חיבור) — לא שומרים שם על עיוור
   var f=document.createElement("div"); f.className="gnamef";
   f.innerHTML='<input class="asin" maxlength="40" placeholder="למשל: אופטימיסט מתחילים" value="'+esc(cur)+'"><button type="button" class="asin pri">שמור</button><button type="button" class="asin">ביטול</button>';
-  var acts=b.classList.contains("wpin") ? (b.closest(".arow")||document).querySelector(".wpacts") : null;   // (טל 1/12 16:37) העט ליד השם — הטופס נפתח מעל הכפתורים של השורה
+  var acts=(b.classList.contains("wpin") || b.classList.contains("gask")) ? (b.closest(".arow")||document).querySelector(".wpacts") : null;   // (טל 1/12 16:37) העט ליד השם — הטופס נפתח מעל הכפתורים של השורה
   if(acts){ var old=acts.querySelector(".gnamef"); if(old){ try{ old.querySelector("input").focus(); }catch(e3){} return; } acts.insertBefore(f, acts.firstChild); }
   else b.replaceWith(f);
   var inp=f.querySelector("input"); try{ inp.focus(); inp.select(); }catch(e2){}
