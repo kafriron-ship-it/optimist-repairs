@@ -930,6 +930,26 @@ input.asin,select.asin,textarea.asin,#nin{font-size:16px!important;min-height:44
 .wxbox .wxfull{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:6px;border-radius:10px;border:1.5px solid color-mix(in srgb,var(--navy) 45%,transparent);color:var(--navy);font:700 var(--fs-sub) var(--ff);text-decoration:none}
 .wxrow{flex-basis:100%;padding:0 2px}
 .tdc .tddet{flex-wrap:wrap}
+/* ===== (טל 1/12) טופס שעות אחד ומצומצם: שינוי של עבודה רשומה = כותרת עם היום, הפעילות בשורה אחת, השעות, שמירה ===== */
+.afact{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font:700 var(--fs-head,.9375rem) var(--ff,'Assistant',sans-serif);text-align:start;cursor:pointer}
+.afact span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.afact i{font:700 var(--fs-sub,.8125rem) var(--ff,'Assistant',sans-serif);font-style:normal;color:var(--navy);flex:0 0 auto}
+.afdel{color:var(--stop)!important;align-self:center;min-height:44px;padding:6px 14px}
+.addf.aed{gap:10px}
+.addf.aed #af_bottom{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:2px}
+.addf.aed #af_bottom>.addwarn,.addf.aed #af_bottom>.adderr{flex:0 0 100%}
+.addf.aed #af_bottom>.adderr:empty{display:none}
+.addf.aed #af_bottom>.addsave{flex:1 1 auto}
+/* (טל 1/12) חלון נקי: בלי "קרן אור" באמצע (שכבת השפה המוארת נראתה דרך הזכוכית השקופה), משטח רגוע ואטום יותר (כמו גיליון גבוה אצל אפל),
+   ובלי מסגרת כהה מסביב כשהעמוד מוטמע (ההאפלה כיסתה רק את אזור העמוד הפנימי ונראתה כמו מסגרת) */
+:where([data-glass]) .ov .box{background:var(--cs);border:1px solid var(--gb)}
+html.embed:where([data-glass]) .ov{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* בתוך "שעות עבודה": הטופס נפתח מתחת לשורה שנלחצה, כחלק ממנה — בלי כרטיס בתוך כרטיס ובלי זכוכית על זכוכית */
+#hovbox #ho_form{margin:0 0 10px}
+#hovbox #ho_form .addf{border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:color-mix(in srgb,var(--navy) 6%,transparent)!important;border-radius:0 0 14px 14px!important;padding:6px 12px 12px!important}
+#hovbox .hcard.sel{background:color-mix(in srgb,var(--navy) 6%,transparent)!important;border-bottom-color:transparent!important;border-radius:14px 14px 0 0!important;padding-inline:12px!important}
+#hovbox #hadd+#ho_form{margin-top:8px}
+#hovbox #hadd+#ho_form .addf{border-radius:14px!important;padding-top:12px!important}
 </style>
 </head>
 <body>
@@ -1385,7 +1405,7 @@ function renderHomeHours(){
   if(hstate.addMsg && Date.now()<hstate.addMsgT){ toast(hstate.addMsg, "ok"); hstate.addMsg=""; }
   if(!closed) h += '<div id="hh_cal"></div>';
   if(sug.length) h += '<div id="hsugbox2" style="margin:'+(closed?'10px':'0')+' 0 8px"><div class="hflbl" style="margin-bottom:6px">📅 בחרו פעם אחת, והשעות יתמלאו לבד כל חודש:</div>'+sugHTML(sug)+'</div>';   // צריך לבחור — מופיע גם כשמצומצם
-  if(!closed && hstate.add) h += '<div id="hh_form"></div>';   // (רון 30/11) "הוספת עבודה" — שורה אחת באותו כרטיס, לא כפתור כפול
+  if(!closed && hstate.add && !hstate.add.ov) h += '<div id="hh_form"></div>';   // (רון 30/11) "הוספת עבודה" — שורה אחת באותו כרטיס, לא כפתור כפול
   h += '</div>';
   box.innerHTML=h;
   if($("hh_more")) $("hh_more").onclick=function(){ hstate.wantSum=1; openHours(); };   // (טל 1/12) "…" → סיכום כל המדריכים לחודש; לחיצה על מדריך → הפירוט שלו
@@ -1800,43 +1820,61 @@ function calBind_(el, mk, by){
 // פותח את טופס "הוסף עבודה" על היום שנבחר ביומן (ואם כבר רשום — ממלא את מה שרשום, לשינוי)
 function calAddFor_(ds, r, asNew){
   var a={date:ds, act:"", start:"", end:"", slot:"", pickDate:(ds!==todayDmy() && ds!==dmyShift(-1))};
-  if(r){
-    if(!asNew) a.orig={act:r.act, start:r.start};   // עורכים את העבודה הזו בדיוק (יכולות להיות כמה ביום). asNew = קבוצה שעוד אין לה שעות ביום הזה — נרשמת כחדשה
-    a.act=norm(r.act); a.start=toHHMM(r.start); a.end=toHHMM(r.end);
-    a.slot = (a.start===SLOT_AM.start&&a.end===SLOT_AM.end)?"am":(a.start===SLOT_PM.start&&a.end===SLOT_PM.end)?"pm":(a.start&&a.end?"other":"");
-    var known=schedListFor(ds).map(function(x){ return norm(x.act); }).concat(HACTS.map(function(x){ return norm(hActLabel(x)); }));
-    if(a.act && known.indexOf(a.act)<0) a.otherAct=true;
-  }
+  if(r) addFill_(a, r, asNew);
   hstate.add=a; renderHomeHours(); $("hh_form").scrollIntoView({behavior:"smooth",block:"start"});
+}
+// ממלא את הטופס מעבודה שכבר רשומה. asNew = קבוצה שעוד אין לה שעות ביום הזה — נרשמת כחדשה
+function addFill_(a, r, asNew){
+  if(!asNew) a.orig={act:r.act, start:r.start};   // עורכים את העבודה הזו בדיוק (יכולות להיות כמה ביום)
+  a.act=norm(r.act); a.start=toHHMM(r.start); a.end=toHHMM(r.end);
+  a.slot = (a.start===SLOT_AM.start&&a.end===SLOT_AM.end)?"am":(a.start===SLOT_PM.start&&a.end===SLOT_PM.end)?"pm":(a.start&&a.end?"other":"");
+  var known=schedListFor(a.date, a.inst).map(function(x){ return norm(x.act); }).concat(HACTS.map(function(x){ return norm(hActLabel(x)); }));
+  if(a.act && known.indexOf(a.act)<0) a.otherAct=true;
+  return a;
+}
+// (טל 1/12) טופס אחד בכל מקום: ביומן (לעצמי) ובפירוט השעות של מדריך (רכז). ov = הטופס שבתוך "שעות עבודה"
+function addInst_(a){ return norm((a && a.inst) || state.who); }
+function addClose_(){
+  var a=hstate.add; hstate.add=null;
+  if(a && a.ov){ var f=$("ho_form"); if(f) f.remove(); document.querySelectorAll("#hlist .hcard.sel").forEach(function(c){ c.classList.remove("sel"); }); }
+  else renderHomeHours();
 }
 // ----- "➕ הוסף עבודה" (רון): טופס פשוט בשלושה שלבים, בתוך הכרטיס — בלי לקפוץ לחלון אחר -----
 function dmyShift(n){ var d=new Date(); d.setDate(d.getDate()+n); return d.getDate()+"/"+(d.getMonth()+1)+"/"+String(d.getFullYear()).slice(2); }
 var HDAY=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
 function renderAddForm(){
-  var el=$("hh_form"), a=hstate.add; if(!el||!a) return;
-  var today=todayDmy(), yest=dmyShift(-1);
+  var a=hstate.add, el=a && $(a.ov?"ho_form":"hh_form"); if(!el||!a) return;
+  var today=todayDmy(), yest=dmyShift(-1), ed=!!a.orig;
   if(a.pickDate===undefined) a.pickDate=false;
-  var scs = a.date ? schedListFor(a.date) : [];
+  var scs = a.date ? schedListFor(a.date, a.inst) : [];
   var acts = scs.filter(function(x){ return x.act; }).map(function(x){ return {v:x.act, l:"📅 "+x.act}; }).concat(HACTS.filter(function(x){ return !scs.some(function(y){ return norm(y.act)===norm(hActLabel(x)); }); }).map(function(x){ return {v:hActLabel(x), l:x}; }));   // (טל 1/12) בלי כפילות (למשל "ריכוז" קבוע + "ריכוז")
   var chip=function(on, attr, label){ return '<button type="button" class="hchip'+(on?' on':'')+'" '+attr+'>'+label+'</button>'; };
-  var H='<div class="addf"><div class="addh"><b>'+(a.orig?'✏️ שינוי עבודה':'➕ הוספת עבודה')+'</b><button class="linkbtn" id="af_x">ביטול</button></div>';
-  H+='<div class="addstep">1. מתי?</div><div class="hchips">'+
+  // (טל 1/12) שינוי של עבודה רשומה — מצומצם: התאריך נעול (בכותרת), הפעילות שורה אחת ("שינוי" פותח את האפשרויות), ורק השעות פתוחות
+  var dd=ed ? toDate_(a.date) : null, ttl = ed ? '✏️ יום '+esc(HDAY[dd.getDay()])+' '+dd.getDate()+'/'+(dd.getMonth()+1) : (a.ov ? '➕ הוספת עבודה ל'+esc(cleanInst(a.inst).split(" ")[0]) : '➕ הוספת עבודה');
+  var H='<div class="addf'+(ed?' aed':'')+'"><div class="addh"><b>'+ttl+'</b><button class="linkbtn" id="af_x">ביטול</button></div>';
+  if(!ed){
+    H+='<div class="addstep">1. מתי?</div><div class="hchips">'+
      chip(!a.pickDate && a.date===today, 'data-ad="'+today+'"', 'היום')+
      chip(!a.pickDate && a.date===yest, 'data-ad="'+yest+'"', 'אתמול')+
      chip(a.pickDate, 'data-ad="pick"', '📅 תאריך אחר')+'</div>';
-  if(a.pickDate) H+='<input id="af_date" class="asin" type="date" value="'+isoOf(a.date)+'">';
-  H+='<div class="addstep">2. מה עשית?</div><div class="hchips">'+
+    if(a.pickDate) H+='<input id="af_date" class="asin" type="date" value="'+isoOf(a.date)+'">';
+  }
+  if(ed && !a.actOpen) H+='<button type="button" class="afact" id="af_actbtn"><span>'+esc(norm(a.act)||"—")+'</span><i>שינוי</i></button>';
+  else {
+    H+='<div class="addstep">'+(ed?'':'2. ')+'מה עשית?</div><div class="hchips">'+
      acts.map(function(x){ return chip(!a.otherAct && norm(a.act)===norm(x.v), 'data-aa="'+esc(x.v)+'"', esc(x.l)); }).join('')+
      chip(a.otherAct, 'data-aa="__other"', '✏️ משהו אחר')+'</div>';
-  if(a.otherAct) H+='<input id="af_act" class="asin" placeholder="כתבו מה עשית" value="'+esc(a.act||"")+'">';
-  H+='<div class="addstep">3. באילו שעות?</div><div class="hchips">'+
+    if(a.otherAct) H+='<input id="af_act" class="asin" placeholder="כתבו מה עשית" value="'+esc(a.act||"")+'">';
+  }
+  H+=(ed?'':'<div class="addstep">3. באילו שעות?</div>')+'<div class="hchips">'+
      chip(a.slot==="am", 'data-as="am"', '☀️ בוקר <span dir="ltr">10–14</span>')+
      chip(a.slot==="pm", 'data-as="pm"', '🌤 צהריים <span dir="ltr">14–18</span>')+
      chip(a.slot==="other", 'data-as="other"', '⏱ שעות אחרות')+'</div>';
   if(a.slot==="other") H+='<div class="addtimes"><span>מ־</span><input id="af_s" class="asin" type="time" step="300" value="'+esc(a.start||"")+'"><span>עד</span><input id="af_e" class="asin" type="time" step="300" value="'+esc(a.end||"")+'"></div>';
   H+='<div id="af_bottom"></div></div>';
   el.innerHTML=H;
-  $("af_x").onclick=function(){ hstate.add=null; renderHomeHours(); };
+  $("af_x").onclick=addClose_;
+  if($("af_actbtn")) $("af_actbtn").onclick=function(){ a.actOpen=true; renderAddForm(); };
   el.querySelectorAll("[data-ad]").forEach(function(b){ b.onclick=function(){
     if(b.dataset.ad==="pick"){ a.pickDate=true; } else { a.pickDate=false; a.date=b.dataset.ad; }
     renderAddForm(); if(a.pickDate && $("af_date")) $("af_date").focus();
@@ -1868,15 +1906,16 @@ function renderAddBottom(){
   var el=$("af_bottom"), a=hstate.add; if(!el||!a) return;
   var tot=calcTotal(a.start, a.end);
   var miss = !a.date ? "בחרו מתי" : !norm(a.act) ? "בחרו מה עשית" : !tot ? "בחרו שעות" : "";
-  var me=norm(state.who), others = a.date ? (hstate.rows||[]).filter(function(r){ return norm(r.inst)===me && r.date===a.date && !(a.orig && sameJob_(r, a.orig.act, a.orig.start)); }) : [];
+  var me=addInst_(a), ed=!!a.orig, others = (a.date && !ed) ? (hstate.rows||[]).filter(function(r){ return norm(r.inst)===me && r.date===a.date && !r.proj; }) : [];
   var dup = !a.orig && others.filter(function(r){ return sameJob_(r, a.act, a.start); })[0];
   var H='';
-  if(!miss) H+='<div class="addsum">יום '+esc(HDAY[toDate_(a.date).getDay()])+' '+esc(a.date)+' · '+esc(norm(a.act))+' · <span dir="ltr" style="white-space:nowrap">'+esc(a.start)+'–'+esc(a.end)+'</span> ('+tot+' שע׳)</div>';
-  if(dup) H+='<div class="addwarn">⚠️ העבודה הזו כבר רשומה לך ב־'+esc(a.date)+'. שמירה תעדכן אותה.</div>';
-  else if(others.length) H+='<div class="addinfo">כבר רשום לך ביום הזה: '+others.map(function(r){ return esc(norm(r.act))+(r.total?' ('+esc(r.total)+' שע׳)':''); }).join(', ')+(a.orig?'':' — זו תתווסף כעבודה נוספת')+'.</div>';
+  var lk=a.ov?'':' לך';
+  if(!miss && !ed) H+='<div class="addsum">יום '+esc(HDAY[toDate_(a.date).getDay()])+' '+esc(a.date)+' · '+esc(norm(a.act))+' · <span dir="ltr" style="white-space:nowrap">'+esc(a.start)+'–'+esc(a.end)+'</span> ('+tot+' שע׳)</div>';
+  if(dup) H+='<div class="addwarn">⚠️ העבודה הזו כבר רשומה'+lk+' ב־'+esc(a.date)+'. שמירה תעדכן אותה.</div>';
+  else if(others.length) H+='<div class="addinfo">כבר רשום'+lk+' ביום הזה: '+others.map(function(r){ return esc(norm(r.act))+(r.total?' ('+esc(r.total)+' שע׳)':''); }).join(', ')+' — זו תתווסף כעבודה נוספת.</div>';
   H+='<div id="af_err" class="adderr"></div>';
-  H+='<button id="af_save" class="addsave"'+(miss?' disabled':'')+'>'+(miss?esc(miss):'שמור')+'</button>';
-  if(a.orig) H+='<button id="af_del" class="linkbtn" style="color:var(--stop);align-self:center;padding:6px">🗑 מחק את העבודה הזו</button>';
+  H+='<button id="af_save" class="addsave"'+(miss?' disabled':'')+'>'+(miss?esc(miss):(ed?'שמירה · '+tot+' שע׳':'שמור'))+'</button>';   // (טל 1/12) בשינוי — הסיכום בתוך הכפתור
+  if(ed) H+='<button id="af_del" class="linkbtn afdel">🗑 מחיקה</button>';
   el.innerHTML=H;
   $("af_save").onclick=saveAdd;
   if($("af_del")) $("af_del").onclick=delAdd;
@@ -1885,10 +1924,14 @@ function saveAdd(){
   var a=hstate.add; if(!a) return;
   var tot=calcTotal(a.start, a.end), act=norm(a.act), btn=$("af_save");
   btn.disabled=true; btn.textContent="שומר…";
-  var body={action:"hoursSet", month:monthOf(a.date), inst:norm(state.who), date:a.date, act:act, start:a.start, end:a.end, total:tot};
+  var lbl=btn.textContent, body={action:"hoursSet", month:monthOf(a.date), inst:addInst_(a), date:a.date, act:act, start:a.start, end:a.end, total:tot};
   if(a.orig) body.orig=a.orig; else body.add=1;   // כמה עבודות ביום: עריכה של עבודה מסוימת / הוספת עבודה נוספת
   post(body).then(function(j){
     if(j&&j.ok){
+      if(a.ov){   // בתוך "שעות עבודה" (רכז, למדריך שנבחר) — טוענים מחדש את הפירוט
+        if(hstate.calRows) delete hstate.calRows[monthOf(a.date)];
+        hstate.add=null; hstate.month=monthOf(a.date); hstate.flash="✓ נשמר: "+a.date+" · "+act+" · "+tot+" שע׳"; loadHours(); return;
+      }
       var me=norm(state.who);
       if(monthOf(a.date)===hstate.month){   // מעדכן את הכרטיס מיד (והרענון מהשרת מגיע ברקע)
         hstate.rows=(hstate.rows||[]).filter(function(r){ return !(norm(r.inst)===me && r.date===a.date && (a.orig ? sameJob_(r, a.orig.act, a.orig.start) : sameJob_(r, act, a.start))); });
@@ -1898,22 +1941,26 @@ function saveAdd(){
       if(hstate.cal){ hstate.calMonth=monthOf(a.date); hstate.calSel=a.date; }
       hstate.add=null; hstate.addMsg="✓ נשמר: "+a.date+" · "+act+" · "+tot+" שע׳"; hstate.addMsgT=Date.now()+6000;
       renderHomeHours(); state.hh=0; loadHomeHours();
-    } else { btn.disabled=false; btn.textContent="שמור"; $("af_err").textContent="לא נשמר: "+((j&&j.error)||"נסו שוב"); }
-  }).catch(function(){ btn.disabled=false; btn.textContent="שמור"; $("af_err").textContent="אין חיבור — נסו שוב"; });
+    } else { btn.disabled=false; btn.textContent=lbl; $("af_err").textContent="לא נשמר: "+((j&&j.error)||"נסו שוב"); }
+  }).catch(function(){ btn.disabled=false; btn.textContent=lbl; $("af_err").textContent="אין חיבור — נסו שוב"; });
 }
 function delAdd(){
   var a=hstate.add; if(!a||!a.orig) return;
   if(!confirm("למחוק את העבודה \""+norm(a.orig.act)+"\" ב־"+a.date+"?")) return;
   var btn=$("af_del"); btn.disabled=true; btn.textContent="מוחק…";
-  post({action:"hoursSet", month:monthOf(a.date), inst:norm(state.who), date:a.date, orig:a.orig}).then(function(j){
+  post({action:"hoursSet", month:monthOf(a.date), inst:addInst_(a), date:a.date, orig:a.orig}).then(function(j){
     if(j&&j.ok){
+      if(a.ov){
+        if(hstate.calRows) delete hstate.calRows[monthOf(a.date)];
+        hstate.add=null; hstate.flash="🗑 נמחק: "+a.date+" · "+norm(a.orig.act); loadHours(); return;
+      }
       var me=norm(state.who);
       if(monthOf(a.date)===hstate.month) hstate.rows=(hstate.rows||[]).filter(function(r){ return !(norm(r.inst)===me && r.date===a.date && sameJob_(r, a.orig.act, a.orig.start)); });
       if(hstate.calRows) delete hstate.calRows[monthOf(a.date)];
       hstate.add=null; hstate.addMsg="🗑 נמחק: "+a.date+" · "+norm(a.orig.act); hstate.addMsgT=Date.now()+6000;
       renderHomeHours(); state.hh=0; loadHomeHours();
-    } else { btn.disabled=false; btn.textContent="🗑 מחק את העבודה הזו"; $("af_err").textContent="לא נמחק: "+((j&&j.error)||"נסו שוב"); }
-  }).catch(function(){ btn.disabled=false; btn.textContent="🗑 מחק את העבודה הזו"; $("af_err").textContent="אין חיבור — נסו שוב"; });
+    } else { btn.disabled=false; btn.textContent="🗑 מחיקה"; $("af_err").textContent="לא נמחק: "+((j&&j.error)||"נסו שוב"); }
+  }).catch(function(){ btn.disabled=false; btn.textContent="🗑 מחיקה"; $("af_err").textContent="אין חיבור — נסו שוב"; });
 }
 // מרענן את השעות במקום שפתוח עכשיו: הפירוט (אם פתוח) או הכרטיס במסך המשולב
 function hoursReload(){ if(!$("hov").hidden) loadHours(); else { state.hh=0; loadHomeHours(); } }
@@ -2765,7 +2812,7 @@ function openHours(){
   hstate.inst = hoursAdmin() ? (hstate.inst||HSTAFF[0]) : norm(state.who);
   $("hov").hidden=false; loadHours();
 }
-function closeHours(){ $("hov").hidden=true; if(HOURS_MODE){ state.hh=0; loadHomeHours(); } }
+function closeHours(){ if(hstate.add && hstate.add.ov) hstate.add=null; $("hov").hidden=true; if(HOURS_MODE){ state.hh=0; loadHomeHours(); } }
 function loadHours(){
   // גם בזמן טעינה / בלי קליטה — תמיד יש "סגור" (שלא ייתקעו במסך)
   $("hovbox").innerHTML = '<div class="top"><div><div class="nm">🕐 שעות עבודה</div></div><button class="x" id="hx">סגור</button></div>'+skel(3);
@@ -2808,6 +2855,8 @@ function schedFor(date){
 function renderHours(){
   var mine = hstate.rows.filter(function(r){ return norm(r.inst)===norm(hstate.inst); });
   mine.sort(function(a,b){ return toDate_(a.date)-toDate_(b.date); });
+  hstate.mine=mine;
+  if(hstate.add && hstate.add.ov && norm(hstate.add.inst)!==norm(hstate.inst)) hstate.add=null;   // עברו למדריך אחר — הטופס הפתוח כבר לא שייך
   var sum = mine.reduce(function(t,r){ var n=parseFloat(r.total); return t+(isNaN(n)?0:n); },0);
   var h = '<div class="top"><div><div class="nm">🕐 שעות עבודה</div></div><button class="x" id="hx">סגור</button></div>';
   h += '<div class="datebar"><button class="nav" id="hprev">‹</button><div class="dctr"><b>'+esc(monthLabel(hstate.month))+'</b></div><button class="nav" id="hnext">›</button></div>';
@@ -2846,20 +2895,6 @@ function renderHours(){
   h += '<div id="schedbox" hidden style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px"></div>';
   var acts={}; hstate.rows.concat(hstate.sched||[]).forEach(function(r){ var a=norm(r.act); if(a) acts[a]=1; });
   h += '<datalist id="actlist">'+Object.keys(acts).map(function(a){ return '<option value="'+esc(a)+'">'; }).join('')+'</datalist>';
-  h += '<div id="hform" hidden style="margin-top:12px;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px">'+
-    '<div class="hflbl">תאריך</div>'+
-    '<input id="hf_date" class="asin" type="date">'+
-    '<div class="hflbl">מה עשית?</div>'+
-    '<div class="hchips" id="hf_acts"></div>'+
-    '<input id="hf_act" class="asin" list="actlist" placeholder="או כתבו משהו אחר…">'+
-    '<div class="hflbl">שעות</div>'+
-    '<div class="hchips"><button type="button" class="hchip" data-slot="am">☀️ בוקר <span dir="ltr">10–14</span></button><button type="button" class="hchip" data-slot="pm">🌤 צהריים <span dir="ltr">14–18</span></button></div>'+
-    '<div style="display:flex;gap:8px"><input id="hf_start" class="asin" type="time" step="300"><input id="hf_end" class="asin" type="time" step="300"></div>'+
-    '<div style="display:flex;gap:8px;align-items:center"><input id="hf_total" class="asin" placeholder="סה״כ שעות" inputmode="decimal" style="flex:1"><span style="color:var(--muted);font-size:.75rem;white-space:nowrap">סה״כ — מחושב לבד</span></div>'+
-    '<div id="hf_err" style="color:var(--stop);font-size:.8125rem;font-weight:700;min-height:1em"></div>'+
-    '<div style="display:flex;gap:8px"><button id="hf_save" class="asin pri">שמור</button>'+
-    '<button id="hf_del" class="asin" style="flex:0 0 80px;border-color:var(--stop);color:var(--stop)">מחק</button>'+
-    '<button id="hf_cancel" class="asin" style="flex:0 0 76px">ביטול</button></div></div>';
   $("hovbox").innerHTML = h;
   if($("hx")) $("hx").onclick=closeHours;
   $("hprev").onclick=function(){ shiftMonth(-1); };
@@ -2875,6 +2910,7 @@ function renderHours(){
   if($("hsum")) $("hsum").onclick=toggleSummary;
   if(hstate.wantSum && $("sumbox")){ hstate.wantSum=0; toggleSummary(); }
   document.querySelectorAll("[data-he]").forEach(function(el){ el.onclick=function(){ var r=mine[+el.dataset.he]; if(r.proj){ toast("זה תכנון לפי הפעילויות הקבועות — ב־1 לחודש הוא יתמלא ואפשר יהיה לערוך", "ok"); return; } openDayForm(r.date, r); }; });
+  ovFormPlace_(false);   // הפירוט הצטייר מחדש — הטופס הפתוח חוזר למקומו
 }
 function findRow_(inst, date){ for(var i=0;i<hstate.rows.length;i++){ var r=hstate.rows[i]; if(norm(r.inst)===norm(inst) && r.date===date) return r; } return null; }
 function daysWithHours(inst){ return hstate.rows.filter(function(r){ return norm(r.inst)===norm(inst); }).sort(function(a,b){ return toDate_(a.date)-toDate_(b.date); }); }
@@ -2980,64 +3016,30 @@ function dmyOf(iso){ var p=String(iso||"").split("-"); if(p.length<3) return "";
 function todayDmy(){ var d=new Date(); return d.getDate()+"/"+(d.getMonth()+1)+"/"+String(d.getFullYear()).slice(2); }
 var HACTS=["🔄 החלפה","⛵ יום עבודה על סירות","🧰 ציוד","📋 ריכוז","⚠ אחראי בטיחות"];   // (טל 1/12) + ריכוז, אחראי בטיחות
 function hActLabel(a){ return String(a).replace(/^[^֐-׿A-Za-z0-9]+\s*/,""); }   // בלי האימוג'י
+// (טל 1/12) לחיצה על שעה של מדריך בפירוט → אותו טופס מצומצם כמו ביומן, נפתח מתחת לשורה שנלחצה (במקום טופס נפרד וארוך בתחתית)
 function openDayForm(date, row){
-  hstate.editRow = row || null;   // כמה עבודות ביום: שומרים איזו עבודה עורכים
-  // ברירת מחדל: היום (אם מסתכלים על החודש הנוכחי), אחרת ה-1 בחודש המוצג
   if(!date) date = (hstate.month===monthKey(new Date())) ? todayDmy() : monthDays(hstate.month)[0];
-  $("hf_date").value = isoOf(date);
-  $("hf_date").disabled = !!row;   // עריכת יום קיים — התאריך נעול (כדי לשנות תאריך: מחק והוסף)
-  function setVals(act,s,e,tot){ $("hf_act").value=act||""; $("hf_start").value=toHHMM(s); $("hf_end").value=toHHMM(e); $("hf_total").value=tot||""; marks(); }
-  // כפתורי "מה עשית": החלפה / סירות / ציוד + הפעילות הקבועה של היום (אם יש)
-  function renderActs(){
-    var list=HACTS.map(hActLabel), sc=schedFor(dmyOf($("hf_date").value)||date);
-    var H=(sc&&sc.act?'<button type="button" class="hchip" data-act="'+esc(sc.act)+'">📅 '+esc(sc.act)+'</button>':'')+
-      HACTS.map(function(a,i){ return '<button type="button" class="hchip" data-act="'+esc(list[i])+'">'+esc(a)+'</button>'; }).join('');
-    $("hf_acts").innerHTML=H;
-    document.querySelectorAll("#hf_acts [data-act]").forEach(function(b){ b.onclick=function(){ $("hf_act").value=b.dataset.act; if(b.dataset.act===(sc&&sc.act) && !$("hf_start").value) setVals(sc.act, sc.start, sc.end, calcTotal(sc.start,sc.end)); marks(); }; });
-    marks();
-  }
-  function marks(){
-    var a=norm($("hf_act").value), s=$("hf_start").value, e=$("hf_end").value;
-    document.querySelectorAll("#hf_acts [data-act]").forEach(function(b){ b.classList.toggle("on", norm(b.dataset.act)===a); });
-    document.querySelectorAll("#hform [data-slot]").forEach(function(b){ var t=b.dataset.slot==="am"?SLOT_AM:SLOT_PM; b.classList.toggle("on", s===t.start && e===t.end); });
-  }
-  // יום קיים → מילוי מהשורה; יום חדש → מילוי-מראש מהלו"ז הקבוע (אם יש)
-  if(row){ setVals(row.act, row.start, row.end, row.total); }
-  else { var sc=schedFor(date); if(sc) setVals(sc.act, sc.start, sc.end, calcTotal(sc.start,sc.end)); else setVals("","","",""); }
-  renderActs();
-  $("hf_err").textContent="";
-  $("hf_del").style.display = row ? "" : "none";
-  var f=$("hform"); f.hidden=false; f.scrollIntoView({behavior:"smooth",block:"center"});
-  function recompute(){ var t=calcTotal($("hf_start").value,$("hf_end").value); if(t) $("hf_total").value=t; marks(); }
-  $("hf_start").oninput=recompute; $("hf_end").oninput=recompute; $("hf_act").oninput=marks;
-  document.querySelectorAll("#hform [data-slot]").forEach(function(b){ b.onclick=function(){ var t=b.dataset.slot==="am"?SLOT_AM:SLOT_PM; $("hf_start").value=t.start; $("hf_end").value=t.end; $("hf_total").value=t.total; marks(); }; });
-  $("hf_date").onchange = row ? null : function(){ var d=dmyOf(this.value); var sc=schedFor(d); if(sc) setVals(sc.act, sc.start, sc.end, calcTotal(sc.start,sc.end)); renderActs(); };
-  $("hf_cancel").onclick=function(){ f.hidden=true; };
-  $("hf_del").onclick=function(){ delDay(dmyOf($("hf_date").value)); };
-  $("hf_save").onclick=saveDay;
+  var a={ov:1, inst:norm(hstate.inst), date:date, act:"", start:"", end:"", slot:"", pickDate:(date!==todayDmy() && date!==dmyShift(-1))};
+  if(row) addFill_(a, row);
+  if($("hh_form")) $("hh_form").innerHTML="";   // אותם מזהים — לא משאירים שני טפסים בעמוד
+  hstate.add=a; ovFormPlace_(true);
 }
-function saveDay(){
-  var date=dmyOf($("hf_date").value), act=norm($("hf_act").value), s=$("hf_start").value, e=$("hf_end").value;
-  var tot=norm($("hf_total").value)||calcTotal(s,e);
-  if(!date){ $("hf_err").textContent="בחרו תאריך"; return; }
-  if(!act && !tot && !s){ $("hf_err").textContent="מלאו פעילות או שעות"; return; }
-  if(!act){ $("hf_err").textContent="בחרו מה עשית (או כתבו)"; return; }
-  var month=monthOf(date);
-  var btn=$("hf_save"); btn.disabled=true; btn.textContent="שומר…";
-  var body={action:"hoursSet", month:month, inst:hstate.inst, date:date, act:act, start:s, end:e, total:tot}, er=hstate.editRow;
-  if(er) body.orig={act:er.act, start:er.start}; else body.add=1;
-  post(body).then(function(j){
-    if(j&&j.ok){ hstate.month=month; loadHours(); }
-    else { btn.disabled=false; btn.textContent="שמור"; $("hf_err").textContent="לא נשמר: "+((j&&j.error)||"נסו שוב"); }
-  }).catch(function(){ btn.disabled=false; btn.textContent="שמור"; $("hf_err").textContent="אין חיבור"; });
+function ovFormPlace_(scroll){
+  var a=hstate.add; if(!a || !a.ov || !$("hlist")) return;
+  var old=$("ho_form"); if(old) old.remove();
+  document.querySelectorAll("#hlist .hcard.sel").forEach(function(c){ c.classList.remove("sel"); });
+  var anchor=null;
+  if(a.orig){
+    var i=-1; (hstate.mine||[]).forEach(function(r,k){ if(i<0 && r.date===a.date && sameJob_(r, a.orig.act, a.orig.start)) i=k; });
+    anchor = i>-1 ? document.querySelector('#hlist [data-he="'+i+'"]') : null;
+    if(!anchor){ hstate.add=null; return; }   // העבודה כבר לא ברשימה
+    anchor.classList.add("sel");
+  } else anchor=$("hadd")||$("hlist");
+  var f=document.createElement("div"); f.id="ho_form"; anchor.parentNode.insertBefore(f, anchor.nextSibling);
+  renderAddForm();
+  if(scroll){ try{ f.scrollIntoView({behavior:"smooth", block:"center"}); }catch(e){} }
 }
-function delDay(date){
-  if(!confirm("למחוק את השעות של "+date+"?")) return;
-  var er=hstate.editRow, body={action:"hoursSet", month:hstate.month, inst:hstate.inst, date:date};
-  if(er && er.date===date) body.orig={act:er.act, start:er.start};
-  post(body).then(function(j){ if(j&&j.ok) loadHours(); else toast("המחיקה לא בוצעה: "+((j&&j.error)||"נסו שוב")); }).catch(function(){ toast("המחיקה לא בוצעה (אין חיבור)"); });
-}
-function shiftMonth(d){ var p=hstate.month.split("-"); hstate.month=monthKey(new Date(+p[0], +p[1]-1+d, 1)); loadHours(); }
+function shiftMonth(d){ if(hstate.add && hstate.add.ov) hstate.add=null; var p=hstate.month.split("-"); hstate.month=monthKey(new Date(+p[0], +p[1]-1+d, 1)); loadHours(); }
 // ----- פעילויות קבועות: רשימה + שאלון "הוסף פעילות קבועה" (יום → פעילות → שעות) -----
 var HDOW = [0,1,2,3,4,5];   // ראשון..שישי
 function schedAct(g){ return g.day+" · "+(BRN[g.branch]||g.branch); }
@@ -3048,10 +3050,10 @@ function schedActFor(g, inst){
   return (own.indexOf(g)>-1 && same.length<2) ? schedAct(g) : schedAct(g)+" · "+cleanInst(g.instructor);
 }
 // כל הפעילויות הקבועות של המדריך ביום של תאריך מסוים
-function schedListFor(date){
+function schedListFor(date, inst){
   var p=String(date||"").split("/"); if(p.length<3) return [];
-  var dow=new Date(2000+ +p[2], p[1]-1, +p[0]).getDay();
-  return (hstate.sched||[]).filter(function(r){ return norm(r.inst)===norm(hstate.inst) && String(r.dow)===String(dow); });
+  var dow=new Date(2000+ +p[2], p[1]-1, +p[0]).getDay(), who=norm(inst||hstate.inst);
+  return (hstate.sched||[]).filter(function(r){ return norm(r.inst)===who && String(r.dow)===String(dow); });
 }
 function tmin(t){ var m=parseT(t); return m==null?null:m; }
 function overlaps(a, b){ var a1=tmin(a.start), a2=tmin(a.end), b1=tmin(b.start), b2=tmin(b.end); if(a1==null||a2==null||b1==null||b2==null) return false; return a1<b2 && b1<a2; }
