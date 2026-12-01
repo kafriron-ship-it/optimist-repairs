@@ -932,7 +932,7 @@ input.asin,select.asin,textarea.asin,#nin{font-size:16px!important;min-height:44
 a.ab.cam{text-decoration:none;align-items:center;gap:0;min-height:44px;font:inherit;font-weight:700}
 /* (טל 1/12 10:48) תחזית ומצלמה — רק אייקונים, בלי כיתוב ובלי מסגרת, בקצה השורה; גם בסידור העבודה */
 .arow.wpc .wpacts .icos{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;margin-inline-start:auto}
-.arow.wpc .wpacts .icos.lead{margin-inline-start:-8px;margin-inline-end:4px;flex:1 0 100%}   /* (טל 1/12 14:23) נוכחות בראש: שלושת הסימנים בשורה משלהם, בתחילת השורה */
+.arow.wpc .wpacts .icos.lead{margin-inline:0;flex:1 0 100%;justify-content:center;gap:10px}   /* (טל 1/12 15:34) "שיהיה באמצע" */   /* (טל 1/12 14:23) נוכחות בראש: שלושת הסימנים בשורה משלהם, בתחילת השורה */
 .arow.wpc .wpacts .icos.lead~.ab{flex:1 1 calc(50% - 4px)!important}   /* החלפה ודחייה — מתחת, חצי-חצי */
 .arow.wpc .wpacts .icos .ab.ico{flex:0 0 44px!important;width:44px;height:44px;min-height:44px;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:12px!important;color:var(--navy)!important;justify-content:center}
 .arow.wpc .wpacts .icos .ab.ico .si{width:24px!important;height:24px!important;margin:0!important}
@@ -1309,7 +1309,7 @@ function renderParentHome_(kids){
     '<div class="pmlinks">'+((kids||[]).length<4?'<button type="button" class="linkbtn" id="pm_add">+ ילד נוסף</button>':'')+
       (kids||[]).map(function(n,i){ return (kids.length>1?'<button type="button" class="linkbtn" data-pmrm="'+i+'">הסרת '+esc(n)+'</button>':''); }).join('')+
       (pmName_()?'<button type="button" class="linkbtn" id="pm_name">השם שלך: '+esc(pmName_())+' (שינוי)</button>':'')+
-      '<button type="button" class="linkbtn" id="pm_out">כניסת חניכים וצוות</button></div></div>';
+      '<button type="button" class="linkbtn" id="pm_out">כניסת שייטים וצוות</button></div></div>';
   (d.kids||[]).forEach(function(k, ci){ var el=main.querySelector('[data-pmwx="'+ci+'"]'); if(!el) return;
     var g=(state.all||[]).filter(function(x){ return x.branch===k.branch && x.day===k.day && String(x.head)===String(k.head); })[0], nd=g&&nextDateOf(g); if(!nd) return;
     pwxSimple_(g.branch, nd.date, groupSlot(g)).then(function(x){ if(!el.isConnected) return;
@@ -1917,7 +1917,7 @@ function calDayList_(ds, sl){
     var r=hi>-1 ? sl[hi] : null, rq=rqOf(act);
     if(!r && !canReq && !rq) return;
     var nk=(!r && t) ? (hstate.calNew=hstate.calNew||[]).push({act:schedActFor(g, state.who), start:t.start, end:t.end, __new:1})-1 : -1;
-    var acts=(r && !r.proj ? '<button class="ab edit" data-ce="'+hi+'">'+'✏️ שינוי'+'</button>' : nk>-1 ? '<button class="ab edit" data-cn="'+nk+'">'+'✏️ שינוי'+'</button>' : '')+(canReq&&!rq ? '<button class="ab sub" data-msub="'+gi+'">🔄 החלפה</button><button class="ab post" data-mpost="'+gi+'">📅 דחייה</button>' : '')+
+    var acts=(r && !r.proj ? '<button class="ab edit" data-ce="'+hi+'">'+'✏️ שעות'+'</button>' : nk>-1 ? '<button class="ab edit" data-cn="'+nk+'">'+'✏️ שעות'+'</button>' : '')+(canReq&&!rq ? '<button class="ab sub" data-msub="'+gi+'">🔄 החלפה</button><button class="ab post" data-mpost="'+gi+'">📅 דחייה</button>' : '')+
       '';   // (טל 30/11 23:54) תחזית — רק בקבוצות שלי
     out+=row('m'+gi+'_'+ds, esc(groupType(g)||BRN[g.branch]||g.branch), rq ? reqChip_(rq, true) : '', acts, r ? sub2(tm(toHHMM(r.start), toHHMM(r.end)), hr_(hn(r))) : (t ? tm(t.start, t.end) : ''));
   });
@@ -1931,7 +1931,7 @@ function calDayList_(ds, sl){
     var hrs=(r&&hn(r)>0) ? hn(r) : hmDiff_(s0, e0);
     var mq=(state.reqs||[]).filter(function(x){ return x!==q && norm(x.act)===norm(q.act) && x.date===ds && matchName(x.requester, state.who) && /^(ממתין|פתוח|אושר|הושלם|ביטול ממתין|בוטל)$/.test(x.status); })[0];
     var k=hstate.calJobs.push({__act:q.act, __job:(s0&&e0?{start:s0, end:e0, total:String(hrs)}:null), instructor:state.who, day:dn, branch:g.branch, dateCols:[{date:ds}], students:[]})-1;
-    var acts=(r && !r.proj ? '<button class="ab edit" data-ce="'+hi+'">'+'✏️ שינוי'+'</button>' : '')+
+    var acts=(r && !r.proj ? '<button class="ab edit" data-ce="'+hi+'">'+'✏️ שעות'+'</button>' : '')+
       (dt<=today0 && !(mq&&mq.status==="בוטל") ? '<button class="ab att" data-satt="'+esc(q.act)+'">📋 נוכחות</button>' : '')+
       (canReq&&!mq ? '<button class="ab sub" data-jsub="'+k+'">🔄 החלפה</button><button class="ab post" data-jpost="'+k+'">📅 דחייה</button>' : '');   // (טל 30/11 23:54) בלי תחזית בשעות שלי
     out+=row('s'+k+'_'+ds, esc(groupType(g)||BRN[g.branch]||g.branch),
@@ -1940,7 +1940,7 @@ function calDayList_(ds, sl){
   (sl||[]).forEach(function(r,i){ if(used[i]) return;
     var act=norm(r.act)||"עבודה", s0=toHHMM(r.start), e0=toHHMM(r.end), rq=rqOf(act);
     var k=hstate.calJobs.push({__act:act, __job:(s0&&e0?{start:s0, end:e0}:null), instructor:state.who, day:dn, branch:"", dateCols:[{date:ds}], students:[]})-1;
-    var acts=(!r.proj ? '<button class="ab edit" data-ce="'+i+'">'+'✏️ שינוי'+'</button>' : '')+(canReq&&!rq ? '<button class="ab sub" data-jsub="'+k+'">🔄 החלפה</button><button class="ab post" data-jpost="'+k+'">📅 דחייה</button>' : '');
+    var acts=(!r.proj ? '<button class="ab edit" data-ce="'+i+'">'+'✏️ שעות'+'</button>' : '')+(canReq&&!rq ? '<button class="ab sub" data-jsub="'+k+'">🔄 החלפה</button><button class="ab post" data-jpost="'+k+'">📅 דחייה</button>' : '');
     out+=row('j'+i+'_'+ds, esc(act), rq ? reqChip_(rq, true) : '', acts, sub2(tm(s0, e0), hr_(hn(r))));
   });
   // (טל 1/12) בקשות השעות שלי ליום הזה — הסטטוס תמיד גלוי
