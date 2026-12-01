@@ -332,6 +332,19 @@ button.asin.dng{background:var(--stop);color:#fff;border-color:var(--stop)}
 .tchip.bdc{background:color-mix(in srgb,#f472b6 16%,transparent);color:#be185d;border:1px solid color-mix(in srgb,#f472b6 55%,transparent);white-space:normal}
 .tchip.miss{background:#3a1d1a;color:#ff9b8a;border:1px solid #6b2a22}
 .missln:empty{display:none}
+/* (טל 1/12 14:38) מי מביא שוקו — שורה במילוי הנוכחות */
+.shokoln:empty{display:none}
+.shokoln{margin:-2px 2px 10px;display:flex;flex-direction:column;font:700 .8125rem var(--ff);color:var(--muted)}
+.shokoln .shl{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;min-height:44px}
+.shokoln .shl span{flex:1 1 auto;min-width:0}
+.shokoln svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--navy);stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}
+.shokoln b{color:var(--ink);font-weight:800}
+.shokoln button{flex:none;background:none;border:0;padding:0 2px;min-height:44px;font:inherit;color:var(--navy);text-decoration:underline;cursor:pointer}
+.shokoln .shlist{display:flex;flex-direction:column;margin-bottom:4px}
+.shokoln .shlist div{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line)}
+.shokoln .shlist b{flex:0 0 4.200em;font-variant-numeric:tabular-nums}
+.shokoln .shlist span{color:var(--ink);font-weight:600}
+.shokoln .shlist span.free{color:var(--muted)}
 .missln{margin:-2px 2px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font:700 .8125rem 'Assistant',sans-serif;color:var(--muted)}
 .missln svg{width:15px;height:15px;color:var(--flag);flex:none}
 .missln button{background:none;border:0;padding:0;font:inherit;color:var(--flag);text-decoration:underline;cursor:pointer}
@@ -658,6 +671,7 @@ html:where([data-glass])::before{content:"";position:fixed;inset:0;z-index:-1;ba
 .hclg i.grp{opacity:.35}
 /* סיכום השעות לכל המדריכים: כרטיס כמו שאר הכרטיסים, והכפתורים לא נחתכים */
 #sumbox{border:0!important;border-radius:16px!important;background:var(--surface);box-shadow:var(--sh)}
+#sumbox.sumonly{margin:0 0 10px;padding:10px 12px}
 #sumbox>div:first-child{flex-wrap:wrap}
 #sumbox .sumrow{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:7px 0;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
 #sumbox .sumrow b::after{content:" ‹";color:var(--muted);font-weight:600}
@@ -918,6 +932,8 @@ input.asin,select.asin,textarea.asin,#nin{font-size:16px!important;min-height:44
 a.ab.cam{text-decoration:none;align-items:center;gap:0;min-height:44px;font:inherit;font-weight:700}
 /* (טל 1/12 10:48) תחזית ומצלמה — רק אייקונים, בלי כיתוב ובלי מסגרת, בקצה השורה; גם בסידור העבודה */
 .arow.wpc .wpacts .icos{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;margin-inline-start:auto}
+.arow.wpc .wpacts .icos.lead{margin-inline-start:-8px;margin-inline-end:4px;flex:1 0 100%}   /* (טל 1/12 14:23) נוכחות בראש: שלושת הסימנים בשורה משלהם, בתחילת השורה */
+.arow.wpc .wpacts .icos.lead~.ab{flex:1 1 calc(50% - 4px)!important}   /* החלפה ודחייה — מתחת, חצי-חצי */
 .arow.wpc .wpacts .icos .ab.ico{flex:0 0 44px!important;width:44px;height:44px;min-height:44px;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:12px!important;color:var(--navy)!important;justify-content:center}
 .arow.wpc .wpacts .icos .ab.ico .si{width:24px!important;height:24px!important;margin:0!important}
 .arow.wpc .wpacts .icos .ab.ico:active{background:color-mix(in srgb,var(--navy) 12%,transparent)!important}
@@ -968,9 +984,17 @@ a.ab.cam{text-decoration:none;align-items:center;gap:0;min-height:44px;font:inhe
 .pmlinks{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 .pmlinks .linkbtn{min-height:44px;justify-content:flex-start}
 /* (טל / רון 1/12) סבב שוקו */
-.pmshoko{display:flex;flex-direction:column;border-top:1px solid var(--line);padding-top:10px}
-.pmshh{display:flex;flex-direction:column;gap:1px;margin-bottom:4px}
-.pmshh small{font:600 var(--fs-foot) var(--ff);color:var(--muted)}
+.pmshoko{display:flex;flex-direction:column;border-top:1px solid var(--line);padding-top:2px}
+/* (טל 1/12 14:27, 14:42) כרטיס ילד וסבב שוקו מצומצמים; לחיצה על השורה פותחת */
+.pmhd,.pmshh{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;margin:0;padding:0;background:none;border:0;color:var(--ink);text-align:start;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}
+.pmhd::after,.pmshh::after{content:"‹";flex:none;font:600 1.375rem/1 var(--ff);color:var(--muted);transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.pmhd[aria-expanded="true"]::after,.pmshh[aria-expanded="true"]::after{transform:rotate(-90deg)}
+.pmhd:focus-visible,.pmshh:focus-visible{outline:2px solid var(--navy);outline-offset:2px;border-radius:10px}
+.pmhd .pmkid{min-width:0}
+.pmshh>span{display:flex;flex-direction:column;gap:1px;min-width:0}
+.pmshh small,.pmshd{font:600 var(--fs-foot) var(--ff);color:var(--muted)}
+.pmshd{margin:0 0 4px}
+@media (prefers-reduced-motion:reduce){.pmhd::after,.pmshh::after{transition:none}}
 .pmsr{display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid var(--line)}
 .pmsr:last-of-type{border-bottom:0}
 .pmsr b{flex:0 0 4.200em;font:800 var(--fs-sub) var(--ff);color:var(--ink);font-variant-numeric:tabular-nums}
@@ -1210,13 +1234,20 @@ function pwxSimple_(branch, ds, t){
 // (טל / רון 1/12) סבב שוקו: לכל פעילות הורה אחד מתנדב להביא שוקו ונשנושים. רואים מי נרשם (שם פרטי של הילד), נרשמים ומבטלים בלחיצה
 function shokoHTML_(d, k, g, ci, fut){
   if(!fut.length) return '';
-  var WD=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"], more=!!(state.shMore&&state.shMore[ci]), list=fut.slice(0, more?16:4);
-  var rows=list.map(function(x){ var ds=x.getDate()+"/"+(x.getMonth()+1)+"/"+String(x.getFullYear()).slice(2);
-    var r=(d.shoko||[]).filter(function(q){ return q.branch===k.branch && q.day===k.day && String(q.head)===String(k.head) && q.date===ds; })[0];
+  var WD=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"], more=!!(state.shMore&&state.shMore[ci]), list=fut.slice(0, more?16:4), op=!!(state.shOpen&&state.shOpen[ci]);
+  var dsOf=function(x){ return x.getDate()+"/"+(x.getMonth()+1)+"/"+String(x.getFullYear()).slice(2); }, lblOf=function(x){ return WD[x.getDay()]+' '+x.getDate()+'/'+(x.getMonth()+1); };
+  var rOf=function(x){ var ds=dsOf(x); return (d.shoko||[]).filter(function(q){ return q.branch===k.branch && q.day===k.day && String(q.head)===String(k.head) && q.date===ds; })[0]; };
+  // (טל 1/12 14:42) מצומצם: שורה אחת שאומרת מה המצב; לחיצה פותחת את התאריכים
+  var myX=fut.slice(0,16).filter(function(x){ var r=rOf(x); return r && r.mine; })[0], r0=rOf(fut[0]);
+  var sum = myX ? 'אתם מביאים ב־'+lblOf(myX) : lblOf(fut[0])+' · '+(r0 ? 'המשפחה של '+esc(r0.by) : 'עוד אין מתנדב');
+  var hd='<button type="button" class="pmshh" data-shtog="'+ci+'" aria-expanded="'+op+'"><span><span class="pmlab">סבב שוקו</span><small>'+sum+'</small></span></button>';
+  if(!op) return '<div class="pmshoko">'+hd+'</div>';
+  var rows=list.map(function(x){ var ds=dsOf(x);
+    var r=rOf(x);
     return '<div class="pmsr'+(r&&r.mine?' mine':'')+'"><b>'+WD[x.getDay()]+' '+x.getDate()+'/'+(x.getMonth()+1)+'</b>'+
       (r ? '<span>'+(r.mine?'אתם מביאים':'המשפחה של '+esc(r.by))+'</span>'+(r.mine?'<button type="button" class="pmsb" data-shx="'+ci+'|'+ds+'">ביטול</button>':'')
          : '<span class="free">עוד אין מתנדב</span><button type="button" class="pmsb pri" data-shk="'+ci+'|'+ds+'">אני מביא/ה</button>')+'</div>'; }).join('');
-  return '<div class="pmshoko"><div class="pmshh"><span class="pmlab">סבב שוקו</span><small>הורה מתנדב מביא שוקו ונשנושים לסוף הפעילות</small></div>'+rows+
+  return '<div class="pmshoko op">'+hd+'<small class="pmshd">הורה מתנדב מביא שוקו ונשנושים לסוף הפעילות</small>'+rows+
     (!more && fut.length>4 ? '<button type="button" class="linkbtn pmshmore" data-shmore="'+ci+'">עוד תאריכים</button>' : '')+'</div>';
 }
 function shokoAct_(b, kids){
@@ -1252,8 +1283,11 @@ function renderParentHome_(kids){
     var fut=(g.dateCols||[]).map(function(x){ return toDate_(x.date); }).filter(function(x){ return x>=t0; }).sort(function(a,b){ return a-b; }), by={}, order=[];
     fut.forEach(function(x){ var mk=x.getFullYear()+"-"+x.getMonth(); if(!by[mk]){ by[mk]=[]; order.push(mk); } by[mk].push(x.getDate()); });
     var plan=order.map(function(mk){ var p=mk.split("-"); return '<div class="pmmo"><b>'+MON[+p[1]]+'</b><span dir="ltr">'+by[mk].join(" · ")+'</span></div>'; }).join('');
-    return '<div class="pmcard">'+
-      '<div class="pmkid"><b>'+esc(k.name)+'</b><span>'+esc(typ||('קבוצת יום '+g.day))+'</span></div>'+
+    // (טל 1/12 14:27, 14:42) הכול מצומצם: שם הילד, היום והפעילות. לחיצה פותחת מתי / איפה / תחזית / מצלמה / שוקו
+    var op=!!(state.pmOpen&&state.pmOpen[ci]), plOp=!!(state.plOpen&&state.plOpen[ci]);
+    var hd='<button type="button" class="pmhd" data-pmtog="'+ci+'" aria-expanded="'+op+'"><span class="pmkid"><b>'+esc(k.name)+'</b><span>'+(typ && typ.indexOf(g.day)>-1 ? esc(typ) : 'יום '+esc(g.day)+(typ?' · '+esc(typ):''))+(add===0?' · היום':add===1?' · מחר':'')+'</span></span></button>';
+    if(!op) return '<div class="pmcard">'+hd+'</div>';
+    return '<div class="pmcard op">'+hd+
       '<div class="pmrows">'+
         '<div><span>מתי</span><b>יום '+esc(g.day)+(t?' · <span dir="ltr">'+esc(t.start)+'–'+esc(t.end)+'</span>':'')+'</b></div>'+
         '<div><span>איפה</span><b>'+esc(BRN[g.branch]||g.branch)+'</b></div>'+
@@ -1262,8 +1296,8 @@ function renderParentHome_(kids){
       (nd ? '<div class="pmnext"><span>הפעילות הקרובה</span><b>'+when+' · '+dm+'</b></div><div class="pmwx" data-pmwx="'+ci+'"><div class="pmmsg">טוען תחזית…</div></div>'
           : '<div class="pmmsg">אין כרגע תאריכי פעילות קרובים לקבוצה הזו.</div>')+
       '<div class="pmacts">'+(BCAM[g.branch]?'<a class="pmbtn pri" href="'+BCAM[g.branch]+'" target="_blank" rel="noopener">'+PM_IC.cam+'מצלמת חוף</a>':'')+
-        (plan?'<button type="button" class="pmbtn" data-pmplan="'+ci+'" aria-expanded="false">כל התאריכים</button>':'')+'</div>'+
-      (plan?'<div class="pmplan" id="pmplan'+ci+'" hidden><span class="pmlab">תאריכי הפעילות עד סוף השנה</span>'+plan+'</div>':'')+
+        (plan?'<button type="button" class="pmbtn" data-pmplan="'+ci+'" aria-expanded="'+plOp+'">'+(plOp?'הסתרת התאריכים':'כל התאריכים')+'</button>':'')+'</div>'+
+      (plan?'<div class="pmplan" id="pmplan'+ci+'"'+(plOp?'':' hidden')+'><span class="pmlab">תאריכי הפעילות עד סוף השנה</span>'+plan+'</div>':'')+
       shokoHTML_(d, k, g, ci, fut)+
     '</div>';
   }).join('');
@@ -1283,7 +1317,10 @@ function renderParentHome_(kids){
       el.innerHTML='<div class="pmtiles"><div>'+PM_IC.wind+'<span>רוח</span><b>'+x.wind+'</b></div><div>'+PM_IC.wave+'<span>גלים</span><b>'+(x.wave||"—")+'</b></div><div>'+PM_IC.temp+'<span>טמפרטורה</span><b dir="ltr">'+x.temp+'</b></div></div>';
     }).catch(function(){ if(el.isConnected) el.innerHTML='<div class="pmmsg">אין תחזית כרגע.</div>'; });
   });
-  main.querySelectorAll("[data-pmplan]").forEach(function(b){ b.onclick=function(){ var p=$("pmplan"+b.dataset.pmplan), op=p.hidden; p.hidden=!op; b.setAttribute("aria-expanded", op); b.textContent=op?"הסתרת התאריכים":"כל התאריכים"; }; });
+  main.querySelectorAll("[data-pmplan]").forEach(function(b){ b.onclick=function(){ var p=$("pmplan"+b.dataset.pmplan), op=p.hidden; p.hidden=!op; (state.plOpen=state.plOpen||{})[b.dataset.pmplan]=op; b.setAttribute("aria-expanded", op); b.textContent=op?"הסתרת התאריכים":"כל התאריכים"; }; });
+  var tog=function(attr, key){ main.querySelectorAll("["+attr+"]").forEach(function(b){ b.onclick=function(){ var i=b.getAttribute(attr), o=(state[key]=state[key]||{}); o[i]=!o[i]; renderParentHome_(kids);
+    var nb=$("main").querySelector("["+attr+'="'+i+'"]'); if(nb){ try{ nb.focus({preventScroll:true}); }catch(e){} } }; }); };
+  tog("data-pmtog", "pmOpen"); tog("data-shtog", "shOpen");
   main.querySelectorAll("[data-pmrm]").forEach(function(b){ b.onclick=function(){ pSay_("remove", +b.dataset.pmrm); }; });
   main.querySelectorAll("[data-shk],[data-shx]").forEach(function(b){ b.onclick=function(){ shokoAct_(b, kids); }; });
   main.querySelectorAll("[data-shmore]").forEach(function(b){ b.onclick=function(){ (state.shMore=state.shMore||{})[b.dataset.shmore]=1; renderParentHome_(kids); }; });
@@ -1437,8 +1474,8 @@ function homeRow(g, k, full){
       '<div class="tddet"'+(op?'':' hidden')+'><div class="tdnm"><span>'+esc(info.join(" · "))+'</span>'+
         (bds.length?'<span class="bdline">🎂 '+bds.map(function(x){ return esc(norm(x.name).split(" ")[0])+(x.b.age?' ('+x.b.age+')':'')+' '+esc(bdayWhen(x.b)); }).join(' · ')+'</span>':'')+
         (cs?(function(){ var nx=nextReqOf_(g); return nx ? '<span>'+undoBtn_(nx)+'</span>' : ''; })():'')+'</div>'+
-      '<div class="wpacts icx"><button class="ab att" data-hatt="'+gi+'">📋 נוכחות</button>'+   // (טל 30/11 23:54) בקבוצות שלי: נוכחות + תחזית. החלפה / דחייה — רק בשעות שלי
-      icoPair_(nd&&t?wxBtn_(g.branch, nd.date, t.start, t.end, false, true):'', camBtn_(g.branch, true))+   // (טל 1/12) נוכחות · תחזית · מצלמה; (10:48) תחזית ומצלמה — רק אייקונים
+      '<div class="wpacts icx">'+   // (טל 30/11 23:54) בקבוצות שלי: נוכחות + תחזית. החלפה / דחייה — רק בשעות שלי
+      icoPair_(nd&&t?wxBtn_(g.branch, nd.date, t.start, t.end, false, true):'', camBtn_(g.branch, true), attIco_('data-hatt="'+gi+'"'))+   // (טל 1/12 14:23) גם נוכחות — רק סימן, בלי כיתוב   // (טל 1/12) נוכחות · תחזית · מצלמה; (10:48) תחזית ומצלמה — רק אייקונים
       (state.ginfoOk?'<button class="pen gname" data-gname="'+gi+'">✏️ '+(typ?'שינוי שם הקבוצה':'לתת שם לקבוצה')+'</button>':'')+'</div></div></div>';
   }
   var sub=[BRN[g.branch]||g.branch]; if(t) sub.push("\u2066"+t.start+"–"+t.end+"\u2069");   // ⁦…⁩ = שעות משמאל לימין גם בתוך עברית
@@ -1631,7 +1668,8 @@ function renderHomeHours(){
   if(!closed && hstate.add && !hstate.add.ov) h += '<div id="hh_form"></div>';   // (רון 30/11) "הוספת עבודה" — שורה אחת באותו כרטיס, לא כפתור כפול
   h += '</div>';
   box.innerHTML=h;
-  if($("hh_more")) $("hh_more").onclick=function(){ hstate.wantSum=1; openHours(); };   // (טל 1/12) "…" → סיכום כל המדריכים לחודש; לחיצה על מדריך → הפירוט שלו
+  if($("hh_more")) $("hh_more").onclick=function(){ hstate.sumOnly=1; openHours(); };   // (טל 1/12 14:44) רק רשימת המדריכים; השעות של מדריך (גם שלי) — רק אחרי לחיצה עליו
+  //   // (טל 1/12) "…" → סיכום כל המדריכים לחודש; לחיצה על מדריך → הפירוט שלו
   $("hh_tog").onclick=function(){ secToggle_("hh_tog", function(){ return !hstate.hhClosed; }, function(){ hstate.hhClosed=!hstate.hhClosed; try{ localStorage.setItem("att_hh_closed2", hstate.hhClosed?"1":"0"); }catch(e){} renderHomeHours(); }); };
   if($("hh_nums")) $("hh_nums").onclick=function(){ $("hh_tog").click(); };
   if($("hh_cal")) renderHoursCal();
@@ -1855,7 +1893,8 @@ var BCAM={ta:"https://www.telaviv-marina.com/live-1/", jaffa:"https://beachcam.c
 function camBtn_(branch, ico){ var u=BCAM[branch], lb='מצלמת חוף — '+(branch==="ta"?"מרינה תל אביב":"חוף יפו")+' (נפתח בדפדפן)'; return u ? '<a class="ab cam'+(ico?' ico':'')+'" href="'+u+'" target="_blank" rel="noopener" aria-label="'+lb+'"'+(ico?' title="מצלמת חוף"':'')+'>🎥'+(ico?'':' מצלמה')+'</a>' : ''; }
 function wxBtn_(branch, ds, start, end, link, ico){ return '<button type="button" class="'+(link?'wxlink':'ab wx'+(ico?' ico':''))+'" data-wx="'+esc([branch,ds,start,end].join("|"))+'"'+(ico?' aria-label="תחזית לפעילות" title="תחזית"':'')+'>🌤'+(ico?'':' תחזית')+'</button>'; }
 // שני האייקונים יחד, בקצה השורה של הכפתורים
-function icoPair_(wx, cam){ return (wx||cam) ? '<span class="icos">'+wx+cam+'</span>' : ''; }
+function attIco_(attr){ return '<button type="button" class="ab att ico" '+attr+' aria-label="מילוי נוכחות" title="נוכחות">📋</button>'; }   // (טל 1/12 14:23) נוכחות כסימן בלבד
+function icoPair_(wx, cam, att){ att=att||''; return (wx||cam||att) ? '<span class="icos'+(att?' lead':'')+'">'+att+wx+cam+'</span>' : ''; }
 function calDayList_(ds, sl){
   var dt=toDate_(ds), dn=DAYS[dt.getDay()], today0=new Date(); today0.setHours(0,0,0,0);
   var canReq=state.isCoord || dt>=today0, me=norm(state.who), used={}, out='';
@@ -2006,9 +2045,9 @@ function calDayRow_(g, ds, past, canReq){
     (gi>-1?'<button class="pen wpin" data-dinst="'+gi+'" aria-label="מי המדריך של הקבוצה" title="מי המדריך של הקבוצה">✏️</button>':'')+
     '<button type="button" class="tdname tdfill" data-wtk="'+esc(wk)+'" tabindex="-1" aria-hidden="true"></button></div>'+
     '<div class="tddet"'+(wop?'':' hidden')+'><div class="tdnm"><span>'+esc(sub.join(" · "))+'</span>'+(chips?'<div class="cchips">'+chips+'</div>':'')+'</div>'+
-    '<div class="wpacts icx">'+(gi>-1?'<button class="ab att" data-datt="'+gi+'">📋 נוכחות</button>':'')+
-      (canReq&&gi>-1?'<button class="ab sub" data-dsub="'+gi+'">🔄 החלפה</button><button class="ab post" data-dpost="'+gi+'">📅 דחייה</button>':'')+
-      icoPair_(t&&toDate_(ds)>=new Date(new Date().setHours(0,0,0,0))?wxBtn_(g.branch, ds, t.start, t.end, false, true):'', g.__act?'':camBtn_(g.branch, true))+'</div></div></div>';   // (טל 30/11) תחזית גם בסידור העבודה (היום והלאה) · (טל 1/12) + מצלמה, שתיהן כאייקונים
+    '<div class="wpacts icx">'+
+      icoPair_(t&&toDate_(ds)>=new Date(new Date().setHours(0,0,0,0))?wxBtn_(g.branch, ds, t.start, t.end, false, true):'', g.__act?'':camBtn_(g.branch, true), gi>-1?attIco_('data-datt="'+gi+'"'):'')+   // (טל 1/12 14:23) נוכחות · תחזית · מצלמה — שלושתם סימנים
+      (canReq&&gi>-1?'<button class="ab sub" data-dsub="'+gi+'">🔄 החלפה</button><button class="ab post" data-dpost="'+gi+'">📅 דחייה</button>':'')+'</div></div></div>';   // (טל 30/11) תחזית גם בסידור העבודה (היום והלאה) · (טל 1/12) + מצלמה, שתיהן כאייקונים
 }
 // טופס החלפה/דחייה/✏️ נפתח מתחת לשורה ביומן; כשהיומן מצטייר מחדש — הטופס חוזר למקומו (ריק) כדי שלא יימחק
 function rescueSub_(container){ var sp=$("subpanel"); if(sp && container && container.contains(sp)){ sp.innerHTML=""; var su=$("subui"); if(su && su.parentNode) su.parentNode.insertBefore(sp, su.nextSibling); } }
@@ -2293,7 +2332,7 @@ function render(){
   h += '<div class="datebar"><button class="nav" data-dd="-1">‹</button><div class="dctr"><b id="dlabel"></b><span id="dstat" class="dstat"></span></div><button class="nav" data-dd="1">›</button></div>';
   h += '<div class="todayrow"><button id="todaybtn" class="todaybtn">📍 לפעילות הקרובה</button></div>';
   h += '<div class="gttl"><span class="t">'+esc(cleanInst(cur.instructor))+' · '+esc(cur.day)+'</span><span id="savest" class="savest"></span><span class="pill" id="cnt"></span></div>';
-  h += '<div id="submark"></div><div id="missln" class="missln"></div>';
+  h += '<div id="submark"></div><div id="missln" class="missln"></div><div id="shokoln" class="shokoln"></div>';   // (טל 1/12 14:38) מי מביא שוקו בתאריך הזה
   if(state.isCoord) h += '<div style="margin:0 2px 10px"><button id="assignbtn" class="ghostbtn">🔗 שייך שעות קבועות למדריך</button></div><div id="asgpanel"></div>';
   h += '<div style="margin:0 2px 10px;display:flex;gap:8px;flex-wrap:wrap"><button id="allp" class="ghostbtn">✓ סמן את כולם נוכחים</button><button id="clrm" class="ghostbtn" hidden>✕ נקה סימונים</button></div>';   // (טל) ניקוי מה שסומן בתאריך הזה
   h += '<div id="stlist"></div>';
@@ -2310,6 +2349,7 @@ function render(){
   }
   h += '</div>';
   $("main").innerHTML = h;
+  shokoStaffLoad_();
   if($("hoursbtn")) $("hoursbtn").onclick = openHours;
   if($("backhome")) $("backhome").onclick = function(){ state.view="home"; render(); window.scrollTo(0,0); };
   if($("allp")) $("allp").onclick = markAllPresent;
@@ -2661,8 +2701,34 @@ function wpRow(g){
   var t=groupSlot(g), nm=instLabel(g), sub=[BRN[g.branch]||g.branch]; if(t) sub.push("⁦"+t.start+"–"+t.end+"⁩");
   return '<div class="arow'+(isMineG(g)?' wpme':'')+'"><div class="nm"><b>'+(nm==="קבוצה"?'❓ בלי מדריך':esc(nm))+(g.branch==="jaffa"?' <span class="wpbr">יפו</span>':'')+(isMineG(g)?' <span class="tchip today">שלך</span>':'')+'</b><span>'+esc(sub.join(" · "))+'</span><span class="hinfo">'+esc(groupInfoLine(g))+'</span></div></div>';
 }
+// (טל 1/12 14:38) סבב שוקו אצל המדריך: במילוי הנוכחות כתוב מי מביא שוקו בתאריך הזה, ואפשר לפתוח את הסבב של הקבוצה.
+// הרשימה מגיעה מהשרת עם קוד המדריכים (shokoList). שרת בלי הפעולה הזו → לא מוצג כלום.
+var SHK_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10.500h1.500a2.500 2.500 0 0 1 0 5H15.700"/><path d="M8.500 3.500v2.500M12 3.500v2.500"/></svg>';
+function shokoStaffLoad_(){
+  var s=state.shk; if(s && (s.p || Date.now()-s.t<5*60e3)){ return; }
+  state.shk={t:Date.now(), p:1, rows:s?s.rows:null};
+  api({action:"shokoList"}).then(function(j){ state.shk={t:Date.now(), rows:(j && j.ok && Array.isArray(j.rows)) ? j.rows : null}; shokoLine_(); })
+    .catch(function(){ state.shk={t:Date.now()-4*60e3, rows:s?s.rows:null}; });
+}
+function shokoLine_(){
+  var el=$("shokoln"); if(!el) return;
+  var cur=(state.groups||[])[state.gi], date=(state.dates||[])[state.di], rows=state.shk&&state.shk.rows;
+  if(!cur || !date || !rows){ el.innerHTML=""; return; }
+  var t0=new Date(); t0.setHours(0,0,0,0);
+  var mine=rows.filter(function(r){ return r.branch===cur.branch && r.day===cur.day && String(r.head)===String(cur.head); });
+  var whoOf=function(ds){ var dt=+toDate_(ds), r=mine.filter(function(x){ return +toDate_(x.date)===dt; })[0]; return r ? 'המשפחה של '+esc(r.kid)+(r.parent?' ('+esc(r.parent)+')':'') : ''; };
+  var w=whoOf(date), fut=toDate_(date)>=t0;
+  var next=(cur.dateCols||[]).map(function(x){ return x.date; }).filter(function(ds){ return toDate_(ds)>=t0; }).sort(function(a,b){ return toDate_(a)-toDate_(b); }).slice(0,8);
+  if(!w && !fut && !next.length){ el.innerHTML=""; return; }
+  var WD=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"], op=!!state.shkOpen;
+  el.innerHTML='<div class="shl">'+SHK_IC+'<span>שוקו בתאריך הזה: '+(w ? '<b>'+w+'</b>' : fut ? 'עוד אין מתנדב' : 'לא נרשם מתנדב')+'</span>'+
+      (next.length ? '<button type="button" id="shk_all" aria-expanded="'+op+'">'+(op?'הסתרת הסבב':'כל הסבב')+'</button>' : '')+'</div>'+
+    (op && next.length ? '<div class="shlist">'+next.map(function(ds){ var x=toDate_(ds), q=whoOf(ds); return '<div><b>'+WD[x.getDay()]+' '+x.getDate()+'/'+(x.getMonth()+1)+'</b><span'+(q?'':' class="free"')+'>'+(q||'עוד אין מתנדב')+'</span></div>'; }).join('')+'</div>' : '');
+  if($("shk_all")) $("shk_all").onclick=function(){ state.shkOpen=!state.shkOpen; shokoLine_(); };
+}
 function renderStudents(){
   var cur = state.groups[state.gi]; var date = state.dates[state.di];
+  shokoLine_();
   var present = 0;
   var html = cur.students.map(function(s, idx){
     var v = s.attendance[date]||"";
@@ -3056,7 +3122,7 @@ function openHours(){
   hstate.inst = hoursAdmin() ? (hstate.inst||HSTAFF[0]) : norm(state.who);
   $("hov").hidden=false; loadHours();
 }
-function closeHours(){ if(hstate.add && hstate.add.ov) hstate.add=null; $("hov").hidden=true; if(HOURS_MODE){ state.hh=0; loadHomeHours(); } }
+function closeHours(){ if(hstate.add && hstate.add.ov) hstate.add=null; hstate.sumOnly=0; $("hov").hidden=true; if(HOURS_MODE){ state.hh=0; loadHomeHours(); } }
 function loadHours(){
   // גם בזמן טעינה / בלי קליטה — תמיד יש "סגור" (שלא ייתקעו במסך)
   $("hovbox").innerHTML = '<div class="top"><div><div class="nm">🕐 שעות עבודה</div></div><button class="x" id="hx">סגור</button></div>'+skel(3);
@@ -3104,10 +3170,16 @@ function renderHours(){
   var sum = mine.reduce(function(t,r){ var n=parseFloat(r.total); return t+(isNaN(n)?0:n); },0);
   var h = '<div class="top"><div><div class="nm">🕐 שעות עבודה</div></div><button class="x" id="hx">סגור</button></div>';
   h += '<div class="datebar"><button class="nav" id="hprev">‹</button><div class="dctr"><b>'+esc(monthLabel(hstate.month))+'</b></div><button class="nav" id="hnext">›</button></div>';
+  if(hoursAdmin() && hstate.sumOnly){   // (טל 1/12 14:44) "השעות של כל המדריכים" — רק הרשימה. לחיצה על מדריך (גם על עצמי) פותחת את השעות שלו
+    hstate.add=null;
+    h += '<div id="sumbox" class="sumonly" hidden></div>';
+    $("hovbox").innerHTML = h;
+    $("hx").onclick=closeHours; $("hprev").onclick=function(){ shiftMonth(-1); }; $("hnext").onclick=function(){ shiftMonth(1); };
+    toggleSummary(); return;
+  }
   if(hoursAdmin()){
     h += '<div class="hwho">'+esc(cleanInst(hstate.inst))+'</div>';   // (טל 1/12) בלי תפריט מדריכים — בוחרים מדריך מתוך הסיכום
     h += '<button class="ghostbtn" id="hsum" style="margin:0 0 6px">📊 סיכום כל המדריכים לחודש</button>';
-    h += '<div id="sumbox" hidden style="margin:0 0 10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px"></div>';
   }
   // "השעות שלי": כמה עבדתי עד היום + מה מתוכנן, ורשימה מסודרת לפי תאריך
   var today0=new Date(); today0.setHours(0,0,0,0);
@@ -3151,8 +3223,7 @@ function renderHours(){
   if($("hsched")) $("hsched").onclick=openSched;
   if(hstate.schedOpen) renderSched(hstate.schedMsg);
   if($("hsugbox")) bindSug($("hsugbox"), sugM);
-  if($("hsum")) $("hsum").onclick=toggleSummary;
-  if(hstate.wantSum && $("sumbox")){ hstate.wantSum=0; toggleSummary(); }
+  if($("hsum")) $("hsum").onclick=function(){ hstate.sumOnly=1; renderHours(); try{ $("hovbox").scrollTop=0; $("hov").scrollTop=0; }catch(e){} };   // חזרה לרשימת כל המדריכים
   document.querySelectorAll("[data-he]").forEach(function(el){ el.onclick=function(){ var r=mine[+el.dataset.he]; if(r.proj){ toast("זה תכנון לפי הפעילויות הקבועות — ב־1 לחודש הוא יתמלא ואפשר יהיה לערוך", "ok"); return; } openDayForm(r.date, r); }; });
   ovFormPlace_(false);   // הפירוט הצטייר מחדש — הטופס הפתוח חוזר למקומו
 }
@@ -3520,7 +3591,7 @@ function toggleSummary(){
     else { prompt("העתק:", txt); }
   };
   $("sumxls").onclick=function(){ exportHoursXls(list, grand); };
-  box.querySelectorAll("[data-sinst]").forEach(function(b){ b.onclick=function(){ hstate.inst=b.dataset.sinst; renderHours(); var hb=$("hovbox"); if(hb){ try{ hb.scrollTo({top:0, behavior:"smooth"}); }catch(e){ hb.scrollTop=0; } } try{ $("hov").scrollTop=0; }catch(e){} }; });
+  box.querySelectorAll("[data-sinst]").forEach(function(b){ b.onclick=function(){ hstate.sumOnly=0; hstate.inst=b.dataset.sinst; renderHours(); var hb=$("hovbox"); if(hb){ try{ hb.scrollTo({top:0, behavior:"smooth"}); }catch(e){ hb.scrollTop=0; } } try{ $("hov").scrollTop=0; }catch(e){} }; });
 }
 // ייצוא לאקסל (טל): קובץ ‎.xlsx‎ אמיתי — נפתח באקסל, ב-Google Sheets ובטלפון. (ה-‎.xls‎ הקודם היה טבלת HTML, ובטלפון נפתח כ"פגום")
 // בלי ספריות: zip בלי דחיסה + XML מינימלי. גיליונות: סיכום + לשונית לכל מדריך.
