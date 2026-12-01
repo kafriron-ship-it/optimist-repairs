@@ -964,7 +964,7 @@ a.ab.cam{text-decoration:none;align-items:center;gap:0;min-height:44px;font:inhe
 .pmmo{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line)}
 .pmmo b{flex:0 0 4.500em;font:800 var(--fs-sub) var(--ff);color:var(--ink)}
 .pmmo span{font:600 var(--fs-sub)/1.5 var(--ff);color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;flex:1}
-.pmfoot{padding:0 4px}
+.pmfoot,.pmwho{padding:0 4px}
 .pmlinks{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 .pmlinks .linkbtn{min-height:44px;justify-content:flex-start}
 /* (טל / רון 1/12) סבב שוקו */
@@ -1160,6 +1160,7 @@ function boot(){
 // וכאן מחשבים בדיוק כמו אצל המדריכים: שם הקבוצה, השעות, התאריך הקרוב. תחזית פשוטה (טל): רוח חלשה / בינונית / חזקה · גלים · טמפרטורה.
 var PWIND=[7,14], PWAVE=[0.5,1];   // קשר: עד 7 חלשה, עד 14 בינונית, מעל — חזקה · מטר: עד חצי נמוכים, עד מטר בינוניים, מעל — גבוהים
 function pKids_(){ try{ var a=JSON.parse(localStorage.getItem("pkids")||"[]"); return Array.isArray(a) ? a.map(norm).filter(function(n){ return nameWords(n).length>1; }).slice(0,4) : []; }catch(e){ return []; } }
+function pmName_(){ try{ return norm(localStorage.getItem("pname")||""); }catch(e){ return ""; } }   // (רון 1/12) שם ההורה
 function pSay_(act, i){ try{ if(window.parent!==window) window.parent.postMessage({type:"parentAct", act:act, i:i}, location.origin); }catch(e){} }
 function parentBoot_(){
   document.documentElement.classList.add("pmode");
@@ -1221,7 +1222,7 @@ function shokoHTML_(d, k, g, ci, fut){
 function shokoAct_(b, kids){
   var take=b.dataset.shk!=null, p=(take?b.dataset.shk:b.dataset.shx).split("|"), d=state.pk||{}, k=(d.kids||[])[+p[0]]; if(!k) return;
   var lbl=b.textContent; b.disabled=true; b.textContent=take?"רושם…":"מבטל…";
-  fetch(API, {method:"POST", body:JSON.stringify({action:take?"shokoTake":"shokoCancel", name:k.name, branch:k.branch, day:k.day, head:k.head, date:p[1]})}).then(function(r){ return r.json(); }).then(function(j){
+  fetch(API, {method:"POST", body:JSON.stringify({action:take?"shokoTake":"shokoCancel", name:k.name, branch:k.branch, day:k.day, head:k.head, date:p[1], parent:pmName_()})}).then(function(r){ return r.json(); }).then(function(j){
     if(j && j.shoko){   // התמונה המעודכנת של הקבוצה הזו
       d.shoko=(d.shoko||[]).filter(function(q){ return !(q.branch===k.branch && q.day===k.day && String(q.head)===String(k.head)); })
         .concat(j.shoko.filter(function(q){ return q.branch===k.branch && q.day===k.day && String(q.head)===String(k.head); }));
@@ -1273,6 +1274,7 @@ function renderParentHome_(kids){
     '<p class="pmmsg pmfoot">התחזית היא לשעות הפעילות ומתעדכנת במהלך היום. הודעות על שינויים וביטולים נשלחות בוואטסאפ.</p>'+
     '<div class="pmlinks">'+((kids||[]).length<4?'<button type="button" class="linkbtn" id="pm_add">+ ילד נוסף</button>':'')+
       (kids||[]).map(function(n,i){ return (kids.length>1?'<button type="button" class="linkbtn" data-pmrm="'+i+'">הסרת '+esc(n)+'</button>':''); }).join('')+
+      (pmName_()?'<button type="button" class="linkbtn" id="pm_name">השם שלך: '+esc(pmName_())+' (שינוי)</button>':'')+
       '<button type="button" class="linkbtn" id="pm_out">כניסת חניכים וצוות</button></div></div>';
   (d.kids||[]).forEach(function(k, ci){ var el=main.querySelector('[data-pmwx="'+ci+'"]'); if(!el) return;
     var g=(state.all||[]).filter(function(x){ return x.branch===k.branch && x.day===k.day && String(x.head)===String(k.head); })[0], nd=g&&nextDateOf(g); if(!nd) return;
@@ -1288,6 +1290,7 @@ function renderParentHome_(kids){
   if($("pm_push")) $("pm_push").onclick=function(){ var on=this.getAttribute("aria-pressed")!=="true"; this.disabled=true; pSay_("push", on?1:0); };
   if($("pm_add")) $("pm_add").onclick=function(){ pSay_("add"); };
   if($("pm_out")) $("pm_out").onclick=function(){ pSay_("out"); };
+  if($("pm_name")) $("pm_name").onclick=function(){ pSay_("pname"); };
 }
 function startHoursOnly(){
   state.isCoord = isCoordName(state.who);

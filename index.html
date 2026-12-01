@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261201-1203">
+<meta name="build" content="20261201-1238">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=8"></script>
@@ -1196,8 +1196,11 @@ html.prole nav,html.prole #meBtn,html.prole #fbBtn{display:none!important}html.p
   <div class="pane" id="parentPane" hidden>
     <h2 id="pgTitle">כניסת הורים</h2>
     <p class="inote" style="margin:0" id="pgNote">כותבים את השם של הילד או הילדה, כמו בהרשמה. שואלים רק פעם אחת.</p>
+    <div class="pane" id="pkWrap">
     <input id="pkFirst" type="text" maxlength="20" placeholder="שם פרטי של הילד/ה" autocomplete="off" enterkeyhint="next">
-    <input id="pkLast" type="text" maxlength="30" placeholder="שם משפחה" autocomplete="off" enterkeyhint="done" style="margin-top:8px">
+    <input id="pkLast" type="text" maxlength="30" placeholder="שם משפחה של הילד/ה" autocomplete="off" enterkeyhint="next" style="margin-top:8px">
+    </div>
+    <input id="ppName" type="text" maxlength="40" placeholder="השם שלך: פרטי ומשפחה" autocomplete="name" enterkeyhint="done" style="margin-top:8px">
     <div class="needmsg" id="pgNeed" hidden></div>
     <button type="button" class="primary pgo" id="pgSave" style="padding:14px">כניסה</button>
     <button type="button" class="ghost" id="pgCancel" hidden>ביטול</button>
@@ -1781,18 +1784,39 @@ function rolePane_(r){
   if(r==="parent"){ $("pgNeed").hidden=true; setTimeout(function(){ try{ $("pkFirst").focus(); }catch(e){} }, 50); }
 }
 // פותח את חלון שם הילד: i = איזה ילד מחליפים (‎-1‎ = ילד חדש)
-function pgOpen_(i){
+// (רון 1/12: "שגם ההורים יכתבו את השם שלהם") שם ההורה: נשמר בטלפון (pname), נרשם בשרת (parentReg) ונשלח עם הרישום לסבב השוקו
+function pName(){ try{ return String(localStorage.getItem("pname")||"").replace(/\s+/g," ").trim(); }catch(e){ return ""; } }
+function pNameOk_(n){ return String(n||"").replace(/\s+/g," ").trim().split(" ").filter(Boolean).length>1; }
+function parentReg_(){   // פעם ביום לכל טלפון (וגם אחרי שינוי שם / ילד)
+  try{ var n=pName(), ks=pKids(); if(!pNameOk_(n) || !ks.length) return;
+    var d=new Date(), key=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()+"|"+n+"|"+ks.join("|"); if(localStorage.getItem("preg")===key) return;
+    stPost({action:"parentReg", parent:n, kids:ks}).then(function(j){ if(j && j.ok){ try{ localStorage.setItem("preg", key); }catch(e){} } }).catch(function(){});
+  }catch(e){}
+}
+var pgMode="enter";   // enter = כניסה ראשונה (ילד + שם ההורה) · add = ילד נוסף · pname = רק שם ההורה
+function pgOpen_(i, mode){
   var ks=pKids(); pgI = ks[i] ? i : -1;
-  $("pkFirst").value=""; $("pkLast").value="";
-  $("pgTitle").textContent = isParent() ? "ילד נוסף" : "כניסת הורים";
-  $("pgSave").textContent = isParent() ? "הוספה" : "כניסה"; $("pgSave").disabled=false;
-  $("roleSeg").hidden = isParent() || !PARENTS_ON; $("pgCancel").hidden = !isParent();
+  pgMode = mode || (isParent() ? "add" : "enter");
+  $("pkFirst").value=""; $("pkLast").value=""; $("ppName").value=pName();
+  $("pkWrap").hidden = pgMode==="pname"; $("ppName").hidden = pgMode==="add" && pNameOk_(pName());
+  $("pgTitle").textContent = pgMode==="pname" ? "מה השם שלך?" : pgMode==="add" ? "ילד נוסף" : "כניסת הורים";
+  $("pgNote").textContent = pgMode==="pname" ? "שם פרטי ושם משפחה של ההורה. כך נדע מי נכנס ומי התנדב לסבב השוקו." : pgMode==="add" ? "כותבים את השם של הילד או הילדה, כמו בהרשמה." : "כותבים את השם של הילד או הילדה, כמו בהרשמה, ואת השם שלך. שואלים רק פעם אחת.";
+  $("pgSave").textContent = pgMode==="pname" ? "שמירה" : pgMode==="add" ? "הוספה" : "כניסה"; $("pgSave").disabled=false;
+  $("roleSeg").hidden = isParent() || !PARENTS_ON; $("pgCancel").hidden = !isParent() || (pgMode==="pname" && !pNameOk_(pName()));
   rolePane_("parent"); $("namePick").hidden=false;
+  if(pgMode==="pname") setTimeout(function(){ try{ $("ppName").focus(); }catch(e){} }, 60);
 }
 function pgErr_(m){ $("pgNeed").textContent=m; $("pgNeed").hidden=false; }
 function pgSave_(){
   var f=$("pkFirst").value.trim().replace(/\s+/g," "), l=$("pkLast").value.trim().replace(/\s+/g," "), btn=$("pgSave"), api=stGet("att_api");
+  var pn=$("ppName").hidden ? pName() : $("ppName").value.replace(/\s+/g," ").trim().slice(0,40);
+  if(pgMode==="pname"){   // רק שם ההורה (הורה שכבר נכנס, או שינוי שם)
+    if(!pNameOk_(pn)) return pgErr_("צריך שם פרטי ושם משפחה שלך");
+    try{ localStorage.setItem("pname", pn); localStorage.removeItem("preg"); }catch(e){}
+    $("namePick").hidden=true; parentReg_(); try{ $("parentFrame").dataset.who=""; }catch(e){} showTab("parent"); return;
+  }
   if(!f || !l) return pgErr_("צריך שם פרטי ושם משפחה של הילד/ה");
+  if(!pNameOk_(pn)) return pgErr_("צריך גם את השם שלך: פרטי ומשפחה");
   if(!api) return pgErr_("לא הצלחנו לבדוק כרגע. נסו שוב");
   var n=f+" "+l, lbl=btn.textContent; btn.disabled=true; btn.textContent="מחפש…"; $("pgNeed").hidden=true;
   var slow=setTimeout(function(){ if(btn.disabled) btn.textContent="עוד רגע, מחפש ברשימות…"; }, 4000);   // החיפוש הראשון קורא את כל הרשימות — יכול לקחת כ-20 שניות
@@ -1802,7 +1826,8 @@ function pgSave_(){
     if(!(j.kids||[]).length) return pgErr_("לא מצאנו חניך בשם הזה. בדקו שהשם כתוב כמו בהרשמה, או פנו לרכז");
     var ks=pKids(), nm=j.kids[0].name;   // שומרים את השם כמו שהוא רשום
     if(ks.indexOf(nm)<0) ks.push(nm);
-    try{ localStorage.setItem("pkids", JSON.stringify(ks.slice(0,4))); localStorage.setItem("role","parent"); localStorage.removeItem("pk_cache"); }catch(e){}
+    try{ localStorage.setItem("pkids", JSON.stringify(ks.slice(0,4))); localStorage.setItem("role","parent"); localStorage.setItem("pname", pn); localStorage.removeItem("pk_cache"); localStorage.removeItem("preg"); }catch(e){}
+    parentReg_();
     $("namePick").hidden=true; tabPicked=false; showTab("parent");
     try{ if(localStorage.getItem("pk_push")==="1") parentPush_(true); }catch(e){}   // ילד נוסף — גם התזכורות שלו
   }).catch(function(){ clearTimeout(slow); btn.disabled=false; btn.textContent=lbl; pgErr_("אין חיבור. נסו שוב"); });
@@ -1810,7 +1835,8 @@ function pgSave_(){
 $("roleSeg").addEventListener("click", function(e){ var b=e.target.closest("[data-role]"); if(!b) return; if(b.dataset.role==="parent") pgOpen_(-1); else rolePane_("kid"); });
 $("pgSave").addEventListener("click", pgSave_);
 $("pkFirst").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); $("pkLast").focus(); } });
-$("pkLast").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); pgSave_(); } });
+$("pkLast").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); if($("ppName").hidden) pgSave_(); else $("ppName").focus(); } });
+$("ppName").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); pgSave_(); } });
 $("pgCancel").addEventListener("click", function(){ $("namePick").hidden=true; });
 // (טל / רון 1/12) תזכורות סבב שוקו להורה: מנוי להתראות על הטלפון הזה, רשום על שמות הילדים (pushSubP). מחזיר {ok, on, msg}
 function parentPush_(on){
@@ -1831,14 +1857,15 @@ function parentPush_(on){
       if(sb && pushSameKey_(sb, j.key)) return sb;
       return (sb ? sb.unsubscribe() : Promise.resolve()).then(function(){ return sub(reg, j.key); });
     });
-  }).then(function(sb){ return stPost({action:"pushSubP", kids:pKids(), endpoint:sb.endpoint, ua:pushDev_()}); })
+  }).then(function(sb){ return stPost({action:"pushSubP", kids:pKids(), endpoint:sb.endpoint, ua:(pushDev_()+" · "+pName()).slice(0,40)}); })
     .then(function(j){ if(!(j && j.ok)) throw { msg:"לא נשמר בשרת. נסו שוב." }; try{ localStorage.setItem("pk_push","1"); }catch(e){} return {ok:true, on:true}; })
     .catch(function(e){ return {ok:false, on:false, msg:(e && e.msg) || "לא הצלחנו להפעיל התראות. נסו שוב."}; });
 }
 // המסך של ההורה (בתוך המסגרת) מבקש: ילד נוסף / הסרה / חזרה לכניסת חניכים וצוות
 window.addEventListener("message", function(e){
   if(e.origin!==location.origin || !e.data || e.data.type!=="parentAct") return;
-  if(e.data.act==="add") return pgOpen_(-1);
+  if(e.data.act==="add") return pgOpen_(-1, "add");
+  if(e.data.act==="pname") return pgOpen_(-1, "pname");
   if(e.data.act==="push") return void parentPush_(!!e.data.i).then(function(r){ try{ $("parentFrame").contentWindow.postMessage({type:"parentPush", ok:r.ok, on:r.on, msg:r.msg||""}, location.origin); }catch(x){} });
   if(e.data.act==="remove"){ var ks=pKids(); ks.splice(+e.data.i,1); try{ localStorage.setItem("pkids", JSON.stringify(ks)); localStorage.removeItem("pk_cache"); if(!ks.length) localStorage.setItem("role","kid"); if(localStorage.getItem("pk_push")==="1") parentPush_(ks.length>0); }catch(x){} tabPicked=false; showTab(homeTab()); return; }
   if(e.data.act==="out"){ try{ localStorage.setItem("role","kid"); }catch(x){} tabPicked=false; showTab(homeTab()); if($("who").value.trim().split(" ").filter(Boolean).length<2) askName(); }
@@ -2130,6 +2157,8 @@ $("newCodeSave").addEventListener("click", saveNewCode);
 $("newCode").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); saveNewCode(); } });
 showName();
 if(roleAsk_()) $("rolePick").hidden=false;   // (רון 1/12) קודם שואלים "מי נכנס?" — גם למי שכבר יש לו שם (פעם אחת)
+else if(isParent() && !pNameOk_(pName())) pgOpen_(-1, "pname");   // הורה שנכנס לפני שביקשנו את השם שלו
+else if(isParent()) parentReg_();
 else if(!isParent() && $("who").value.trim().split(" ").filter(Boolean).length < 2) askName();   // שם מלא חובה — גם למי ששמר רק שם פרטי
 // the send button stays clickable; pressing it with something missing says what is missing
 const hasBoat = () => !!$("boat").value.trim();
