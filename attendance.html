@@ -1366,8 +1366,8 @@ function homeRow(g, k, full){
         (bds.length?'<span class="bdline">🎂 '+bds.map(function(x){ return esc(norm(x.name).split(" ")[0])+(x.b.age?' ('+x.b.age+')':'')+' '+esc(bdayWhen(x.b)); }).join(' · ')+'</span>':'')+
         (cs?(function(){ var nx=nextReqOf_(g); return nx ? '<span>'+undoBtn_(nx)+'</span>' : ''; })():'')+'</div>'+
       '<div class="wpacts '+(camBtn_(g.branch)&&nd&&t?'three':'two')+'"><button class="ab att" data-hatt="'+gi+'">📋 נוכחות</button>'+   // (טל 30/11 23:54) בקבוצות שלי: נוכחות + תחזית. החלפה / דחייה — רק בשעות שלי
-      camBtn_(g.branch)+   // (טל 1/12) שלושה כפתורים: נוכחות · מצלמת חוף · תחזית
       (nd&&t?wxBtn_(g.branch, nd.date, t.start, t.end):'')+
+      camBtn_(g.branch)+   // (טל 1/12 10:09) שלושה כפתורים, בסדר הזה: נוכחות · תחזית · מצלמה
       (state.ginfoOk?'<button class="pen gname" data-gname="'+gi+'">✏️ '+(typ?'שינוי שם הקבוצה':'לתת שם לקבוצה')+'</button>':'')+'</div></div></div>';
   }
   var sub=[BRN[g.branch]||g.branch]; if(t) sub.push("\u2066"+t.start+"–"+t.end+"\u2069");   // ⁦…⁩ = שעות משמאל לימין גם בתוך עברית
