@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261201-1046">
+<meta name="build" content="20261201-1053">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=8"></script>
@@ -1746,8 +1746,8 @@ function updateHoursTab(){ try{ $("tab-hours").hidden = !hoursTabAllowed(); $("t
 /* ---------- (טל / רון 1/12) כניסת הורים ----------
    בכניסה בוחרים "חניכים וצוות" או "הורים". הורה כותב פעם אחת את שם הילד (רון: "יכתוב את השם של הילד שלו ואז הוא יישאר, יראה אותו ואת כל הנתונים
    לגבי הקבוצה"). השרת מוצא את הילד (kidFind) ומחזיר רק את הקבוצה שלו; המסך עצמו הוא attendance.html?parent=1.
-   בינתיים בתצוגה מוקדמת: נפתח רק בקישור ‎?parents=1‎ (נשמר בטלפון; ‎?parents=0‎ מכבה). */
-var PARENTS_ON=false; try{ if(/[?&]parents=1/.test(location.search)) localStorage.setItem("parents","1"); if(/[?&]parents=0/.test(location.search)) localStorage.removeItem("parents"); PARENTS_ON=localStorage.getItem("parents")==="1"; }catch(e){}
+   (רון 1/12: "תפתח לכולם") פתוח לכל המשתמשים. לכיבוי בטלפון מסוים: ‎?parents=0‎ (נשמר בטלפון; ‎?parents=1‎ מחזיר). */
+var PARENTS_ON=true; try{ if(/[?&]parents=0/.test(location.search)) localStorage.setItem("parents","0"); if(/[?&]parents=1/.test(location.search)) localStorage.removeItem("parents"); PARENTS_ON=localStorage.getItem("parents")!=="0"; }catch(e){}
 function pKids(){ try{ var a=JSON.parse(localStorage.getItem("pkids")||"[]"); return Array.isArray(a) ? a.map(function(n){ return String(n||"").replace(/\s+/g," ").trim(); }).filter(function(n){ return n.split(" ").length>1; }).slice(0,4) : []; }catch(e){ return []; } }
 function isParent(){ try{ return PARENTS_ON && localStorage.getItem("role")==="parent" && pKids().length>0; }catch(e){ return false; } }
 function parentFrame_(){ var f=$("parentFrame"), k=pKids().join("|"); if(!f || (f.getAttribute("src") && f.dataset.who===k)) return; f.dataset.who=k; f.setAttribute("src", "attendance.html?embed=1&parent=1"+(BUILD?"&b="+BUILD:"")+"&r="+Date.now()); }
