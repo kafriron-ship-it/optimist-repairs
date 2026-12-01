@@ -1236,7 +1236,7 @@ function pmName_(){ try{ var w=norm(localStorage.getItem("who")||""); return nam
 // (טל / רון 1/12 ערב) אימות הורה: המספר שאומת לכל ילד שמור בטלפון (pphones) ונשלח עם כל בקשה (ב-POST, לא בכתובת)
 function pPhones_(){ try{ var o=JSON.parse(localStorage.getItem("pphones")||"{}"); return (o && typeof o==="object") ? o : {}; }catch(e){ return {}; } }
 function pPhoneSet_(kid, ph){ try{ var o=pPhones_(); if(ph) o[kid]=ph; else delete o[kid]; localStorage.setItem("pphones", JSON.stringify(o)); }catch(e){} }
-var PPHONE_ERR_={ "phone":"המספר לא מתאים למה שרשום אצלנו. נסו את המספר של ההורה השני, או פנו לרכז.", "nophone":"לילד הזה עוד לא רשום אצלנו מספר טלפון. פנו למדריך או לרכז כדי להוסיף.", "locked":"יותר מדי ניסיונות. נסו שוב בעוד שעה, או פנו לרכז.", "need phone":"" };
+var PPHONE_ERR_={ "phone":"המספר לא מתאים למה שרשום אצלנו. נסו את המספר של ההורה השני, אם יש, או פנו לרכז.", "nophone":"לילד הזה עוד לא רשום אצלנו מספר טלפון. פנו למדריך או לרכז כדי להוסיף.", "locked":"יותר מדי ניסיונות. נסו שוב בעוד שעה, או פנו לרכז.", "need phone":"" };
 function pKidFind_(name, phone){ return fetch(API, {method:"POST", body:JSON.stringify({action:"kidFind", name:name, phone:phone||""})}).then(function(r){ return r.json(); }); }
 function pSay_(act, i){ try{ if(window.parent!==window) window.parent.postMessage({type:"parentAct", act:act, i:i}, location.origin); }catch(e){} }
 function parentBoot_(){
