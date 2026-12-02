@@ -1400,7 +1400,7 @@ function renderParentHome_(kids){
     '</div>';
   }).join('');
   var anyShoko=!SAILOR_MODE && (d.kids||[]).length>0, pushOn=false; try{ pushOn=localStorage.getItem("pk_push")==="1"; }catch(e){}
-  var verify=(d.verify||[]).map(function(v, vi){ return '<div class="pmcard pmver"><div class="pmkid"><b>'+esc(v.name)+'</b></div><div class="pmmsg">'+(SAILOR_MODE?'כדי לפתוח את הכרטיס שלך, כותבים פעם אחת את מספר הטלפון שרשום בהרשמה (של אחד ההורים).':'כדי לראות את הפרטים, כותבים פעם אחת את מספר הטלפון שרשום בהרשמה (של אחד ההורים).')+'</div>'+
+  var verify=(d.verify||[]).map(function(v, vi){ return '<div class="pmcard pmver"><div class="pmkid"><b>'+esc(v.name)+'</b></div><div class="pmmsg">'+(SAILOR_MODE?'כדי לפתוח את הכרטיס שלך, כותבים פעם אחת את מספר הטלפון של אמא או אבא (זה שרשום בהרשמה).':'כדי לראות את הפרטים, כותבים פעם אחת את מספר הטלפון שרשום בהרשמה (של אחד ההורים).')+'</div>'+
     '<div class="pmvrow"><input type="tel" inputmode="tel" class="asin" maxlength="20" dir="ltr" placeholder="מספר הטלפון" aria-label="מספר הטלפון שרשום בהרשמה" data-pvi="'+vi+'"><button type="button" class="asin pri" data-pvok="'+vi+'">אישור</button></div>'+
     '<div class="pmverr" data-pve="'+vi+'"'+(PPHONE_ERR_[v.err] && v.err!=="need phone" ? '' : ' hidden')+'>'+esc((v.err!=="need phone" && PPHONE_ERR_[v.err])||"")+'</div></div>'; }).join('');
   var none=(d.none||[]).map(function(n){ return '<div class="pmcard"><div class="pmkid"><b>'+esc(n)+'</b></div><div class="pmmsg">'+(SAILOR_MODE?'לא מצאנו את השם הזה ברשימות. בפרופיל לוחצים "התנתק" ונכנסים שוב עם השם כמו בהרשמה, או פונים למדריך.':'לא מצאנו את השם הזה ברשימות. בדקו שהוא כתוב כמו בהרשמה, או פנו לרכז.')+'</div></div>'; }).join('');

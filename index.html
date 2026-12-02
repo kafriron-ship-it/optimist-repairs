@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261202-1923">
+<meta name="build" content="20261202-2046">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=9"></script>
@@ -1251,7 +1251,7 @@ html.prole nav,html.prole #meBtn,html.prole #fbBtn{display:none!important}html.p
   <p class="inote" style="margin:0"><span id="nameNote">ככה נדע מי דיווח ומי תיקן. שם פרטי ושם משפחה — שניהם חובה. שואלים רק פעם אחת.</span> <a href="privacy.html">פרטיות ותנאי שימוש</a></p>
   <input id="nameFirst" type="text" maxlength="40" placeholder="שם מלא" autocomplete="name" enterkeyhint="next">   <!-- (טל 2/12 19:11) שם מלא בשורה אחת + קוד מדריכים / מספר טלפון -->
   <input id="nameLast" type="text" maxlength="20" autocomplete="off" hidden aria-hidden="true" tabindex="-1">
-  <input id="kidPhone" type="text" inputmode="tel" maxlength="20" placeholder="מספר הטלפון שרשום בהרשמה" autocomplete="tel" enterkeyhint="done" dir="ltr" style="text-align:right;margin-top:8px" hidden>
+  <input id="kidPhone" type="text" inputmode="tel" maxlength="20" placeholder="מספר הטלפון של אמא או אבא" autocomplete="tel" enterkeyhint="done" dir="ltr" style="text-align:right;margin-top:8px" hidden>
   <div class="needmsg" id="needName" hidden>צריך שם מלא: שם פרטי ושם משפחה</div>
   <p class="inote" id="kidStaff" style="margin:0" hidden>מדריך או רכז? לוחצים "חזרה" ובוחרים "צוות הדרכה".</p>
   <div id="codeWrap" hidden><input id="staffCode" type="password" maxlength="20" placeholder="קוד מדריכים (מקבלים מהרכז)" autocomplete="off" enterkeyhint="done"><div class="needmsg" id="codeErr" hidden></div></div>
@@ -2250,7 +2250,7 @@ function askName(need, kind){ need = need===true; entryKind = (kind==="staff" ||
   const p=($("who").value||"").split(" ").filter(Boolean); $("nameFirst").value=p.join(" "); $("nameLast").value=""; $("kidPhone").value=""; $("kidPhone").hidden = entryKind!=="kid"; $("kidPhone").classList.remove("need"); $("needName").hidden=true; $("needName").textContent=NEED_NAME_; $("nameFirst").classList.remove("need");
   $("staffCode").value=""; $("codeErr").hidden=!need; $("codeErr").textContent = need ? "צריך להזין את קוד המדריכים (מקבלים מהרכז)" : ""; codeFieldUpd();
   $("nameTitle").textContent = entryKind==="staff" ? "כניסת צוות הדרכה" : entryKind==="kid" ? "כניסת שייטים" : "מה השם שלך?";
-  $("nameNote").textContent = entryKind==="staff" ? "שם מלא, וקוד המדריכים שמקבלים מהרכז. שואלים רק פעם אחת." : entryKind==="kid" ? "השם המלא שלך כמו בהרשמה למרכז, ומספר הטלפון שרשום בהרשמה. שואלים רק פעם אחת." : "ככה נדע מי דיווח ומי תיקן. שם מלא: פרטי ומשפחה. שואלים רק פעם אחת.";
+  $("nameNote").textContent = entryKind==="staff" ? "שם מלא, וקוד המדריכים שמקבלים מהרכז. שואלים רק פעם אחת." : entryKind==="kid" ? "השם המלא שלך כמו בהרשמה למרכז, ומספר הטלפון של אמא או אבא (זה שרשום בהרשמה). שואלים רק פעם אחת." : "ככה נדע מי דיווח ומי תיקן. שם מלא: פרטי ומשפחה. שואלים רק פעם אחת.";
   $("nameSave").textContent = nameLbl_(); $("nameSave").disabled=false; $("nameBack").hidden = !entryKind;
   $("roleSeg").hidden = true; rolePane_("kid");
   genShow_();
@@ -2267,7 +2267,7 @@ function saveName(){ const n=($("nameFirst").value+" "+$("nameLast").value).trim
   if(entryKind==="staff" && !$("codeWrap").hidden && !code){ $("codeErr").textContent="צריך להזין את קוד המדריכים (מקבלים מהרכז)"; $("codeErr").hidden=false; $("staffCode").focus(); return; }   // כניסת מדריכים — רק עם הקוד
   if(entryKind==="kid"){   // (רון 2/12) נכנסים רק עם שם שרשום במרכז. (טל 2/12 19:11) + מספר הטלפון שרשום בהרשמה, באותו מסך — כרטיס השייט נפתח כבר מאומת
     var lb=btn.textContent, bad=function(m, el){ btn.disabled=false; btn.textContent=lb; $("needName").textContent=m; $("needName").hidden=false; if(el){ try{ $(el).focus(); $(el).select(); }catch(e){} } };
-    var NOLIST="השם לא נמצא ברשימות של המרכז. כתבו אותו כמו בהרשמה, או פנו למדריך", NEEDPH="צריך את מספר הטלפון שרשום בהרשמה", TRY="לא הצלחנו לבדוק כרגע. נסו שוב", BUSY="יותר מדי ניסיונות כרגע. נסו שוב בעוד כמה דקות";
+    var NOLIST="השם לא נמצא ברשימות של המרכז. כתבו אותו כמו בהרשמה, או פנו למדריך", NEEDPH="צריך את מספר הטלפון של אמא או אבא, זה שרשום בהרשמה", TRY="לא הצלחנו לבדוק כרגע. נסו שוב", BUSY="יותר מדי ניסיונות כרגע. נסו שוב בעוד כמה דקות";
     var raw=$("kidPhone").value.trim(), ph=pPhoneClean_(raw), hasPh=ph.replace(/\D/g,"").length>=9;
     if(raw && !hasPh){ $("needName").textContent=NEEDPH; $("needName").hidden=false; try{ $("kidPhone").focus(); }catch(e){} return; }
     var enter=function(nm){ btn.disabled=false; btn.textContent=lb; $("needName").textContent=NEED_NAME_; finishName(nm, false); };
