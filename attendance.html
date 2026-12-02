@@ -7,7 +7,7 @@
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <script src="icons.js?v=9"></script>
 <script src="sfx.js?v=1" defer></script>
-<script>window.SEGPILL_SEL=".wpdays,.seg2,.types,.hchips";</script>
+<script>window.SEGPILL_SEL=".wpdays,.seg2,.types,.hchips,.wpvw";</script>
 <script src="segpill.js?v=7" defer></script>
 <script src="gender.js?v=3" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -966,7 +966,9 @@ a.ab.cam{text-decoration:none;align-items:center;gap:0;min-height:44px;font:inhe
 /* (טל 1/12 21:28) בקשות לאישור: ✓ / ✕ כסמלים בלי מסגרת, והטקסט באותו גופן וגודל של שאר המסך */
 .apxic{display:flex;justify-content:center;align-items:center;gap:22px;margin-top:6px}
 /* (טל 2/12) סידור עבודה: שבועי / חודשי / יומי */
-.wpvw{flex-wrap:nowrap;gap:6px;margin:0 0 10px}.wpvw .hchip{flex:1 1 0;min-width:0;padding-inline:6px;text-align:center}
+.wpvw{display:flex;gap:2px;padding:3px;margin:0 0 10px;border-radius:999px;background:color-mix(in srgb,var(--navy) 9%,transparent)}
+.wpvw button{flex:1 1 0;min-width:0;min-height:40px;padding:0 6px;border:0;border-radius:999px;background:none;color:var(--muted);font:700 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);cursor:pointer;transition:color .2s}
+.wpvw button[aria-pressed="true"]{color:var(--navy);background:var(--surface);box-shadow:0 1px 4px rgba(20,40,80,.16)}
 .hcalnav .wpwkt{flex:1;min-width:0;align-items:center}.hcalnav .wpwkt .linkbtn{min-height:0;padding:0 4px}
 .wgbox>.wpvw,.wgbody>.wpvw{margin:10px 12px 0}
 .apxb{flex:0 0 44px;width:44px;height:44px;padding:0;border:0;background:none;border-radius:12px;color:var(--navy);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
@@ -2747,7 +2749,7 @@ function wpMonth_(){ var t=new Date(); return state.wpMonth || (t.getFullYear()+
 // (טל, הצעה מהאפליקציה 2/12 15:24) אותו יומן, אבל שבוע אחד בכל פעם (ברירת המחדל) ומדפדפים לשבוע הבא; אפשר גם חודש שלם (כמו שהיה) או יום אחד. בטלפון ובמחשב.
 function wpView_(){ if(!state.wpView){ var v=""; try{ v=localStorage.getItem("att_wp_view")||""; }catch(e){} state.wpView=/^(week|month|day)$/.test(v) ? v : "week"; } return state.wpView; }
 function wpAnchor_(){ var d=state.wpAnchor ? new Date(state.wpAnchor) : new Date(); d.setHours(0,0,0,0); return d; }
-function wpViewSw_(){ var v=wpView_(); return '<div class="hchips wpvw" role="group" aria-label="תצוגת סידור העבודה">'+[["week","שבועי"],["month","חודשי"],["day","יומי"]].map(function(o){ return '<button type="button" class="hchip'+(v===o[0]?' on':'')+'" data-wpv="'+o[0]+'" aria-pressed="'+(v===o[0])+'">'+o[1]+'</button>'; }).join('')+'</div>'; }
+function wpViewSw_(){ var v=wpView_(); return '<div class="wpvw" role="group" aria-label="תצוגת סידור העבודה">'+[["day","יום"],["week","שבוע"],["month","חודש"]].map(function(o){ return '<button type="button" data-wpv="'+o[0]+'" aria-pressed="'+(v===o[0])+'">'+o[1]+'</button>'; }).join('')+'</div>'; }   // (טל 2/12 19:01) יום / שבוע / חודש — מתג אחד, בלי מסגרות
 function wpCalHTML_(all){
   var view=wpView_(), mk=wpMonth_(), tdy=todayDmy(), ric=calReqIcons_(true), sel=state.wpCalSel||"", an=wpAnchor_(), t0=new Date(); t0.setHours(0,0,0,0);
   var cnt={}; all.forEach(function(g){ cnt[g.day]=(cnt[g.day]||0)+1; });
