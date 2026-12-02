@@ -1720,6 +1720,9 @@ bioPaint(); bioGuard(showTab.cur);
 var ATT_ENC="DEAaQUBWSxsdUkEFFEBAVlwDA1gLH1ADCRsDUFAeC0dBQhwtL1IXUlEbLnZDUws/N1gkR2BYBw1cBR4tAGYtSGE+NHY3QgVZNURfZwc8KllcS1svPGVYCV1UUl0lAVAKCUQtdUoONXc0VQBZJRsLSVYP";
 function attDeob(e){ try{ var x=atob(e),k="d4n13l",o=""; for(var i=0;i<x.length;i++) o+=String.fromCharCode(x.charCodeAt(i)^k.charCodeAt(i%k.length)); return o; }catch(_){ return ""; } }
 try{ var _au=attDeob(ATT_ENC); if(_au && localStorage.getItem("att_api")!==_au) localStorage.setItem("att_api",_au); }catch(e){}
+// גיבוי מלא של הגיליונות (רכז בלבד). להריץ ידנית מהקונסול: attBackup_()
+var ATT_BK="bk_2c2dc1552f0aa77211e290714b79e950";
+function attBackup_(){ return fetch(attDeob(ATT_ENC)+"?action=exportAll&key="+ATT_BK).then(function(r){ return r.json(); }); }
 var ATT_COORDS=["טל הררי","ירדן סדן","עידו חן"];
 // כינויים: אותו אדם בשמות שונים בגיליונות (ג׳וני = יונתן)
 var NAME_ALIAS={"יונתן":"ג׳וני","ג'וני":"ג׳וני","גוני":"ג׳וני"};
