@@ -965,6 +965,10 @@ a.ab.cam{text-decoration:none;align-items:center;gap:0;min-height:44px;font:inhe
 .tdrow.tdi .wxbox{margin-top:2px}
 /* (טל 1/12 21:28) בקשות לאישור: ✓ / ✕ כסמלים בלי מסגרת, והטקסט באותו גופן וגודל של שאר המסך */
 .apxic{display:flex;justify-content:center;align-items:center;gap:22px;margin-top:6px}
+/* (טל 2/12) סידור עבודה: שבועי / חודשי / יומי */
+.wpvw{flex-wrap:nowrap;gap:6px;margin:0 0 10px}.wpvw .hchip{flex:1 1 0;min-width:0;padding-inline:6px;text-align:center}
+.hcalnav .wpwkt{flex:1;min-width:0;align-items:center}.hcalnav .wpwkt .linkbtn{min-height:0;padding:0 4px}
+.wgbox>.wpvw,.wgbody>.wpvw{margin:10px 12px 0}
 .apxb{flex:0 0 44px;width:44px;height:44px;padding:0;border:0;background:none;border-radius:12px;color:var(--navy);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 .apxb svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .apxb:active{background:color-mix(in srgb,var(--navy) 12%,transparent)}.apxb:disabled{opacity:.4}
@@ -1477,18 +1481,19 @@ function toast(msg, kind){
 function buzz(p){ try{ var ua=navigator.userActivation; if(navigator.vibrate && (!ua || ua.hasBeenActive)) navigator.vibrate(p); }catch(e){} }   // רק אחרי שנגעו במסך (אחרת הדפדפן חוסם)
 // כרטיסים אפורים בזמן טעינה (במקום "טוען…")
 function skel(n){ var h=''; for(var i=0;i<n;i++) h+='<div class="sk"><i class="h"></i><i style="width:'+[78,64,70][i%3]+'%"></i><i style="width:'+[52,58,40][i%3]+'%"></i></div>'; return h; }
+function realGroups_(a){ return (a||[]).filter(function(g){ return !(!(g.dateCols||[]).length && (g.students||[]).length && g.students.every(function(s){ return String(s.name||"").length>80; })); }); }
 function load(){
   // מציג מיד את הנתונים האחרונים מהמטמון (טעינה מיידית), ומרענן ברקע מול הגיליון
   var cached=null;
   try{ var c=JSON.parse(localStorage.getItem("att_cache")||"null"); if(c&&c.groups&&c.groups.length) cached=c.groups; }catch(e){}
   state.touched = false;
-  if(cached){ state.all=cached; mqAdopt(); mqReapply(); render(); }
+  if(cached){ state.all=realGroups_(cached); mqAdopt(); mqReapply(); render(); }
   else $("main").innerHTML = skel(4);
   api({action:"rosterAll"}).then(function(j){
     if(!j.ok){ if(!cached) $("main").innerHTML = '<div class="msg">שגיאה: '+esc(j.error||"")+'</div>'; return; }
     try{ localStorage.setItem("att_cache", JSON.stringify({t:Date.now(), groups:j.groups||[]})); }catch(e){}
     if(cached && state.touched) return;   // המשתמש כבר סימן — לא לדרוס את המסך הפעיל
-    state.all = j.groups || [];
+    state.all = realGroups_(j.groups);
     mqAdopt(); mqReapply();
     render();
   }).catch(function(){ if(!cached) $("main").innerHTML = '<div class="msg">אין חיבור. נסו שוב.</div>'; });
@@ -2715,22 +2720,35 @@ function wpReq_(g, ds){ var act=subAct(g); return (state.reqs||[]).filter(functi
 // (טל) בטלפון הטבלה רחבה מדי — סידור העבודה מוצג כיומן חודשי, כמו "השעות שלי". לחיצה על יום → מי עובד בו, עם נוכחות / החלפה / דחייה
 function wpCalMode_(){ return window.innerWidth < 900; }
 function wpMonth_(){ var t=new Date(); return state.wpMonth || (t.getFullYear()+"-"+pad2s(t.getMonth()+1)); }
+// (טל, הצעה מהאפליקציה 2/12 15:24) אותו יומן, אבל שבוע אחד בכל פעם (ברירת המחדל) ומדפדפים לשבוע הבא; אפשר גם חודש שלם (כמו שהיה) או יום אחד. בטלפון ובמחשב.
+function wpView_(){ if(!state.wpView){ var v=""; try{ v=localStorage.getItem("att_wp_view")||""; }catch(e){} state.wpView=/^(week|month|day)$/.test(v) ? v : "week"; } return state.wpView; }
+function wpAnchor_(){ var d=state.wpAnchor ? new Date(state.wpAnchor) : new Date(); d.setHours(0,0,0,0); return d; }
+function wpViewSw_(){ var v=wpView_(); return '<div class="hchips wpvw" role="group" aria-label="תצוגת סידור העבודה">'+[["week","שבועי"],["month","חודשי"],["day","יומי"]].map(function(o){ return '<button type="button" class="hchip'+(v===o[0]?' on':'')+'" data-wpv="'+o[0]+'" aria-pressed="'+(v===o[0])+'">'+o[1]+'</button>'; }).join('')+'</div>'; }
 function wpCalHTML_(all){
-  var mk=wpMonth_(), days=monthDays(mk), first=toDate_(days[0]).getDay(), tdy=todayDmy(), ric=calReqIcons_(true), sel=state.wpCalSel||"";
+  var view=wpView_(), mk=wpMonth_(), tdy=todayDmy(), ric=calReqIcons_(true), sel=state.wpCalSel||"", an=wpAnchor_(), t0=new Date(); t0.setHours(0,0,0,0);
   var cnt={}; all.forEach(function(g){ cnt[g.day]=(cnt[g.day]||0)+1; });
   var mx=Math.max.apply(null, Object.keys(cnt).map(function(k){ return cnt[k]; }).concat([1]));
-  var G='<div class="hcalgrid">'+["א","ב","ג","ד","ה","ו","ש"].map(function(x){ return '<div class="hcw">'+x+'</div>'; }).join('');
-  for(var i=0;i<first;i++) G+='<div></div>';
-  days.forEach(function(ds){
-    var dt=toDate_(ds), n=cnt[DAYS[dt.getDay()]]||0, ic=ric[ds];
-    G+='<button class="hcd'+(n?' grp':'')+(ds===tdy?' today':'')+(sel===ds?' sel':'')+(dt.getDay()===6?' sat':'')+'" data-wcd="'+ds+'"><span class="n">'+dt.getDate()+'</span>'+
-      (ic ? '<span class="ric red" title="'+(ic.sub?'החלפה':'')+(ic.sub&&ic.post?' + ':'')+(ic.post?'דחייה':'')+'">'+(ic.sub?'🔄':'')+(ic.post?'📆':'')+'</span>' : '')+   // (טל 1/12 21:35) לרכז, בסידור העבודה — סמל קטן אדום
-      (n ? '<span class="fill" style="height:'+Math.max(20, Math.round(n/mx*100))+'%"></span><span class="h">'+n+'</span>' : '')+'</button>';
-  });
-  G+='</div>';
-  var H='<div class="hcal"><div class="hcalnav"><button class="nav" id="wc_prev" aria-label="חודש קודם">‹</button><b>'+esc(monthLabel(mk))+'</b><button class="nav" id="wc_next" aria-label="חודש הבא">›</button></div>'+G+
-    '<div class="hclg"><span><i class="grp"></i>המספר = קבוצות</span><span>🔄 החלפה</span><span>📆 דחייה</span></div></div>';
-  var D = (sel && monthOf(sel)===mk) ? '<div class="hcdet"><div class="hcdh"><b class="hcdt">יום '+esc(HDAY[toDate_(sel).getDay()])+' '+esc(sel)+'</b>'+(DAYS[toDate_(sel).getDay()] ? '<button type="button" class="hcplus" id="wp_newg" aria-label="קבוצה חדשה ביום הזה">+</button>' : '')+'</div>'+(state.ngOpen===sel ? '<div id="ngform"></div>' : '')+calWhoHTML_(sel)+'</div>'   // (טל 1/12) + = קבוצה חדשה
+  var days, first=0, title, sub='', lbl, isNow;
+  if(view==="month"){ days=monthDays(mk); first=toDate_(days[0]).getDay(); title=monthLabel(mk); lbl="חודש"; isNow = mk===monthKey(t0); }
+  else if(view==="day"){ days=[]; sel=state.wpCalSel=dmy_(an); title='יום '+HDAY[an.getDay()]+' '+an.getDate()+'/'+(an.getMonth()+1); lbl="יום"; isNow = an.getTime()===t0.getTime(); sub = isNow ? 'היום' : ''; }
+  else { var ws=new Date(an); ws.setDate(an.getDate()-an.getDay()); var we=new Date(ws); we.setDate(ws.getDate()+6); days=[]; for(var w=0;w<7;w++){ var x=new Date(ws); x.setDate(ws.getDate()+w); days.push(dmy_(x)); }
+    var wk=Math.round((ws.getTime()-(t0.getTime()-t0.getDay()*864e5))/(7*864e5));
+    title=ws.getDate()+'/'+(ws.getMonth()+1)+' – '+we.getDate()+'/'+(we.getMonth()+1); lbl="שבוע"; isNow = wk===0; sub = wk===0 ? 'השבוע' : wk===1 ? 'שבוע הבא' : wk===-1 ? 'שבוע שעבר' : ''; }
+  var G='';
+  if(days.length){
+    G='<div class="hcalgrid">'+["א","ב","ג","ד","ה","ו","ש"].map(function(x){ return '<div class="hcw">'+x+'</div>'; }).join('');
+    for(var i=0;i<first;i++) G+='<div></div>';
+    days.forEach(function(ds){
+      var dt=toDate_(ds), n=cnt[DAYS[dt.getDay()]]||0, ic=ric[ds];
+      G+='<button class="hcd'+(n?' grp':'')+(ds===tdy?' today':'')+(sel===ds?' sel':'')+(dt.getDay()===6?' sat':'')+'" data-wcd="'+ds+'"><span class="n">'+dt.getDate()+'</span>'+
+        (ic ? '<span class="ric red" title="'+(ic.sub?'החלפה':'')+(ic.sub&&ic.post?' + ':'')+(ic.post?'דחייה':'')+'">'+(ic.sub?'🔄':'')+(ic.post?'📆':'')+'</span>' : '')+   // (טל 1/12 21:35) לרכז, בסידור העבודה — סמל קטן אדום
+        (n ? '<span class="fill" style="height:'+Math.max(20, Math.round(n/mx*100))+'%"></span><span class="h">'+n+'</span>' : '')+'</button>';
+    });
+    G+='</div>';
+  }
+  var H=wpViewSw_()+'<div class="hcal"><div class="hcalnav"><button class="nav" id="wc_prev" aria-label="'+lbl+' קודם">‹</button><div class="wpwkt"><b>'+esc(title)+'</b>'+(sub ? '<small>'+sub+'</small>' : (!isNow ? '<button type="button" class="linkbtn" id="wc_now">להיום</button>' : ''))+'</div><button class="nav" id="wc_next" aria-label="'+lbl+' הבא">›</button></div>'+G+
+    (days.length ? '<div class="hclg"><span><i class="grp"></i>המספר = קבוצות</span><span>🔄 החלפה</span><span>📆 דחייה</span></div>' : '')+'</div>';
+  var D = (sel && (view==="day" || days.indexOf(sel)>-1)) ? '<div class="hcdet"><div class="hcdh"><b class="hcdt">'+(view==="day" ? '' : 'יום '+esc(HDAY[toDate_(sel).getDay()])+' '+esc(sel))+'</b>'+(DAYS[toDate_(sel).getDay()] ? '<button type="button" class="hcplus" id="wp_newg" aria-label="קבוצה חדשה ביום הזה">+</button>' : '')+'</div>'+(state.ngOpen===sel ? '<div id="ngform"></div>' : '')+calWhoHTML_(sel)+'</div>'   // (טל 1/12) + = קבוצה חדשה
         : '<div class="hcalpick">👆 לחצו על יום — יופיע מי עובד בו, עם נוכחות / החלפה / דחייה</div>';
   return H+D;
 }
@@ -2742,11 +2760,11 @@ function workPlanHTML(){
   var kids=all.reduce(function(n,g){ return n+g.students.length; },0);
   var bar='<button class="clubbar" id="wpbar" aria-expanded="'+open+'"><span class="cbl" style="color:var(--navy)">סידור עבודה</span><span class="cbs">'+all.length+' קבוצות · '+kids+' שייטים</span><span class="cbc">'+(open?'▴':'▾')+'</span></button>';
   if(!open || !days.length) return '<div class="clubwrap">'+bar+'</div>';
-  if(wpCalMode_()) return '<div class="clubwrap wgbox">'+bar+'<div class="wgbody wpcalbody">'+wpCalHTML_(all)+'</div></div>';   // (טל) בטלפון — יומן
+  if(wpCalMode_() || wpView_()!=="week") return '<div class="clubwrap wgbox">'+bar+'<div class="wgbody wpcalbody">'+wpCalHTML_(all)+'</div></div>';   // (טל) בטלפון — יומן; במחשב — "שבועי" הוא הטבלה, "חודשי" / "יומי" הם היומן
   var ws=wpWeekStart_(), we=new Date(ws); we.setDate(ws.getDate()+6);
   var dsOf=function(d){ var x=new Date(ws); x.setDate(ws.getDate()+DORD.indexOf(d)); return dmy_(x); };
   var wk=state.wpWeek||0, sel=state.wpSel||null;
-  var nav='<div class="wpwk"><button class="nav" id="wp_prev" aria-label="שבוע קודם">‹</button><div class="wpwkt"><b>'+ws.getDate()+'/'+(ws.getMonth()+1)+' – '+we.getDate()+'/'+(we.getMonth()+1)+'</b><small>'+(wk===0?'השבוע':wk===1?'שבוע הבא':wk===-1?'שבוע שעבר':'')+'</small></div>'+
+  var nav=wpViewSw_()+'<div class="wpwk"><button class="nav" id="wp_prev" aria-label="שבוע קודם">‹</button><div class="wpwkt"><b>'+ws.getDate()+'/'+(ws.getMonth()+1)+' – '+we.getDate()+'/'+(we.getMonth()+1)+'</b><small>'+(wk===0?'השבוע':wk===1?'שבוע הבא':wk===-1?'שבוע שעבר':'')+'</small></div>'+
     (wk!==0?'<button class="linkbtn" id="wp_now">להיום</button>':'')+'<button class="nav" id="wp_next" aria-label="שבוע הבא">›</button></div>';
   var ord=function(a,b){ return slotMin(a)-slotMin(b) || (a.branch==="jaffa"?1:0)-(b.branch==="jaffa"?1:0) || cleanInst(a.instructor).localeCompare(cleanInst(b.instructor),"he"); };
   var T='<div class="wgwrap"><table class="wgt" style="min-width:'+(76+days.length*132)+'px"><colgroup><col style="width:76px">'+days.map(function(){ return '<col>'; }).join('')+'</colgroup>'+
@@ -2802,9 +2820,23 @@ function bindWorkPlan(){
   document.querySelectorAll("#wpinline [data-wpost]").forEach(function(b){ b.onclick=function(){ openReqOn_("post", +b.dataset.wpost, ds, b); }; });
   document.querySelectorAll("#wpinline [data-winst]").forEach(function(b){ b.onclick=function(){ if(subUnder_(b)) setInstOpen(state.groups[+b.dataset.winst]); }; });
   // (טל) יומן סידור העבודה (טלפון)
-  var wgo=function(n){ var p=wpMonth_().split("-"), d=new Date(+p[0], +p[1]-1+n, 1); state.wpMonth=d.getFullYear()+"-"+pad2s(d.getMonth()+1); state.wpCalSel=""; renderWorkPlanInline(); };
+  var wgo=function(n){
+    var v=wpView_();
+    if(v==="month"){ var p=wpMonth_().split("-"), d=new Date(+p[0], +p[1]-1+n, 1); state.wpMonth=d.getFullYear()+"-"+pad2s(d.getMonth()+1); }
+    else { var a=wpAnchor_(); a.setDate(a.getDate()+n*(v==="day" ? 1 : 7)); state.wpAnchor=a.getTime(); }
+    state.wpCalSel=""; state.ngOpen=""; renderWorkPlanInline(); };
   if($("wc_prev")) $("wc_prev").onclick=function(){ wgo(-1); };
   if($("wc_next")) $("wc_next").onclick=function(){ wgo(1); };
+  if($("wc_now")) $("wc_now").onclick=function(){ state.wpAnchor=0; state.wpMonth=""; state.wpCalSel=""; state.ngOpen=""; renderWorkPlanInline(); };
+  document.querySelectorAll("#wpinline [data-wpv]").forEach(function(b){ b.onclick=function(){
+    var to=b.dataset.wpv, from=wpView_(); if(to===from) return;
+    var sel=state.wpCalSel, t=new Date(); t.setHours(0,0,0,0);
+    if(from==="month"){ var mk=wpMonth_(), keep = sel && monthOf(sel)===mk ? toDate_(sel) : (monthKey(t)===mk ? t : toDate_(monthDays(mk)[0])); state.wpAnchor=keep.getTime(); }   // עוברים לשבוע / ליום של היום שנבחר (או של היום)
+    else if(to==="month") state.wpMonth=monthKey(wpAnchor_());
+    else if(sel) state.wpAnchor=toDate_(sel).getTime();
+    if(to==="week" && from==="day") state.wpCalSel=dmy_(wpAnchor_());
+    state.wpView=to; state.wpSel=null; state.ngOpen=""; try{ localStorage.setItem("att_wp_view", to); }catch(e){}
+    renderWorkPlanInline(); }; });
   document.querySelectorAll("#wpinline [data-wcd]").forEach(function(b){ b.onclick=function(){
     state.wpCalSel = state.wpCalSel===b.dataset.wcd ? "" : b.dataset.wcd; renderWorkPlanInline();
     var d=document.querySelector("#wpinline .hcdet"); if(d) d.scrollIntoView({behavior:"smooth", block:"nearest"});
