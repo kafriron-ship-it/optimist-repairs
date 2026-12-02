@@ -4382,16 +4382,16 @@ function rcLocalPhone_(d){ return /^972\d{9}$/.test(d) ? "0"+d.slice(3,5)+"-"+d.
 // ההודעה להורה אחרי השיבוץ: מתי, איפה, מה להביא, ומי המדריך (עם הטלפון שלו)
 function rcParentMsg_(d, g){
   var kid=norm(d.name).split(" ")[0], t=g ? groupSlot(g) : null, own=rcOwner_(g, d), ph=own ? rcLocalPhone_(staffPhone(own)) : "";
-  var L=["שלום,", "כאן "+waFirst(state.who)+" מחוג השייט של מרכז דניאל.", "קבענו ל"+kid+" פעילות ניסיון:", "• "+rcDayLbl_(d.date)];
+  var L=["היי 😊", "כאן "+waFirst(state.who)+" מחוג השייט של מרכז דניאל.", "איזה כיף, קבענו ל"+kid+" פעילות ניסיון! ⛵", "• "+rcDayLbl_(d.date)];   // (טל 2/12 18:58) ניסוח חמוד יותר, עם סמיילי וסירה
   if(t) L.push("• שעה: "+t.start+"–"+t.end);
   if(RC_PLACE_[d.branch]) L.push("• מיקום: "+RC_PLACE_[d.branch]);
   if(own) L.push("• "+(isFem_(own) ? "המדריכה" : "המדריך")+": "+cleanInst(own)+(ph ? ", "+ph : ""));
-  return L.concat(["", "מה להביא: "+RC_BRING_+".", "", "נתראה!"]).join("\n");
+  return L.concat(["", "מה להביא: "+RC_BRING_+".", "", "מחכים לכם בים 😊⛵"]).join("\n");
 }
 // ההודעה של המדריך להורה אחרי הניסיון
 function rcAfterMsg_(t){
   var kid=norm(t.name).split(" ")[0], by=t.by ? waFirst(t.by) : "";
-  return ["שלום,", "כאן "+waFirst(state.who)+", "+gx_("המדריך","המדריכה")+" של "+kid+" בחוג השייט של מרכז דניאל.", "איך היה ל"+kid+" בפעילות הניסיון? נשמח לשמוע.", "",
+  return ["היי 😊", "כאן "+waFirst(state.who)+", "+gx_("המדריך","המדריכה")+" של "+kid+" בחוג השייט של מרכז דניאל.", "איך היה ל"+kid+" בפעילות הניסיון? ⛵ נשמח לשמוע.", "",
     "להרשמה לחוג ולכל שאלה אפשר לפנות ל"+(by ? by+", "+(isFem_(t.by) ? "הרכזת" : "הרכז") : "רכז החוג")+"."].join("\n");
 }
 function rcWaHref_(phone, text){ return "https://wa.me/"+waPhone_(phone)+"?text="+encodeURIComponent(text); }
