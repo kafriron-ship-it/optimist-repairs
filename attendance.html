@@ -976,6 +976,27 @@ a.ab.cam{text-decoration:none;align-items:center;gap:0;min-height:44px;font:inhe
 .apxb:active{background:color-mix(in srgb,var(--navy) 12%,transparent)}.apxb:disabled{opacity:.4}
 .apxt{font:600 var(--fs-head,1rem) var(--ff,'Assistant',sans-serif);color:var(--ink)}.apxt b{font-weight:700}
 .apxs{font:600 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);color:var(--muted);margin-top:2px}.apxs b{color:var(--ink);font-weight:700}
+/* (טל 2/12) רישום למרכז · אחראי בטיחות · קישורים למדריכים · טלפון ומייל של מדריך */
+.tchip.nreg{color:var(--warn-ink,var(--flag))!important;font-weight:700;white-space:nowrap}
+.regbar{margin:0 2px 10px;display:flex;gap:8px;flex-wrap:wrap}
+.regbox{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:none;color:var(--muted);font:700 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);cursor:pointer}
+.regbox i{width:22px;height:22px;border-radius:7px;border:2px solid currentColor;box-sizing:border-box;display:inline-block;flex:none}
+.regbox.on{color:var(--ok);border-color:var(--ok)}
+.regbox.on i{background:var(--ok);border-color:var(--ok)}
+.regbox.on i::after{content:"✓";display:block;color:var(--bg,#fff);font:800 14px/18px var(--ff,'Assistant',sans-serif);text-align:center}
+.sfln{color:var(--muted);font:600 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);margin:0 2px 8px}.sfln:empty{display:none}
+.sfbox{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}
+.sfrow{display:flex;align-items:center;gap:10px;min-width:0}
+.sfrow span{flex:1;min-width:0;color:var(--muted);font:700 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif)}
+.sfrow b{font:700 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);color:var(--ink)}
+.sfrow .sfsel{flex:0 1 190px;min-width:0;width:auto;min-height:44px;padding:8px 10px}
+.tdnm .sfchip{color:var(--navy)}
+.lkbody{gap:0!important;padding-top:4px!important}
+.lkrow{display:flex;align-items:center;gap:8px;min-height:48px;border-bottom:1px solid var(--line)}
+.lka{flex:1;min-width:0;color:var(--navy);font:700 var(--fs-head,1rem) var(--ff,'Assistant',sans-serif);text-decoration:none;overflow-wrap:anywhere;padding:10px 0}
+.lkx{flex:none;min-width:44px;min-height:44px;background:none;border:0;color:var(--muted);font-size:1rem;cursor:pointer}
+.lkbody .ghostbtn{margin-top:10px;align-self:flex-start}.lkbody .rchint{padding:8px 0}
+.detrow{display:flex;flex-direction:column;gap:8px;margin-top:10px}.detrow[hidden]{display:none}
 /* (טל 2/12) גיוס חדש: שיבוץ שייט חדש לפעילות ניסיון */
 .rcbox{display:flex;flex-direction:column;gap:10px}
 .hlist #subpanel .rcbox{margin:0 10px 12px}
@@ -1270,7 +1291,7 @@ function pmName_(){ try{ var w=norm(localStorage.getItem("who")||""); return nam
 function pPhones_(){ try{ var o=JSON.parse(localStorage.getItem("pphones")||"{}"); return (o && typeof o==="object") ? o : {}; }catch(e){ return {}; } }
 function pPhoneSet_(kid, ph){ try{ var o=pPhones_(); if(ph) o[kid]=ph; else delete o[kid]; localStorage.setItem("pphones", JSON.stringify(o)); }catch(e){} }
 var PPHONE_ERR_={ "phone":"המספר לא מתאים למה שרשום אצלנו. נסו את המספר של ההורה השני, אם יש, או פנו לרכז.", "nophone":"לילד הזה עוד לא רשום אצלנו מספר טלפון. פנו למדריך או לרכז כדי להוסיף.", "locked":"יותר מדי ניסיונות. נסו שוב בעוד שעה, או פנו לרכז.", "need phone":"" };
-function pKidFind_(name, phone){ return fetch(API, {method:"POST", body:JSON.stringify({action:"kidFind", name:name, phone:phone||""})}).then(function(r){ return r.json(); }); }
+function pKidFind_(name, phone){ return fetch(API, {method:"POST", body:JSON.stringify({action:"kidFind", name:name, phone:phone||"", sailor:SAILOR_MODE ? 1 : undefined})}).then(function(r){ return r.json(); }); }   // sailor: כרטיס השייט מקבל גם את אחראי הבטיחות (הורה לא)
 function pSay_(act, i){ try{ if(window.parent!==window) window.parent.postMessage({type:"parentAct", act:act, i:i}, location.origin); }catch(e){} }
 function parentBoot_(){
   document.documentElement.classList.add("pmode");
@@ -1283,13 +1304,14 @@ function parentBoot_(){
     // ילד שהטלפון שלו עוד לא אומת (נכנסו לפני האימות / המספר בגיליון השתנה) — כרטיס אימות במקום הפרטים
     var ver=[]; res=res.map(function(j, qi){ if(j && !j.ok && (j.error in PPHONE_ERR_)){ ver.push({name:kids[qi], err:j.error}); return {ok:true, kids:[], skip:1}; } return j; });
     if(res.some(function(j){ return !j || !j.ok; })) throw new Error("srv");
-    var d={kids:[], groups:[], sched:[], ginfo:[], shoko:[], verify:ver}, seen={};
+    var d={kids:[], groups:[], sched:[], ginfo:[], shoko:[], safety:[], verify:ver}, seen={};
     res.forEach(function(j, qi){
       (j.kids||[]).forEach(function(k){ var id=k.name+"|"+k.branch+"|"+k.day+"|"+k.head; if(!seen["k"+id]){ seen["k"+id]=1; d.kids.push({name:k.name, branch:k.branch, day:k.day, head:k.head, q:qi}); } });
       (j.groups||[]).forEach(function(g){ var id="g"+g.branch+"|"+g.day+"|"+g.head, o=seen[id];
         if(!o){ seen[id]=g; d.groups.push(g); } else (g.students||[]).forEach(function(st){ if(!o.students.some(function(x){ return x.name===st.name; })) o.students.push(st); }); });
       (j.sched||[]).forEach(function(r){ var id="s"+r.inst+"|"+r.dow+"|"+r.act; if(!seen[id]){ seen[id]=1; d.sched.push(r); } });
       (j.ginfo||[]).forEach(function(r){ var id="i"+r.key; if(!seen[id]){ seen[id]=1; d.ginfo.push(r); } });
+      (j.safety||[]).forEach(function(r){ var id="f"+r.date+"|"+r.branch; if(!seen[id]){ seen[id]=1; d.safety.push(r); } });
       (j.shoko||[]).forEach(function(r){ var id="h"+r.branch+"|"+r.day+"|"+r.head+"|"+r.date, o=seen[id]; if(!o){ seen[id]=r; d.shoko.push(r); } else if(r.mine) o.mine=true; });
     });
     d.none=kids.filter(function(n, qi){ return !res[qi].skip && !d.kids.some(function(k){ return k.q===qi; }); });
@@ -1380,6 +1402,7 @@ function renderParentHome_(kids){
     var plan=order.map(function(mk){ var p=mk.split("-"); return '<div class="pmmo"><b>'+MON[+p[1]]+'</b><span dir="ltr">'+by[mk].join(" · ")+'</span></div>'; }).join('');
     // (טל 1/12 14:27, 14:42) הכול מצומצם: שם הילד, היום והפעילות. לחיצה פותחת מתי / איפה / תחזית / מצלמה / שוקו
     var op=pmIsOpen_(ci), plOp=!!(state.plOpen&&state.plOpen[ci]);
+    var psafe=""; if(SAILOR_MODE && nd){ var nds=nd.date || dmy_(nd.dt), pr=(d.safety||[]).filter(function(x){ return x.date===nds && x.branch===g.branch; })[0]; if(pr) psafe=pr.name; }   // (טל 2/12) לשייט — לא להורה
     // הכותרת של הבועה: שם הקבוצה ("פבה מתקדמים"); קבוצה שעוד לא קיבלה שם — היום שלה. מתחת: היום (אם הוא לא בשם) או השעות, ו"היום" / "מחר"
     var ttl = typ || 'יום '+g.day;
     var sub=[ typ ? (typ.indexOf(g.day)>-1 ? '' : 'יום '+esc(g.day)) : (t ? '<span dir="ltr">'+esc(t.start)+'–'+esc(t.end)+'</span>' : ''), add===0 ? 'היום' : add===1 ? 'מחר' : '' ].filter(Boolean).join(' · ');
@@ -1390,6 +1413,7 @@ function renderParentHome_(kids){
         '<div><span>מתי</span><b>יום '+esc(g.day)+(t?' · <span dir="ltr">'+esc(t.start)+'–'+esc(t.end)+'</span>':'')+'</b></div>'+
         '<div><span>איפה</span><b>'+esc(BRN[g.branch]||g.branch)+'</b></div>'+
         (own?'<div><span>'+(isFem_(own)?'מדריכה':'מדריך')+'</span><b>'+esc(own)+'</b></div>':'')+
+        (psafe?'<div><span>אחראי בטיחות</span><b>'+esc(cleanInst(psafe))+'</b></div>':'')+
       '</div>'+
       (nd ? '<div class="pmnext"><span>הפעילות הקרובה</span><b>'+when+' · '+dm+'</b></div><div class="pmwx" data-pmwx="'+ci+'"><div class="pmmsg">טוען תחזית…</div></div>'
           : '<div class="pmmsg">אין כרגע תאריכי פעילות קרובים לקבוצה הזו.</div>')+
@@ -1644,7 +1668,7 @@ function clubToday(groups, todayName){
     var part=rows.filter(function(_, i){ return kinds[i]===sl[0]; });
     return part.length ? '<div class="tdsl"><div class="dws">'+sl[1]+'</div>'+part.join('')+'</div>' : '';
   }).join('');
-  return '<div class="clubwrap">'+bar+(open?'<div class="clubbody">'+body+'</div>':'')+'</div>';
+  return '<div class="clubwrap">'+bar+(open?'<div class="clubbody">'+(isToday ? safeTodayAll_(list) : '')+body+'</div>':'')+'</div>';
 }
 function byDay(list){
   var out={}; list.forEach(function(g){ (out[g.day]=out[g.day]||[]).push(g); });
@@ -1682,6 +1706,7 @@ function renderHome(groups){
   loadStaff();
   h += myBdayHTML(groups);   // (רון) יום הולדת לחניך שלי — בראש המסך, ברור
   h += bdayAskHTML();
+  h += detAskHTML_();   // (טל 2/12 18:59) טלפון ומייל של המדריך — פעם אחת
   h += waOfferHTML();
   if(state.isCoord) h += clubToday(groups, todayName);
      /* (לשונית נפתחת) */   // רכז: כל הקבוצות של היום (כולל שלו) - במקום הכרטיס האישי
@@ -1695,7 +1720,7 @@ function renderHome(groups){
       else if(rq && rq.status==="ביטול ממתין") chip='<span class="cchip warn">📆 בקשת דחייה ממתינה</span>';
       if(chip && rq) chip += undoBtn_(rq);   // (טל) ✕ בטל
       // (טל 1/12 21:23) "בדיוק כמו בקבוצות שלי": נוכחות · תחזית · מצלמה — סמלים בלבד, בשורה משלהם; התחזית נפתחת מתחת (כפתור הנוכחות כבר לא "יורד" עליה)
-      return '<div class="tdrow tdi'+(canAtt?'':' tdoff')+'"><div class="tdnm"><b>'+esc(groupType(g)||cleanInst(g.instructor))+'</b><span>'+esc(BRN[g.branch]||g.branch)+(t?' · \u2066'+t.start+'–'+t.end+'\u2069':'')+'</span>'+(chip?'<div class="cchips">'+chip+'</div>':'')+'</div>'+
+      return '<div class="tdrow tdi'+(canAtt?'':' tdoff')+'"><div class="tdnm"><b>'+esc(groupType(g)||cleanInst(g.instructor))+'</b><span>'+esc(BRN[g.branch]||g.branch)+(t?' · \u2066'+t.start+'–'+t.end+'\u2069':'')+'</span>'+safeTodayChip_(g.branch)+(chip?'<div class="cchips">'+chip+'</div>':'')+'</div>'+
         '<div class="tdic">'+(canAtt ? attIco_('data-hatt="'+giOf(g)+'"') : '')+(t?wxBtn_(g.branch, todayDmy(), t.start, t.end, false, true):'')+camBtn_(g.branch, true)+'</div></div>';
     }).join('')+'</div>';
   // (רון 30/11, לפי אפל) קודם מה שחשוב היום, אחר כך השעות שלי בקצרה, ואז רשימה אחת של כל השאר
@@ -1720,6 +1745,7 @@ function renderHome(groups){
   // "הוספת עבודה" רק מתוך יום ביומן (לוחצים על יום → "➕ הוסף עבודה ביום הזה")
   if(state.isCoord) h += '<div id="wpinline">'+workPlanHTML()+'</div>';   // (טל) 🗓 סידור עבודה — רק לרכזים
   h += rcBarHTML_();   // (טל 2/12) גיוס חדש — רק לרכזים
+  h += lkBarHTML_();   // (טל 2/12) חומרים למדריכים: קישורים שהרכז מוסיף
   h += bdayWeekHTML(groups);   // (רכז) 🎂 ימי הולדת השבוע
   h += '</div>';   // .hlist
   h += '<div id="subpanel"></div>';
@@ -1748,6 +1774,7 @@ function renderHome(groups){
   document.querySelectorAll("[data-cpost]").forEach(function(b){ b.onclick=function(){ underRow(b); attPostOpen(state.groups[+b.dataset.cpost], true); }; });
   renderSubUI();
   rcBind_(); loadTrials_();   // (טל 2/12) גיוס חדש
+  lkBind_(); detBind_(); loadB1_();   // (טל 2/12) קישורים · פרטי מדריך · רישום ובטיחות
   if(state.hh && Date.now()-state.hh < 60000) renderHomeHours(); else loadHomeHours();
 }
 // כרטיס "השעות שלי" במסך המשולב (הפירוט המלא נפתח מעליו)
@@ -2161,7 +2188,7 @@ function reqChip0_(rq){
 function calWhoHTML_(ds){
   var dt=toDate_(ds), dn=DAYS[dt.getDay()], today0=new Date(); today0.setHours(0,0,0,0);
   var list=(state.groups||[]).filter(function(g){ return g.day===dn; });
-  var H='<div class="dwho">';   // (טל 30/11) בלי "מי עובד ביום הזה" — רק יום ותאריך (למעלה)
+  var H='<div class="dwho">'+safeLineHTML_(ds, list);   // (טל 30/11) בלי "מי עובד ביום הזה" — רק יום ותאריך (למעלה). (טל 2/12) + אחראי בטיחות לכל סניף
   var oth=calOtherReqs_(ds, list);   // (טל) החלפה / דחייה ביום הזה שלא שייכת לאף קבוצה (למשל "ריכוז") — כדי שהסימן ביומן לא יהיה "ריק"
   if(!list.length) return H+'<div style="color:var(--muted)">אין קבוצות ביום '+esc(dn)+'</div>'+oth+'</div>';
   [["am","☀️ בוקר"],["pm","🌤 צהריים"],["","❓ עוד לא נקבע מתי"]].forEach(function(s){
@@ -2486,9 +2513,10 @@ function render(){
   h += '<div class="datebar"><button class="nav" data-dd="-1">‹</button><div class="dctr"><b id="dlabel"></b><span id="dstat" class="dstat"></span></div><button class="nav" data-dd="1">›</button></div>';
   h += '<div class="todayrow"><button id="todaybtn" class="todaybtn">📍 לפעילות הקרובה</button></div>';
   h += '<div class="gttl"><span class="t">'+esc(cleanInst(cur.instructor))+' · '+esc(cur.day)+'</span><span id="savest" class="savest"></span><span class="pill" id="cnt"></span></div>';
-  h += '<div id="submark"></div><div id="missln" class="missln"></div><div id="shokoln" class="shokoln"></div>';   // (טל 1/12 14:38) מי מביא שוקו בתאריך הזה
+  h += '<div id="submark"></div><div id="missln" class="missln"></div><div id="shokoln" class="shokoln"></div><div id="sfln" class="sfln"></div>';   // (טל 1/12 14:38) מי מביא שוקו בתאריך הזה
   if(state.isCoord) h += '<div style="margin:0 2px 10px"><button id="assignbtn" class="ghostbtn">🔗 שייך שעות קבועות למדריך</button></div><div id="asgpanel"></div>';
   h += '<div style="margin:0 2px 10px;display:flex;gap:8px;flex-wrap:wrap"><button id="allp" class="ghostbtn">✓ סמן את כולם נוכחים</button><button id="clrm" class="ghostbtn" hidden>✕ נקה סימונים</button></div>';   // (טל) ניקוי מה שסומן בתאריך הזה
+  if(state.isCoord && state.regOk) h += '<div class="regbar"><button type="button" id="regbtn" class="ghostbtn" aria-pressed="'+!!state.regEdit+'">'+(state.regEdit ? 'סיום סימון רישום' : 'סימון רישום')+'</button>'+(state.regEdit ? '<button type="button" id="regall" class="ghostbtn">כולם רשומים</button>' : '')+'</div>';   // (טל 2/12) רכז מסמן מי רשום למרכז
   h += '<div id="stlist"></div>';
   if(state.isCoord || !subOnly(cur)){   // הוספת חניך — רכזים, ו(טל) גם מדריך בקבוצה שלו (לא בקבוצה שהוא רק מחליף בה היום)
     h += '<div style="margin:12px 2px 0"><button id="addst" class="ghostbtn">➕ הוסף שייט</button></div>'+
@@ -2562,7 +2590,7 @@ function myStaffDob(){ var me=norm(state.who); var r=(state.staff||[]).filter(fu
 function loadStaff(){
   if(!bdayOn() || state.staff!==undefined) return;
   state.staff=null;
-  api({action:"staffRead"}).then(function(j){ state.staff=(j&&j.ok&&j.rows)||[]; if(HOURS_MODE && state.view!=="att" && !($("subpanel") && $("subpanel").innerHTML)) render(); }).catch(function(){ state.staff=[]; });
+  post({action:"staffRead", who:state.who}).then(function(j){ state.staff=(j&&j.ok&&j.rows)||[]; if(HOURS_MODE && state.view!=="att" && !($("subpanel") && $("subpanel").innerHTML)) render(); }).catch(function(){ state.staff=[]; });
 }
 // (מדריך) פעם אחת: מתי יום ההולדת שלך — יום וחודש בלבד
 function bdayAskHTML(){
@@ -2870,6 +2898,7 @@ function bindWorkPlan(){
   var cs=state.wpCalSel;
   if($("wp_newg")) $("wp_newg").onclick=function(){ state.ngOpen = state.ngOpen===cs ? "" : cs; renderWorkPlanInline(); };
   if($("ngform")) newGroupForm_(cs);
+  safeBind_($("wpinline"));   // (טל 2/12) אחראי בטיחות
   document.querySelectorAll("#wpinline [data-datt]").forEach(function(b){ b.onclick=function(){ openAttOn_(+b.dataset.datt, cs); }; });
   document.querySelectorAll("#wpinline [data-dsub]").forEach(function(b){ b.onclick=function(){ openReqOn_("sub", +b.dataset.dsub, cs, b); }; });
   document.querySelectorAll("#wpinline [data-dpost]").forEach(function(b){ b.onclick=function(){ openReqOn_("post", +b.dataset.dpost, cs, b); }; });
@@ -2909,7 +2938,9 @@ function shokoLine_(){
 }
 function renderStudents(){
   var cur = state.groups[state.gi]; var date = state.dates[state.di];
-  shokoLine_(); loadTrials_();
+  shokoLine_(); loadTrials_(); loadB1_();
+  if($("sfln")){ var sfn=state.safeOk ? safeOf_(date, cur.branch) : ""; $("sfln").textContent = sfn ? "אחראי בטיחות: "+cleanInst(sfn) : ""; }
+  var regMode=!!(state.regEdit && state.isCoord && state.regOk), regHandled=!!state.regOk && cur.students.some(function(x){ return regOn_(cur, x); });
   var present = 0;
   var html = cur.students.map(function(s, idx){
     var v = s.attendance[date]||"";
@@ -2917,11 +2948,11 @@ function renderStudents(){
     var ask = state.askReason && state.askReason.row===s.row && state.askReason.date===date;
     var bb = bdayOn() ? bdayInfo(s.dob) : null;
     return '<div class="st">'+
-      '<button class="nm" data-card="'+idx+'">'+esc(s.name)+rcChip_(cur, s)+(s.notes&&s.notes.length?' ⚠️':'')+(bb&&bb.days<=7?'<span class="bday">🎂 '+esc(bdayWhen(bb))+(bb.age?' · '+bb.age:'')+'</span>':'')+'<small>'+esc(s.parent||"")+(s.shirt?' · חולצה '+esc(s.shirt):'')+'</small></button>'+
-      '<div class="seg">'+
+      '<button class="nm" data-card="'+idx+'">'+esc(s.name)+(rcChip_(cur, s) || regChip_(cur, s, regHandled))+(s.notes&&s.notes.length?' ⚠️':'')+(bb&&bb.days<=7?'<span class="bday">🎂 '+esc(bdayWhen(bb))+(bb.age?' · '+bb.age:'')+'</span>':'')+'<small>'+esc(s.parent||"")+(s.shirt?' · חולצה '+esc(s.shirt):'')+'</small></button>'+
+      (regMode ? '<button type="button" class="regbox'+(regOn_(cur, s)?' on':'')+'" data-reg="'+idx+'" role="checkbox" aria-checked="'+regOn_(cur, s)+'"><i></i>רשום</button>' : '<div class="seg">'+
         '<button data-mark="v" data-row="'+s.row+'" class="'+(v==="v"?"ok":"")+'">✓</button>'+
         '<button data-mark="x" data-row="'+s.row+'" class="'+(v==="x"?"no":"")+'">✗</button>'+
-      '</div>'+(v==="x" && waPhone_(s.phone) ? '<button class="wa" data-wa="'+idx+'" aria-label="הודעה להורה בוואטסאפ" title="הודעה להורה בוואטסאפ">'+WA_ICON+'</button>' : '')+'</div>'+
+      '</div>')+(!regMode && v==="x" && waPhone_(s.phone) ? '<button class="wa" data-wa="'+idx+'" aria-label="הודעה להורה בוואטסאפ" title="הודעה להורה בוואטסאפ">'+WA_ICON+'</button>' : '')+'</div>'+
       (state.waAsk===s.row ? '<div class="wag"><span>'+esc(s.name)+' — בן או בת?</span><button data-wag="בן" data-wi="'+idx+'">בן</button><button data-wag="בת" data-wi="'+idx+'">בת</button></div>' : '')+
       (ask ? '<div class="reasonbox"><input id="reason_in" class="asin" placeholder="סיבה להיעדרות (למשל: חולה / הודיעו מראש)"><div style="display:flex;gap:8px;margin-top:6px"><button id="reason_save" class="asin pri">שמור סיבה</button><button id="reason_skip" class="asin" style="flex:0 0 76px">דלג</button></div></div>' : '');
   }).join("");
@@ -2952,6 +2983,9 @@ function renderStudents(){
   if($("clrm")) $("clrm").hidden = !cur.students.some(function(s){ return s.attendance[date]; });   // "נקה" רק כשיש מה לנקות
   mqStatus();
   document.querySelectorAll("#stlist [data-mark]").forEach(function(b){ b.onclick=function(){ mark(cur, date, b); }; });
+  document.querySelectorAll("#stlist [data-reg]").forEach(function(b){ b.onclick=function(){ var st=cur.students[+b.dataset.reg]; regSend_(cur, [st], !regOn_(cur, st)); }; });
+  if($("regbtn")) $("regbtn").onclick=function(){ state.regEdit=!state.regEdit; render(); };
+  if($("regall")) $("regall").onclick=function(){ var todo=cur.students.filter(function(x){ return !regOn_(cur, x); }); if(todo.length) regSend_(cur, todo, true); };
   document.querySelectorAll("#stlist [data-card]").forEach(function(b){ b.onclick=function(){ openCard(cur.students[+b.dataset.card], cur); }; });
   document.querySelectorAll("#stlist [data-wa]").forEach(function(b){ b.onclick=function(){ var st=cur.students[+b.dataset.wa], g=waGender_(st, cur);
     if(g){ state.waAsk=null; waOpen_(st, g); } else { state.waAsk = state.waAsk===st.row ? null : st.row; renderStudents(); } }; });
@@ -4211,6 +4245,136 @@ function renderSubUI(){
   if($("sb_offers")) $("sb_offers").onclick=function(){ toTop(); attOffers(); };
   if($("sb_appr")) $("sb_appr").onclick=function(){ toTop(); attApprovals(); };
   if($("sb_hreq")) $("sb_hreq").onclick=function(){ toTop(); hreqInbox_(); };
+}
+// ===================== (טל 2/12, הצעות מהאפליקציה) רישום למרכז · אחראי בטיחות · קישורים למדריכים · טלפון ומייל של מדריך =====================
+// שלוש רשימות קטנות מהשרת, נטענות עם המסך ושוב אחרי שתי דקות. שרת שעוד לא מכיר אותן → כל החלקים האלה לא מופיעים.
+function b1Refresh_(){
+  if(/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")) return;
+  if($("stlist")) render();
+  else if(HOURS_MODE && state.view!=="att" && !($("subpanel") && $("subpanel").innerHTML)) render();
+}
+function loadB1_(){
+  if(state.b1Off || PARENT_MODE || !Array.isArray(state.all) || (state.b1T && Date.now()-state.b1T<120e3)) return;
+  state.b1T=Date.now();
+  var old=function(j){ return j && !j.ok && /unknown action/i.test(j.error||""); };
+  Promise.all([api({action:"regList"}), api({action:"safetyList"}), api({action:"linksList"})]).then(function(r){
+    if(old(r[0]) && old(r[1]) && old(r[2])){ state.b1Off=true; return; }
+    var had=JSON.stringify([state.reg||null, state.safety||null, state.links||null]);
+    if(r[0] && r[0].ok){ var m={}; (r[0].reg||[]).forEach(function(k){ m[k]=1; }); state.reg=m; state.regOk=true; }
+    if(r[1] && r[1].ok){ state.safety=r[1].rows||[]; state.safeOk=true; }
+    if(r[2] && r[2].ok){ state.links=(r[2].links||[]).filter(function(l){ return /^https:\/\//.test(l.url||""); }); state.linksOk=true; }
+    if(JSON.stringify([state.reg||null, state.safety||null, state.links||null])!==had) b1Refresh_();
+  }).catch(function(){ state.b1T=0; });
+}
+
+// ----- רישום למרכז: רכז מסמן לכל שייט "רשום"; המדריך רואה "לא רשום" ליד השם במילוי הנוכחות -----
+// "לא רשום" מופיע רק בקבוצה שכבר סימנו בה מישהו כרשום — קבוצה שהרכז עוד לא עבר עליה לא מתמלאת בסימונים.
+function regKeyC_(g, s){ return g.branch+"|"+rcFold_(s.name); }
+function regOn_(g, s){ return !!(state.reg && state.reg[regKeyC_(g, s)]); }
+function regChip_(g, s, handled){ return (!state.regOk || state.regEdit || !handled || regOn_(g, s)) ? '' : '<span class="tchip nreg">לא רשום</span>'; }
+function regSend_(cur, list, on){
+  var keys=list.map(function(s){ return regKeyC_(cur, s); }), put=function(v){ state.reg=state.reg||{}; keys.forEach(function(k){ if(v) state.reg[k]=1; else delete state.reg[k]; }); };
+  put(on); renderStudents();
+  var body={action:"regSet", branch:cur.branch, reg:on, who:state.who}; if(list.length===1) body.name=norm(list[0].name); else body.names=list.map(function(s){ return norm(s.name); });
+  var back=function(m){ put(!on); toast(m, "bad"); if($("stlist")) renderStudents(); };
+  post(body).then(function(j){ if(!(j && j.ok)) back("לא נשמר: "+((j&&j.error)||"נסו שוב")); }).catch(function(){ back("אין חיבור. הסימון לא נשמר"); });
+}
+
+// ----- אחראי בטיחות: לכל תאריך ולכל סניף. רכז בוחר בפירוט של היום בסידור העבודה; מדריכים ושייטים רואים -----
+function safeOf_(ds, branch){ var r=(state.safety||[]).filter(function(x){ return x.date===ds && x.branch===branch; })[0]; return r ? r.name : ""; }
+function safeLineHTML_(ds, list){
+  if(!state.safeOk) return '';
+  var brs=[]; (list||[]).forEach(function(g){ if(brs.indexOf(g.branch)<0) brs.push(g.branch); });
+  var opts=HSTAFF.slice().sort(function(a,b){ return a.localeCompare(b,"he"); });
+  var rows=brs.map(function(br){ var cur=safeOf_(ds, br), lab='אחראי בטיחות · '+esc(BRN[br]||br);
+    if(!state.isCoord) return cur ? '<div class="sfrow"><span>'+lab+'</span><b>'+esc(cleanInst(cur))+'</b></div>' : '';
+    var names=opts.slice(); if(cur && names.indexOf(cur)<0) names.unshift(cur);
+    return '<label class="sfrow"><span>'+lab+'</span><select class="asin sfsel" data-sfb="'+esc(br)+'" data-sfd="'+esc(ds)+'"><option value="">לא נקבע</option>'+names.map(function(n){ return '<option value="'+esc(n)+'"'+(n===cur?' selected':'')+'>'+esc(cleanInst(n))+'</option>'; }).join('')+'</select></label>'; }).join('');
+  return rows ? '<div class="sfbox">'+rows+'</div>' : '';
+}
+function safeBind_(root){
+  (root||document).querySelectorAll("select[data-sfb]").forEach(function(sel){ sel.onchange=function(){
+    var br=sel.dataset.sfb, ds=sel.dataset.sfd, nm=sel.value, prev=safeOf_(ds, br); sel.disabled=true;
+    post({action:"safetySet", date:ds, branch:br, name:nm, who:state.who}).then(function(j){ sel.disabled=false;
+      if(j && j.ok){ state.safety=(state.safety||[]).filter(function(x){ return !(x.date===ds && x.branch===br); }); if(nm) state.safety.push({date:ds, branch:br, name:nm}); toast(nm ? "✓ אחראי בטיחות: "+cleanInst(nm) : "✓ הוסר", "ok"); }
+      else { sel.value=prev; toast("לא נשמר: "+((j&&j.error)||"נסו שוב"), "bad"); }
+    }).catch(function(){ sel.disabled=false; sel.value=prev; toast("אין חיבור", "bad"); }); }; });
+}
+function safeTodayChip_(branch){ var n=state.safeOk ? safeOf_(todayDmy(), branch) : ""; return n ? '<span class="sfchip">אחראי בטיחות: '+esc(cleanInst(n))+'</span>' : ''; }
+function safeTodayAll_(list){   // לרכז, בראש "היום במועדון"
+  if(!state.safeOk) return '';
+  var brs=[]; (list||[]).forEach(function(g){ if(brs.indexOf(g.branch)<0) brs.push(g.branch); });
+  var parts=brs.map(function(br){ var n=safeOf_(todayDmy(), br); return n ? esc(BRN[br]||br)+': <b>'+esc(cleanInst(n))+'</b>' : ''; }).filter(Boolean);
+  return parts.length ? '<div class="sfrow"><span>אחראי בטיחות · '+parts.join(' · ')+'</span></div>' : '';
+}
+
+// ----- קישורים למדריכים (תיק חפיפה, מאגר פעילויות…): רכז מוסיף ומוחק; כל מי שנכנס עם קוד המדריכים רואה -----
+var LK_ERR_={ "bad url":"הכתובת צריכה להתחיל ב-https://", "limit":"אפשר עד 12 קישורים.", "empty title":"צריך כותרת.", "not found":"הקישור כבר לא קיים." };
+function lkBarHTML_(){
+  var n=(state.links||[]).length;
+  if(!state.linksOk || !(state.isCoord || n)) return '';
+  var op=!!state.lkOpen;
+  var bar='<button class="clubbar" id="lkbar" aria-expanded="'+op+'"><span class="cbl">חומרים למדריכים</span><span class="cbs">'+(n===1 ? 'קישור אחד' : n ? n+' קישורים' : 'עוד אין קישורים')+'</span><span class="cbc">'+(op?'▴':'▾')+'</span></button>';
+  if(!op) return '<div class="clubwrap" id="lkwrap">'+bar+'</div>';
+  var rows=(state.links||[]).map(function(l){ return '<div class="lkrow"><a class="lka" href="'+esc(l.url)+'" target="_blank" rel="noopener noreferrer">'+esc(l.title)+'</a>'+(state.isCoord ? '<button type="button" class="lkx" data-lkx="'+esc(l.id)+'" aria-label="מחיקת הקישור '+esc(l.title)+'">✕</button>' : '')+'</div>'; }).join('');
+  return '<div class="clubwrap" id="lkwrap">'+bar+'<div class="clubbody lkbody">'+(rows || '<div class="rchint">כאן יופיעו קישורים לכל המדריכים, למשל תיק חפיפה ומאגר פעילויות.</div>')+(state.isCoord ? '<button type="button" class="ghostbtn" id="lk_add">קישור חדש</button>' : '')+'</div></div>';
+}
+function lkBind_(){
+  if($("lkbar")) $("lkbar").onclick=function(){ state.lkOpen=!state.lkOpen; if(window.sfx) sfx(state.lkOpen ? "open" : "close"); render(); };
+  document.querySelectorAll("[data-lkx]").forEach(function(b){ b.onclick=function(){ var l=(state.links||[]).filter(function(x){ return x.id===b.dataset.lkx; })[0]; if(!l || !confirm("למחוק את הקישור \""+l.title+"\"?")) return;
+    b.disabled=true;
+    post({action:"linkSet", id:l.id, del:true, who:state.who}).then(function(j){ if(j && j.ok){ state.links=j.links||[]; toast("✓ נמחק", "ok"); render(); } else { b.disabled=false; toast(LK_ERR_[j&&j.error] || "לא נמחק. נסו שוב", "bad"); } }).catch(function(){ b.disabled=false; toast("אין חיבור", "bad"); }); }; });
+  if($("lk_add")) $("lk_add").onclick=lkForm_;
+}
+function lkForm_(){
+  var p=$("subpanel"), w=$("lkwrap"); if(!p || !w) return;
+  if(state.rc){ state.rc.open=false; if($("rcbar")) $("rcbar").setAttribute("aria-expanded", "false"); }
+  if(p.parentNode!==w) w.appendChild(p);
+  p.innerHTML='<div class="card rcbox" id="lkbox"><input id="lk_t" class="asin" maxlength="40" autocomplete="off" placeholder="כותרת, למשל: תיק חפיפה" aria-label="כותרת הקישור">'+
+    '<input id="lk_u" class="asin" type="url" inputmode="url" maxlength="300" autocomplete="off" dir="ltr" style="text-align:right" placeholder="הכתובת (https://…)" aria-label="כתובת הקישור">'+
+    '<div class="rcerr" id="lk_err" role="alert"></div><div class="rcrow"><button type="button" class="asin pri" id="lk_save">הוספה</button><button type="button" class="asin" id="lk_x">ביטול</button></div></div>';
+  p.scrollIntoView({behavior:"smooth", block:"nearest"}); try{ $("lk_t").focus(); }catch(e){}
+  $("lk_x").onclick=function(){ p.innerHTML=""; };
+  $("lk_save").onclick=function(){ var b=this, t=norm($("lk_t").value), u=String($("lk_u").value||"").trim(), er=$("lk_err");
+    if(!t){ er.textContent=LK_ERR_["empty title"]; return; } if(!/^https:\/\/\S{4,}$/.test(u)){ er.textContent=LK_ERR_["bad url"]; return; }
+    b.disabled=true; er.textContent="";
+    post({action:"linkSet", title:t, url:u, who:state.who}).then(function(j){
+      if(j && j.ok){ state.links=j.links||[]; state.lkOpen=true; p.innerHTML=""; toast("✓ הקישור נוסף", "ok"); render(); }
+      else { b.disabled=false; er.textContent=LK_ERR_[j&&j.error] || ("לא נשמר: "+((j&&j.error)||"נסו שוב")); }
+    }).catch(function(){ b.disabled=false; er.textContent="אין חיבור. נסו שוב."; }); };
+}
+
+// ----- (טל 2/12 18:59) המדריך ממלא פעם אחת טלפון ומייל (יום ההולדת נשאל בכרטיס שלו). נשמר בגיליון הצוות -----
+function myStaffRow_(){ var me=norm(state.who); return (state.staff||[]).filter(function(x){ return norm(x.inst)===me; })[0] || null; }
+function detAskHTML_(){
+  if(!state.linksOk || !Array.isArray(state.staff) || !staffLike_(state.who)) return '';   // linksOk = השרת כבר מכיר את השמירה של מייל
+  var r=myStaffRow_(), hasPh=!!(r && String(r.phone||"").replace(/\D/g,"").length>=9), hasEm=!!(r && (r.email || r.hasEmail));
+  if(hasPh && hasEm) return '';
+  try{ var sk=+localStorage.getItem("att_det_skip")||0; if(Date.now()-sk < 30*864e5) return ''; }catch(e){}
+  var op=!!state.detOpen;
+  return '<div class="bdask detask'+(op?' op':'')+'"><div class="bdhd"><button type="button" class="bdtog" id="det_tog" aria-expanded="'+op+'"><b>'+(hasPh ? 'המייל שלך' : hasEm ? 'הטלפון שלך' : 'הטלפון והמייל שלך')+'</b></button><button type="button" id="det_skip" class="bdx" aria-label="לא עכשיו">✕</button></div>'+
+    '<div class="detrow"'+(op?'':' hidden')+'><span>לזימונים ולעדכונים מהרכז. רואים אותם רק הרכזים.</span>'+
+    (hasPh ? '' : '<input id="det_ph" class="asin" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" dir="ltr" style="text-align:right" placeholder="הטלפון שלך" aria-label="הטלפון שלך">')+
+    (hasEm ? '' : '<input id="det_em" class="asin" type="email" inputmode="email" maxlength="80" autocomplete="email" dir="ltr" style="text-align:right" placeholder="המייל שלך" aria-label="המייל שלך">')+
+    '<div class="rcerr" id="det_err" role="alert"></div><button type="button" id="det_save" class="asin bdsave">שמירה</button></div></div>';
+}
+function detBind_(){
+  if(!$("det_tog")) return;
+  $("det_tog").onclick=function(){ state.detOpen=!state.detOpen; var w=this.closest(".detask"), r=w.querySelector(".detrow"); w.classList.toggle("op", state.detOpen); r.hidden=!state.detOpen; this.setAttribute("aria-expanded", state.detOpen); if(window.sfx) sfx(state.detOpen ? "open" : "close"); };
+  $("det_skip").onclick=function(){ try{ localStorage.setItem("att_det_skip", String(Date.now())); }catch(e){} state.detOpen=false; render(); };
+  $("det_save").onclick=function(){ var b=this, er=$("det_err"), ph=$("det_ph") ? String($("det_ph").value).replace(/\D/g,"") : "", em=$("det_em") ? norm($("det_em").value) : "";
+    if(/^9725\d{8}$/.test(ph)) ph="0"+ph.slice(3); else if(/^5\d{8}$/.test(ph)) ph="0"+ph;
+    if(!ph && !em){ er.textContent="כותבים טלפון, מייל, או את שניהם."; return; }
+    if(ph && !/^05\d{8}$/.test(ph)){ er.textContent="מספר נייד, 10 ספרות."; return; }
+    if(em && !/^[A-Za-z0-9._%][A-Za-z0-9._%+\-]*@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/.test(em)){ er.textContent="כתובת מייל לא תקינה."; return; }
+    var me=norm(state.who), body={action:"staffSet", inst:me, who:state.who}; if(ph) body.phone=ph; if(em) body.email=em;
+    b.disabled=true; er.textContent="";
+    post(body).then(function(j){
+      if(!(j && j.ok)){ b.disabled=false; er.textContent = j && j.error==="bad phone" ? "מספר נייד, 10 ספרות." : j && j.error==="bad email" ? "כתובת מייל לא תקינה." : "לא נשמר: "+((j&&j.error)||"נסו שוב"); return; }
+      if(!Array.isArray(state.staff)) state.staff=[];
+      var r=myStaffRow_(); if(!r){ r={inst:me, dob:"", phone:""}; state.staff.push(r); } if(ph) r.phone=ph; if(em){ r.email=em; r.hasEmail=true; }
+      state.detOpen=false; toast("✓ נשמר", "ok"); render();
+    }).catch(function(){ b.disabled=false; er.textContent="אין חיבור. נסו שוב."; }); };
 }
 // ===================== (טל 2/12) "גיוס חדש": שיבוץ שייט חדש לפעילות ניסיון =====================
 // רכז ממלא פרטים (לא חובה את כולם). לפי הגיל מוצעות הקבוצות שהגילאים שלהן מתאימים (שנה למעלה או למטה): קודם קבוצות עם פחות
