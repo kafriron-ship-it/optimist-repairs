@@ -1004,6 +1004,9 @@ a.ab.cam{text-decoration:none;align-items:center;gap:0;min-height:44px;font:inhe
 /* ===== (רון / טל 1/12) מסך הורים: הילד, הקבוצה שלו, הפעילות הקרובה, תחזית פשוטה, מצלמת חוף ותאריכי השנה ===== */
 .pmwrap{display:flex;flex-direction:column;gap:14px;padding-bottom:24px}
 .pmcard{background:var(--surface);border:1px solid var(--cl,transparent);border-radius:20px;box-shadow:var(--sh);padding:16px;display:flex;flex-direction:column;gap:12px}
+.pmname{margin:4px 4px -4px;font:800 1.375rem/1.2 var(--ff);color:var(--ink);overflow-wrap:anywhere}
+.pmname:not(:first-child){margin-top:14px}
+.pmhd .pmkid b{font-size:1.1875rem}
 .pmkid{display:flex;flex-direction:column;gap:2px}
 .pmkid b{font:800 var(--fs-big,1.375rem)/1.2 var(--ff);font-size:1.375rem;color:var(--ink)}
 .pmkid span{font:600 var(--fs-sub) var(--ff);color:var(--muted)}
@@ -1292,7 +1295,7 @@ function pwxSimple_(branch, ds, t){
 }
 // (טל / רון 1/12) סבב שוקו: לכל פעילות הורה אחד מתנדב להביא שוקו ונשנושים. רואים מי נרשם (שם פרטי של הילד), נרשמים ומבטלים בלחיצה
 function shokoHTML_(d, k, g, ci, fut){
-  if(!fut.length) return '';
+  if(SAILOR_MODE || !fut.length) return '';   // (טל 2/12 07:22) סבב השוקו הוא של ההורים — בכרטיס שייט הוא לא מופיע
   var WD=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"], more=!!(state.shMore&&state.shMore[ci]), list=fut.slice(0, more?16:4), op=!!(state.shOpen&&state.shOpen[ci]);
   var dsOf=function(x){ return x.getDate()+"/"+(x.getMonth()+1)+"/"+String(x.getFullYear()).slice(2); }, lblOf=function(x){ return WD[x.getDay()]+' '+x.getDate()+'/'+(x.getMonth()+1); };
   var rOf=function(x){ var ds=dsOf(x); return (d.shoko||[]).filter(function(q){ return q.branch===k.branch && q.day===k.day && String(q.head)===String(k.head) && q.date===ds; })[0]; };
@@ -1338,8 +1341,10 @@ var PM_IC={ wind:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h10.5
 function pmIsOpen_(ci){ var o=state.pmOpen||{}; return (ci in o) ? !!o[ci] : SAILOR_MODE; }   // אצל שייט הכרטיס פתוח מההתחלה; אצל הורה — מצומצם (טל 1/12)
 function renderParentHome_(kids){
   var d=state.pk||{}, main=$("main"), MON=HMON, t0=new Date(); t0.setHours(0,0,0,0);
+  var named={};   // (טל 2/12 07:22, 07:29) השם של הילד פעם אחת, מעל הפעילויות שלו; כל פעילות בבועה משלה, עם שם הקבוצה
   var cards=(d.kids||[]).map(function(k, ci){
     var g=(state.all||[]).filter(function(x){ return x.branch===k.branch && x.day===k.day && String(x.head)===String(k.head); })[0]; if(!g) return '';
+    var nameHd = named[k.name] ? '' : '<div class="pmname" role="heading" aria-level="2">'+esc(k.name)+'</div>'; named[k.name]=1;
     var typ=groupType(g), t=groupSlot(g), nd=nextDateOf(g), own=ownerOf(g), add=nd ? Math.round((nd.dt-t0)/864e5) : -1;
     var when = !nd ? '' : add===0 ? 'היום' : add===1 ? 'מחר' : 'יום '+esc(g.day), dm=nd ? nd.dt.getDate()+'/'+(nd.dt.getMonth()+1) : '';
     var fut=(g.dateCols||[]).map(function(x){ return toDate_(x.date); }).filter(function(x){ return x>=t0; }).sort(function(a,b){ return a-b; }), by={}, order=[];
@@ -1347,9 +1352,12 @@ function renderParentHome_(kids){
     var plan=order.map(function(mk){ var p=mk.split("-"); return '<div class="pmmo"><b>'+MON[+p[1]]+'</b><span dir="ltr">'+by[mk].join(" · ")+'</span></div>'; }).join('');
     // (טל 1/12 14:27, 14:42) הכול מצומצם: שם הילד, היום והפעילות. לחיצה פותחת מתי / איפה / תחזית / מצלמה / שוקו
     var op=pmIsOpen_(ci), plOp=!!(state.plOpen&&state.plOpen[ci]);
-    var hd='<button type="button" class="pmhd" data-pmtog="'+ci+'" aria-expanded="'+op+'"><span class="pmkid"><b>'+esc(k.name)+'</b><span>'+(typ && typ.indexOf(g.day)>-1 ? esc(typ) : 'יום '+esc(g.day)+(typ?' · '+esc(typ):''))+(add===0?' · היום':add===1?' · מחר':'')+'</span></span></button>';
-    if(!op) return '<div class="pmcard">'+hd+'</div>';
-    return '<div class="pmcard op">'+hd+
+    // הכותרת של הבועה: שם הקבוצה ("פבה מתקדמים"); קבוצה שעוד לא קיבלה שם — היום שלה. מתחת: היום (אם הוא לא בשם) או השעות, ו"היום" / "מחר"
+    var ttl = typ || 'יום '+g.day;
+    var sub=[ typ ? (typ.indexOf(g.day)>-1 ? '' : 'יום '+esc(g.day)) : (t ? '<span dir="ltr">'+esc(t.start)+'–'+esc(t.end)+'</span>' : ''), add===0 ? 'היום' : add===1 ? 'מחר' : '' ].filter(Boolean).join(' · ');
+    var hd='<button type="button" class="pmhd" data-pmtog="'+ci+'" aria-expanded="'+op+'"><span class="pmkid"><b>'+esc(ttl)+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</span></button>';
+    if(!op) return nameHd+'<div class="pmcard">'+hd+'</div>';
+    return nameHd+'<div class="pmcard op">'+hd+
       '<div class="pmrows">'+
         '<div><span>מתי</span><b>יום '+esc(g.day)+(t?' · <span dir="ltr">'+esc(t.start)+'–'+esc(t.end)+'</span>':'')+'</b></div>'+
         '<div><span>איפה</span><b>'+esc(BRN[g.branch]||g.branch)+'</b></div>'+
@@ -1363,7 +1371,7 @@ function renderParentHome_(kids){
       shokoHTML_(d, k, g, ci, fut)+
     '</div>';
   }).join('');
-  var anyShoko=(d.kids||[]).length>0, pushOn=false; try{ pushOn=localStorage.getItem("pk_push")==="1"; }catch(e){}
+  var anyShoko=!SAILOR_MODE && (d.kids||[]).length>0, pushOn=false; try{ pushOn=localStorage.getItem("pk_push")==="1"; }catch(e){}
   var verify=(d.verify||[]).map(function(v, vi){ return '<div class="pmcard pmver"><div class="pmkid"><b>'+esc(v.name)+'</b></div><div class="pmmsg">'+(SAILOR_MODE?'כדי לפתוח את הכרטיס שלך, כותבים פעם אחת את מספר הטלפון שרשום בהרשמה (של אחד ההורים).':'כדי לראות את הפרטים, כותבים פעם אחת את מספר הטלפון שרשום בהרשמה (של אחד ההורים).')+'</div>'+
     '<div class="pmvrow"><input type="tel" inputmode="tel" class="asin" maxlength="20" dir="ltr" placeholder="מספר הטלפון" aria-label="מספר הטלפון שרשום בהרשמה" data-pvi="'+vi+'"><button type="button" class="asin pri" data-pvok="'+vi+'">אישור</button></div>'+
     '<div class="pmverr" data-pve="'+vi+'"'+(PPHONE_ERR_[v.err] && v.err!=="need phone" ? '' : ' hidden')+'>'+esc((v.err!=="need phone" && PPHONE_ERR_[v.err])||"")+'</div></div>'; }).join('');
