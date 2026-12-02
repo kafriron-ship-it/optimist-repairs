@@ -997,6 +997,11 @@ a.ab.cam{text-decoration:none;align-items:center;gap:0;min-height:44px;font:inhe
 .lkx{flex:none;min-width:44px;min-height:44px;background:none;border:0;color:var(--muted);font-size:1rem;cursor:pointer}
 .lkbody .ghostbtn{margin-top:10px;align-self:flex-start}.lkbody .rchint{padding:8px 0}
 .detrow{display:flex;flex-direction:column;gap:8px;margin-top:10px}.detrow[hidden]{display:none}
+.hprow{display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid var(--line)}
+.hprow b{flex:1;min-width:0;font:700 var(--fs-head,1rem) var(--ff,'Assistant',sans-serif);color:var(--ink);overflow-wrap:anywhere}
+.hprow span{flex:none;color:var(--muted);font:700 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif)}
+.hprow span.ok{color:var(--ok)}
+.hpwa{flex:none;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;color:var(--ok);border-radius:12px}
 /* (טל 2/12) גיוס חדש: שיבוץ שייט חדש לפעילות ניסיון */
 .rcbox{display:flex;flex-direction:column;gap:10px}
 .hlist #subpanel .rcbox{margin:0 10px 12px}
@@ -1746,6 +1751,7 @@ function renderHome(groups){
   if(state.isCoord) h += '<div id="wpinline">'+workPlanHTML()+'</div>';   // (טל) 🗓 סידור עבודה — רק לרכזים
   h += rcBarHTML_();   // (טל 2/12) גיוס חדש — רק לרכזים
   h += lkBarHTML_();   // (טל 2/12) חומרים למדריכים: קישורים שהרכז מוסיף
+  h += happBarHTML_();   // (טל 2/12) סטטוס הגשת שעות — לרכזים, בסוף החודש
   h += bdayWeekHTML(groups);   // (רכז) 🎂 ימי הולדת השבוע
   h += '</div>';   // .hlist
   h += '<div id="subpanel"></div>';
@@ -1775,6 +1781,7 @@ function renderHome(groups){
   renderSubUI();
   rcBind_(); loadTrials_();   // (טל 2/12) גיוס חדש
   lkBind_(); detBind_(); loadB1_();   // (טל 2/12) קישורים · פרטי מדריך · רישום ובטיחות
+  happBind_(); loadHapp_();   // (טל 2/12) אישור דוח השעות בסוף החודש
   if(state.hh && Date.now()-state.hh < 60000) renderHomeHours(); else loadHomeHours();
 }
 // כרטיס "השעות שלי" במסך המשולב (הפירוט המלא נפתח מעליו)
@@ -1796,6 +1803,7 @@ function loadHomeHours(){
     renderSchedule();
     renderWorkPlanInline();   // השעות (בוקר/צהריים) מגיעות מהפעילויות הקבועות — לצייר שוב כשהן נטענות
     autoFillMonth();
+    try{ if(happOn_()) b1Refresh_(); }catch(e){}   // (טל 2/12) סוף החודש: הבלון / הסטטוס של אישור השעות תלויים בשעות שנטענו עכשיו
   }).catch(function(){ state.hh=0; var b=$("homehours"); if(b && b.querySelector(".sk")) b.innerHTML=""; });
 }
 function renderHomeHours(){
@@ -4236,11 +4244,13 @@ function renderSubUI(){
   if((state.isCoord || hoursAdmin()) && pend.length) h += '<div class="rem tap urgent" id="sb_appr">📥 '+(pend.length===1 ? 'בקשת החלפה / דחייה אחת מחכה' : pend.length+' בקשות החלפה / דחייה מחכות')+' לאישור שלך — לחצו</div>';   // (טל) רכז: למעלה ובאדום
   // (טל 2/12) אחרי פעילות ניסיון: למדריך — לכתוב להורה; לרכז — לדבר עם המדריך
   var trI=rcDueInst_(), trC=rcDueCoord_();
+  h += happBalloonHTML_();   // (טל 2/12) סוף החודש: לאשר את דוח השעות
   if(trI.length) h += '<div class="rem tap" id="sb_tri">💬 '+(trI.length===1 ? 'לכתוב להורים של '+esc(trI[0].name)+': איך היה בניסיון?' : trI.length+' שייטים היו בניסיון. לכתוב להורים')+'</div>';
   if(trC.length) h += '<div class="rem tap" id="sb_trc">💬 '+(trC.length===1 ? 'לדבר עם '+esc(rcInstFirst_(trC[0]))+' על '+esc(trC[0].name)+' (היה בניסיון)' : trC.length+' שייטים היו בניסיון. לדבר עם המדריכים')+'</div>';
   box.innerHTML=h;
   function toTop(){ var sp=$("subpanel"); if(sp && box.nextSibling!==sp) box.parentNode.insertBefore(sp, box.nextSibling); }
   if($("sb_tri")) $("sb_tri").onclick=function(){ toTop(); rcInbox_("inst"); };
+  if($("sb_happ")) $("sb_happ").onclick=function(){ toTop(); happPanel_(); };
   if($("sb_trc")) $("sb_trc").onclick=function(){ toTop(); rcInbox_("coord"); };
   if($("sb_offers")) $("sb_offers").onclick=function(){ toTop(); attOffers(); };
   if($("sb_appr")) $("sb_appr").onclick=function(){ toTop(); attApprovals(); };
@@ -4375,6 +4385,61 @@ function detBind_(){
       var r=myStaffRow_(); if(!r){ r={inst:me, dob:"", phone:""}; state.staff.push(r); } if(ph) r.phone=ph; if(em){ r.email=em; r.hasEmail=true; }
       state.detOpen=false; toast("✓ נשמר", "ok"); render();
     }).catch(function(){ b.disabled=false; er.textContent="אין חיבור. נסו שוב."; }); };
+}
+// ----- (טל 2/12, הצעה מהאפליקציה) אישור דוח השעות בסוף החודש -----
+// בשלושת הימים האחרונים של החודש: למדריך שיש לו שעות — בלון "לאשר את דוח השעות"; לרכזים — "סטטוס הגשת שעות" עם תזכורת בוואטסאפ.
+var HAPP_DAYS_=3;
+function happTarget_(){ var t=new Date(), last=new Date(t.getFullYear(), t.getMonth()+1, 0).getDate(); return t.getDate()>last-HAPP_DAYS_ ? monthKey(t) : ""; }
+function happMonthName_(mk){ return HMON[+String(mk).split("-")[1]-1] || ""; }
+function loadHapp_(){
+  var mk=happTarget_(); if(!mk || state.happOff || PARENT_MODE || !hoursOK() || (state.happT && Date.now()-state.happT<120e3)) return;
+  state.happT=Date.now();
+  api({action:"hoursApproveList", month:mk}).then(function(j){
+    if(j && !j.ok && /unknown action/i.test(j.error||"")){ state.happOff=true; return; }
+    if(!(j && j.ok)) return;
+    var had=JSON.stringify(state.happ||null); state.happ={month:mk, rows:j.rows||[]}; state.happOk=true;
+    if(JSON.stringify(state.happ)!==had) b1Refresh_();
+  }).catch(function(){ state.happT=0; });
+}
+function happDone_(inst){ var n=norm(inst); return !!(state.happ && (state.happ.rows||[]).some(function(r){ return norm(r.inst)===n || nameIs_(r.inst, n) || nameIs_(n, r.inst); })); }
+function happRowsOf_(inst){ var n=norm(inst); return (hstate.rows||[]).filter(function(r){ return norm(r.inst)===n; }); }
+function happSum_(rows){ var h=0, days={}; rows.forEach(function(r){ var x=parseFloat(String(r.total||"").replace(",", ".")); if(x>0) h+=x; days[r.date]=1; }); return { h:Math.round(h*100)/100, d:Object.keys(days).length }; }
+function happOn_(){ var mk=state.happOk ? happTarget_() : ""; return (mk && state.happ && state.happ.month===mk && hstate.month===mk) ? mk : ""; }   // השעות שעל המסך הן של החודש שמאשרים
+function happBalloonHTML_(){
+  var mk=happOn_(); if(!mk || !happRowsOf_(state.who).length || happDone_(state.who)) return '';
+  return '<div class="rem tap" id="sb_happ">🕐 לאשר את דוח השעות של '+esc(happMonthName_(mk))+'</div>';
+}
+function happPanel_(){
+  var p=$("subpanel"), mk=happOn_(); if(!p || !mk) return;
+  if(state.rc){ state.rc.open=false; if($("rcbar")) $("rcbar").setAttribute("aria-expanded", "false"); }
+  var s=happSum_(happRowsOf_(state.who));
+  p.innerHTML='<div class="card rcbox" id="happbox"><div class="sumh" style="margin:0">דוח השעות של '+esc(happMonthName_(mk))+'</div>'+
+    '<div class="apxt"><b>'+s.h+'</b> שעות · <b>'+s.d+'</b> ימי עבודה</div>'+
+    '<div class="apxs">משהו לא נכון? מבקשים תיקון ביומן "השעות שלי", ומאשרים אחרי שהוא טופל.</div>'+
+    '<div class="rcerr" id="happ_err" role="alert"></div>'+
+    '<div class="rcrow"><button type="button" class="asin pri" id="happ_ok">הדוח נכון</button><button type="button" class="asin" id="happ_x">סגור</button></div></div>';
+  p.scrollIntoView({behavior:"smooth", block:"center"});
+  $("happ_x").onclick=function(){ p.innerHTML=""; };
+  $("happ_ok").onclick=function(){ var b=this; b.disabled=true; $("happ_err").textContent="";
+    post({action:"hoursApprove", month:mk, who:state.who}).then(function(j){
+      if(j && j.ok){ state.happ.rows=(state.happ.rows||[]).concat([{inst:norm(state.who), at:j.at||""}]); p.innerHTML=""; toast("✓ דוח השעות אושר", "ok"); render(); }
+      else { b.disabled=false; $("happ_err").textContent="לא נשמר: "+((j&&j.error)||"נסו שוב"); }
+    }).catch(function(){ b.disabled=false; $("happ_err").textContent="אין חיבור. נסו שוב."; }); };
+}
+function happBarHTML_(){
+  var mk=state.isCoord ? happOn_() : ""; if(!mk) return '';
+  var names=[], seen={}; (hstate.rows||[]).forEach(function(r){ var n=norm(r.inst); if(n && !seen[n]){ seen[n]=1; names.push(n); } });
+  if(!names.length) return '';
+  names.sort(function(a,b){ return a.localeCompare(b,"he"); });
+  var done=names.filter(happDone_).length, op=!!state.happOpen, mn=happMonthName_(mk);
+  var bar='<button class="clubbar" id="happbar" aria-expanded="'+op+'"><span class="cbl">סטטוס הגשת שעות</span><span class="cbs">'+done+' מתוך '+names.length+' אישרו</span><span class="cbc">'+(op?'▴':'▾')+'</span></button>';
+  if(!op) return '<div class="clubwrap">'+bar+'</div>';
+  var rows=names.map(function(n){ var ok=happDone_(n), s=happSum_(happRowsOf_(n));
+    return '<div class="hprow"><b>'+esc(cleanInst(n))+'</b><span>'+s.h+' שעות</span>'+(ok ? '<span class="ok">אישר ✓</span>' : '<span>עוד לא</span><a class="hpwa" target="_blank" rel="noopener" href="'+esc(waLink(n, "היי "+waFirst(n)+", נשאר לאשר את דוח השעות של "+mn+" באפליקציה. "+appLink_()))+'" aria-label="תזכורת בוואטסאפ ל'+esc(cleanInst(n))+'" title="תזכורת בוואטסאפ">'+WA_ICON+'</a>')+'</div>'; }).join('');
+  return '<div class="clubwrap">'+bar+'<div class="clubbody lkbody">'+rows+'</div></div>';
+}
+function happBind_(){
+  if($("happbar")) $("happbar").onclick=function(){ state.happOpen=!state.happOpen; if(window.sfx) sfx(state.happOpen ? "open" : "close"); render(); };
 }
 // ===================== (טל 2/12) "גיוס חדש": שיבוץ שייט חדש לפעילות ניסיון =====================
 // רכז ממלא פרטים (לא חובה את כולם). לפי הגיל מוצעות הקבוצות שהגילאים שלהן מתאימים (שנה למעלה או למטה): קודם קבוצות עם פחות
