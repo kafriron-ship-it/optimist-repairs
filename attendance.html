@@ -1593,8 +1593,8 @@ function clubToday(groups, todayName){
   }
   var isToday = day===todayName;
   var dateOf=function(g){ var nd=nextDateOf(g); return nd?nd.date:""; };
-  var done=0, rows=list.slice().sort(function(a,b){ return (a.branch==="jaffa"?0:1)-(b.branch==="jaffa"?0:1); }).map(function(g){
-    var t=groupSlot(g), d=isToday?todayDmy():dateOf(g), act=subAct(g);
+  var done=0, kinds=[], rows=list.slice().sort(function(a,b){ return slotMin(a)-slotMin(b) || (a.branch==="jaffa"?0:1)-(b.branch==="jaffa"?0:1); }).map(function(g){
+    var t=groupSlot(g), d=isToday?todayDmy():dateOf(g), act=subAct(g); kinds.push(slotKind(t));
     var marked=d ? g.students.filter(function(s){ return s.attendance[d]; }).length : 0, tot=g.students.length;
     var rq=(state.reqs||[]).filter(function(r){ return r.act===act && r.date===d && /^(ממתין|פתוח|אושר|הושלם|ביטול ממתין|בוטל)$/.test(r.status); })[0];
     var chips='';
@@ -1610,7 +1610,12 @@ function clubToday(groups, todayName){
   var open=!!state.clubOpen, miss=isToday ? list.length-done : 0;
   var sum = list.length+' קבוצות'+(isToday ? ' · נוכחות <span dir="ltr">'+done+'/'+list.length+'</span>' : '');
   var bar='<button class="clubbar'+(open?' open':'')+'" id="clubbar" aria-expanded="'+open+'"><span class="cbl">'+label+'</span><span class="cbs"></span><span class="cbc">'+(open?'▴':'▾')+'</span></button>';   // (טל 1/12) בלי "N קבוצות · נוכחות · לא מולאו" בפס — רק "היום במועדון"
-  return '<div class="clubwrap">'+bar+(open?'<div class="clubbody">'+rows.join('')+'</div>':'')+'</div>';
+  // (טל, הצעה מהאפליקציה 2/12 15:13) "לחלק לבוקר וצהריים" — כמו ביום של סידור העבודה
+  var body=[["am","☀️ בוקר"],["pm","🌤 צהריים"],["","❓ עוד לא נקבע מתי"]].map(function(sl){
+    var part=rows.filter(function(_, i){ return kinds[i]===sl[0]; });
+    return part.length ? '<div class="tdsl"><div class="dws">'+sl[1]+'</div>'+part.join('')+'</div>' : '';
+  }).join('');
+  return '<div class="clubwrap">'+bar+(open?'<div class="clubbody">'+body+'</div>':'')+'</div>';
 }
 function byDay(list){
   var out={}; list.forEach(function(g){ (out[g.day]=out[g.day]||[]).push(g); });
