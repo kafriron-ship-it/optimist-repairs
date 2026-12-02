@@ -970,6 +970,28 @@ a.ab.cam{text-decoration:none;align-items:center;gap:0;min-height:44px;font:inhe
 .apxb:active{background:color-mix(in srgb,var(--navy) 12%,transparent)}.apxb:disabled{opacity:.4}
 .apxt{font:600 var(--fs-head,1rem) var(--ff,'Assistant',sans-serif);color:var(--ink)}.apxt b{font-weight:700}
 .apxs{font:600 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);color:var(--muted);margin-top:2px}.apxs b{color:var(--ink);font-weight:700}
+/* (טל 2/12) גיוס חדש: שיבוץ שייט חדש לפעילות ניסיון */
+.rcbox{display:flex;flex-direction:column;gap:10px}
+.hlist #subpanel .rcbox{margin:0 10px 12px}
+.rcf{display:flex;flex-direction:column;gap:8px}.rcrow{display:flex;gap:8px}.rcrow>*{flex:1 1 0;min-width:0}
+.rchint,.rcsum,.rclab{color:var(--muted);font:600 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif)}
+.rcsum{margin:4px 2px 0}.rclab{font-weight:700}
+.rcg{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:8px}
+.rcg.on{border-color:var(--navy)}
+.rcgh{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:9px 12px;background:none;border:0;color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.rcgt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rcgt b{font:700 var(--fs-head,1rem) var(--ff,'Assistant',sans-serif);overflow-wrap:anywhere}
+.rcgt span{color:var(--muted);font:600 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif)}
+.rcn{flex:none;max-width:42%;text-align:end;color:var(--muted);font:700 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif)}
+.rcg.full .rcn{color:var(--warn-ink,var(--flag))}
+.rcgo{display:flex;flex-direction:column;gap:10px;padding:2px 12px 12px}.rcgo .hchip{padding-inline:10px}
+.rcgt span i{font-style:normal;white-space:nowrap}
+.rcerr{color:var(--stop);font:700 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif)}.rcerr:empty{display:none}
+.rcok{display:flex;flex-direction:column;gap:3px}.rcok b{font:700 var(--fs-head,1rem) var(--ff,'Assistant',sans-serif);color:var(--ok)}.rcok span{color:var(--muted);font:600 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif)}
+.rccard{border-top:1px solid var(--line);padding:10px 0 2px}
+.rcacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.rcacts .pmbtn{flex:1 1 auto;min-height:44px}
+.rcph button{flex:0 0 88px}.rcbox .pmbtn svg{flex:none}.rcwa{box-sizing:border-box;width:100%;flex:none}
+.tchip.trc{color:var(--plan,var(--navy))!important;font-weight:700;white-space:nowrap}
 .hcd .ric.red{color:var(--stop)}
 /* (טל 1/12 21:34) "החץ הזה שונה מכולם": אותו חץ בכל הכותרות הנפתחות (השעות שלי, היום במועדון) */
 .hhtog .cbc,.clubbar .cbc{font-size:0!important}
@@ -1685,6 +1707,7 @@ function renderHome(groups){
   }
   // "הוספת עבודה" רק מתוך יום ביומן (לוחצים על יום → "➕ הוסף עבודה ביום הזה")
   if(state.isCoord) h += '<div id="wpinline">'+workPlanHTML()+'</div>';   // (טל) 🗓 סידור עבודה — רק לרכזים
+  h += rcBarHTML_();   // (טל 2/12) גיוס חדש — רק לרכזים
   h += bdayWeekHTML(groups);   // (רכז) 🎂 ימי הולדת השבוע
   h += '</div>';   // .hlist
   h += '<div id="subpanel"></div>';
@@ -1712,6 +1735,7 @@ function renderHome(groups){
   document.querySelectorAll("[data-csub]").forEach(function(b){ b.onclick=function(){ underRow(b); attReqOpen(state.groups[+b.dataset.csub], true); }; });
   document.querySelectorAll("[data-cpost]").forEach(function(b){ b.onclick=function(){ underRow(b); attPostOpen(state.groups[+b.dataset.cpost], true); }; });
   renderSubUI();
+  rcBind_(); loadTrials_();   // (טל 2/12) גיוס חדש
   if(state.hh && Date.now()-state.hh < 60000) renderHomeHours(); else loadHomeHours();
 }
 // כרטיס "השעות שלי" במסך המשולב (הפירוט המלא נפתח מעליו)
@@ -2846,7 +2870,7 @@ function shokoLine_(){
 }
 function renderStudents(){
   var cur = state.groups[state.gi]; var date = state.dates[state.di];
-  shokoLine_();
+  shokoLine_(); loadTrials_();
   var present = 0;
   var html = cur.students.map(function(s, idx){
     var v = s.attendance[date]||"";
@@ -2854,7 +2878,7 @@ function renderStudents(){
     var ask = state.askReason && state.askReason.row===s.row && state.askReason.date===date;
     var bb = bdayOn() ? bdayInfo(s.dob) : null;
     return '<div class="st">'+
-      '<button class="nm" data-card="'+idx+'">'+esc(s.name)+(s.notes&&s.notes.length?' ⚠️':'')+(bb&&bb.days<=7?'<span class="bday">🎂 '+esc(bdayWhen(bb))+(bb.age?' · '+bb.age:'')+'</span>':'')+'<small>'+esc(s.parent||"")+(s.shirt?' · חולצה '+esc(s.shirt):'')+'</small></button>'+
+      '<button class="nm" data-card="'+idx+'">'+esc(s.name)+rcChip_(cur, s)+(s.notes&&s.notes.length?' ⚠️':'')+(bb&&bb.days<=7?'<span class="bday">🎂 '+esc(bdayWhen(bb))+(bb.age?' · '+bb.age:'')+'</span>':'')+'<small>'+esc(s.parent||"")+(s.shirt?' · חולצה '+esc(s.shirt):'')+'</small></button>'+
       '<div class="seg">'+
         '<button data-mark="v" data-row="'+s.row+'" class="'+(v==="v"?"ok":"")+'">✓</button>'+
         '<button data-mark="x" data-row="'+s.row+'" class="'+(v==="x"?"no":"")+'">✗</button>'+
@@ -4137,11 +4161,256 @@ function renderSubUI(){
   var hqp=hreqAdmin_() ? hreqPending_().length : 0;   // (טל 1/12) בקשות שעות — רק ירדן וטל
   if(hqp) h += '<div class="rem tap urgent" id="sb_hreq">🕐 '+(hqp===1 ? 'בקשת שעות אחת מחכה' : hqp+' בקשות שעות מחכות')+' לך — לחצו</div>';
   if((state.isCoord || hoursAdmin()) && pend.length) h += '<div class="rem tap urgent" id="sb_appr">📥 '+(pend.length===1 ? 'בקשת החלפה / דחייה אחת מחכה' : pend.length+' בקשות החלפה / דחייה מחכות')+' לאישור שלך — לחצו</div>';   // (טל) רכז: למעלה ובאדום
+  // (טל 2/12) אחרי פעילות ניסיון: למדריך — לכתוב להורה; לרכז — לדבר עם המדריך
+  var trI=rcDueInst_(), trC=rcDueCoord_();
+  if(trI.length) h += '<div class="rem tap" id="sb_tri">💬 '+(trI.length===1 ? 'לכתוב להורים של '+esc(trI[0].name)+': איך היה בניסיון?' : trI.length+' שייטים היו בניסיון. לכתוב להורים')+'</div>';
+  if(trC.length) h += '<div class="rem tap" id="sb_trc">💬 '+(trC.length===1 ? 'לדבר עם '+esc(rcInstFirst_(trC[0]))+' על '+esc(trC[0].name)+' (היה בניסיון)' : trC.length+' שייטים היו בניסיון. לדבר עם המדריכים')+'</div>';
   box.innerHTML=h;
   function toTop(){ var sp=$("subpanel"); if(sp && box.nextSibling!==sp) box.parentNode.insertBefore(sp, box.nextSibling); }
+  if($("sb_tri")) $("sb_tri").onclick=function(){ toTop(); rcInbox_("inst"); };
+  if($("sb_trc")) $("sb_trc").onclick=function(){ toTop(); rcInbox_("coord"); };
   if($("sb_offers")) $("sb_offers").onclick=function(){ toTop(); attOffers(); };
   if($("sb_appr")) $("sb_appr").onclick=function(){ toTop(); attApprovals(); };
   if($("sb_hreq")) $("sb_hreq").onclick=function(){ toTop(); hreqInbox_(); };
+}
+// ===================== (טל 2/12) "גיוס חדש": שיבוץ שייט חדש לפעילות ניסיון =====================
+// רכז ממלא פרטים (לא חובה את כולם). לפי הגיל מוצעות הקבוצות שהגילאים שלהן מתאימים (שנה למעלה או למטה): קודם קבוצות עם פחות
+// מ-10 שייטים, ואחריהן המלאות — עם סימן אזהרה. בוחרים קבוצה ותאריך → השייט נוסף לנוכחות עם "*ניסיון", והמדריך מקבל התראה.
+// אחרי תאריך הניסיון: לרכז תזכורת לדבר עם המדריך (נרשם / לא ממשיך), ולמדריך — לכתוב להורה. הנוסח של ההודעות למטה.
+var RC_FULL_=10;
+var RC_PLACE_={ jaffa:"נמל יפו", ta:"מרינה תל אביב" };
+var RC_BRING_="בגד ים, חולצה שאפשר להרטיב, כובע, קרם הגנה, נעליים למים, מגבת, בגדים להחלפה ובקבוק מים";
+var RC_ERR_={ "exists":"השייט כבר רשום בקבוצה הזאת.", "changed":"הגיליון השתנה בינתיים. הרשימה מתרעננת, נסו שוב.", "bad date":"התאריך הזה כבר לא מתאים. בחרו תאריך אחר.", "empty name":"צריך את שם השייט." };
+function rcFold_(s){ return norm(s).replace(/[\-–־]/g," ").replace(/[׳'"״`.]/g,"").replace(/ך/g,"כ").replace(/ם/g,"מ").replace(/ן/g,"נ").replace(/ף/g,"פ").replace(/ץ/g,"צ").replace(/\s+/g," ").trim(); }
+function rcKey_(g){ return g.branch+"|"+g.day+"|"+g.head; }
+function rcDayLbl_(ds){ var x=toDate_(ds); return "יום "+HDAY[x.getDay()]+" "+x.getDate()+"/"+(x.getMonth()+1); }
+function rcTitle_(g){ return groupType(g) || cleanInst(g.instructor); }
+function rcOwner_(g, t){ return g ? (ownerOf(g) || cleanInst(g.instructor)) : cleanInst((t&&t.inst)||""); }
+function rcInstFirst_(t){ return waFirst(rcOwner_(rcGroupOf_(t), t)) || "המדריך"; }
+// הניסיונות נטענים עם המסך, ושוב אחרי שתי דקות. שרת שעוד לא מכיר את הפעולה → כל החלק הזה לא מופיע.
+function loadTrials_(force){
+  if(state.trOff || !Array.isArray(state.all) || (!force && state.trT && Date.now()-state.trT<120e3)) return;
+  state.trT=Date.now();
+  api({action:"trialList"}).then(function(j){
+    if(j && !j.ok && /unknown action/i.test(j.error||"")){ state.trOff=true; return; }
+    if(!(j && j.ok)) return;
+    var had=JSON.stringify(state.trials||null); state.trials=j.rows||[]; state.trOk=true;
+    if(JSON.stringify(state.trials)===had) return;
+    if($("stlist")) renderStudents();
+    else if(HOURS_MODE && state.view!=="att" && !($("subpanel") && $("subpanel").innerHTML) && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")) render();
+    else renderSubUI();
+  }).catch(function(){ state.trT=0; });
+}
+function rcOpenTrials_(){ return (state.trials||[]).filter(function(t){ return t.status==="ניסיון"; }); }
+function rcGroupOf_(t){
+  var f=rcFold_(t.name), pool=(state.all||[]).filter(function(g){ return g.branch===t.branch && g.day===t.day; });
+  return pool.filter(function(g){ return g.students.some(function(s){ return rcFold_(s.name)===f; }); })[0] || pool.filter(function(g){ return norm(g.instructor)===norm(t.inst); })[0] || null;
+}
+function rcStudentOf_(t){ var g=rcGroupOf_(t), f=rcFold_(t.name); return g ? (g.students.filter(function(s){ return rcFold_(s.name)===f; })[0] || null) : null; }
+// "אחרי מועד הניסיון": מהיום שאחרי; ביום עצמו — משעת הסיום של הקבוצה (לא ידועה → 19:00)
+function rcPast_(t){
+  var d, t0=new Date(); t0.setHours(0,0,0,0);
+  try{ d=toDate_(t.date); }catch(e){ return false; }
+  if(d<t0) return true; if(d>t0) return false;
+  var g=rcGroupOf_(t), sl=g ? groupSlot(g) : null, end=sl ? parseT(sl.end) : null, now=new Date();
+  return now.getHours()*60+now.getMinutes() >= (end!=null ? end : 19*60);
+}
+function rcMineG_(g){ return !!g && (isMineG(g) || instsOf(g).some(function(n){ return nameIs_(n, state.who); })); }
+function rcDueCoord_(){ return state.isCoord ? rcOpenTrials_().filter(rcPast_) : []; }
+function rcDueInst_(){ return rcOpenTrials_().filter(function(t){ return !t.instDone && rcPast_(t) && rcMineG_(rcGroupOf_(t)); }); }
+function rcChip_(g, s){
+  if(!(state.trials||[]).length) return '';
+  var f=rcFold_(s.name), t=rcOpenTrials_().filter(function(x){ return x.branch===g.branch && x.day===g.day && rcFold_(x.name)===f; })[0];
+  return t ? '<span class="tchip trc">*ניסיון '+esc(String(t.date).replace(/\/\d+$/,""))+'</span>' : '';
+}
+// הגילאים של קבוצה (כמו groupAges): מהגיל שרשום, ואם אין — משנת הלידה
+function rcAges_(g){
+  var yr=new Date().getFullYear(), a=[];
+  (g.students||[]).forEach(function(s){ var n=parseFloat(String(s.age||"").replace(",", ".")); if(!(n>=3 && n<=25)){ var p=parseDob(s.dob); n = p&&p.y ? yr-p.y : NaN; } if(n>=3 && n<=25) a.push(Math.floor(n)); });
+  if(!a.length) return null;
+  a.sort(function(x,y){ return x-y; });
+  return { lo:a[0], hi:a[a.length-1], mid:a[Math.floor((a.length-1)/2)] };
+}
+function rcMatches_(age, br){
+  var out=[];
+  (state.all||[]).forEach(function(g){
+    if((br && br!=="all" && g.branch!==br) || groupStale(g)) return;
+    var a=rcAges_(g); if(!a || age<a.lo-1 || age>a.hi+1) return;
+    out.push({ g:g, a:a, n:g.students.length, full:g.students.length>=RC_FULL_, far:Math.abs(age-a.mid) });
+  });
+  return out.sort(function(x,y){ return (x.full-y.full) || (x.far-y.far) || (DORD.indexOf(x.g.day)-DORD.indexOf(y.g.day)) || (x.n-y.n); });
+}
+function rcDates_(g){
+  var t0=new Date(); t0.setHours(0,0,0,0); var seen={};
+  return (g.dateCols||[]).map(function(c){ return c.date; }).filter(function(ds){ if(seen[ds]) return false; seen[ds]=1; try{ return toDate_(ds)>=t0; }catch(e){ return false; } })
+    .sort(function(a,b){ return toDate_(a)-toDate_(b); }).slice(0,4);
+}
+function rcNew_(){ var br="all"; try{ br=localStorage.getItem("att_rc_br")||"all"; }catch(e){} return { open:false, f:{name:"", age:"", shirt:"", parent:"", phone:""}, br:br, pick:"", date:"", done:null, err:"" }; }
+function rcBarHTML_(){
+  if(!state.isCoord || !state.trOk) return '';
+  var n=rcOpenTrials_().length, op=!!(state.rc && state.rc.open);
+  return '<div class="clubwrap" id="rcwrap"><button class="clubbar" id="rcbar" aria-expanded="'+op+'"><span class="cbl">גיוס חדש</span><span class="cbs">'+(n ? n+' בניסיון' : 'שייט חדש לניסיון')+'</span><span class="cbc">'+(op?'▴':'▾')+'</span></button></div>';
+}
+function rcBind_(){
+  var b=$("rcbar"); if(!b) return;
+  b.onclick=function(){ var rc=state.rc=state.rc||rcNew_(); rc.open=!$("rcbox"); b.setAttribute("aria-expanded", rc.open); if(window.sfx) sfx(rc.open ? "open" : "close");
+    if(rc.open) rcRender_(true); else if($("subpanel")) $("subpanel").innerHTML=""; };
+  if(state.rc && state.rc.open) rcRender_(false);
+}
+function rcRender_(scroll){
+  var p=$("subpanel"), w=$("rcwrap"), rc=state.rc; if(!p || !w || !rc) return;
+  if(p.parentNode!==w) w.appendChild(p);
+  var H='<div class="card rcbox" id="rcbox">';
+  if(rc.done) H+=rcDoneHTML_(rc.done);
+  else {
+    var brs=Object.keys(BRN).filter(function(k){ return (state.all||[]).some(function(g){ return g.branch===k; }); });
+    if(rc.br!=="all" && brs.indexOf(rc.br)<0) rc.br="all";
+    H+='<div class="rcf"><input id="rc_name" class="asin" maxlength="60" autocomplete="off" placeholder="שם השייט" aria-label="שם השייט" value="'+esc(rc.f.name)+'">'+
+      '<div class="rcrow"><input id="rc_age" class="asin" inputmode="decimal" maxlength="4" autocomplete="off" placeholder="גיל" aria-label="גיל" value="'+esc(rc.f.age)+'"><input id="rc_shirt" class="asin" maxlength="8" autocomplete="off" placeholder="מידת חולצה" aria-label="מידת חולצה" value="'+esc(rc.f.shirt)+'"></div>'+
+      '<input id="rc_parent" class="asin" maxlength="40" autocomplete="off" placeholder="שם הורה" aria-label="שם הורה" value="'+esc(rc.f.parent)+'">'+
+      '<input id="rc_phone" class="asin" type="tel" inputmode="tel" maxlength="20" autocomplete="off" dir="ltr" style="text-align:right" placeholder="טלפון הורה" aria-label="טלפון הורה" value="'+esc(rc.f.phone)+'"></div>'+
+      (brs.length>1 ? '<div class="hchips" id="rc_br">'+[["all","כל הסניפים"]].concat(brs.map(function(k){ return [k, BRN[k]]; })).map(function(o){ return '<button type="button" class="hchip'+(rc.br===o[0]?' on':'')+'" data-rcbr="'+o[0]+'" aria-pressed="'+(rc.br===o[0])+'">'+esc(o[1])+'</button>'; }).join('')+'</div>' : '')+
+      '<div id="rc_list"></div>';
+  }
+  var open=rc.done ? [] : rcOpenTrials_().slice().sort(function(a,b){ return toDate_(a.date)-toDate_(b.date); });
+  if(open.length) H+='<div class="rclab" style="margin-top:6px">בניסיון עכשיו</div>'+open.map(function(t){ return rcCard_(t, "coord"); }).join('');
+  p.innerHTML=H+'</div>';
+  if(scroll) p.scrollIntoView({behavior:"smooth", block:"nearest"});
+  ["name","age","shirt","parent","phone"].forEach(function(k){ var el=$("rc_"+k); if(el) el.oninput=function(){ rc.f[k]=el.value; if(k==="age") rcListRender_(); else if(k==="name" && rc.err){ rc.err=""; if($("rc_err")) $("rc_err").textContent=""; } }; });
+  p.querySelectorAll("[data-rcbr]").forEach(function(b){ b.onclick=function(){ rc.br=b.dataset.rcbr; try{ localStorage.setItem("att_rc_br", rc.br); }catch(e){}
+    p.querySelectorAll("[data-rcbr]").forEach(function(x){ var on=x===b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); }); rcListRender_(); }; });
+  if($("rc_iphs")) $("rc_iphs").onclick=function(){
+    var b=this, er=$("rc_ipherr"), v=$("rc_iph").value, dg=String(v).replace(/\D/g,""), d=rc.done, own=rcOwner_((state.all||[]).filter(function(x){ return rcKey_(x)===d.key; })[0] || rcGroupOf_(d), d);
+    if(/^9725\d{8}$/.test(dg)) dg="0"+dg.slice(3); else if(/^5\d{8}$/.test(dg)) dg="0"+dg;
+    if(!/^05\d{8}$/.test(dg)){ er.textContent="מספר נייד, 10 ספרות."; return; }
+    b.disabled=true; er.textContent="";
+    post({action:"staffSet", inst:own, phone:dg, who:state.who}).then(function(j){
+      if(!(j&&j.ok)){ b.disabled=false; er.textContent="לא נשמר: "+((j&&j.error)||"נסו שוב"); return; }
+      if(!Array.isArray(state.staff)) state.staff=[];
+      var r=state.staff.filter(function(x){ return norm(x.inst)===norm(own); })[0]; if(r) r.phone=dg; else state.staff.push({inst:own, dob:"", phone:dg});
+      toast("✓ נשמר", "ok"); rcRender_(false);
+    }).catch(function(){ b.disabled=false; er.textContent="אין חיבור. נסו שוב."; }); };
+  if($("rc_more")) $("rc_more").onclick=function(){ rc.done=null; rcRender_(true); if($("rc_name")) $("rc_name").focus(); };
+  if($("rc_done")) $("rc_done").onclick=function(){ rc.done=null; rc.open=false; p.innerHTML=""; if($("rcbar")) $("rcbar").setAttribute("aria-expanded", "false"); };
+  rcListRender_();
+  rcBindCards_(p, function(){ renderSubUI(); rcRender_(false); });
+}
+function rcListRender_(){
+  var box=$("rc_list"), rc=state.rc; if(!box || !rc) return;
+  var age=parseFloat(String(rc.f.age).replace(",", "."));
+  if(!(age>=3 && age<=25)){ box.innerHTML='<div class="rchint">'+(norm(rc.f.age) ? 'גיל בין 3 ל-25.' : 'כותבים גיל, והקבוצות המתאימות מופיעות כאן.')+'</div>'; return; }
+  age=Math.floor(age);
+  var list=rcMatches_(age, rc.br);
+  if(rc.pick && !list.some(function(m){ return rcKey_(m.g)===rc.pick; })){ rc.pick=""; rc.date=""; rc.err=""; }
+  var H='<div class="rcsum">'+(list.length ? 'קבוצות שמתאימות לגיל '+age+' (שנה למעלה או למטה)' : 'אין קבוצה פעילה שמתאימה לגיל '+age+(rc.br!=="all" ? ' בסניף הזה' : '')+'.')+'</div>';
+  H+=list.map(function(m){
+    var g=m.g, k=rcKey_(g), on=rc.pick===k, typ=groupType(g), ins=cleanInst(g.instructor), t=groupSlot(g);
+    var sub=[typ ? esc(ins) : '', 'יום '+esc(g.day), t ? '⁦'+esc(t.start)+'–'+esc(t.end)+'⁩' : '', rc.br==="all" ? esc(BRN[g.branch]||g.branch) : '', 'גיל ⁦'+(m.a.lo===m.a.hi ? m.a.lo : m.a.lo+'–'+m.a.hi)+'⁩'].filter(Boolean).map(function(x){ return '<i>'+x+'</i>'; }).join(' · ');
+    var out='<div class="rcg'+(on?' on':'')+(m.full?' full':'')+'"><button type="button" class="rcgh" data-rcg="'+esc(k)+'" aria-expanded="'+on+'"><span class="rcgt"><b>'+esc(typ||ins)+'</b><span>'+sub+'</span></span>'+
+      '<span class="rcn">'+(m.full ? '⚠️ '+m.n+' שייטים, מלאה' : m.n+' שייטים')+'</span></button>';
+    if(on){
+      var ds=rcDates_(g); if(ds.indexOf(rc.date)<0) rc.date=ds[0]||"";
+      out+='<div class="rcgo">'+(ds.length ? '<span class="rclab">מתי הניסיון?</span><div class="hchips">'+ds.map(function(x){ return '<button type="button" class="hchip'+(rc.date===x?' on':'')+'" data-rcd="'+x+'" aria-pressed="'+(rc.date===x)+'">'+esc(x.replace(/\/\d+$/,""))+'</button>'; }).join('')+'</div>' : '<div class="rchint">לקבוצה הזאת אין תאריכים קרובים בגיליון.</div>')+
+        '<div class="rcerr" id="rc_err" role="alert">'+esc(rc.err||"")+'</div>'+(ds.length ? '<button type="button" class="asin pri" id="rc_go">שיבוץ לניסיון</button>' : '')+'</div>';
+    }
+    return out+'</div>';
+  }).join('');
+  box.innerHTML=H;
+  box.querySelectorAll("[data-rcg]").forEach(function(b){ b.onclick=function(){ rc.pick = rc.pick===b.dataset.rcg ? "" : b.dataset.rcg; rc.date=""; rc.err=""; if(window.sfx) sfx(rc.pick ? "open" : "close"); rcListRender_(); }; });
+  box.querySelectorAll("[data-rcd]").forEach(function(b){ b.onclick=function(){ rc.date=b.dataset.rcd; rcListRender_(); }; });
+  if($("rc_go")) $("rc_go").onclick=rcSubmit_;
+}
+function rcSubmit_(){
+  var rc=state.rc, g=(state.all||[]).filter(function(x){ return rcKey_(x)===rc.pick; })[0], btn=$("rc_go"); if(!rc || !g || !btn) return;
+  var name=norm(rc.f.name), say=function(m){ rc.err=m; if($("rc_err")) $("rc_err").textContent=m; };
+  if(!name){ say(RC_ERR_["empty name"]); try{ $("rc_name").focus(); }catch(e){} return; }
+  if(!rc.date) return say("בוחרים תאריך.");
+  var lbl=btn.textContent; btn.disabled=true; btn.textContent="משבץ…"; say("");
+  var ph=norm(rc.f.phone), par=norm(rc.f.parent), date=rc.date;
+  post({action:"trialCreate", branch:g.branch, day:g.day, head:g.head, inst:g.instructor, name:name, age:norm(rc.f.age), shirt:norm(rc.f.shirt), parent:par, phone:ph, date:date, who:state.who, notify:instsOf(g)}).then(function(j){
+    if(j && j.ok){
+      rc.done={ id:j.id, name:j.name||name, branch:g.branch, day:g.day, date:date, key:rcKey_(g), inst:g.instructor, pushed:j.pushed||0, phone:ph, to:instsOf(g) };
+      state.trials=(state.trials||[]).concat([{ id:j.id, name:rc.done.name, branch:g.branch, day:g.day, inst:g.instructor, date:date, status:"ניסיון", by:state.who, coord:false, instDone:false }]);
+      rc.f={name:"", age:"", shirt:"", parent:"", phone:""}; rc.pick=""; rc.date=""; rc.err="";
+      toast("✓ שובץ לניסיון", "ok");
+      try{ localStorage.removeItem("att_cache"); }catch(e){}
+      load();   // השורות בגיליון זזו — הנוכחות נטענת מחדש לפני שמסמנים משהו
+      return;
+    }
+    var e=(j&&j.error)||""; btn.disabled=false; btn.textContent=lbl; say(RC_ERR_[e] || ("לא נשמר: "+(e||"נסו שוב")));
+    if(e==="changed"){ try{ localStorage.removeItem("att_cache"); }catch(x){} load(); }
+  }).catch(function(){ btn.disabled=false; btn.textContent=lbl; say("אין חיבור. בדקו ברשימה אם השייט נוסף לפני ששולחים שוב."); });
+}
+function rcLocalPhone_(d){ return /^972\d{9}$/.test(d) ? "0"+d.slice(3,5)+"-"+d.slice(5) : /^972\d{8}$/.test(d) ? "0"+d.slice(3) : ""; }
+// ההודעה להורה אחרי השיבוץ: מתי, איפה, מה להביא, ומי המדריך (עם הטלפון שלו)
+function rcParentMsg_(d, g){
+  var kid=norm(d.name).split(" ")[0], t=g ? groupSlot(g) : null, own=rcOwner_(g, d), ph=own ? rcLocalPhone_(staffPhone(own)) : "";
+  var L=["שלום,", "כאן "+waFirst(state.who)+" מחוג השייט של מרכז דניאל.", "קבענו ל"+kid+" פעילות ניסיון:", "• "+rcDayLbl_(d.date)];
+  if(t) L.push("• שעה: "+t.start+"–"+t.end);
+  if(RC_PLACE_[d.branch]) L.push("• מיקום: "+RC_PLACE_[d.branch]);
+  if(own) L.push("• "+(isFem_(own) ? "המדריכה" : "המדריך")+": "+cleanInst(own)+(ph ? ", "+ph : ""));
+  return L.concat(["", "מה להביא: "+RC_BRING_+".", "", "נתראה!"]).join("\n");
+}
+// ההודעה של המדריך להורה אחרי הניסיון
+function rcAfterMsg_(t){
+  var kid=norm(t.name).split(" ")[0], by=t.by ? waFirst(t.by) : "";
+  return ["שלום,", "כאן "+waFirst(state.who)+", "+gx_("המדריך","המדריכה")+" של "+kid+" בחוג השייט של מרכז דניאל.", "איך היה ל"+kid+" בפעילות הניסיון? נשמח לשמוע.", "",
+    "להרשמה לחוג ולכל שאלה אפשר לפנות ל"+(by ? by+", "+(isFem_(t.by) ? "הרכזת" : "הרכז") : "רכז החוג")+"."].join("\n");
+}
+function rcWaHref_(phone, text){ return "https://wa.me/"+waPhone_(phone)+"?text="+encodeURIComponent(text); }
+function rcDoneHTML_(d){
+  var g=(state.all||[]).filter(function(x){ return rcKey_(x)===d.key; })[0] || rcGroupOf_(d), to=(d.to||[]).map(waFirst).filter(Boolean).join(", ");
+  var own=rcOwner_(g, d), needPh=!!own && !staffPhone(own), of1=esc(waFirst(own));   // הטלפון של המדריך נכנס להודעה; אם הוא לא שמור — שואלים פעם אחת ושומרים בגיליון הצוות
+  return '<div class="rcok"><b>✓ '+esc(d.name)+'</b><span>ניסיון ב'+esc(rcDayLbl_(d.date))+(g ? ' · '+esc(rcTitle_(g)) : '')+'</span>'+
+    '<span>'+(d.pushed ? 'התראה נשלחה ל'+esc(to||"מדריך")+'.' : (to ? 'ל'+esc(to) : 'למדריך')+' אין התראות פעילות בטלפון, כדאי לעדכן בעצמך.')+'</span></div>'+
+    (needPh ? '<div class="rchint">הטלפון של '+of1+' עוד לא שמור. כותבים אותו פעם אחת, והוא נכנס להודעה להורה.</div><div class="rcrow rcph"><input id="rc_iph" class="asin" type="tel" inputmode="tel" maxlength="20" autocomplete="off" dir="ltr" style="text-align:right" placeholder="הטלפון של '+of1+'" aria-label="הטלפון של '+of1+'"><button type="button" class="asin" id="rc_iphs">שמירה</button></div><div class="rcerr" id="rc_ipherr" role="alert"></div>' : '')+
+    '<a class="pmbtn pri rcwa" id="rc_wa" target="_blank" rel="noopener" href="'+esc(rcWaHref_(d.phone, rcParentMsg_(d, g)))+'">'+WA_ICON+'הודעה להורה בוואטסאפ</a>'+
+    (waPhone_(d.phone) ? '' : '<div class="rchint">לא נרשם טלפון של הורה. וואטסאפ נפתח, ובוחרים שם למי לשלוח.</div>')+
+    '<div class="rcrow"><button type="button" class="asin" id="rc_more">גיוס נוסף</button><button type="button" class="asin" id="rc_done">סגור</button></div>';
+}
+// כרטיס של ניסיון. kind "inst" = המדריך אחרי הניסיון; "coord" = הרכז (לפני: הודעה להורה / ביטול; אחרי: נרשם / לא ממשיך)
+function rcCard_(t, kind){
+  var g=rcGroupOf_(t), s=rcStudentOf_(t), past=rcPast_(t), own=rcOwner_(g, t), id=esc(t.id);
+  var H='<div class="rccard"><div class="apxt"><b>'+esc(t.name)+'</b></div><div class="apxs">'+(past ? 'היה בניסיון ב' : 'ניסיון ב')+esc(rcDayLbl_(t.date))+' · '+esc(g ? rcTitle_(g) : cleanInst(t.inst))+' · '+esc(BRN[t.branch]||t.branch)+'</div><div class="rcacts">';
+  if(kind==="inst")
+    H+='<a class="pmbtn pri" data-rcwi="'+id+'" target="_blank" rel="noopener" href="'+esc(rcWaHref_(s ? s.phone : "", rcAfterMsg_(t)))+'">'+WA_ICON+'הודעה להורה</a><button type="button" class="pmbtn" data-rcwi="'+id+'">כבר דיברנו</button>';
+  else if(!past)
+    H+='<a class="pmbtn" target="_blank" rel="noopener" href="'+esc(rcWaHref_(s ? s.phone : "", rcParentMsg_(t, g)))+'">'+WA_ICON+'הודעה להורה</a><button type="button" class="pmbtn" data-rcst="בוטל" data-rcid="'+id+'">ביטול הניסיון</button>';
+  else
+    H+=(staffPhone(own) && !nameIs_(own, state.who) ? '<a class="pmbtn" target="_blank" rel="noopener" href="'+esc(waLink(own, "היי "+waFirst(own)+", איך היה עם "+norm(t.name)+" בפעילות הניסיון ב"+rcDayLbl_(t.date)+"? מתאים לקבוצה?"))+'">'+WA_ICON+'לכתוב ל'+esc(waFirst(own))+'</a>' : '')+
+      '<button type="button" class="pmbtn pri" data-rcst="נרשם" data-rcid="'+id+'">נרשם לחוג</button><button type="button" class="pmbtn" data-rcst="לא ממשיך" data-rcid="'+id+'">לא ממשיך</button>';
+  return H+'</div></div>';
+}
+function rcBindCards_(root, after){
+  var find=function(id){ return (state.trials||[]).filter(function(x){ return x.id===id; })[0]; };
+  root.querySelectorAll("[data-rcwi]").forEach(function(b){ b.onclick=function(){ var t=find(b.dataset.rcwi); if(!t || t.instDone) return;
+    t.instDone=true; post({action:"trialSet", id:t.id, part:"inst", who:state.who}).then(function(j){ if(!(j&&j.ok)){ t.instDone=false; toast("לא נשמר. נסו שוב", "bad"); } after(); }).catch(function(){ t.instDone=false; toast("אין חיבור", "bad"); after(); });
+    if(b.tagName!=="A") toast("✓ סומן", "ok"); setTimeout(after, b.tagName==="A" ? 900 : 0); }; });
+  root.querySelectorAll("[data-rcst]").forEach(function(b){ b.onclick=function(){ var t=find(b.dataset.rcid), st=b.dataset.rcst; if(!t) return;
+    var g=rcGroupOf_(t), s=rcStudentOf_(t), drop=st!=="נרשם";
+    if(drop && !confirm((st==="בוטל" ? "לבטל את הניסיון של " : "לסמן שלא ממשיך: ")+t.name+(s ? "? השם יוסר מהקבוצה." : "?"))) return;
+    root.querySelectorAll("[data-rcid='"+t.id+"']").forEach(function(x){ x.disabled=true; });
+    post({action:"trialSet", id:t.id, status:st, who:state.who}).then(function(j){
+      if(!(j&&j.ok)){ toast("לא נשמר: "+((j&&j.error)||"נסו שוב"), "bad"); return after(); }
+      t.status=st; t.coord=true;
+      if(!drop || !g || !s){ toast(st==="נרשם" ? "✓ נרשם לחוג" : "✓ עודכן", "ok"); return after(); }
+      return post({action:"removeStudent", branch:g.branch, day:g.day, group:g.instructor, name:norm(s.name)}).then(function(r){
+        if(r&&r.ok){ toast("✓ הוסר מהקבוצה", "ok"); try{ localStorage.removeItem("att_cache"); }catch(e){} load(); }
+        else { toast("הניסיון נסגר, אבל השם לא הוסר מהקבוצה: "+((r&&r.error)||""), "bad"); after(); }
+      });
+    }).catch(function(){ toast("אין חיבור", "bad"); after(); }); }; });
+}
+// נפתח מבלון התזכורת
+function rcInbox_(kind){
+  var p=$("subpanel"); if(!p) return;
+  if(state.rc){ state.rc.open=false; if($("rcbar")) $("rcbar").setAttribute("aria-expanded", "false"); }
+  var list=(kind==="inst" ? rcDueInst_() : rcDueCoord_()).slice().sort(function(a,b){ return toDate_(a.date)-toDate_(b.date); });
+  var H='<div class="card rcbox" id="rcinbox"><div class="sumh" style="margin:0">'+(kind==="inst" ? 'אחרי פעילות ניסיון: הודעה להורה' : 'אחרי פעילות ניסיון: לדבר עם המדריך')+'</div>';
+  if(!list.length) H+='<div class="apxs">אין מה לטפל.</div>';
+  H+=list.map(function(t){ return rcCard_(t, kind); }).join('')+'<button class="asin" id="rc_iclose">סגור</button></div>';
+  p.innerHTML=H; p.scrollIntoView({behavior:"smooth", block:"center"});
+  $("rc_iclose").onclick=function(){ p.innerHTML=""; };
+  rcBindCards_(p, function(){ renderSubUI(); if($("rcinbox")) rcInbox_(kind); });
 }
 // (טל) "דחיית פעילות" — בקשה לרכז לדחות את הפעילות בתאריך מסוים. באישור, השעות של התאריך הזה יורדות.
 function attPostOpen(g, forOther){
