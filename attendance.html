@@ -1344,14 +1344,15 @@ var PM_IC={ wind:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h10.5
   cam:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 13 5.220 3.480a.500.500 0 0 0 .780-.420V7.870a.500.500 0 0 0-.750-.430L16 10.500"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>' };
 // ===================== (רון 2/12) כרטיס שייט: בקשה לצאת לים לבד, ביום שאינו יום הפעילות =====================
 // השייט בוחר תאריך (ואם רוצה — בוקר / צהריים והערה); הבקשה עוברת לרכז, והתשובה מופיעה כאן. בלי שיבוץ לקבוצה.
-var SEA_ERR_={ "own day":"זה יום הפעילות שלך, לא צריך בקשה.", "exists":"כבר יש בקשה לתאריך הזה.", "limit":"יש כבר 3 בקשות שמחכות לתשובה.", "bad date":"אפשר לבקש עד חודש קדימה.", "busy":"יותר מדי ניסיונות כרגע. נסו שוב בעוד כמה דקות." };
+var SEA_ERR_={ "own day":"זה יום הפעילות שלך, לא צריך בקשה.", "exists":"כבר יש בקשה לתאריך הזה.", "limit":"יש כבר 3 בקשות שמחכות לתשובה.", "bad date":"אפשר לבקש עד חודש קדימה.", "age":"יציאה לים לבד היא מגיל 11.", "busy":"יותר מדי ניסיונות כרגע. נסו שוב בעוד כמה דקות." };
 var SEA_ST_={ "ממתין":"ממתין לאישור", "אושר":"אושר", "לא אושר":"לא אושר" };
 function seaPost_(body){ var n=pKids_()[0]||""; body.name=n; body.phone=pPhones_()[n]||""; return fetch(API, {method:"POST", body:JSON.stringify(body)}).then(function(r){ return r.json(); }); }
 function seaLoad_(kids){
   if(!SAILOR_MODE || state.seaOff) return;
   seaPost_({action:"seaReqMine"}).then(function(j){
     if(j && !j.ok && /unknown action/i.test(j.error||"")){ state.seaOff=true; return; }   // שרת לפני העדכון — בלי החלק הזה
-    if(j && j.ok){ state.sea=j.reqs||[]; state.seaOk=true; if(!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||"")) renderParentHome_(kids); }
+    if(j && j.ok){ state.sea=j.reqs||[]; state.seaOk = j.allowed!==false;   // (רון 2/12) רק מגיל 11 — לשייט צעיר יותר החלק הזה לא מופיע
+      if(!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||"")) renderParentHome_(kids); }
   }).catch(function(){});
 }
 function seaLbl_(ds){ var WD=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"], x=toDate_(ds); return WD[x.getDay()]+' '+x.getDate()+'/'+(x.getMonth()+1); }
@@ -1390,6 +1391,7 @@ function seaBind_(main, kids){
     seaPost_({action:"seaReqCreate", date:f.date, slot:f.slot||"", note:f.note||""}).then(function(j){
       if(fail(j)) return;
       if(j && j.ok){ state.sea=j.reqs||[]; state.seaForm={date:"", slot:"", note:""}; toast("✓ הבקשה נשלחה לרכז", "ok"); renderParentHome_(kids); return; }
+      if(j && j.error==="age"){ state.seaOk=false; toast(SEA_ERR_.age, "bad"); renderParentHome_(kids); return; }
       b.disabled=false; b.textContent=lbl; say(SEA_ERR_[j && j.error] || "לא נשלח. נסו שוב.");
     }).catch(function(){ b.disabled=false; b.textContent=lbl; say("אין חיבור. נסו שוב."); }); };
   main.querySelectorAll("[data-seax]").forEach(function(b){ b.onclick=function(){ keep(); b.disabled=true;
@@ -4215,7 +4217,7 @@ function seaInbox_(){
   var t0=new Date(); t0.setHours(0,0,0,0);
   var all=(state.seaAll||[]).filter(function(r){ return toDate_(r.date)>=t0; }).sort(function(a,b){ return toDate_(a.date)-toDate_(b.date); });
   var pend=all.filter(function(r){ return r.status==="ממתין"; }), okd=all.filter(function(r){ return r.status==="אושר"; });
-  var card=function(r, wait){ return '<div class="seacard'+(wait?'':' ok')+'"><div class="apxt"><b>'+esc(r.name)+'</b> · '+esc(BRN[r.branch]||r.branch)+'</div>'+
+  var card=function(r, wait){ return '<div class="seacard'+(wait?'':' ok')+'"><div class="apxt"><b>'+esc(r.name)+'</b> · '+esc(BRN[r.branch]||r.branch)+' · '+(r.age ? 'גיל '+esc(r.age) : 'גיל לא ידוע')+'</div>'+
     '<div class="apxs">'+seaLbl_(r.date)+(r.slot?' · '+esc(r.slot):'')+(wait?'':' · אושר'+(r.by?' ('+esc(cleanInst(r.by))+')':''))+'</div>'+(r.note?'<div class="apxs">הערה: <b>'+esc(r.note)+'</b></div>':'')+
     '<div class="apxic">'+(wait?'<button type="button" class="apxb" data-seaok="'+esc(r.id)+'" aria-label="לאשר יציאה לים" title="לאשר"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>':'')+
       '<button type="button" class="apxb" data-seano="'+esc(r.id)+'" aria-label="'+(wait?'לא לאשר':'לבטל את האישור')+'" title="'+(wait?'לא לאשר':'לבטל את האישור')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div></div>'; };
