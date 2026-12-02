@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261202-0141">
+<meta name="build" content="20261202-1227">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=9"></script>
@@ -1822,7 +1822,9 @@ function hoursTabAllowed(){ try{ if(!staffOK()) return false; if(hoursLaunched()
 // (רון 2/12) כרטיס שייט: שייט (נכנס כ"שייט", עם שם מלא, בלי הרשאת צוות) מקבל מסך בית — הכרטיס שלו — וסרגל "בית + תקלות" כמו של מדריך (טל 1/12 21:18).
 // המסך עצמו: attendance.html במצב שייט, באותה מסגרת של מרכז המדריכים. הפרטים נפתחים רק אחרי אימות חד-פעמי של הטלפון הרשום (כמו אצל ההורים).
 function sailorHome_(){ try{ return PARENTS_ON && localStorage.getItem("role")==="kid" && pNameOk_(curWho()) && !stTok(); }catch(e){ return false; } }   // מי שיש לו קוד מדריכים — תמיד מרכז המדריכים
-function hoursUrl_(){ return (sailorHome_() ? "attendance.html?embed=1&parent=1&sailor=1" : "attendance.html?embed=1&hours=1"); }
+function hoursUrl_(){ var sl=sailorHome_(); if(sl) sailorShokoOff_(); return (sl ? "attendance.html?embed=1&parent=1&sailor=1" : "attendance.html?embed=1&hours=1"); }
+// (טל 2/12 07:22) סבב השוקו ירד מכרטיס השייט (הוא של ההורים) — שייט שהפעיל תזכורות שוקו מפסיק לקבל אותן: פעם אחת, בשקט
+function sailorShokoOff_(){ try{ if(localStorage.getItem("pk_push")==="1") parentPush_(false); }catch(e){} }
 function updateHoursTab(){ try{ $("tab-hours").hidden = !(hoursTabAllowed() || sailorHome_()); $("tab-hours").setAttribute("aria-label", sailorHome_() ? "הכרטיס שלי" : "מרכז מדריכים"); $("tab-faults").hidden = $("tab-hours").hidden; document.documentElement.classList.toggle("fgrp", !$("tab-hours").hidden); if($("tab-hours").hidden && location.hash==="#hours") showTab("report"); }catch(e){} }
 
 /* ---------- (טל / רון 1/12) כניסת הורים ----------
