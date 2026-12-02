@@ -4577,6 +4577,7 @@ function loadTrials_(force){
     if(j && !j.ok && /unknown action/i.test(j.error||"")){ state.trOff=true; return; }
     if(!(j && j.ok)) return;
     var had=JSON.stringify(state.trials||null); state.trials=j.rows||[]; state.trOk=true;
+    state.regPhone=/^0\d{8,9}$/.test(String(j.regPhone||"")) ? String(j.regPhone) : "";   // (טל 3/12 00:36) הטלפון להרשמה מגיע מהשרת — לא נשמר בקוד (הריפו ציבורי)
     if(JSON.stringify(state.trials)===had) return;
     if($("stlist")) renderStudents();
     else if(HOURS_MODE && state.view!=="att" && !($("subpanel") && $("subpanel").innerHTML) && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")) render();
@@ -4733,14 +4734,15 @@ function rcParentMsg_(d, g){
   if(own) L.push("• "+(isFem_(own) ? "המדריכה" : "המדריך")+": "+cleanInst(own)+(ph ? ", "+ph : ""));
   return L.concat(["", "מה להביא: "+RC_BRING_+".", "", "מחכים לכם בים 😊⛵"]).join("\n");
 }
-// ההודעה של המדריך להורה אחרי הניסיון. (טל 3/12 00:30) חמה ונעימה לקריאה, עם פרטי ההרשמה (RC_REG_) ולמי פונים
-var RC_REG_=[];   // שורות פרטי ההרשמה (קישור, מחיר) — מחכה לטל
+// ההודעה של המדריך להורה אחרי הניסיון. (טל 3/12 00:30, 00:36) חמה ונעימה לקריאה, עם הפרטים המלאים: טלפון להרשמה (מהשרת), מחיר, ולמי פונים
+var RC_PRICE_="400 ש״ח לחודש";
 function rcAfterMsg_(t){
-  var kid=norm(t.name).split(" ")[0], by=t.by ? waFirst(t.by) : "", cph=t.by ? rcLocalPhone_(staffPhone(t.by)) : "";
+  var kid=norm(t.name).split(" ")[0], by=t.by ? waFirst(t.by) : "", co=by ? by+", "+(isFem_(t.by) ? "הרכזת" : "הרכז") : "רכז החוג", rp=state.regPhone||"";
   var L=["היי 😊", "כאן "+waFirst(state.who)+", "+gx_("המדריך","המדריכה")+" של "+kid+" בחוג השייט של מרכז דניאל.",
     "היה לנו ממש כיף עם "+kid+" בים! ⛵", "איך היה ל"+kid+"? נשמח מאוד לשמוע 😊", "", "נשמח לראות את "+kid+" איתנו בחוג גם בהמשך 💙"];
-  RC_REG_.forEach(function(x){ L.push("• "+x); });
-  L.push("להרשמה ולכל שאלה אפשר לפנות ל"+(by ? by+", "+(isFem_(t.by) ? "הרכזת" : "הרכז")+(cph ? ", "+cph : "") : "רכז החוג")+".");
+  if(rp) L.push("• להרשמה מתקשרים ל-"+rp.slice(0,3)+"-"+rp.slice(3));
+  L.push("• עלות החוג: "+RC_PRICE_);
+  L.push((rp ? "לכל שאלה" : "להרשמה ולכל שאלה")+" אפשר לפנות ל"+co+".");
   return L.join("\n");
 }
 function rcWaHref_(phone, text){ return "https://wa.me/"+waPhone_(phone)+"?text="+encodeURIComponent(text); }
