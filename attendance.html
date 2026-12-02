@@ -93,6 +93,8 @@ button.asin.dng{background:var(--stop);color:#fff;border-color:var(--stop)}
 .bdrow{display:flex;gap:6px;min-width:0}
 .bdrow select{flex:1 1 0;width:auto;min-width:0}
 .bdrow .bdsave{width:auto;flex:0 0 auto;padding:0 16px}
+.bdbody{display:flex;flex-direction:column;gap:8px}
+.bdrow.bdfull{flex-wrap:wrap}.bdrow.bdfull .bdsave{flex:1 0 100%}
 .bdsave{background:#f472b6;color:#2b0a1c;border:0;font-weight:800;flex:0 0 auto}
 .bdi{display:flex;flex-direction:column}
 .bdi span{color:var(--muted);font-size:.8125rem}
@@ -2600,28 +2602,37 @@ function loadStaff(){
   state.staff=null;
   post({action:"staffRead", who:state.who}).then(function(j){ state.staff=(j&&j.ok&&j.rows)||[]; if(HOURS_MODE && state.view!=="att" && !($("subpanel") && $("subpanel").innerHTML)) render(); }).catch(function(){ state.staff=[]; });
 }
-// (מדריך) פעם אחת: מתי יום ההולדת שלך — יום וחודש בלבד
+// (מדריך) פעם אחת: תאריך הלידה שלך. (טל 3/12 00:30) תאריך מלא: יום, חודש ושנה — את השנה השרת מחזיר רק לרכזים ולמדריך עצמו.
+// מי שכבר כתב יום וחודש נשאל פעם אחת על השנה. עד שהשרת החדש עולה (b1Off) — יום וחודש בלבד, כמו קודם.
 function bdayAskHTML(){
-  if(!bdayOn() || !Array.isArray(state.staff) || myStaffDob()) return '';
-  try{ var sk=+localStorage.getItem("att_bday_skip")||0; if(Date.now()-sk < 30*864e5) return ''; }catch(e){}
+  if(!bdayOn() || !Array.isArray(state.staff)) return '';
+  var full=!!state.linksOk; if(!full && !state.b1Off) return '';   // עוד לא ידוע איזה שרת עונה
+  var cur=parseDob(myStaffDob()); if(cur && (cur.y || !full)) return '';
+  try{ var sk=+localStorage.getItem(cur ? "att_bday_skip_y" : "att_bday_skip")||0; if(Date.now()-sk < 30*864e5) return ''; }catch(e){}
   var MON=["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
-  var days=''; for(var d=1;d<=31;d++) days+='<option value="'+d+'">'+d+'</option>';
+  var days=''; for(var d=1;d<=31;d++) days+='<option value="'+d+'"'+(cur&&cur.d===d?' selected':'')+'>'+d+'</option>';
+  var yrs=''; if(full){ for(var y=new Date().getFullYear()-14;y>=1950;y--) yrs+='<option value="'+y+'">'+y+'</option>'; }
+  var ttl = !full ? '🎂 מתי יום ההולדת שלך?' : cur ? '🎂 באיזו שנה נולדת?' : '🎂 מה תאריך הלידה שלך?', op=!!state.bdAskOpen;
   // (רון 30/11, מינימליסטי) שורה אחת; לחיצה פותחת את הבחירה. ✕ = לא עכשיו
-  return '<div class="bdask'+(state.bdAskOpen?' op':'')+'"><div class="bdhd"><button type="button" class="bdtog" id="bd_tog" aria-expanded="'+!!state.bdAskOpen+'"><b>🎂 מתי יום ההולדת שלך?</b></button><button type="button" id="bd_skip" class="bdx" aria-label="לא עכשיו">✕</button></div>'+
-    '<div class="bdrow"'+(state.bdAskOpen?'':' hidden')+'><select id="bd_d" class="asin"><option value="">יום</option>'+days+'</select>'+
-    '<select id="bd_m" class="asin"><option value="">חודש</option>'+MON.map(function(n,i){ return '<option value="'+(i+1)+'">'+n+'</option>'; }).join('')+'</select>'+
-    '<button id="bd_save" class="asin bdsave">שמור</button></div></div>';
+  return '<div class="bdask'+(op?' op':'')+'"><div class="bdhd"><button type="button" class="bdtog" id="bd_tog" aria-expanded="'+op+'"><b>'+ttl+'</b></button><button type="button" id="bd_skip" class="bdx" aria-label="לא עכשיו">✕</button></div>'+
+    '<div class="bdbody"'+(op?'':' hidden')+'><div class="bdrow'+(full?' bdfull':'')+'"><select id="bd_d" class="asin" aria-label="יום"><option value="">יום</option>'+days+'</select>'+
+    '<select id="bd_m" class="asin" aria-label="חודש"><option value="">חודש</option>'+MON.map(function(n,i){ return '<option value="'+(i+1)+'"'+(cur&&cur.m===i+1?' selected':'')+'>'+n+'</option>'; }).join('')+'</select>'+
+    (full ? '<select id="bd_y" class="asin" aria-label="שנה"><option value="">שנה</option>'+yrs+'</select>' : '')+
+    '<button id="bd_save" class="asin bdsave">שמור</button></div>'+(full ? '<span>את השנה רואים רק הרכזים.</span>' : '')+'</div></div>';
 }
 function bindBdayAsk(){
   if(!$("bd_save")) return;
-  if($("bd_tog")) $("bd_tog").onclick=function(){ state.bdAskOpen=!state.bdAskOpen; var w=this.closest(".bdask"), r=w.querySelector(".bdrow"); w.classList.toggle("op", state.bdAskOpen); r.hidden=!state.bdAskOpen; this.setAttribute("aria-expanded", state.bdAskOpen); if(window.sfx) sfx(state.bdAskOpen?"open":"close"); };
-  $("bd_skip").onclick=function(){ try{ localStorage.setItem("att_bday_skip", String(Date.now())); }catch(e){} render(); };
+  if($("bd_tog")) $("bd_tog").onclick=function(){ state.bdAskOpen=!state.bdAskOpen; var w=this.closest(".bdask"), r=w.querySelector(".bdbody"); w.classList.toggle("op", state.bdAskOpen); r.hidden=!state.bdAskOpen; this.setAttribute("aria-expanded", state.bdAskOpen); if(window.sfx) sfx(state.bdAskOpen?"open":"close"); };
+  $("bd_skip").onclick=function(){ try{ localStorage.setItem(parseDob(myStaffDob()) ? "att_bday_skip_y" : "att_bday_skip", String(Date.now())); }catch(e){} state.bdAskOpen=false; render(); };
   $("bd_save").onclick=function(){
-    var d=$("bd_d").value, m=$("bd_m").value; if(!d||!m){ toast("בחרו יום וחודש"); return; }
-    var btn=this, dob=d+"/"+m; btn.disabled=true; btn.textContent="שומר…";
+    var d=$("bd_d").value, m=$("bd_m").value, yEl=$("bd_y"), y=yEl ? yEl.value : "";
+    if(!d || !m || (yEl && !y)){ toast(yEl ? "בחרו יום, חודש ושנה" : "בחרו יום וחודש"); return; }
+    if(new Date(+y||2024, +m-1, +d).getDate()!==+d){ toast("אין תאריך כזה"); return; }
+    var btn=this, dob=d+"/"+m+(y ? "/"+y : ""); btn.disabled=true; btn.textContent="שומר…";
     post({action:"staffSet", inst:norm(state.who), dob:dob}).then(function(j){
-      if(j&&j.ok){ state.staff=(state.staff||[]).filter(function(x){ return norm(x.inst)!==norm(state.who); }).concat([{inst:norm(state.who), dob:dob, phone:(((state.staff||[]).filter(function(x){ return norm(x.inst)===norm(state.who); })[0])||{}).phone||""}]);
-        state.homeMsg="🎂 נשמר, תודה!"; state.homeMsgT=Date.now()+5000; render(); }
+      if(j&&j.ok){ var me=norm(state.who), r=(state.staff||[]).filter(function(x){ return norm(x.inst)===me; })[0];
+        if(r) r.dob=dob; else { if(!Array.isArray(state.staff)) state.staff=[]; state.staff.push({inst:me, dob:dob, phone:""}); }   // הטלפון והמייל שכבר נשמרו נשארים
+        state.bdAskOpen=false; state.homeMsg="🎂 נשמר, תודה!"; state.homeMsgT=Date.now()+5000; render(); }
       else { btn.disabled=false; btn.textContent="שמור"; toast("לא נשמר: "+((j&&j.error)||"נסו שוב")); }
     }).catch(function(){ btn.disabled=false; btn.textContent="שמור"; toast("אין חיבור"); });
   };
@@ -2948,7 +2959,7 @@ function renderStudents(){
   var cur = state.groups[state.gi]; var date = state.dates[state.di];
   shokoLine_(); loadTrials_(); loadB1_();
   if($("sfln")){ var sfn=state.safeOk ? safeOf_(date, cur.branch) : ""; $("sfln").textContent = sfn ? "אחראי בטיחות: "+cleanInst(sfn) : ""; }
-  var regMode=!!(state.regEdit && state.isCoord && state.regOk), regHandled=!!state.regOk && cur.students.some(function(x){ return regOn_(cur, x); });
+  var regMode=!!(state.regEdit && state.isCoord && state.regOk);
   var present = 0;
   var html = cur.students.map(function(s, idx){
     var v = s.attendance[date]||"";
@@ -2956,7 +2967,7 @@ function renderStudents(){
     var ask = state.askReason && state.askReason.row===s.row && state.askReason.date===date;
     var bb = bdayOn() ? bdayInfo(s.dob) : null;
     return '<div class="st">'+
-      '<button class="nm" data-card="'+idx+'">'+esc(s.name)+(rcChip_(cur, s) || regChip_(cur, s, regHandled))+(s.notes&&s.notes.length?' ⚠️':'')+(bb&&bb.days<=7?'<span class="bday">🎂 '+esc(bdayWhen(bb))+(bb.age?' · '+bb.age:'')+'</span>':'')+'<small>'+esc(s.parent||"")+(s.shirt?' · חולצה '+esc(s.shirt):'')+'</small></button>'+
+      '<button class="nm" data-card="'+idx+'">'+esc(s.name)+(rcChip_(cur, s) || regChip_(cur, s))+(s.notes&&s.notes.length?' ⚠️':'')+(bb&&bb.days<=7?'<span class="bday">🎂 '+esc(bdayWhen(bb))+(bb.age?' · '+bb.age:'')+'</span>':'')+'<small>'+esc(s.parent||"")+(s.shirt?' · חולצה '+esc(s.shirt):'')+'</small></button>'+
       (regMode ? '<button type="button" class="regbox'+(regOn_(cur, s)?' on':'')+'" data-reg="'+idx+'" role="checkbox" aria-checked="'+regOn_(cur, s)+'"><i></i>רשום</button>' : '<div class="seg">'+
         '<button data-mark="v" data-row="'+s.row+'" class="'+(v==="v"?"ok":"")+'">✓</button>'+
         '<button data-mark="x" data-row="'+s.row+'" class="'+(v==="x"?"no":"")+'">✗</button>'+
@@ -4268,7 +4279,7 @@ function loadB1_(){
   state.b1T=Date.now();
   var old=function(j){ return j && !j.ok && /unknown action/i.test(j.error||""); };
   Promise.all([api({action:"regList"}), api({action:"safetyList"}), api({action:"linksList"})]).then(function(r){
-    if(old(r[0]) && old(r[1]) && old(r[2])){ state.b1Off=true; return; }
+    if(old(r[0]) && old(r[1]) && old(r[2])){ state.b1Off=true; b1Refresh_(); return; }
     var had=JSON.stringify([state.reg||null, state.safety||null, state.links||null]);
     if(r[0] && r[0].ok){ var m={}; (r[0].reg||[]).forEach(function(k){ m[k]=1; }); state.reg=m; state.regOk=true; }
     if(r[1] && r[1].ok){ state.safety=r[1].rows||[]; state.safeOk=true; }
@@ -4278,10 +4289,10 @@ function loadB1_(){
 }
 
 // ----- רישום למרכז: רכז מסמן לכל שייט "רשום"; המדריך רואה "לא רשום" ליד השם במילוי הנוכחות -----
-// "לא רשום" מופיע רק בקבוצה שכבר סימנו בה מישהו כרשום — קבוצה שהרכז עוד לא עבר עליה לא מתמלאת בסימונים.
+// (טל 3/12 00:30) "לא רשום" מופיע על כל שייט שלא סומן כרשום (שייט בניסיון מקבל את הסימון של הניסיון במקומו).
 function regKeyC_(g, s){ return g.branch+"|"+rcFold_(s.name); }
 function regOn_(g, s){ return !!(state.reg && state.reg[regKeyC_(g, s)]); }
-function regChip_(g, s, handled){ return (!state.regOk || state.regEdit || !handled || regOn_(g, s)) ? '' : '<span class="tchip nreg">לא רשום</span>'; }
+function regChip_(g, s){ return (!state.regOk || state.regEdit || regOn_(g, s)) ? '' : '<span class="tchip nreg">לא רשום</span>'; }
 function regSend_(cur, list, on){
   var keys=list.map(function(s){ return regKeyC_(cur, s); }), put=function(v){ state.reg=state.reg||{}; keys.forEach(function(k){ if(v) state.reg[k]=1; else delete state.reg[k]; }); };
   put(on); renderStudents();
@@ -4619,11 +4630,15 @@ function rcParentMsg_(d, g){
   if(own) L.push("• "+(isFem_(own) ? "המדריכה" : "המדריך")+": "+cleanInst(own)+(ph ? ", "+ph : ""));
   return L.concat(["", "מה להביא: "+RC_BRING_+".", "", "מחכים לכם בים 😊⛵"]).join("\n");
 }
-// ההודעה של המדריך להורה אחרי הניסיון
+// ההודעה של המדריך להורה אחרי הניסיון. (טל 3/12 00:30) חמה ונעימה לקריאה, עם פרטי ההרשמה (RC_REG_) ולמי פונים
+var RC_REG_=[];   // שורות פרטי ההרשמה (קישור, מחיר) — מחכה לטל
 function rcAfterMsg_(t){
-  var kid=norm(t.name).split(" ")[0], by=t.by ? waFirst(t.by) : "";
-  return ["היי 😊", "כאן "+waFirst(state.who)+", "+gx_("המדריך","המדריכה")+" של "+kid+" בחוג השייט של מרכז דניאל.", "איך היה ל"+kid+" בפעילות הניסיון? ⛵ נשמח לשמוע.", "",
-    "להרשמה לחוג ולכל שאלה אפשר לפנות ל"+(by ? by+", "+(isFem_(t.by) ? "הרכזת" : "הרכז") : "רכז החוג")+"."].join("\n");
+  var kid=norm(t.name).split(" ")[0], by=t.by ? waFirst(t.by) : "", cph=t.by ? rcLocalPhone_(staffPhone(t.by)) : "";
+  var L=["היי 😊", "כאן "+waFirst(state.who)+", "+gx_("המדריך","המדריכה")+" של "+kid+" בחוג השייט של מרכז דניאל.",
+    "היה לנו ממש כיף עם "+kid+" בים! ⛵", "איך היה ל"+kid+"? נשמח מאוד לשמוע 😊", "", "נשמח לראות את "+kid+" איתנו בחוג גם בהמשך 💙"];
+  RC_REG_.forEach(function(x){ L.push("• "+x); });
+  L.push("להרשמה ולכל שאלה אפשר לפנות ל"+(by ? by+", "+(isFem_(t.by) ? "הרכזת" : "הרכז")+(cph ? ", "+cph : "") : "רכז החוג")+".");
+  return L.join("\n");
 }
 function rcWaHref_(phone, text){ return "https://wa.me/"+waPhone_(phone)+"?text="+encodeURIComponent(text); }
 function rcDoneHTML_(d){
