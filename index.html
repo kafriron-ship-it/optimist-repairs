@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261202-1906">
+<meta name="build" content="20261202-1923">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=9"></script>
@@ -1235,13 +1235,13 @@ html.prole nav,html.prole #meBtn,html.prole #fbBtn{display:none!important}html.p
   <div class="pane" id="parentPane" hidden>
     <h2 id="pgTitle">כניסת הורים</h2>
     <p class="inote" style="margin:0" id="pgNote">כותבים את השם של הילד או הילדה, כמו בהרשמה. שואלים רק פעם אחת.</p>
-    <input id="ppName" type="text" maxlength="40" placeholder="השם שלך: פרטי ומשפחה" autocomplete="name" enterkeyhint="next" hidden>
+    <input id="ppName" type="text" maxlength="40" placeholder="השם המלא שלך" autocomplete="name" enterkeyhint="next" hidden>
     <div class="pane" id="pkWrap">
-    <input id="pkFirst" type="text" maxlength="20" placeholder="שם פרטי של הילד/ה" autocomplete="off" enterkeyhint="next">
-    <input id="pkLast" type="text" maxlength="30" placeholder="שם משפחה של הילד/ה" autocomplete="off" enterkeyhint="next" style="margin-top:8px">
+    <input id="pkFirst" type="text" maxlength="50" placeholder="שם מלא של הילד/ה" autocomplete="off" enterkeyhint="next">   <!-- (טל 2/12 19:11) שורה אחת של שם מלא + מספר טלפון, במסך אחד -->
+    <input id="pkLast" type="text" maxlength="30" autocomplete="off" hidden aria-hidden="true" tabindex="-1">
     </div>
     <div class="pkfound" id="pkFound" hidden></div>
-    <input id="pkPhone" type="text" inputmode="tel" maxlength="20" placeholder="מספר הטלפון שרשום בהרשמה" autocomplete="tel" enterkeyhint="done" dir="ltr" style="text-align:right" hidden>   <!-- (טל / רון 1/12 ערב) אימות: שם הילד + הטלפון שרשום לו -->
+    <input id="pkPhone" type="text" inputmode="tel" maxlength="20" placeholder="מספר הטלפון שרשום בהרשמה" autocomplete="tel" enterkeyhint="done" dir="ltr" style="text-align:right">   <!-- (טל / רון 1/12 ערב) אימות: שם הילד + הטלפון שרשום לו -->
     <div class="needmsg" id="pgNeed" hidden></div>
     <button type="button" class="primary pgo" id="pgSave" style="padding:14px">כניסה</button>
     <button type="button" class="ghost" id="pgCancel" hidden>ביטול</button>
@@ -1249,9 +1249,10 @@ html.prole nav,html.prole #meBtn,html.prole #fbBtn{display:none!important}html.p
   <div class="pane" id="kidPane">
   <h2 id="nameTitle">מה השם שלך?</h2>
   <p class="inote" style="margin:0"><span id="nameNote">ככה נדע מי דיווח ומי תיקן. שם פרטי ושם משפחה — שניהם חובה. שואלים רק פעם אחת.</span> <a href="privacy.html">פרטיות ותנאי שימוש</a></p>
-  <input id="nameFirst" type="text" maxlength="20" placeholder="שם פרטי" autocomplete="given-name" enterkeyhint="next">
-  <input id="nameLast" type="text" maxlength="20" placeholder="שם משפחה" autocomplete="family-name" enterkeyhint="done" style="margin-top:8px">
-  <div class="needmsg" id="needName" hidden>צריך שם פרטי ושם משפחה</div>
+  <input id="nameFirst" type="text" maxlength="40" placeholder="שם מלא" autocomplete="name" enterkeyhint="next">   <!-- (טל 2/12 19:11) שם מלא בשורה אחת + קוד מדריכים / מספר טלפון -->
+  <input id="nameLast" type="text" maxlength="20" autocomplete="off" hidden aria-hidden="true" tabindex="-1">
+  <input id="kidPhone" type="text" inputmode="tel" maxlength="20" placeholder="מספר הטלפון שרשום בהרשמה" autocomplete="tel" enterkeyhint="done" dir="ltr" style="text-align:right;margin-top:8px" hidden>
+  <div class="needmsg" id="needName" hidden>צריך שם מלא: שם פרטי ושם משפחה</div>
   <p class="inote" id="kidStaff" style="margin:0" hidden>מדריך או רכז? לוחצים "חזרה" ובוחרים "צוות הדרכה".</p>
   <div id="codeWrap" hidden><input id="staffCode" type="password" maxlength="20" placeholder="קוד מדריכים (מקבלים מהרכז)" autocomplete="off" enterkeyhint="done"><div class="needmsg" id="codeErr" hidden></div></div>
   <div class="genrow"><span class="genlab" id="genLab">איך לפנות אליך?</span><div class="seg2 genseg" role="group" aria-labelledby="genLab"><button type="button" data-gen="m" aria-pressed="false">זכר</button><button type="button" data-gen="f" aria-pressed="false">נקבה</button></div></div>   <!-- (טל 1/12 15:43) פנייה הולמת; נשמר רק בטלפון -->
@@ -1923,19 +1924,16 @@ function parentReg_(){   // פעם ביום לכל טלפון (וגם אחרי �
 }
 var pgMode="enter";   // enter = כניסת הורה (שם הילד) · add = ילד נוסף
 // (רון 2/12) שני שלבים: 1 — שם הילד (ושם ההורה, אם עוד אין). רק אם השם קיים ברשימות — 2: "הכנס מספר טלפון" כפרט אימות;
-// לא מתאים → "נסו את המספר של ההורה השני, אם יש". pgStep = השלב, pgKid = השם כמו שהוא רשום.
+// לא מתאים → "נסו את המספר של ההורה השני, אם יש". (טל 2/12 19:11) מאז — הכול במסך אחד: שם מלא של הילד + מספר הטלפון; pgStep נשאר 1.
 var pgStep=1, pgKid="", pgOwn=false, pgPn="";
-function pgStepShow_(){
-  var two=pgStep===2;
-  $("ppName").hidden = two || !pgOwn; $("pkWrap").hidden = two; $("pkFound").hidden = !two; $("pkPhone").hidden = !two;
+function pgStepShow_(){   // (טל 2/12 19:11) מסך אחד: שם מלא של הילד + מספר הטלפון (ובכניסה ראשונה גם השם של ההורה)
+  $("ppName").hidden = !pgOwn; $("pkWrap").hidden = false; $("pkFound").hidden = true; $("pkPhone").hidden = false;
   $("pgTitle").textContent = pgMode==="add" ? "ילד נוסף" : "כניסת הורים";
-  $("pgNote").textContent = two ? "פרט אימות: מספר הטלפון שרשום בהרשמה, של אחד ההורים."
-    : (pgOwn ? "כותבים את השם שלך, ואת השם של הילד או הילדה כמו בהרשמה." : "כותבים את השם של הילד או הילדה, כמו בהרשמה.")+(pgMode==="add" ? "" : " שואלים רק פעם אחת.");
-  if(two) $("pkFound").innerHTML = esc(pgKid)+'<small>השם נמצא ברשימות</small>';
-  $("pgSave").textContent = two ? (pgMode==="add" ? "הוספה" : "כניסה") : "המשך"; $("pgSave").disabled=false;
-  $("pgCancel").hidden=false; $("pgCancel").textContent = (two || pgMode!=="add") ? "חזרה" : "ביטול";
+  $("pgNote").textContent = (pgOwn ? "השם המלא שלך, השם המלא של הילד או הילדה כמו בהרשמה, ומספר הטלפון שרשום בהרשמה." : "השם המלא של הילד או הילדה כמו בהרשמה, ומספר הטלפון שרשום בהרשמה.")+(pgMode==="add" ? "" : " שואלים רק פעם אחת.");
+  $("pgSave").textContent = pgMode==="add" ? "הוספה" : "כניסה"; $("pgSave").disabled=false;
+  $("pgCancel").hidden=false; $("pgCancel").textContent = pgMode!=="add" ? "חזרה" : "ביטול";
   $("pgNeed").hidden=true;
-  setTimeout(function(){ try{ (two ? $("pkPhone") : (!$("ppName").hidden && !$("ppName").value ? $("ppName") : $("pkFirst"))).focus(); }catch(e){} }, 60);
+  setTimeout(function(){ try{ (!$("ppName").hidden && !$("ppName").value ? $("ppName") : $("pkFirst")).focus(); }catch(e){} }, 60);
 }
 function pgOpen_(i, mode){
   var ks=pKids(); pgI = ks[i] ? i : -1;
@@ -1950,50 +1948,34 @@ function pgErr_(m){ $("pgNeed").textContent=m; $("pgNeed").hidden=false; }
 function pgBusy_(btn, on, lbl){ btn.disabled=on; btn.textContent=on ? "בודק…" : lbl; }
 function pgSave_(){
   var btn=$("pgSave"), api=stGet("att_api"), lbl=btn.textContent;
-  if(pgStep===1){   // ---- שלב 1: השם קיים ברשימות? ----
-    var f=$("pkFirst").value.trim().replace(/\s+/g," "), l=$("pkLast").value.trim().replace(/\s+/g," ");
-    var pn = pgOwn ? $("ppName").value.trim().replace(/\s+/g," ") : pName();
-    if(pgOwn && !pNameOk_(pn)){ pgErr_("צריך את השם שלך: שם פרטי ושם משפחה"); try{ $("ppName").focus(); }catch(e){} return; }
-    if(!pNameOk_(pn)){ $("namePick").hidden=true; return landShow_(); }   // אין עדיין שם — חוזרים לדף הכניסה (לא אמור לקרות)
-    if(!f || !l) return pgErr_("צריך שם פרטי ושם משפחה של הילד/ה");
-    if(!api) return pgErr_("לא הצלחנו לבדוק כרגע. נסו שוב");
-    var n=f+" "+l; pgBusy_(btn, true, lbl); $("pgNeed").hidden=true;
-    var slow=setTimeout(function(){ if(btn.disabled) btn.textContent="עוד רגע, מחפש ברשימות…"; }, 4000);   // החיפוש הראשון קורא את כל הרשימות — יכול לקחת כ-20 שניות
-    stPost({action:"kidCheck", name:n}).then(function(j){
-      clearTimeout(slow); pgBusy_(btn, false, lbl);
-      var old = j && !j.ok && /unknown action/i.test(j.error||"");   // שרת לפני העדכון — ממשיכים, הבדיקה תיעשה בשלב הבא
-      if(!old){
-        if(!j || !j.ok) return pgErr_(j && j.error==="busy" ? "יותר מדי ניסיונות כרגע. נסו שוב בעוד כמה דקות" : "לא הצלחנו לבדוק כרגע. נסו שוב");
-        if(!j.found) return pgErr_("לא מצאנו שייט בשם הזה. בדקו שהשם כתוב כמו בהרשמה, או פנו לרכז");
-        if(j.phone===false) return pgErr_(PPHONE_ERR_.nophone);
-      }
-      pgKid=(j && j.name) || n; pgPn=pn; pgStep=2; $("pkPhone").value=""; pgStepShow_();
-    }).catch(function(){ clearTimeout(slow); pgBusy_(btn, false, lbl); pgErr_("אין חיבור. נסו שוב"); });
-    return;
-  }
-  // ---- שלב 2: מספר הטלפון שרשום לילד ----
-  var ph=pPhoneClean_($("pkPhone").value), pn2=pgPn;
+  var n=($("pkFirst").value+" "+$("pkLast").value).trim().replace(/\s+/g," ");
+  var pn = pgOwn ? $("ppName").value.trim().replace(/\s+/g," ") : pName();
+  if(pgOwn && !pNameOk_(pn)){ pgErr_("צריך את השם המלא שלך: שם פרטי ושם משפחה"); try{ $("ppName").focus(); }catch(e){} return; }
+  if(!pNameOk_(pn)){ $("namePick").hidden=true; return landShow_(); }   // אין עדיין שם — חוזרים לדף הכניסה (לא אמור לקרות)
+  if(!pNameOk_(n)){ pgErr_("צריך את השם המלא של הילד/ה: שם פרטי ושם משפחה"); try{ $("pkFirst").focus(); }catch(e){} return; }
+  var ph=pPhoneClean_($("pkPhone").value);
   if(ph.replace(/\D/g,"").length<9){ pgErr_("צריך את מספר הטלפון שרשום בהרשמה"); try{ $("pkPhone").focus(); }catch(e){} return; }
   if(!api) return pgErr_("לא הצלחנו לבדוק כרגע. נסו שוב");
   pgBusy_(btn, true, lbl); $("pgNeed").hidden=true;
-  stPost({action:"kidFind", name:pgKid, phone:ph}).then(function(j){   // POST — המספר לא נכנס לכתובת
-    pgBusy_(btn, false, lbl);
+  var slow=setTimeout(function(){ if(btn.disabled) btn.textContent="עוד רגע, מחפש ברשימות…"; }, 4000);   // החיפוש הראשון קורא את כל הרשימות — יכול לקחת כ-20 שניות
+  stPost({action:"kidFind", name:n, phone:ph}).then(function(j){   // POST — המספר לא נכנס לכתובת
+    clearTimeout(slow); pgBusy_(btn, false, lbl);
     if(j && !j.ok && PPHONE_ERR_[j.error]){ pgErr_(PPHONE_ERR_[j.error]); if(j.error==="phone"){ try{ $("pkPhone").select(); }catch(e){} } return; }
     if(!j || !j.ok) return pgErr_(j && j.error==="busy" ? "יותר מדי ניסיונות כרגע. נסו שוב בעוד כמה דקות" : "לא הצלחנו לבדוק כרגע. נסו שוב");
-    if(!(j.kids||[]).length){ pgStep=1; pgStepShow_(); return pgErr_("לא מצאנו שייט בשם הזה. בדקו שהשם כתוב כמו בהרשמה, או פנו לרכז"); }
+    if(!(j.kids||[]).length){ pgErr_("לא מצאנו שייט בשם הזה. בדקו שהשם כתוב כמו בהרשמה, או פנו לרכז"); try{ $("pkFirst").select(); }catch(e){} return; }
     var ks=pKids(), nm=j.kids[0].name;   // שומרים את השם כמו שהוא רשום
     if(ks.indexOf(nm)<0) ks.push(nm);
     pPhoneSet_(nm, ph);
-    if(pgOwn){ $("who").value=pn2; $("fixer").value=pn2; store.set("who", pn2); showName(); try{ higMe_(); }catch(e){} }   // השם של ההורה נשמר רק אחרי שהילד אומת
-    try{ localStorage.setItem("pkids", JSON.stringify(ks.slice(0,4))); localStorage.setItem("role","parent"); localStorage.setItem("pname", pn2); localStorage.removeItem("pk_cache"); localStorage.removeItem("preg"); }catch(e){}
+    if(pgOwn){ $("who").value=pn; $("fixer").value=pn; store.set("who", pn); showName(); try{ higMe_(); }catch(e){} }   // השם של ההורה נשמר רק אחרי שהילד אומת
+    try{ localStorage.setItem("pkids", JSON.stringify(ks.slice(0,4))); localStorage.setItem("role","parent"); localStorage.setItem("pname", pn); localStorage.removeItem("pk_cache"); localStorage.removeItem("preg"); }catch(e){}
     parentReg_();
     $("namePick").hidden=true; tabPicked=false; showTab("parent"); setTimeout(genMaybe_, 600);
     try{ if(localStorage.getItem("pk_push")==="1") parentPush_(true); }catch(e){}   // ילד נוסף — גם התזכורות שלו
-  }).catch(function(){ pgBusy_(btn, false, lbl); pgErr_("אין חיבור. נסו שוב"); });
+  }).catch(function(){ clearTimeout(slow); pgBusy_(btn, false, lbl); pgErr_("אין חיבור. נסו שוב"); });
 }
 $("roleSeg").addEventListener("click", function(e){ var b=e.target.closest("[data-role]"); if(!b) return; if(b.dataset.role==="parent") pgOpen_(-1); else rolePane_("kid"); });
 $("pgSave").addEventListener("click", pgSave_);
-$("pkFirst").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); $("pkLast").focus(); } });
+$("pkFirst").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); $("pkPhone").focus(); } });
 $("pkLast").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); pgSave_(); } });
 $("pkPhone").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); pgSave_(); } });
 $("ppName").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); $("pkFirst").focus(); } });
@@ -2263,11 +2245,12 @@ function showName(){ const n = $("who").value.trim(); if($("mnName")){ $("mnName
 // need=true: הקוד הוחלף / עוד לא הוזן — פותחים עם שדה הקוד והודעה
 // kind = "staff" / "kid": הגיעו מדף הכניסה (טל 1/12 19:55) — כותרת משלה לכל כניסה, "כניסה" במקום "שמור", ו"חזרה" לדף הכניסה
 function nameLbl_(){ return entryKind ? "כניסה" : "שמור"; }
+var NEED_NAME_="צריך שם מלא: שם פרטי ושם משפחה";
 function askName(need, kind){ need = need===true; entryKind = (kind==="staff" || kind==="kid") ? kind : "";
-  const p=($("who").value||"").split(" ").filter(Boolean); $("nameFirst").value=p[0]||""; $("nameLast").value=p.slice(1).join(" "); $("needName").hidden=true; $("needName").textContent="צריך שם פרטי ושם משפחה"; $("nameFirst").classList.remove("need"); $("nameLast").classList.remove("need");
+  const p=($("who").value||"").split(" ").filter(Boolean); $("nameFirst").value=p.join(" "); $("nameLast").value=""; $("kidPhone").value=""; $("kidPhone").hidden = entryKind!=="kid"; $("kidPhone").classList.remove("need"); $("needName").hidden=true; $("needName").textContent=NEED_NAME_; $("nameFirst").classList.remove("need");
   $("staffCode").value=""; $("codeErr").hidden=!need; $("codeErr").textContent = need ? "צריך להזין את קוד המדריכים (מקבלים מהרכז)" : ""; codeFieldUpd();
   $("nameTitle").textContent = entryKind==="staff" ? "כניסת צוות הדרכה" : entryKind==="kid" ? "כניסת שייטים" : "מה השם שלך?";
-  $("nameNote").textContent = entryKind==="staff" ? "שם פרטי ושם משפחה, וקוד המדריכים שמקבלים מהרכז. שואלים רק פעם אחת." : entryKind==="kid" ? "כותבים שם פרטי ושם משפחה, כמו בהרשמה למרכז. שואלים רק פעם אחת." : "ככה נדע מי דיווח ומי תיקן. שם פרטי ושם משפחה — שניהם חובה. שואלים רק פעם אחת.";
+  $("nameNote").textContent = entryKind==="staff" ? "שם מלא, וקוד המדריכים שמקבלים מהרכז. שואלים רק פעם אחת." : entryKind==="kid" ? "השם המלא שלך כמו בהרשמה למרכז, ומספר הטלפון שרשום בהרשמה. שואלים רק פעם אחת." : "ככה נדע מי דיווח ומי תיקן. שם מלא: פרטי ומשפחה. שואלים רק פעם אחת.";
   $("nameSave").textContent = nameLbl_(); $("nameSave").disabled=false; $("nameBack").hidden = !entryKind;
   $("roleSeg").hidden = true; rolePane_("kid");
   genShow_();
@@ -2277,19 +2260,38 @@ function codeFieldUpd(){ const n=$("nameFirst").value.trim()+" "+$("nameLast").v
   $("codeWrap").hidden = entryKind==="kid" || !(!stTok() && stGet("att_open")!=="1" && (entryKind==="staff" || st));   // בכניסת צוות — תמיד; בכניסת שייטים — אף פעם (טל 1/12 20:32: בלי קוד נכנסו "חצי צוות" וההתראה נכשלה)
   $("kidStaff").hidden = !(entryKind==="kid" && st); }
 ["nameFirst","nameLast"].forEach(id=>$(id).addEventListener("input", codeFieldUpd));
-function saveName(){ const f=$("nameFirst").value.trim().replace(/\s+/g," "), l=$("nameLast").value.trim().replace(/\s+/g," ");
-  if(!f || !l){ $("nameFirst").classList.toggle("need",!f); $("nameLast").classList.toggle("need",!l); $("needName").hidden=false; return; }
-  const n=f+" "+l, code=$("staffCode").value.trim(), btn=$("nameSave");
+function saveName(){ const n=($("nameFirst").value+" "+$("nameLast").value).trim().replace(/\s+/g," ");
+  if(!pNameOk_(n)){ $("nameFirst").classList.add("need"); $("needName").textContent=NEED_NAME_; $("needName").hidden=false; try{ $("nameFirst").focus(); }catch(e){} return; }
+  $("nameFirst").classList.remove("need"); $("needName").hidden=true;
+  const code=$("staffCode").value.trim(), btn=$("nameSave");
   if(entryKind==="staff" && !$("codeWrap").hidden && !code){ $("codeErr").textContent="צריך להזין את קוד המדריכים (מקבלים מהרכז)"; $("codeErr").hidden=false; $("staffCode").focus(); return; }   // כניסת מדריכים — רק עם הקוד
-  if(entryKind==="kid"){   // (רון 2/12) "אם הוא חניך אז השם שלו אמור להופיע ברשימות" — נכנסים רק עם שם שרשום במרכז
-    var lb=btn.textContent, bad=function(m){ btn.disabled=false; btn.textContent=lb; $("needName").textContent=m; $("needName").hidden=false; };
+  if(entryKind==="kid"){   // (רון 2/12) נכנסים רק עם שם שרשום במרכז. (טל 2/12 19:11) + מספר הטלפון שרשום בהרשמה, באותו מסך — כרטיס השייט נפתח כבר מאומת
+    var lb=btn.textContent, bad=function(m, el){ btn.disabled=false; btn.textContent=lb; $("needName").textContent=m; $("needName").hidden=false; if(el){ try{ $(el).focus(); $(el).select(); }catch(e){} } };
+    var NOLIST="השם לא נמצא ברשימות של המרכז. כתבו אותו כמו בהרשמה, או פנו למדריך", NEEDPH="צריך את מספר הטלפון שרשום בהרשמה", TRY="לא הצלחנו לבדוק כרגע. נסו שוב", BUSY="יותר מדי ניסיונות כרגע. נסו שוב בעוד כמה דקות";
+    var raw=$("kidPhone").value.trim(), ph=pPhoneClean_(raw), hasPh=ph.replace(/\D/g,"").length>=9;
+    if(raw && !hasPh){ $("needName").textContent=NEEDPH; $("needName").hidden=false; try{ $("kidPhone").focus(); }catch(e){} return; }
+    var enter=function(nm){ btn.disabled=false; btn.textContent=lb; $("needName").textContent=NEED_NAME_; finishName(nm, false); };
     btn.disabled=true; btn.textContent="בודק…"; $("needName").hidden=true;
     var slowK=setTimeout(function(){ if(btn.disabled) btn.textContent="עוד רגע, מחפש ברשימות…"; }, 4000);
-    stPost({action:"kidCheck", name:n}).then(function(j){ clearTimeout(slowK);
-      var old = j && !j.ok && /unknown action/i.test(j.error||"");   // שרת לפני העדכון — נכנסים כמו קודם
-      if(!old && (!j || !j.ok)) return bad(j && j.error==="busy" ? "יותר מדי ניסיונות כרגע. נסו שוב בעוד כמה דקות" : "לא הצלחנו לבדוק כרגע. נסו שוב");
-      if(!old && !j.found) return bad("השם לא נמצא ברשימות של המרכז. כתבו אותו כמו בהרשמה, או פנו למדריך");
-      btn.disabled=false; btn.textContent=lb; $("needName").textContent="צריך שם פרטי ושם משפחה"; finishName((!old && j.name) || n, false);
+    if(!hasPh){   // בלי מספר נכנסים רק אם לשייט לא רשום אצלנו טלפון (אחרת אין לו איך להיכנס ולדווח על תקלה)
+      stPost({action:"kidCheck", name:n}).then(function(j){ clearTimeout(slowK);
+        var old = j && !j.ok && /unknown action/i.test(j.error||"");   // שרת לפני העדכון — נכנסים כמו קודם
+        if(old) return enter(n);
+        if(!j || !j.ok) return bad(j && j.error==="busy" ? BUSY : TRY);
+        if(!j.found) return bad(NOLIST, "nameFirst");
+        if(j.phone===false) return enter(j.name || n);
+        bad(NEEDPH, "kidPhone");
+      }).catch(function(){ clearTimeout(slowK); bad("אין חיבור. נסו שוב"); });
+      return;
+    }
+    stPost({action:"kidFind", name:n, phone:ph}).then(function(j){ clearTimeout(slowK);   // POST — המספר לא נכנס לכתובת
+      if(j && !j.ok && /unknown action/i.test(j.error||"")) return enter(n);
+      if(j && !j.ok && j.error==="nophone") return enter(n);   // לא רשום לו טלפון — נכנס עם השם; הכרטיס יסביר
+      if(j && !j.ok && PPHONE_ERR_[j.error]) return bad(PPHONE_ERR_[j.error], j.error==="phone" ? "kidPhone" : "");
+      if(!j || !j.ok) return bad(j && j.error==="busy" ? BUSY : TRY);
+      if(!(j.kids||[]).length) return bad(NOLIST, "nameFirst");
+      var nm=j.kids[0].name; pPhoneSet_(nm, ph); try{ localStorage.removeItem("pk_cache"); }catch(e){}
+      enter(nm);
     }).catch(function(){ clearTimeout(slowK); bad("אין חיבור. נסו שוב"); });
     return;
   }
@@ -2315,7 +2317,8 @@ function finishName(n, gotCode){
   if(!$("view-hours").hidden) loadFrame("hoursFrame", hoursUrl_()); }
 $("nameSave").addEventListener("click", saveName);
 $("nameBack").addEventListener("click", ()=>{ landShow_(); });
-$("nameFirst").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); $("nameLast").focus(); } });
+$("nameFirst").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); if(!$("kidPhone").hidden) $("kidPhone").focus(); else if(!$("codeWrap").hidden) $("staffCode").focus(); else saveName(); } });
+$("kidPhone").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); saveName(); } });
 $("nameLast").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); saveName(); } });
 $("staffCode").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); saveName(); } });
 $("nameBtn").addEventListener("click", ()=>askName());
