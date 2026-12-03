@@ -1022,6 +1022,7 @@ a.ab.cam{text-decoration:none;align-items:center;gap:0;min-height:44px;font:inhe
 .wpchoose{display:flex;justify-content:center;gap:12px;margin:2px 0 12px}
 .wpch{flex:0 1 150px;min-height:44px;padding:10px 16px;border:0;border-radius:999px;background:var(--surface);box-shadow:var(--sh);color:var(--navy);font:800 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);cursor:pointer}
 .sfask{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sfask span{flex:1 1 100%;color:var(--ink);font:700 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif)}.sfask .asin{flex:1 1 0;width:auto;min-height:44px;padding:8px 10px}.sfask .linkbtn{flex:none}
+.clubbar .cbs .cbsf b{color:var(--ink)!important}.clubbar .cbs .cbsf .cbp{white-space:nowrap}
 .hcd.lv .h.lvh{font-size:.625rem!important;font-weight:800;color:var(--muted)}
 label.addstep{display:block}
 .evmine .evrow+.evrow{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
@@ -1767,13 +1768,13 @@ function clubToday(groups, todayName){
   // לשונית קטנה (סגורה כברירת מחדל) — נפתחת בלחיצה, כדי שלא יעמיס על המסך
   var open=!!state.clubOpen, miss=isToday ? list.length-done : 0;
   var sum = list.length+' קבוצות'+(isToday ? ' · נוכחות <span dir="ltr">'+done+'/'+list.length+'</span>' : '');
-  var bar='<button class="clubbar'+(open?' open':'')+'" id="clubbar" aria-expanded="'+open+'"><span class="cbl">'+label+'</span><span class="cbs"></span><span class="cbc">'+(open?'▴':'▾')+'</span></button>';   // (טל 1/12) בלי "N קבוצות · נוכחות · לא מולאו" בפס — רק "היום במועדון"
+  var bar='<button class="clubbar'+(open?' open':'')+'" id="clubbar" aria-expanded="'+open+'"><span class="cbl">'+label+'</span><span class="cbs">'+((open && isToday) ? safeTodayAll_(list) : '')+'</span><span class="cbc">'+(open?'▴':'▾')+'</span></button>';   // (טל 1/12) בלי "N קבוצות · נוכחות · לא מולאו" בפס — רק "היום במועדון". (טל 3/12 21:02) כשפתוח: אחראי הבטיחות עולה לשורת הכותרת
   // (טל, הצעה מהאפליקציה 2/12 15:13) "לחלק לבוקר וצהריים" — כמו ביום של סידור העבודה
   var body=[["am","☀️ בוקר"],["pm","🌤 צהריים"],["","❓ עוד לא נקבע מתי"]].map(function(sl){
     var part=rows.filter(function(_, i){ return kinds[i]===sl[0]; });
     return part.length ? '<div class="tdsl"><div class="dws">'+sl[1]+'</div>'+part.join('')+'</div>' : '';
   }).join('');
-  return '<div class="clubwrap">'+bar+(open?'<div class="clubbody">'+(isToday ? safeTodayAll_(list) : '')+body+'</div>':'')+'</div>';
+  return '<div class="clubwrap">'+bar+(open?'<div class="clubbody">'+body+'</div>':'')+'</div>';
 }
 function byDay(list){
   var out={}; list.forEach(function(g){ (out[g.day]=out[g.day]||[]).push(g); });
@@ -2414,6 +2415,7 @@ var HDAY=["ראשון","שני","שלישי","רביעי","חמישי","שישי
 var HLEAVE=["חופש","מחלה"];
 function hLeave_(act){ return HLEAVE.indexOf(norm(act))>-1; }
 function hLeaveRow_(r){ return !!r && hLeave_(r.act) && !(parseFloat(r.total)>0); }
+function addPick_(id){ var e=$(id); if(!e) return; try{ e.focus(); }catch(x){} try{ if(e.showPicker) e.showPicker(); }catch(x){} }   // (טל 3/12 21:01) פותח את השעון של השדה בלי שנוגעים בו (אם הדפדפן לא מרשה — השדה לפחות מסומן)
 function addLeave_(a){ return !!a && !a.otherAct && hLeave_(a.act) && a.slot==="none"; }
 function renderAddForm(){
   var a=hstate.add, el=a && $(a.ov?"ho_form":"hh_form"); if(!el||!a) return;
@@ -2461,8 +2463,13 @@ function renderAddForm(){
     if(a.slot==="am"){ a.start=SLOT_AM.start; a.end=SLOT_AM.end; }
     else if(a.slot==="pm"){ a.start=SLOT_PM.start; a.end=SLOT_PM.end; }
     else if(a.slot==="none"){ a.start=""; a.end=""; }
-    renderAddForm(); if(a.slot==="other" && !a.start && $("af_s")) $("af_s").focus(); };
-  if($("af_s")) $("af_s").oninput=function(){ a.start=this.value; renderAddBottom(); };
+    a.pickEnd = a.slot==="other";
+    renderAddForm(); if(a.slot==="other") addPick_("af_s"); };
+  if($("af_s")){ $("af_s").oninput=function(){ a.start=this.value; renderAddBottom(); };
+    $("af_s").onchange=function(){ a.start=this.value; if(!a.start) return;
+      if(!a.end && $("af_e")){ a.end=plus4(a.start); $("af_e").value=a.end; }
+      renderAddBottom();
+      if(a.pickEnd){ a.pickEnd=false; var mq=window.matchMedia && window.matchMedia("(pointer:coarse)"); if(mq && mq.matches) addPick_("af_e"); } }; }
   if($("af_e")) $("af_e").oninput=function(){ a.end=this.value; renderAddBottom(); };
   renderAddBottom();
 }
@@ -2477,7 +2484,6 @@ function renderAddBottom(){
   var lk=a.ov?'':' לך';
   if(!miss && !ed) H+='<div class="addsum">יום '+esc(HDAY[toDate_(a.date).getDay()])+' '+esc(a.date)+' · '+esc(norm(a.act))+' · '+(lv0 ? 'יום שלם' : '<span dir="ltr" style="white-space:nowrap">'+esc(a.start)+'–'+esc(a.end)+'</span> ('+tot+' שע׳)')+'</div>';
   if(dup) H+='<div class="addwarn">⚠️ העבודה הזו כבר רשומה'+lk+' ב־'+esc(a.date)+'. שמירה תעדכן אותה.</div>';
-  else if(others.length) H+='<div class="addinfo">כבר רשום'+lk+' ביום הזה: '+others.map(function(r){ return esc(norm(r.act))+(r.total?' ('+esc(r.total)+' שע׳)':''); }).join(', ')+' — זו תתווסף כעבודה נוספת.</div>';
   H+='<div id="af_err" class="adderr"></div>';
   H+='<button id="af_save" class="addsave"'+(miss?' disabled':'')+'>'+(miss?esc(miss):(ed?(lv0?'שמירה':'שמירה · '+tot+' שע׳'):'שמור'))+'</button>';   // (טל 1/12) בשינוי — הסיכום בתוך הכפתור
   if(ed) H+='<button id="af_del" class="linkbtn afdel">🗑 מחיקה</button>';
@@ -4684,11 +4690,11 @@ function safeBind_(root){
   }; });
 }
 function safeTodayChip_(branch){ var n=state.safeOk ? safeOf_(todayDmy(), branch) : ""; return n ? '<span class="sfchip">אחראי בטיחות: '+esc(cleanInst(n))+'</span>' : ''; }
-function safeTodayAll_(list){   // לרכז, בראש "היום במועדון"
+function safeTodayAll_(list){   // לרכז, בשורת הכותרת של "היום במועדון" כשהוא פתוח
   if(!state.safeOk) return '';
   var brs=[]; (list||[]).forEach(function(g){ if(brs.indexOf(g.branch)<0) brs.push(g.branch); });
-  var parts=brs.map(function(br){ var n=safeOf_(todayDmy(), br); return n ? esc(BRN[br]||br)+': <b>'+esc(cleanInst(n))+'</b>' : ''; }).filter(Boolean);
-  return parts.length ? '<div class="sfrow"><span>אחראי בטיחות · '+parts.join(' · ')+'</span></div>' : '';
+  var parts=brs.map(function(br){ var n=safeOf_(todayDmy(), br); return n ? '<span class="cbp">'+esc(BRN[br]||br)+': <b>'+esc(cleanInst(n))+'</b></span>' : ''; }).filter(Boolean);
+  return parts.length ? '<span class="cbsf">אחראי בטיחות · '+parts.join(' · ')+'</span>' : '';
 }
 
 // ----- קישורים למדריכים (תיק חפיפה, מאגר פעילויות…): רכז מוסיף ומוחק; כל מי שנכנס עם קוד המדריכים רואה -----
