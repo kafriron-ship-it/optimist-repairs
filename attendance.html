@@ -927,7 +927,7 @@ input.asin,select.asin,textarea.asin,#nin{font-size:16px!important;min-height:44
 .hreqf .hrqcur,.hreqf .hrqnote{font:600 var(--fs-sub) var(--ff);color:var(--muted)}
 .hreqf textarea{width:100%;box-sizing:border-box;font:400 1rem var(--ff);padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .hreqf .hrqb{display:flex;gap:8px}.hreqf .hrqb button{min-height:44px;width:auto!important;flex:1 1 0!important;border-radius:12px!important}.hreqf .hrqb .pri{flex:2 1 0!important}
-.gnamef{display:flex;gap:8px;flex-basis:100%;margin-top:2px}
+.gnamef{display:flex;gap:8px;flex-basis:100%;margin-top:2px}.gwaf{flex-basis:100%;display:flex;flex-direction:column;gap:6px}.gwaf .gnamef{margin:0}.gwaed{flex-basis:100%;text-align:start}.arow.wpc .wpacts .icos .ab.gwa.ico svg{width:24px;height:24px}
 .gnamef input{flex:1;min-width:0;font-size:1rem!important}
 .gnamef button{min-height:44px;width:auto!important;flex:none;padding:0 14px!important}
 .arow.wpc .wpacts .pen.gname{flex-basis:100%}
@@ -1795,7 +1795,7 @@ function homeRow(g, k, full){
         return nm ? '<div class="tdnm">'+nm+'</div>' : ''; })()+
       (!typ && state.ginfoOk ? '<button type="button" class="gask" data-gname="'+gi+'">מה שם הקבוצה?</button>' : '')+   // (טל 1/12 21:13) שואלים את המדריך; אחרי שנתן שם — נשאר רק העט
       '<div class="wpacts icx">'+   // (טל 30/11 23:54) בקבוצות שלי: נוכחות + תחזית. החלפה / דחייה — רק בשעות שלי
-      icoPair_(nd&&t?wxBtn_(g.branch, nd.date, t.start, t.end, false, true):'', camBtn_(g.branch, true), attIco_('data-hatt="'+gi+'"'))+   // (טל 1/12 14:23) גם נוכחות — רק סימן, בלי כיתוב   // (טל 1/12) נוכחות · תחזית · מצלמה; (10:48) תחזית ומצלמה — רק אייקונים
+      icoPair_(nd&&t?wxBtn_(g.branch, nd.date, t.start, t.end, false, true):'', camBtn_(g.branch, true), attIco_('data-hatt="'+gi+'"'), gwaIco_(g, gi))+   // (טל 3/12 23:23) + קבוצת הוואטסאפ של הקבוצה   // (טל 1/12 14:23) גם נוכחות — רק סימן, בלי כיתוב   // (טל 1/12) נוכחות · תחזית · מצלמה; (10:48) תחזית ומצלמה — רק אייקונים
       '</div></div></div>';
   }
   var sub=[BRN[g.branch]||g.branch]; if(t) sub.push("\u2066"+t.start+"–"+t.end+"\u2069");   // ⁦…⁩ = שעות משמאל לימין גם בתוך עברית
@@ -2265,6 +2265,37 @@ function subIco_(attr){ return '<button type="button" class="ab sub ico" '+attr+
 function postIco_(attr){ return '<button type="button" class="ab post ico" '+attr+' aria-label="דחייה" title="דחייה">📆</button>'; }
 function hrsIco_(attr){ return '<button type="button" class="ab edit ico" '+attr+' aria-label="שעות" title="שעות">✏️</button>'; }
 function icos_(s){ return s ? '<span class="icos lead">'+s+'</span>' : ''; }
+// (טל 3/12 23:23) קבוצת הוואטסאפ של הקבוצה: בלחיצה הראשונה מדביקים את קישור ההזמנה (מדריך או רכז); אחר כך האייקון פותח את הקבוצה. מופיע כשהשרת תומך
+function gwaKey_(g){ return g.branch+"|"+g.day+"|"+g.head; }
+var GWA_RE_=/https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9_\-]{10,40}(\?[A-Za-z0-9=&_\-]{0,80})?/;
+function gwaIco_(g, gi){
+  if(!state.gwaOk) return '';
+  var u=(state.gwa||{})[gwaKey_(g)];
+  return (u && GWA_RE_.test(u)) ? '<a class="ab gwa ico" href="'+esc(u)+'" target="_blank" rel="noopener" aria-label="קבוצת הוואטסאפ של הקבוצה (נפתח בוואטסאפ)" title="קבוצת הוואטסאפ">'+WA_ICON+'</a>'
+    : '<button type="button" class="ab gwa ico" data-gwa="'+gi+'" aria-label="חיבור קבוצת הוואטסאפ של הקבוצה" title="חיבור קבוצת וואטסאפ">'+WA_ICON+'</button>';
+}
+function gwaBox_(b){
+  var g=state.groups[+b.dataset.gwa]; if(!g) return;
+  var acts=(b.closest(".arow")||document).querySelector(".wpacts"); if(!acts) return;
+  var old=acts.querySelector(".gwaf"); if(old){ try{ old.querySelector("input").focus(); }catch(e){} return; }
+  var cur=(state.gwa||{})[gwaKey_(g)]||"", f=document.createElement("div"); f.className="gwaf";
+  f.innerHTML='<div class="gnamef"><input class="asin" type="url" inputmode="url" dir="ltr" maxlength="200" autocomplete="off" placeholder="chat.whatsapp.com/…" aria-label="קישור ההזמנה לקבוצת הוואטסאפ" value="'+esc(cur)+'"><button type="button" class="asin pri">שמור</button><button type="button" class="asin">ביטול</button></div>'+
+    '<span class="ashint">מדביקים כאן את קישור ההזמנה של הקבוצה. בוואטסאפ: פרטי הקבוצה, "הזמנה באמצעות קישור", "העתקת הקישור".</span><div class="rcerr" role="alert"></div>';
+  acts.insertBefore(f, acts.firstChild);
+  var inp=f.querySelector("input"), er=f.querySelector(".rcerr"), bs=f.querySelectorAll("button"); try{ inp.focus(); inp.select(); }catch(e){}
+  bs[1].onclick=function(){ f.remove(); };
+  bs[0].onclick=function(){ var raw=String(inp.value||"").trim(), m=GWA_RE_.exec(raw), url=m ? m[0] : "", btn=this;
+    if(raw && !url){ er.textContent="זה לא קישור של קבוצת וואטסאפ. הוא צריך להתחיל ב-chat.whatsapp.com"; return; }
+    if(!raw && !cur){ f.remove(); return; }
+    btn.disabled=true; er.textContent="";
+    post({action:"gwaSet", branch:g.branch, day:g.day, head:g.head, url:url, who:state.who}).then(function(j){
+      if(!(j && j.ok)){ btn.disabled=false; er.textContent=j && j.error==="bad url" ? "הקישור לא התקבל. העתיקו אותו שוב מוואטסאפ." : "לא נשמר. נסו שוב."; return; }
+      state.gwa=state.gwa||{}; if(url) state.gwa[gwaKey_(g)]=url; else delete state.gwa[gwaKey_(g)];
+      toast(url ? "✓ קבוצת הוואטסאפ חוברה" : "✓ הקישור הוסר", "ok"); render();
+    }).catch(function(){ btn.disabled=false; er.textContent="אין חיבור. נסו שוב."; }); };
+  inp.addEventListener("keydown", function(ev){ if(ev.key==="Enter"){ ev.preventDefault(); bs[0].click(); } });
+}
+document.addEventListener("click", function(e){ var b=e.target.closest && e.target.closest("[data-gwa]"); if(b) gwaBox_(b); });
 function icoPair_(wx, cam, att, more){ att=att||''; more=more||''; return (wx||cam||att||more) ? '<span class="icos'+((att||more)?' lead':'')+'">'+att+wx+cam+more+'</span>' : ''; }
 function calDayList_(ds, sl){
   var dt=toDate_(ds), dn=DAYS[dt.getDay()], today0=new Date(); today0.setHours(0,0,0,0);
@@ -4554,16 +4585,17 @@ function loadB1_(){
   if(state.b1Off || PARENT_MODE || !Array.isArray(state.all) || (state.b1T && Date.now()-state.b1T<120e3)) return;
   state.b1T=Date.now();
   var old=function(j){ return j && !j.ok && /unknown action/i.test(j.error||""); };
-  Promise.all([api({action:"regList"}), api({action:"safetyList"}), api({action:"linksList"}), post({action:"asstList", who:state.who}).catch(function(){ return null; }), post({action:"eventList", who:state.who}).catch(function(){ return null; }), api({action:"absList"}).catch(function(){ return null; })]).then(function(r){
+  Promise.all([api({action:"regList"}), api({action:"safetyList"}), api({action:"linksList"}), post({action:"asstList", who:state.who}).catch(function(){ return null; }), post({action:"eventList", who:state.who}).catch(function(){ return null; }), api({action:"absList"}).catch(function(){ return null; }), api({action:"gwaList"}).catch(function(){ return null; })]).then(function(r){
     if(old(r[0]) && old(r[1]) && old(r[2])){ state.b1Off=true; b1Refresh_(); return; }
-    var had=JSON.stringify([state.reg||null, state.safety||null, state.safeWk||null, state.links||null, state.asst||null, state.events||null, state.abs||null]);
+    var had=JSON.stringify([state.reg||null, state.safety||null, state.safeWk||null, state.links||null, state.asst||null, state.events||null, state.abs||null, state.gwa||null]);
+    if(r[6] && r[6].ok){ var gm={}; (r[6].rows||[]).forEach(function(x){ if(x && x.key && x.url) gm[x.key]=x.url; }); state.gwa=gm; state.gwaOk=true; }   // (טל 3/12 23:23) קישורי קבוצות הוואטסאפ; שרת ישן — האייקון לא מופיע
     if(r[5] && r[5].ok){ state.abs=r[5].rows||[]; state.absOk=true; }   // (טל 3/12 22:01) הודעות מראש על היעדרות; שרת ישן — לא מופיע
     if(r[4] && r[4].ok){ state.events=r[4].events||[]; state.evOk=true; state.evEditOk=!!r[4].edit; }   // (טל 3/12 12:47) אירועים; שרת ישן — לא מופיע
     if(r[3] && r[3].ok){ state.asst=r[3].rows||[]; state.asstOk=true; }   // (טל 3/12 12:46) עוזרי מדריך; שרת ישן — השורה לא מופיעה
     if(r[0] && r[0].ok){ var m={}; (r[0].reg||[]).forEach(function(k){ m[k]=1; }); state.reg=m; state.regOk=true; }
     if(r[1] && r[1].ok){ state.safety=r[1].rows||[]; state.safeOk=true; if(Array.isArray(r[1].weekly)){ state.safeWk=r[1].weekly; state.safeWkOk=true; } }   // weekly: רק בשרת שתומך באחראי קבוע
     if(r[2] && r[2].ok){ state.links=(r[2].links||[]).filter(function(l){ return /^https:\/\//.test(l.url||""); }); state.linksOk=true; }
-    if(JSON.stringify([state.reg||null, state.safety||null, state.safeWk||null, state.links||null, state.asst||null, state.events||null, state.abs||null])!==had) b1Refresh_();
+    if(JSON.stringify([state.reg||null, state.safety||null, state.safeWk||null, state.links||null, state.asst||null, state.events||null, state.abs||null, state.gwa||null])!==had) b1Refresh_();
   }).catch(function(){ state.b1T=0; });
 }
 
@@ -5724,8 +5756,9 @@ document.addEventListener("click", function(e){
   if(!state.ginfoOk){ state.ginfo=undefined; try{ loadGInfo(); }catch(e0){} toast("טוען את שמות הקבוצות — נסו שוב בעוד רגע"); return; }   // השמות לא נטענו (אין חיבור) — לא שומרים שם על עיוור
   var f=document.createElement("div"); f.className="gnamef";
   f.innerHTML='<input class="asin" maxlength="40" placeholder="למשל: אופטימיסט מתחילים" value="'+esc(cur)+'"><button type="button" class="asin pri">שמור</button><button type="button" class="asin">ביטול</button>';
+  var gwaLink=(state.gwaOk && (state.gwa||{})[gwaKey_(g)]) ? '<button type="button" class="linkbtn gwaed" data-gwa="'+b.dataset.gname+'">שינוי הקישור לקבוצת הוואטסאפ</button>' : '';   // (טל 3/12 23:23) קישור שכבר נשמר מחליפים מכאן
   var acts=(b.classList.contains("wpin") || b.classList.contains("gask")) ? (b.closest(".arow")||document).querySelector(".wpacts") : null;   // (טל 1/12 16:37) העט ליד השם — הטופס נפתח מעל הכפתורים של השורה
-  if(acts){ var old=acts.querySelector(".gnamef"); if(old){ try{ old.querySelector("input").focus(); }catch(e3){} return; } acts.insertBefore(f, acts.firstChild); }
+  if(acts){ var old=acts.querySelector(".gnamef"); if(old){ try{ old.querySelector("input").focus(); }catch(e3){} return; } acts.insertBefore(f, acts.firstChild); if(gwaLink) f.insertAdjacentHTML("afterend", gwaLink); }
   else b.replaceWith(f);
   var inp=f.querySelector("input"); try{ inp.focus(); inp.select(); }catch(e2){}
   f.querySelectorAll("button")[1].onclick=function(){ render(); };
