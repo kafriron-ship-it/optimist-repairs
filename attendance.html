@@ -2026,18 +2026,35 @@ function calLoad_(mk){
   hstate.calRows=hstate.calRows||{}; hstate.calRows[mk]="loading";
   api({action:"hoursRead", month:mk}).then(function(j){
     hstate.calRows[mk] = (j&&j.ok&&j.rows) ? j.rows.concat(projRows_(mk, j.rows)) : "err";   // (רון 30/11) גם ביומן: השעות הקבועות עד סוף יוני
-  }).catch(function(){ hstate.calRows[mk]="err"; }).then(function(){ if((hstate.calMonth||hstate.month)===mk) renderHoursCal(); });
+  }).catch(function(){ hstate.calRows[mk]="err"; }).then(function(){ if((hstate.calMonth||hstate.month)===mk || (hstate.calWant||[]).indexOf(mk)>-1) renderHoursCal(); });
 }
+// (טל, הצעה מהאפליקציה 3/12 23:12) "השעות שלי": יום / שבוע / חודש, כמו בסידור העבודה. חודש = כמו שהיה; שבוע ויום נעים סביב תאריך עוגן
+function hcView_(){ if(!hstate.calView){ var v=""; try{ v=localStorage.getItem("att_hc_view")||""; }catch(e){} hstate.calView=/^(week|month|day)$/.test(v) ? v : "month"; } return hstate.calView; }
+function hcAnchor_(){ if(!hstate.calAnchor){ var mk=hstate.calMonth||hstate.month; hstate.calAnchor = (!mk || monthKey(new Date())===mk) ? todayDmy() : monthDays(mk)[0]; } return hstate.calAnchor; }
+function hcDays_(){
+  var v=hcView_(); if(v==="month") return monthDays(hstate.calMonth||hstate.month);
+  var d=toDate_(hcAnchor_()); if(v==="day") return [dmy_(d)];
+  var s0=new Date(d); s0.setDate(d.getDate()-d.getDay()); var out=[]; for(var i=0;i<7;i++){ var x=new Date(s0); x.setDate(s0.getDate()+i); out.push(dmy_(x)); } return out;
+}
+function hcViewSw_(){ var v=hcView_(); return '<div class="wpvw hcvw" role="group" aria-label="תצוגת השעות">'+[["day","יום"],["week","שבוע"],["month","חודש"]].map(function(o){ return '<button type="button" data-hcv="'+o[0]+'" aria-pressed="'+(v===o[0])+'">'+o[1]+'</button>'; }).join('')+'</div>'; }
 function calGo_(d){
-  var p=(hstate.calMonth||hstate.month).split("-");
-  hstate.calMonth=monthKey(new Date(+p[0], +p[1]-1+d, 1)); hstate.calSel="";
+  var v=hcView_();
+  if(v==="month"){ var p=(hstate.calMonth||hstate.month).split("-"); hstate.calMonth=monthKey(new Date(+p[0], +p[1]-1+d, 1)); hstate.calSel=""; hstate.calAnchor=""; }
+  else { var a=toDate_(hcAnchor_()); a.setDate(a.getDate()+(v==="week" ? 7*d : d)); hstate.calAnchor=dmy_(a); hstate.calMonth=monthOf(hstate.calAnchor); hstate.calSel = v==="day" ? hstate.calAnchor : ""; }
   renderHoursCal();
 }
 function renderHoursCal(){
   var el=$("hh_cal"); if(!el) return;
   rescueSub_(el);
-  var mk=hstate.calMonth||hstate.month, me=norm(state.who), rows=calRows_(mk);
-  var H='<div class="hcal"><div class="hcalnav"><button class="nav" id="hc_prev" aria-label="חודש קודם">‹</button><b>'+esc(HMON[+mk.slice(5,7)-1]||monthLabel(mk))+'</b><button class="nav" id="hc_next" aria-label="חודש הבא">›</button></div>';   // (טל) בלי השנה
+  var view=hcView_();
+  if(view!=="month"){ if(hstate.calSel) hstate.calAnchor=hstate.calSel; hstate.calMonth=monthOf(hcAnchor_()); if(view==="day") hstate.calSel=hcAnchor_(); }
+  var mk=hstate.calMonth||hstate.month, me=norm(state.who), days=hcDays_(), mks=[]; days.forEach(function(ds){ var m=monthOf(ds); if(mks.indexOf(m)<0) mks.push(m); });
+  hstate.calWant=mks;   // שבוע יכול לחצות שני חודשים: טוענים את שניהם
+  var rows=[], rst=""; mks.forEach(function(m){ var r=calRows_(m); if(r===undefined){ calLoad_(m); rst=rst||"loading"; } else if(r==="loading"){ rst=rst||"loading"; } else if(r==="err"){ rst="err"; } else rows=rows.concat(r); });
+  if(rst) rows=rst;
+  var d0=toDate_(days[0]), d1=toDate_(days[days.length-1]), navL=view==="month" ? "חודש" : view==="week" ? "שבוע" : "יום";
+  var ttl=view==="month" ? esc(HMON[+mk.slice(5,7)-1]||monthLabel(mk)) : view==="week" ? d0.getDate()+'/'+(d0.getMonth()+1)+' – '+d1.getDate()+'/'+(d1.getMonth()+1) : 'יום '+esc(HDAY[d0.getDay()])+' '+d0.getDate()+'/'+(d0.getMonth()+1);
+  var H=hcViewSw_()+'<div class="hcal"><div class="hcalnav"><button class="nav" id="hc_prev" aria-label="'+navL+' קודם">‹</button><b>'+ttl+'</b><button class="nav" id="hc_next" aria-label="'+navL+' הבא">›</button></div>';   // (טל) בלי השנה
   if(rows===undefined || rows==="loading" || rows==="err"){
     if(rows===undefined) calLoad_(mk);
     H += rows==="err" ? '<div class="hcalmsg">לא נטען (אין חיבור). <button class="linkbtn" id="hc_retry">נסו שוב</button></div>' : '<div class="hcalmsg"><span class="spin"></span></div>';
@@ -2046,7 +2063,7 @@ function renderHoursCal(){
   var hn=function(r){ var n=parseFloat(r.total); return isNaN(n)?0:n; }, r2=function(n){ return Math.round(n*100)/100; };
   var by={}; rows.forEach(function(r){ if(norm(r.inst)===me && r.date) (by[r.date]=by[r.date]||[]).push(r); });
   var today0=new Date(); today0.setHours(0,0,0,0); var tdy=todayDmy();
-  var days=monthDays(mk), first=toDate_(days[0]).getDay(), hDone=0, nDone=0, hPlan=0, nPlan=0, ric=calReqIcons_(), gone=calGone_();
+  var first=view==="month" ? toDate_(days[0]).getDay() : 0, hDone=0, nDone=0, hPlan=0, nPlan=0, ric=calReqIcons_(), gone=calGone_();
   var G='<div class="hcalgrid">'+["א","ב","ג","ד","ה","ו","ש"].map(function(x){ return '<div class="hcw">'+x+'</div>'; }).join('');
   for(var i=0;i<first;i++) G+='<div></div>';
   days.forEach(function(ds){
@@ -2063,10 +2080,10 @@ function renderHoursCal(){
   });
   G+='</div>';
   // (טל) סיכום קטן: שורה אחת במקום הריבועים
-  H += '<div class="hcaltot"><span class="pd">עבדתי <b>'+r2(hDone)+'</b> שע׳ · '+nDone+' ימים</span>'+(nPlan?'<span class="pp">מתוכנן <b>'+r2(hPlan)+'</b> שע׳ · '+nPlan+' ימים</span>':'')+'</div>'+G;
-  H += '<div class="hclg"><span><i class="done"></i>עבדתי</span><span><i class="plan"></i>מתוכנן</span><span>המספר = שעות</span><span>🔄 החלפה</span><span>📆 דחייה</span></div>';
+  if(view!=="day") H += '<div class="hcaltot"><span class="pd">עבדתי <b>'+r2(hDone)+'</b> שע׳ · '+nDone+' ימים</span>'+(nPlan?'<span class="pp">מתוכנן <b>'+r2(hPlan)+'</b> שע׳ · '+nPlan+' ימים</span>':'')+'</div>'+G;
+  if(view!=="day") H += '<div class="hclg"><span><i class="done"></i>עבדתי</span><span><i class="plan"></i>מתוכנן</span><span>המספר = שעות</span><span>🔄 החלפה</span><span>📆 דחייה</span></div>';
   var sel=hstate.calSel, D='';
-  if(sel && monthOf(sel)===mk){
+  if(sel && days.indexOf(sel)>-1){
     var sl=by[sel]||[];
     // (טל 30/11) רק התאריך + ＋ קטן להוספת עבודה, ומתחת שורה מינימליסטית לכל עבודה (בלי כפילות שעות, בלי "הקבוצות שלי ביום הזה")
     var dd=toDate_(sel);
@@ -2435,7 +2452,11 @@ function openReqOn_(kind, gi, ds, b, mine){
 function calBind_(el, mk, by){
   $("hc_prev").onclick=function(){ calGo_(-1); };
   $("hc_next").onclick=function(){ calGo_(1); };
-  if($("hc_retry")) $("hc_retry").onclick=function(){ delete hstate.calRows[mk]; renderHoursCal(); };
+  if($("hc_retry")) $("hc_retry").onclick=function(){ (hstate.calWant||[mk]).forEach(function(m){ if(hstate.calRows) delete hstate.calRows[m]; }); renderHoursCal(); };
+  el.querySelectorAll("[data-hcv]").forEach(function(b){ b.onclick=function(){ var to=b.dataset.hcv, from=hcView_(); if(to===from) return;
+    if(to==="month"){ hstate.calMonth=monthOf(hstate.calSel || hcAnchor_()); if(from==="day") hstate.calSel=""; }
+    else { if(hstate.calSel) hstate.calAnchor=hstate.calSel; else if(from==="month") hstate.calAnchor=""; hcAnchor_(); if(to==="week" && from==="day") hstate.calSel=""; }
+    hstate.calView=to; try{ localStorage.setItem("att_hc_view", to); }catch(e){} if(window.sfx) sfx("tap"); renderHoursCal(); }; });
   el.querySelectorAll("[data-cd]").forEach(function(b){ b.onclick=function(){
     hstate.calSel = hstate.calSel===b.dataset.cd ? "" : b.dataset.cd; renderHoursCal();
     var d=el.querySelector(".hcalR .hcdet"); if(d && window.innerWidth<900) d.scrollIntoView({behavior:"smooth",block:"nearest"});
@@ -4635,12 +4656,16 @@ function evStripHTML_(noAdd){   // (טל 3/12 20:09) ביומן מוסיפים �
       return '<div class="evcard">'+evRowHTML_(e, parts.join(' · '), '<button type="button" class="apxb evic" data-evwa="'+esc(e.id)+'" aria-expanded="'+wa+'" aria-label="הודעות וואטסאפ למשויכים" title="וואטסאפ למשויכים">'+WA_ICON+'</button>')+
         '<div class="evfoot">'+(miss ? '<button type="button" class="linkbtn" data-evhrs="'+esc(e.id)+'">רישום שעות '+(miss===1 ? 'למדריך אחד' : 'ל-'+miss+' מדריכים')+'</button>' : '')+'<button type="button" class="linkbtn" data-evx="'+esc(e.id)+'">ביטול האירוע</button></div>'+(wa ? evWaHTML_(e) : '')+'</div>'; }).join('')+'</div>';
 }
-function evWaHTML_(e){
-  var rows=[], seen={};
-  e.insts.forEach(function(n){ rows.push({ name:n, href:(staffPhone(n) && !nameIs_(n, state.who)) ? waLink(n, evMsg_(e, waFirst(n))) : "", me:nameIs_(n, state.who) }); });
+function evWaRows_(e, mineOnly){   // mineOnly = מדריך: רק שייטים מהקבוצות שלו, בלי רשימת המדריכים
+  var rows=[], seen={}, own=mineOnly ? (state.groups||[]) : null;
+  if(!mineOnly) e.insts.forEach(function(n){ rows.push({ name:n, href:(staffPhone(n) && !nameIs_(n, state.who)) ? waLink(n, evMsg_(e, waFirst(n))) : "", me:nameIs_(n, state.who) }); });
   var kid=function(st){ var k=rcFold_(st.name); if(seen[k]) return; seen[k]=1; rows.push({ name:norm(st.name), href:waPhone_(st.phone) ? rcWaHref_(st.phone, evMsg_(e, "", true)) : "" }); };
-  e.groups.forEach(function(k){ var g=evGroupOf_(k); if(g) g.students.forEach(kid); });
-  e.sailors.forEach(function(n){ var f=rcFold_(n); (state.all||[]).some(function(g){ return g.students.some(function(st){ if(rcFold_(st.name)===f){ kid(st); return true; } return false; }); }); });
+  e.groups.forEach(function(k){ var g=evGroupOf_(k); if(g && (!own || own.indexOf(g)>-1)) g.students.forEach(kid); });
+  e.sailors.forEach(function(n){ var f=rcFold_(n); (own || state.all || []).some(function(g){ return g.students.some(function(st){ if(rcFold_(st.name)===f){ kid(st); return true; } return false; }); }); });
+  return rows;
+}
+function evWaHTML_(e, mineOnly){
+  var rows=evWaRows_(e, mineOnly);
   if(!rows.length) return '<div class="evwa"><span class="ashint">לאירוע הזה לא שויכו משתתפים.</span></div>';
   return '<div class="evwa">'+rows.map(function(r){ return '<div class="evwr"><span>'+esc(r.name)+'</span>'+(r.href ? '<a class="apxb evic" href="'+esc(r.href)+'" target="_blank" rel="noopener" aria-label="וואטסאפ אל '+esc(r.name)+'">'+WA_ICON+'</a>' : '<small>'+(r.me ? 'זה אתה' : 'אין טלפון')+'</small>')+'</div>'; }).join('')+'</div>';
 }
@@ -4679,7 +4704,8 @@ function evPick_(o){
   tags();
 }
 function evBind_(){
-  if(!state.evOk || !state.isCoord) return;
+  if(!state.evOk) return;
+  if(!state.isCoord){ document.querySelectorAll("[data-evwa]").forEach(function(b){ b.onclick=function(){ state.evWa = state.evWa===b.dataset.evwa ? "" : b.dataset.evwa; render(); }; }); return; }   // מדריך: רק פתיחת רשימת הוואטסאפ
   var redraw=function(){ render(); };   // האירועים מנוהלים גם מחוץ לסידור העבודה ("האירועים שלי") — מציירים את כל הבית
   var keep=function(){ var f=state.evForm; if(!f || !$("evbox")) return; f.title=$("ev_title").value; f.date=$("ev_date").value; f.start=$("ev_start").value; f.end=$("ev_end").value; f.place=$("ev_place").value; f.note=$("ev_note").value; };
   if($("ev_add")) $("ev_add").onclick=function(){ keep(); if(state.evDay){ state.evDay=""; state.evForm=null; state.evOpen=true; } else state.evOpen=!state.evOpen; if(window.sfx) sfx(state.evOpen ? "open" : "close"); redraw(); if(state.evOpen && $("ev_title")){ try{ $("ev_title").focus(); }catch(e){} } };
@@ -4766,7 +4792,8 @@ function evMineHTML_(){
   if(!mine.length) return '';
   var op=!!state.evMineOpen, missAny=co && mine.some(function(e){ return evHoursMissing_(e).length>0; });
   var rows=!op ? '' : mine.slice(0, co ? 12 : 6).map(function(e){
-    if(!co) return evRowHTML_(e, "");
+    if(!co){ var mk=evWaRows_(e, true).length, wo=state.evWa===e.id;   // (טל 3/12 23:36) למדריך: וואטסאפ לשייטים שלו שמשויכים לאירוע
+      return '<div class="evitem">'+evRowHTML_(e, mk ? (mk===1 ? 'שייט אחד שלך' : mk+' שייטים שלך') : "", mk ? '<button type="button" class="apxb evic" data-evwa="'+esc(e.id)+'" aria-expanded="'+wo+'" aria-label="הודעות וואטסאפ לשייטים שלך" title="וואטסאפ לשייטים שלך">'+WA_ICON+'</button>' : '')+((mk && wo) ? evWaHTML_(e, true) : '')+'</div>'; }
     var parts=[], wa=state.evWa===e.id, miss=evHoursMissing_(e).length, ed=state.evEdit===e.id;
     if(e.insts.length) parts.push(e.insts.length===1 ? waFirst(e.insts[0]) : e.insts.length+' מדריכים'); if(e.groups.length) parts.push(e.groups.length===1 ? 'קבוצה אחת' : e.groups.length+' קבוצות'); if(e.sailors.length) parts.push(e.sailors.length===1 ? 'שייט אחד' : e.sailors.length+' שייטים');
     var pen=state.evEditOk ? '<button type="button" class="evpen" data-eved="'+esc(e.id)+'" aria-expanded="'+ed+'" aria-label="עריכת האירוע" title="עריכת האירוע">✏️</button>' : '';   // העט מופיע כשהשרת יודע לערוך אירוע
