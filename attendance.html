@@ -1012,6 +1012,7 @@ a.ab.cam{text-decoration:none;align-items:center;gap:0;min-height:44px;font:inhe
 .evcard{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .evrow{display:flex;align-items:center;gap:8px}.evtx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}.evtx b{font:800 var(--fs-head,1rem) var(--ff,'Assistant',sans-serif);color:var(--ink)}.evtx span{color:var(--muted);font:600 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif)}
 .evics{flex:none;display:flex;gap:2px}.evic{text-decoration:none}.evfoot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px}.evfoot .linkbtn:only-child{margin-inline-start:auto}
+.evwarn{font-style:normal;color:var(--warn-ink,var(--flag))}
 .evtog{flex:1 1 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0;background:none;border:0;color:inherit;font:inherit;text-align:start;cursor:pointer}
 .evchev{font-size:1.375rem;font-weight:600;line-height:1;color:var(--muted);padding:0 4px;display:inline-block;transition:transform .3s cubic-bezier(.22,1,.36,1)}.evtog[aria-expanded="true"] .evchev{transform:rotate(-90deg)}
 .evwa{margin-top:6px;border-top:1px solid var(--line);padding-top:4px;display:flex;flex-direction:column}.evwr{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
@@ -1253,6 +1254,11 @@ try{ if(/[?&]embed=/.test(location.search)) document.documentElement.classList.a
 var HOURS_MODE=false; try{ HOURS_MODE=/[?&]hours=1/.test(location.search); }catch(e){}   // טאב "שעות" נפרד
 var PARENT_MODE=false; try{ PARENT_MODE=/[?&]parent=1/.test(location.search); }catch(e){}   // (רון 1/12) מסך הורים: הילד והקבוצה שלו
 var SAILOR_MODE=false; try{ SAILOR_MODE=PARENT_MODE && /[?&]sailor=1/.test(location.search); }catch(e){}   // (רון 2/12) כרטיס שייט: אותו מסך, לשייט עצמו (השם שלו = הילד)
+// (טל 3/12 21:34, רון) משתמש הבדיקה "בדיקה בדיקה": רואה את המסך בתור מישהו אחר (רכז / מדריך / שייט / הורה) עם הנתונים האמיתיים. הבחירה נשמרת במכשיר (לא בכתובת), ובמצב הזה שום דבר לא נשמר.
+var DEV=null;
+try{ if(/[?&]dev=1/.test(location.search) && String(localStorage.getItem("who")||"").replace(/\s+/g," ").trim()==="בדיקה בדיקה" && localStorage.getItem("att_tok")){
+  var dv0=JSON.parse(localStorage.getItem("dev_view")||"null"), dk0=SAILOR_MODE ? "sailor" : PARENT_MODE ? "parent" : "staff";
+  DEV={kind:dk0, name:(dv0 && dv0.kind===dk0 && dv0.name && dv0.name!=="?") ? String(dv0.name).replace(/\s+/g," ").trim() : "", phone:""}; } }catch(e){}
 var BRANCH = "jaffa";
 try{ var mb=/[#&?]branch=([^&]+)/.exec(location.search); if(mb) BRANCH=decodeURIComponent(mb[1]); }catch(e){}
 var COORDS = ["טל הררי","ירדן סדן","עידו חן"];   // רכזים (שם מלא)
@@ -1317,6 +1323,16 @@ var norm = function(s){ return String(s==null?"":s).trim().replace(/\s+/g," "); 
 var state = { who:"", data:null, day:"", dates:[], di:0, groups:[], gi:0, isCoord:false, reqs:[] };
 
 try{ state.who = localStorage.getItem("who") || localStorage.getItem("att_who") || ""; }catch(e){}
+if(DEV && DEV.kind==="staff") state.who = DEV.name || "טל הררי";   // מצב בדיקה: המסך של מי שנבחר
+// מצב בדיקה: רק קריאות עוברות לשרת. כל פעולה אחרת נעצרת כאן, לפני שהיא יוצאת מהמכשיר.
+if(DEV){ (function(){ var F=window.fetch, last=0,
+  READ={all:1,rosterAll:1,roster:1,hoursRead:1,schedRead:1,subReqList:1,groupInfoRead:1,staffRead:1,hreqList:1,trialList:1,regList:1,safetyList:1,linksList:1,asstList:1,eventList:1,absList:1,hoursApproveList:1,seaReqList:1,seaReqMine:1,kidFind:1,kidCheck:1,shokoList:1,pushKey:1,chk:1},
+  QUIET={schedFill:1,parentReg:1,pushSub:1,pushSubP:1,pushUnsub:1,pushUnsubP:1,pushChk:1,groupInfoSet:1};
+  window.fetch=function(u, o){ try{ var url=String((u && u.url) || u || "");
+    if(API && url.indexOf(API)===0){ var act=""; if(o && o.body){ try{ act=JSON.parse(o.body).action||""; }catch(e){} } else { var m=/[?&]action=([^&]+)/.exec(url); act=m ? decodeURIComponent(m[1]) : "all"; }
+      if(!READ[act]){ if(!QUIET[act] && Date.now()-last>6000){ last=Date.now(); try{ toast("מצב בדיקה: לא נשמר", "bad"); }catch(e){} }
+        return Promise.resolve(new Response(JSON.stringify({ok:false, error:"מצב בדיקה: לא נשמר"}), {status:200, headers:{"Content-Type":"application/json"}})); } }
+  }catch(e){} return F.apply(this, arguments); }; })(); }
 
 function fmtToday(d){ return d.getDate()+"/"+(d.getMonth()+1)+"/"+String(d.getFullYear()).slice(2); }
 
@@ -1334,16 +1350,26 @@ function boot(){
 // ההורה הקליד את שם הילד בכניסה (נשמר בטלפון: pkids). השרת מחזיר רק את הקבוצות של אותו יום וסניף — בלי חניכים אחרים —
 // וכאן מחשבים בדיוק כמו אצל המדריכים: שם הקבוצה, השעות, התאריך הקרוב. תחזית פשוטה (טל): רוח חלשה / בינונית / חזקה · גלים · טמפרטורה.
 var PWIND=[7,14], PWAVE=[0.5,1];   // קשר: עד 7 חלשה, עד 14 בינונית, מעל — חזקה · מטר: עד חצי נמוכים, עד מטר בינוניים, מעל — גבוהים
-function pKids_(){ if(SAILOR_MODE){ var w=pmName_(); return nameWords(w).length>1 ? [w] : []; }
+function pKids_(){ if(DEV && DEV.kind!=="staff") return nameWords(DEV.name).length>1 ? [DEV.name] : [];
+  if(SAILOR_MODE){ var w=pmName_(); return nameWords(w).length>1 ? [w] : []; }
   try{ var a=JSON.parse(localStorage.getItem("pkids")||"[]"); return Array.isArray(a) ? a.map(norm).filter(function(n){ return nameWords(n).length>1; }).slice(0,4) : []; }catch(e){ return []; } }
-function pmName_(){ try{ var w=norm(localStorage.getItem("who")||""); return nameWords(w).length>1 ? w : norm(localStorage.getItem("pname")||""); }catch(e){ return ""; } }   // (רון 1/12) שם ההורה = השם שנכתב בכניסה
+function pmName_(){ if(DEV) return ""; try{ var w=norm(localStorage.getItem("who")||""); return nameWords(w).length>1 ? w : norm(localStorage.getItem("pname")||""); }catch(e){ return ""; } }   // (רון 1/12) שם ההורה = השם שנכתב בכניסה
 // (טל / רון 1/12 ערב) אימות הורה: המספר שאומת לכל ילד שמור בטלפון (pphones) ונשלח עם כל בקשה (ב-POST, לא בכתובת)
-function pPhones_(){ try{ var o=JSON.parse(localStorage.getItem("pphones")||"{}"); return (o && typeof o==="object") ? o : {}; }catch(e){ return {}; } }
+function pPhones_(){ if(DEV && DEV.kind!=="staff"){ var dp={}; dp[DEV.name]=DEV.phone; return dp; } try{ var o=JSON.parse(localStorage.getItem("pphones")||"{}"); return (o && typeof o==="object") ? o : {}; }catch(e){ return {}; } }
 function pPhoneSet_(kid, ph){ try{ var o=pPhones_(); if(ph) o[kid]=ph; else delete o[kid]; localStorage.setItem("pphones", JSON.stringify(o)); }catch(e){} }
 var PPHONE_ERR_={ "phone":"המספר לא מתאים למה שרשום אצלנו. נסו את המספר של ההורה השני, אם יש, או פנו לרכז.", "nophone":"לילד הזה עוד לא רשום אצלנו מספר טלפון. פנו למדריך או לרכז כדי להוסיף.", "locked":"יותר מדי ניסיונות. נסו שוב בעוד שעה, או פנו לרכז.", "need phone":"" };
 function pKidFind_(name, phone){ return fetch(API, {method:"POST", body:JSON.stringify({action:"kidFind", name:name, phone:phone||"", sailor:SAILOR_MODE ? 1 : undefined})}).then(function(r){ return r.json(); }); }   // sailor: כרטיס השייט מקבל גם את אחראי הבטיחות (הורה לא)
 function pSay_(act, i){ try{ if(window.parent!==window) window.parent.postMessage({type:"parentAct", act:act, i:i}, location.origin); }catch(e){} }
 function parentBoot_(){
+  if(DEV && DEV.kind!=="staff"){   // מצב בדיקה: הטלפון הרשום של השייט נלקח מהרשימות (למשתמש הבדיקה יש קוד מדריכים), כדי שהכרטיס ייפתח בדיוק כמו אצל המשפחה
+    if(nameWords(DEV.name).length<2){ $("main").innerHTML='<div class="msg">כותבים בפס העליון שם מלא של שייט ולוחצים "הצגה".</div>'; return; }
+    if(!DEV.phone && !DEV.tried){ DEV.tried=1; $("main").innerHTML=skel(2);
+      api({action:"rosterAll"}).then(function(j){ var q=nameWords(DEV.name), hit=null;
+        ((j && j.groups) || []).some(function(g){ return (g.students||[]).some(function(st){ var w=nameWords(st.name), ph=String(st.phone||"").replace(/[\s\-()]/g,"").split(/[^\d+]+/).filter(function(x){ return x.replace(/\D/g,"").length>=9; })[0];
+          if(w.length>1 && ph && q.every(function(x){ return w.indexOf(x)>-1; })){ hit={name:norm(st.name), phone:ph}; return true; } return false; }); });
+        if(hit){ DEV.name=hit.name; DEV.phone=hit.phone; }
+        parentBoot_(); }).catch(function(){ parentBoot_(); });
+      return; } }
   document.documentElement.classList.add("pmode");
   var kids=pKids_(), key=kids.join("|"), main=$("main");
   if(!kids.length){ main.innerHTML='<div class="msg">'+(SAILOR_MODE?'כדי לפתוח את הכרטיס צריך שם מלא.':'לא נבחר ילד.')+'</div>'; return; }
@@ -4592,7 +4618,7 @@ function evStripHTML_(noAdd){   // (טל 3/12 20:09) ביומן מוסיפים �
   if(!state.evOk || !state.isCoord) return '';
   var L=state.events||[], op=!!state.evOpen && !state.evDay && !noAdd, so=!!state.evStripOpen;
   if(noAdd && !L.length) return '';
-  return '<div class="evstrip"><div class="asrow evhd">'+(L.length ? '<button type="button" class="evtog" id="ev_tog" aria-expanded="'+so+'"><span class="aslab">אירועים · '+L.length+'</span><span class="evchev" aria-hidden="true">‹</span></button>' : '<span class="aslab">אירועים</span>')+(noAdd ? '' : '<button type="button" class="asadd" id="ev_add" aria-expanded="'+op+'" aria-label="אירוע חדש" title="אירוע חדש"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>')+'</div>'+
+  return '<div class="evstrip"><div class="asrow evhd">'+(L.length ? '<button type="button" class="evtog" id="ev_tog" aria-expanded="'+so+'"><span class="aslab">אירועים · '+L.length+(L.some(function(e){ return evHoursMissing_(e).length>0; }) ? ' <i class="evwarn">· חסרות שעות למדריכים</i>' : '')+'</span><span class="evchev" aria-hidden="true">‹</span></button>' : '<span class="aslab">אירועים</span>')+(noAdd ? '' : '<button type="button" class="asadd" id="ev_add" aria-expanded="'+op+'" aria-label="אירוע חדש" title="אירוע חדש"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>')+'</div>'+
     (op ? evFormHTML_() : '')+
     (so ? L : []).map(function(e){ var parts=[], wa=state.evWa===e.id, miss=evHoursMissing_(e).length;
       if(e.insts.length) parts.push(e.insts.length===1 ? waFirst(e.insts[0]) : e.insts.length+' מדריכים'); if(e.groups.length) parts.push(e.groups.length===1 ? 'קבוצה אחת' : e.groups.length+' קבוצות'); if(e.sailors.length) parts.push(e.sailors.length===1 ? 'שייט אחד' : e.sailors.length+' שייטים');

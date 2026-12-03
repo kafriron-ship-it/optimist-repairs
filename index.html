@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261203-2226">
+<meta name="build" content="20261203-2247">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=9"></script>
@@ -417,6 +417,10 @@ textarea{min-height:64px;resize:vertical}
 .fleetp .fprm{flex:none;min-height:40px;padding:6px 12px;background:none;border:1px solid var(--line);border-radius:10px;color:var(--muted);font:700 .8125rem var(--body);cursor:pointer}
 .fleetp .fprm.arm{color:#fff;background:var(--stop);border-color:var(--stop)}
 #fleetEdit{margin-top:10px;min-height:44px;padding:4px 0}
+.devbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;padding:6px 12px;background:color-mix(in srgb,var(--flag) 16%,var(--surface));border-bottom:1px solid var(--line);font:600 .8125rem var(--body);color:var(--ink)}
+.devbar b{font-weight:800;white-space:nowrap}.devbar select,.devbar input{flex:1 1 120px;min-width:0;min-height:40px;padding:4px 8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:600 .875rem var(--body)}
+.devbar .ghost{flex:none;min-height:40px;padding:4px 12px}.devbar small{flex:1 1 100%;color:var(--muted);font:600 .75rem var(--body)}
+.devon #view-hours:not([hidden]){display:flex;flex-direction:column;height:calc(100dvh - 118px)}.devon #hoursFrame{flex:1 1 auto;min-height:0;height:auto!important}
 .linkbtn{display:block;background:none;border:0;padding:4px 0 0;color:var(--navy);font:600 .8125rem var(--body);text-decoration:underline;cursor:pointer}
 .empty{background:var(--surface);border:1.5px dashed var(--line);border-radius:12px;padding:28px 18px;text-align:center;color:var(--muted)}
 .empty strong{display:block;color:var(--ink);font-size:1.0625rem;margin-bottom:4px}
@@ -1216,7 +1220,7 @@ html.prole nav,html.prole #meBtn,html.prole #fbBtn{display:none!important}html.p
 
 <!-- BOATS -->
 <section id="view-att" hidden><iframe id="attFrame" title="נוכחות שייטים" style="width:100%;height:calc(100dvh - 118px);border:0;display:block"></iframe></section>
-<section id="view-hours" hidden><iframe id="hoursFrame" title="שעות עבודה" style="width:100%;height:calc(100dvh - 118px);border:0;display:block"></iframe></section>
+<section id="view-hours" hidden><div id="devBar" class="devbar" hidden></div><iframe id="hoursFrame" title="שעות עבודה" style="width:100%;height:calc(100dvh - 118px);border:0;display:block"></iframe></section>
 <section id="view-parent" hidden><iframe id="parentFrame" title="הורים" style="width:100%;height:calc(100dvh - 118px);border:0;display:block"></iframe></section>
 <section id="view-boats" hidden>
   <input id="fixer" type="hidden">
@@ -1756,7 +1760,7 @@ function attRosterMatch(who){ try{ var c=JSON.parse(localStorage.getItem("att_ro
    הקוד עצמו נבדק ונשמר רק בשרת. בטלפון נשמר רק טוקן (att_tok). רכז מחליף קוד → הטוקן הישן מת → כולם מתבקשים להזין את החדש.
    שדה הקוד מופיע רק כשהשם דומה לשם של מדריך (גם עם שגיאת כתיב), כדי שילדים לא יראו אותו בכלל. */
 // שמות הצוות — רק כדי להחליט אם להציג את שדה הקוד (מדריך חדש? להוסיף כאן וגם ל-HSTAFF במסך השעות)
-var STAFF_HINT=["רון כפרי","ג׳וני גולן","מעין גלעד","ליאל עזרן","יעל שטייגמן","גלי מלכא","מיה זהבי","יסמין קרסנובסקי","איתמר ברייר","גאיה בן סימון","מירב לבנוני","ארז איתן","עידו חן","טל הררי","ירדן סדן","אמיתי וייס חורש","אסרא","אלמא","לילו"];
+var STAFF_HINT=["רון כפרי","ג׳וני גולן","מעין גלעד","ליאל עזרן","יעל שטייגמן","גלי מלכא","מיה זהבי","יסמין קרסנובסקי","איתמר ברייר","גאיה בן סימון","מירב לבנוני","ארז איתן","עידו חן","טל הררי","ירדן סדן","אמיתי וייס חורש","אסרא","אלמא","לילו","בדיקה בדיקה"];
 var CODE_ADMINS=ATT_COORDS.concat(["רון כפרי"]);   // מי יכול להחליף את הקוד
 function stGet(k){ try{ return localStorage.getItem(k)||""; }catch(e){ return ""; } }
 function stTok(){ return stGet("att_tok"); }
@@ -1826,6 +1830,7 @@ function attTabAllowed(){
     var who = ($("who").value || localStorage.getItem("who") || "").replace(/\s+/g," ").trim();
     if(attWords(who).length < 2) return false;                         // שם מלא חובה
     if(!staffOK()) return false;                                       // (רון) בלי קוד מדריכים — אין נוכחות
+    if(isDev_(who)) return true;                                       // (טל 3/12) משתמש הבדיקה
     if(attIsCoord(who)) return true;                                   // רכזים (שם מלא)
     if(attRosterMatch(who)) return true;                               // מדריך שקיים ברשימת הקבוצות
     return (localStorage.getItem("att_ok") || "") === who;             // גיבוי: אומת בתוך מסך הנוכחות
@@ -1844,10 +1849,31 @@ function hoursTabAllowed(){ try{ if(!staffOK()) return false; if(hoursLaunched()
 // (רון 2/12) כרטיס שייט: שייט (נכנס כ"שייט", עם שם מלא, בלי הרשאת צוות) מקבל מסך בית — הכרטיס שלו — וסרגל "בית + תקלות" כמו של מדריך (טל 1/12 21:18).
 // המסך עצמו: attendance.html במצב שייט, באותה מסגרת של מרכז המדריכים. הפרטים נפתחים רק אחרי אימות חד-פעמי של הטלפון הרשום (כמו אצל ההורים).
 function sailorHome_(){ try{ return PARENTS_ON && localStorage.getItem("role")==="kid" && pNameOk_(curWho()) && !stTok(); }catch(e){ return false; } }   // מי שיש לו קוד מדריכים — תמיד מרכז המדריכים
-function hoursUrl_(){ var sl=sailorHome_(); if(sl) sailorShokoOff_(); return (sl ? "attendance.html?embed=1&parent=1&sailor=1" : "attendance.html?embed=1&hours=1"); }
+function hoursUrl_(){ if(isDev_()){ var dv=devView_(); return "attendance.html?embed=1"+(dv.kind==="staff" ? "&hours=1" : dv.kind==="sailor" ? "&parent=1&sailor=1" : "&parent=1")+"&dev=1"; }   // בלי שמות בכתובת: המסך המוטמע קורא את הבחירה מהמכשיר
+  var sl=sailorHome_(); if(sl) sailorShokoOff_(); return (sl ? "attendance.html?embed=1&parent=1&sailor=1" : "attendance.html?embed=1&hours=1"); }
 // (טל 2/12 07:22) סבב השוקו ירד מכרטיס השייט (הוא של ההורים) — שייט שהפעיל תזכורות שוקו מפסיק לקבל אותן: פעם אחת, בשקט
 function sailorShokoOff_(){ try{ if(localStorage.getItem("pk_push")==="1") parentPush_(false); }catch(e){} }
-function updateHoursTab(){ try{ $("tab-hours").hidden = !(hoursTabAllowed() || sailorHome_()); $("tab-hours").setAttribute("aria-label", sailorHome_() ? "הכרטיס שלי" : "מרכז מדריכים"); $("tab-faults").hidden = $("tab-hours").hidden; document.documentElement.classList.toggle("fgrp", !$("tab-hours").hidden); if($("tab-hours").hidden && location.hash==="#hours") showTab("report"); }catch(e){} }
+// ---------- (טל 3/12 21:34, רון) משתמש הבדיקה "בדיקה בדיקה": נכנס עם קוד המדריכים, ובפס העליון בוחר בתור מי לראות את האפליקציה — רכז / מדריך / שייט / הורה. הנתונים אמיתיים; המסך המוטמע חוסם כל שמירה. ----------
+var DEV_NAME="בדיקה בדיקה";
+function isDev_(who){ try{ return attWords(who===undefined ? curWho() : who).join(" ")===DEV_NAME && !!stTok(); }catch(e){ return false; } }
+function devView_(){ try{ var v=JSON.parse(localStorage.getItem("dev_view")||"null"); if(v && v.name && /^(staff|sailor|parent)$/.test(v.kind)) return v; }catch(e){} return {kind:"staff", name:ATT_COORDS[0]}; }
+function devSet_(kind, name){ try{ localStorage.setItem("dev_view", JSON.stringify({kind:kind, name:name})); }catch(e){} devBar_(); var f=$("hoursFrame"); if(f) f.dataset.who=""; if($("view-hours").hidden) showTab("hours"); else loadFrame("hoursFrame", hoursUrl_()); }
+function devBar_(){
+  var bar=$("devBar"); if(!bar) return; var on=isDev_(); bar.hidden=!on; document.documentElement.classList.toggle("devon", on); if(!on){ bar.innerHTML=""; return; }
+  var v=devView_(), staff=STAFF_HINT.filter(function(n){ return n!==DEV_NAME && attWords(n).length>1 && !attIsCoord(n); });
+  var opt=function(n){ return '<option value="'+esc(n)+'"'+((v.kind==="staff" && v.name===n) ? ' selected' : '')+'>'+esc(n)+'</option>'; };
+  bar.innerHTML='<b>מצב בדיקה</b><select id="devSel" aria-label="לראות את האפליקציה בתור">'+
+    '<optgroup label="רכזים">'+ATT_COORDS.map(opt).join('')+'</optgroup><optgroup label="מדריכים">'+staff.map(opt).join('')+'</optgroup>'+
+    '<optgroup label="לפי שם של שייט"><option value="__sailor"'+(v.kind==="sailor"?' selected':'')+'>שייט…</option><option value="__parent"'+(v.kind==="parent"?' selected':'')+'>הורה…</option></optgroup></select>'+
+    (v.kind==="staff" ? '' : '<input id="devKid" type="text" maxlength="40" autocomplete="off" placeholder="שם מלא של השייט" aria-label="שם מלא של השייט" value="'+esc(v.name==="?" ? "" : v.name)+'"><button type="button" class="ghost" id="devGo">הצגה</button>')+
+    '<small>רואים את הנתונים האמיתיים, כמו שהאדם הזה רואה. שום דבר לא נשמר.</small>';
+}
+document.addEventListener("change", function(e){ if(!e.target || e.target.id!=="devSel") return; var val=e.target.value;
+  if(val==="__sailor" || val==="__parent"){ try{ localStorage.setItem("dev_view", JSON.stringify({kind:val==="__sailor" ? "sailor" : "parent", name:"?"})); }catch(x){} devBar_(); var i=$("devKid"); if(i) i.focus(); }
+  else devSet_("staff", val); });
+document.addEventListener("click", function(e){ if(!e.target || e.target.id!=="devGo") return; var n=($("devKid").value||"").replace(/\s+/g," ").trim(); if(n.split(" ").length<2){ toast("כותבים שם מלא", true); return; } devSet_(devView_().kind, n); });
+document.addEventListener("keydown", function(e){ if(e.key==="Enter" && e.target && e.target.id==="devKid"){ e.preventDefault(); $("devGo").click(); } });
+function updateHoursTab(){ try{ devBar_(); $("tab-hours").hidden = !(hoursTabAllowed() || sailorHome_()); $("tab-hours").setAttribute("aria-label", sailorHome_() ? "הכרטיס שלי" : "מרכז מדריכים"); $("tab-faults").hidden = $("tab-hours").hidden; document.documentElement.classList.toggle("fgrp", !$("tab-hours").hidden); if($("tab-hours").hidden && location.hash==="#hours") showTab("report"); }catch(e){} }
 
 /* ---------- (טל / רון 1/12) כניסת הורים ----------
    בכניסה בוחרים "חניכים וצוות" או "הורים". הורה כותב פעם אחת את שם הילד (רון: "יכתוב את השם של הילד שלו ואז הוא יישאר, יראה אותו ואת כל הנתונים
@@ -1906,7 +1932,7 @@ function logoutAsk_(){
 function logoutDo_(){
   var done=false, btn=$("outYes"); btn.disabled=true;
   var fin=function(){ if(done) return; done=true;
-    try{ ["who","att_who","role","pkids","pphones","pname","preg","pk_cache","pk_push","att_tok","att_ok","att_cache","att_hcache","att_roster","att_gender","att_fem","gen_ask","push_on","push_ep","push_chk","bioOn","bioId","sinel_work","sinel_day"].forEach(function(k){ localStorage.removeItem(k); }); store.set("who",""); store.set("pin",""); localStorage.setItem("att_open","0"); }catch(e){}   // att_open="0": בלי קוד מדריכים — אין מסכי צוות (טל 1/12 20:32)
+    try{ ["who","att_who","role","pkids","pphones","pname","preg","pk_cache","pk_push","att_tok","att_ok","att_cache","att_hcache","att_roster","att_gender","att_fem","gen_ask","push_on","push_ep","push_chk","bioOn","bioId","sinel_work","sinel_day","dev_view"].forEach(function(k){ localStorage.removeItem(k); }); store.set("who",""); store.set("pin",""); localStorage.setItem("att_open","0"); }catch(e){}   // att_open="0": בלי קוד מדריכים — אין מסכי צוות (טל 1/12 20:32)
     try{ history.replaceState(null, "", location.pathname+location.search); }catch(e){}
     location.reload();
   };
