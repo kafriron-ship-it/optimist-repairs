@@ -1027,6 +1027,7 @@ a.ab.cam{text-decoration:none;align-items:center;gap:0;min-height:44px;font:inhe
 .clubbar .cbs.cbsr{text-align:start}.clubbar .cbs .cbsf b{color:var(--ink)!important}.clubbar .cbs .cbsf .cbp{white-space:nowrap}
 .hcd.lv .h.lvh{font-size:.625rem!important;font-weight:800;color:var(--muted)}
 label.addstep{display:block}
+.evsoon{display:flex;flex-direction:column;gap:8px;border-inline-start:4px solid var(--flag)!important}.evsoon.pmcard{padding:12px 14px}.evsoon .evrow+.evrow{border-top:1px solid var(--line);padding-top:8px}.evin{font:800 var(--fs-foot,.75rem) var(--ff,'Assistant',sans-serif);color:var(--warn-ink,var(--flag));font-style:normal}
 .evmine .evrow+.evrow{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}.evmine .evmbody{padding:4px 14px 12px}
 .detgen{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.detgen b{font:700 var(--fs-head,1rem) var(--ff,'Assistant',sans-serif);color:var(--ink)}.detgen .hchips{flex:1 1 auto;justify-content:flex-end;flex-wrap:nowrap}.detgen .hchip{flex:1 1 0;max-width:120px}
 .hprow{display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid var(--line)}
@@ -1535,7 +1536,7 @@ function renderParentHome_(kids){
     '<div class="pmvrow"><input type="tel" inputmode="tel" class="asin" maxlength="20" dir="ltr" placeholder="מספר הטלפון" aria-label="מספר הטלפון שרשום בהרשמה" data-pvi="'+vi+'"><button type="button" class="asin pri" data-pvok="'+vi+'">אישור</button></div>'+
     '<div class="pmverr" data-pve="'+vi+'"'+(PPHONE_ERR_[v.err] && v.err!=="need phone" ? '' : ' hidden')+'>'+esc((v.err!=="need phone" && PPHONE_ERR_[v.err])||"")+'</div></div>'; }).join('');
   var none=(d.none||[]).map(function(n){ return '<div class="pmcard"><div class="pmkid"><b>'+esc(n)+'</b></div><div class="pmmsg">'+(SAILOR_MODE?'לא מצאנו את השם הזה ברשימות. בפרופיל לוחצים "התנתק" ונכנסים שוב עם השם כמו בהרשמה, או פונים למדריך.':'לא מצאנו את השם הזה ברשימות. בדקו שהוא כתוב כמו בהרשמה, או פנו לרכז.')+'</div></div>'; }).join('');
-  main.innerHTML='<div class="pmwrap">'+verify+cards+((d.kids||[]).length ? seaHTML_(d) : '')+none+
+  main.innerHTML='<div class="pmwrap">'+evSoonHTML_(d.events, 'pmcard')+verify+cards+((d.kids||[]).length ? seaHTML_(d) : '')+none+
     (anyShoko?'<button type="button" class="pmswitch" id="pm_push" role="switch" aria-pressed="'+pushOn+'"><span><b>התראות סבב שוקו</b><small>'+(SAILOR_MODE?'כשזה התור שלך (יום לפני ובבוקר), וכשלפעילות של מחר עוד אין מתנדב':'כשזה התור שלכם (יום לפני ובבוקר), וכשלפעילות של מחר עוד אין מתנדב')+'</small></span><i aria-hidden="true"></i></button>':'')+
     '<p class="pmmsg pmfoot">התחזית היא לשעות הפעילות ומתעדכנת במהלך היום. הודעות על שינויים וביטולים נשלחות בוואטסאפ.</p>'+
     (SAILOR_MODE ? '</div>' : '<div class="pmlinks">'+((kids||[]).length<4?'<button type="button" class="linkbtn" id="pm_add">+ ילד נוסף</button>':'')+
@@ -1812,6 +1813,7 @@ function renderHome(groups){
   var todayG = mine.filter(function(g){ return g.day===todayName && !subOnly(g); });
   var subG = subTodayGroups().filter(function(g){ return todayG.indexOf(g)<0; });   // (רון) היום אני מחליף בקבוצה של מישהו אחר
   loadStaff();
+  h += evSoonHTML_(state.evOk ? (state.isCoord ? (state.events||[]) : evMineList_()) : []);   // (טל 3/12 22:10) אירוע בשבוע הקרוב — בראש העמוד
   h += myBdayHTML(groups);   // (רון) יום הולדת לחניך שלי — בראש המסך, ברור
   h += bdayAskHTML();
   h += detAskHTML_();   // (טל 2/12 18:59) טלפון ומייל של המדריך — פעם אחת
@@ -4658,9 +4660,19 @@ function evHoursDone_(del){ return function(ok, fail){
   if(fail.length) toast((del ? "השעות של האירוע לא נמחקו ל: " : "השעות לא נרשמו ל: ")+fail.map(function(n){ return waFirst(n); }).join(", "), "bad");
   else if(ok) toast((del ? "✓ שעות האירוע נמחקו " : "✓ השעות נרשמו ")+(ok===1 ? "למדריך אחד" : "ל-"+ok+" מדריכים"), "ok");
   if(ok){ if(typeof renderWorkPlanInline==="function" && $("wpinline")) renderWorkPlanInline(); if($("homehours")) renderHomeHours(); } }; }
+function evMineList_(){ var me=state.who; return state.evOk ? (state.events||[]).filter(function(e){ return e.insts.some(function(n){ return nameIs_(n, me) || nameIs_(me, n); }) || (!state.isCoord && e.groups.some(function(k){ var g=evGroupOf_(k); return !!g && (state.groups||[]).indexOf(g)>-1; })); }) : []; }
+// (טל 3/12 22:10) שבעה ימים לפני אירוע הוא צף לראש העמוד: רכז רואה כל אירוע, מדריך את שלו, שייט והורה את מה שהילד משויך אליו
+function evInDays_(n){ return n===0 ? "היום" : n===1 ? "מחר" : n===2 ? "בעוד יומיים" : "בעוד "+n+" ימים"; }
+function evSoonHTML_(list, cls){
+  var t=new Date(); t.setHours(0,0,0,0);
+  var L=(list||[]).map(function(e){ return {e:e, n:Math.round((toDate_(e.date)-t)/864e5)}; }).filter(function(x){ return x.n>=0 && x.n<=7; }).sort(function(a,b){ return a.n-b.n; }).slice(0,3);
+  if(!L.length) return '';
+  return '<div class="'+(cls||'card')+' evsoon" role="status" aria-label="אירועים קרובים">'+L.map(function(x){ var e=x.e;
+    return '<div class="evrow"><div class="evtx"><i class="evin">אירוע '+esc(evInDays_(x.n))+'</i><b>'+esc(e.title)+'</b><span>'+esc(evWhen_(e))+(e.place ? ' · '+esc(e.place) : '')+'</span>'+(e.note ? '<span>'+esc(e.note)+'</span>' : '')+'</div><div class="evics">'+EV_CAL_IC.replace("HREF", esc(evCalHref_(e)))+'</div></div>'; }).join('')+'</div>';
+}
 function evMineHTML_(){
   if(!state.evOk) return '';
-  var me=state.who, mine=(state.events||[]).filter(function(e){ return e.insts.some(function(n){ return nameIs_(n, me) || nameIs_(me, n); }) || (!state.isCoord && e.groups.some(function(k){ var g=evGroupOf_(k); return !!g && (state.groups||[]).indexOf(g)>-1; })); });
+  var mine=evMineList_();
   if(!mine.length) return '';
   var op=!!state.evMineOpen;
   return '<div class="clubwrap evmine"><button class="clubbar" id="evmbar" aria-expanded="'+op+'"><span class="cbl" style="color:var(--ink)">האירועים שלי</span><span class="cbs">'+mine.length+'</span><span class="cbc">'+(op?'▴':'▾')+'</span></button>'+
