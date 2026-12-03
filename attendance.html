@@ -999,6 +999,13 @@ a.ab.cam{text-decoration:none;align-items:center;gap:0;min-height:44px;font:inhe
 .lkx{flex:none;min-width:44px;min-height:44px;background:none;border:0;color:var(--muted);font-size:1rem;cursor:pointer}
 .lkbody .ghostbtn{margin-top:10px;align-self:flex-start}.lkbody .rchint{padding:8px 0}
 .detrow{display:flex;flex-direction:column;gap:8px;margin-top:10px}.detrow[hidden]{display:none}
+.asrow{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 2px 10px;min-height:44px}.aslab{font:700 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);color:var(--muted)}
+.aschip{display:inline-flex;align-items:center;gap:2px;padding:4px 4px 4px 12px;border-radius:999px;background:var(--chip);border:1px solid var(--line);color:var(--ink);font:700 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif)}
+.asx{flex:none;width:32px;height:32px;padding:0;border:0;background:none;border-radius:50%;color:var(--muted);font:700 .875rem var(--ff,'Assistant',sans-serif);cursor:pointer}
+.asadd{flex:none;width:44px;height:44px;padding:0;border:0;background:none;border-radius:12px;color:var(--navy);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.asadd svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.asadd:active,.asx:active{background:color-mix(in srgb,var(--navy) 12%,transparent)}.asadd:focus-visible,.asx:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.asbox{display:flex;flex-direction:column;gap:8px;margin:0 2px 12px;padding:12px;border:1px solid var(--line);border-radius:12px}.asbox #as_more{display:flex;flex-direction:column;gap:8px}.asbox #as_sug:empty{display:none}
+.ashint{color:var(--muted);font:600 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif)}
 .detgen{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.detgen b{font:700 var(--fs-head,1rem) var(--ff,'Assistant',sans-serif);color:var(--ink)}.detgen .hchips{flex:1 1 auto;justify-content:flex-end;flex-wrap:nowrap}.detgen .hchip{flex:1 1 0;max-width:120px}
 .hprow{display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid var(--line)}
 .hprow b{flex:1;min-width:0;font:700 var(--fs-head,1rem) var(--ff,'Assistant',sans-serif);color:var(--ink);overflow-wrap:anywhere}
@@ -1076,6 +1083,7 @@ a.ab.cam{text-decoration:none;align-items:center;gap:0;min-height:44px;font:inhe
 .pmkid{display:flex;flex-direction:column;gap:2px}
 .pmkid b{font:800 var(--fs-big,1.375rem)/1.2 var(--ff);font-size:1.375rem;color:var(--ink)}
 .pmkid span{font:600 var(--fs-sub) var(--ff);color:var(--muted)}
+.pmkid .pmasst{font:700 .8125rem/1.2 var(--ff);font-style:normal;color:var(--flag)}
 .pmrows{display:flex;flex-direction:column;border-top:1px solid var(--line)}
 .pmrows>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
 .pmrows span,.pmnext span,.pmlab{font:700 var(--fs-foot) var(--ff);color:var(--muted)}
@@ -1323,7 +1331,7 @@ function parentBoot_(){
     if(res.some(function(j){ return !j || !j.ok; })) throw new Error("srv");
     var d={kids:[], groups:[], sched:[], ginfo:[], shoko:[], safety:[], verify:ver}, seen={};
     res.forEach(function(j, qi){
-      (j.kids||[]).forEach(function(k){ var id=k.name+"|"+k.branch+"|"+k.day+"|"+k.head; if(!seen["k"+id]){ seen["k"+id]=1; d.kids.push({name:k.name, branch:k.branch, day:k.day, head:k.head, q:qi}); } });
+      (j.kids||[]).forEach(function(k){ var id=k.name+"|"+k.branch+"|"+k.day+"|"+k.head; if(!seen["k"+id]){ seen["k"+id]=1; d.kids.push({name:k.name, branch:k.branch, day:k.day, head:k.head, q:qi, asst:k.asst?1:0, own:k.own?1:0}); } });   // (טל 3/12 12:46) asst = הקבוצה שבה הוא עוזר מדריך
       (j.groups||[]).forEach(function(g){ var id="g"+g.branch+"|"+g.day+"|"+g.head, o=seen[id];
         if(!o){ seen[id]=g; d.groups.push(g); } else (g.students||[]).forEach(function(st){ if(!o.students.some(function(x){ return x.name===st.name; })) o.students.push(st); }); });
       (j.sched||[]).forEach(function(r){ var id="s"+r.inst+"|"+r.dow+"|"+r.act; if(!seen[id]){ seen[id]=1; d.sched.push(r); } });
@@ -1335,7 +1343,7 @@ function parentBoot_(){
     if(ver.length){ state.pmOpen={}; state.shOpen={}; }
     try{ localStorage.setItem("pk_cache", JSON.stringify({k:key, t:Date.now(), d:d})); }catch(e){}
     parentApply_(d, kids);
-    if(SAILOR_MODE && !ver.length && d.kids.length) seaLoad_(kids);   // (רון 2/12) הבקשות שלי לצאת לים
+    if(SAILOR_MODE && !ver.length && d.kids.some(function(k){ return !k.asst || k.own; })) seaLoad_(kids);   // (רון 2/12) הבקשות שלי לצאת לים
   }).catch(function(){
     if(!state.pk) main.innerHTML='<div class="msg">אין חיבור כרגע. <button type="button" class="linkbtn" id="pm_retry">נסו שוב</button></div>';
     if($("pm_retry")) $("pm_retry").onclick=parentBoot_;
@@ -1480,7 +1488,7 @@ function renderParentHome_(kids){
     // הכותרת של הבועה: שם הקבוצה ("פבה מתקדמים"); קבוצה שעוד לא קיבלה שם — היום שלה. מתחת: היום (אם הוא לא בשם) או השעות, ו"היום" / "מחר"
     var ttl = typ || 'יום '+g.day;
     var sub=[ typ ? (typ.indexOf(g.day)>-1 ? '' : 'יום '+esc(g.day)) : (t ? '<span dir="ltr">'+esc(t.start)+'–'+esc(t.end)+'</span>' : ''), add===0 ? 'היום' : add===1 ? 'מחר' : '' ].filter(Boolean).join(' · ');
-    var hd='<button type="button" class="pmhd" data-pmtog="'+ci+'" aria-expanded="'+op+'"><span class="pmkid"><b>'+esc(ttl)+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</span></button>';
+    var hd='<button type="button" class="pmhd" data-pmtog="'+ci+'" aria-expanded="'+op+'"><span class="pmkid">'+(k.asst?'<i class="pmasst">'+asstLbl_()+'</i>':'')+'<b>'+esc(ttl)+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</span></button>';   // (טל 3/12 12:46) כותרת קטנה: "עוזר מדריך" / "עוזרת מדריך"
     if(!op) return nameHd+'<div class="pmcard">'+hd+'</div>';
     return nameHd+'<div class="pmcard op">'+hd+
       '<div class="pmrows">'+
@@ -1494,7 +1502,7 @@ function renderParentHome_(kids){
       '<div class="pmacts">'+(BCAM[g.branch]?'<a class="pmbtn pri" href="'+BCAM[g.branch]+'" target="_blank" rel="noopener">'+PM_IC.cam+'מצלמת חוף</a>':'')+
         (plan?'<button type="button" class="pmbtn" data-pmplan="'+ci+'" aria-expanded="'+plOp+'">'+(plOp?'הסתרת התאריכים':'כל התאריכים')+'</button>':'')+'</div>'+
       (plan?'<div class="pmplan" id="pmplan'+ci+'"'+(plOp?'':' hidden')+'><span class="pmlab">תאריכי הפעילות עד סוף השנה</span>'+plan+'</div>':'')+
-      shokoHTML_(d, k, g, ci, fut)+
+      ((k.asst && !k.own) ? '' : shokoHTML_(d, k, g, ci, fut))+
     '</div>';
   }).join('');
   var anyShoko=!SAILOR_MODE && (d.kids||[]).length>0, pushOn=false; try{ pushOn=localStorage.getItem("pk_push")==="1"; }catch(e){}
@@ -2592,6 +2600,7 @@ function render(){
   h += '<div class="todayrow"><button id="todaybtn" class="todaybtn">📍 לפעילות הקרובה</button></div>';
   h += '<div class="gttl"><span class="t">'+esc(cleanInst(cur.instructor))+' · '+esc(cur.day)+'</span><span id="savest" class="savest"></span><span class="pill" id="cnt"></span></div>';
   h += '<div id="submark"></div><div id="missln" class="missln"></div><div id="shokoln" class="shokoln"></div><div id="sfln" class="sfln"></div>';   // (טל 1/12 14:38) מי מביא שוקו בתאריך הזה
+  h += asstRowHTML_(cur);   // (טל 3/12 12:46) עוזר מדריך לקבוצה
   if(state.isCoord) h += '<div style="margin:0 2px 10px"><button id="assignbtn" class="ghostbtn">🔗 שייך שעות קבועות למדריך</button></div><div id="asgpanel"></div>';
   h += '<div style="margin:0 2px 10px;display:flex;gap:8px;flex-wrap:wrap"><button id="allp" class="ghostbtn">✓ סמן את כולם נוכחים</button><button id="clrm" class="ghostbtn" hidden>✕ נקה סימונים</button></div>';   // (טל) ניקוי מה שסומן בתאריך הזה
   if(state.isCoord && state.regOk) h += '<div class="regbar"><button type="button" id="regbtn" class="ghostbtn" aria-pressed="'+!!state.regEdit+'">'+(state.regEdit ? 'סיום סימון רישום' : 'סימון רישום')+'</button>'+(state.regEdit ? '<button type="button" id="regall" class="ghostbtn">כולם רשומים</button>' : '')+'</div>';   // (טל 2/12) רכז מסמן מי רשום למרכז
@@ -3072,6 +3081,7 @@ function renderStudents(){
   document.querySelectorAll("#stlist [data-mark]").forEach(function(b){ b.onclick=function(){ mark(cur, date, b); }; });
   document.querySelectorAll("#stlist [data-reg]").forEach(function(b){ b.onclick=function(){ var st=cur.students[+b.dataset.reg]; regSend_(cur, [st], !regOn_(cur, st)); }; });
   if($("regbtn")) $("regbtn").onclick=function(){ state.regEdit=!state.regEdit; render(); };
+  asstBind_();
   if($("regall")) $("regall").onclick=function(){ var todo=cur.students.filter(function(x){ return !regOn_(cur, x); }); if(todo.length) regSend_(cur, todo, true); };
   document.querySelectorAll("#stlist [data-card]").forEach(function(b){ b.onclick=function(){ openCard(cur.students[+b.dataset.card], cur); }; });
   document.querySelectorAll("#stlist [data-wa]").forEach(function(b){ b.onclick=function(){ var st=cur.students[+b.dataset.wa], g=waGender_(st, cur);
@@ -4385,14 +4395,76 @@ function loadB1_(){
   if(state.b1Off || PARENT_MODE || !Array.isArray(state.all) || (state.b1T && Date.now()-state.b1T<120e3)) return;
   state.b1T=Date.now();
   var old=function(j){ return j && !j.ok && /unknown action/i.test(j.error||""); };
-  Promise.all([api({action:"regList"}), api({action:"safetyList"}), api({action:"linksList"})]).then(function(r){
+  Promise.all([api({action:"regList"}), api({action:"safetyList"}), api({action:"linksList"}), post({action:"asstList", who:state.who}).catch(function(){ return null; })]).then(function(r){
     if(old(r[0]) && old(r[1]) && old(r[2])){ state.b1Off=true; b1Refresh_(); return; }
-    var had=JSON.stringify([state.reg||null, state.safety||null, state.links||null]);
+    var had=JSON.stringify([state.reg||null, state.safety||null, state.links||null, state.asst||null]);
+    if(r[3] && r[3].ok){ state.asst=r[3].rows||[]; state.asstOk=true; }   // (טל 3/12 12:46) עוזרי מדריך; שרת ישן — השורה לא מופיעה
     if(r[0] && r[0].ok){ var m={}; (r[0].reg||[]).forEach(function(k){ m[k]=1; }); state.reg=m; state.regOk=true; }
     if(r[1] && r[1].ok){ state.safety=r[1].rows||[]; state.safeOk=true; }
     if(r[2] && r[2].ok){ state.links=(r[2].links||[]).filter(function(l){ return /^https:\/\//.test(l.url||""); }); state.linksOk=true; }
-    if(JSON.stringify([state.reg||null, state.safety||null, state.links||null])!==had) b1Refresh_();
+    if(JSON.stringify([state.reg||null, state.safety||null, state.links||null, state.asst||null])!==had) b1Refresh_();
   }).catch(function(){ state.b1T=0; });
+}
+
+// ----- (טל 3/12 12:46) עוזר מדריך: מדריך או רכז מוסיפים לקבוצה, מתוך מסך הנוכחות, שייט מהרשימות או עוזר חדש (טלפון ומייל לא חובה).
+// העוזר רואה את הפעילות בכרטיס השייט שלו, עם הכותרת "עוזר מדריך". נשמר בשרת (asstList / asstSet); בשרת ישן השורה לא מופיעה -----
+var ASST_ERR_={ "exists":"כבר ברשימת העוזרים של הקבוצה.", "limit":"אפשר עד 4 עוזרים לקבוצה.", "need full name":"צריך שם מלא: פרטי ומשפחה.", "no name":"צריך שם מלא: פרטי ומשפחה.", "bad phone":"מספר נייד, 10 ספרות.", "bad email":"כתובת מייל לא תקינה.", "unknown group":"הקבוצה לא נמצאה. רעננו את המסך.", "full":"הרשימה מלאה. פנו לרכז.", "not found":"העוזר כבר הוסר." };
+function asstLbl_(){ return SAILOR_MODE ? gen3_("עוזר מדריך", "עוזר מדריך", "עוזרת מדריך") : "עוזר מדריך"; }
+function asstOf_(g){ return (state.asst||[]).filter(function(r){ return r.branch===g.branch && r.day===g.day && String(r.head)===String(g.head); }); }
+function asstRowHTML_(g){
+  if(!state.asstOk || !g) return '';
+  state.asstG=g;
+  var L=asstOf_(g), op=!!state.asstOpen, f=state.asstForm=state.asstForm||{name:"", pick:"", phone:"", email:""};
+  var H='<div class="asrow"><span class="aslab">'+(L.length>1 ? 'עוזרי מדריך' : 'עוזר מדריך')+'</span>'+
+    L.map(function(r){ return '<span class="aschip">'+esc(r.name)+'<button type="button" class="asx" data-asx="'+esc(r.id)+'" aria-label="להסיר את '+esc(r.name)+' מעוזרי המדריך" title="הסרה">✕</button></span>'; }).join('')+
+    (L.length<4 ? '<button type="button" class="asadd" id="as_add" aria-expanded="'+op+'" aria-label="הוספת עוזר מדריך" title="הוספת עוזר מדריך"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>' : '')+'</div>';
+  if(!op || L.length>=4) return H;
+  return H+'<div class="asbox" id="asbox">'+
+    '<input id="as_name" class="asin" maxlength="60" autocomplete="off" placeholder="שם מלא של העוזר" aria-label="שם מלא של העוזר" value="'+esc(f.name)+'">'+
+    '<div class="hchips" id="as_sug">'+asstSugHTML_(g)+'</div>'+
+    '<div id="as_more">'+asstMoreHTML_()+'</div>'+
+    '<div class="rcerr" id="as_err" role="alert"></div>'+
+    '<div class="rcrow"><button type="button" class="asin pri" id="as_save">הוספה</button><button type="button" class="asin" id="as_x">ביטול</button></div></div>';
+}
+// הצעות מתוך הרשימות (רק לצוות, שכבר רואה את הרשימות): מקלידים שתי אותיות ומעלה
+function asstSugHTML_(g){
+  var f=state.asstForm, q=rcFold_(f.name), have={}; asstOf_(g).forEach(function(r){ have[rcFold_(r.name)]=1; });
+  if(f.pick || q.length<2) return '';
+  var seen={}, out=[];
+  (state.all||[]).forEach(function(x){ (x.students||[]).forEach(function(st){ var k=rcFold_(st.name); if(!k || seen[k] || have[k] || k.indexOf(q)<0) return; seen[k]=1; out.push(norm(st.name)); }); });
+  return out.slice(0,5).map(function(n){ return '<button type="button" class="hchip" data-aspick="'+esc(n)+'">'+esc(n)+'</button>'; }).join('');
+}
+function asstMoreHTML_(){
+  var f=state.asstForm;
+  if(f.pick) return '<span class="ashint">מהרשימות שלנו. נכנס לאפליקציה כמו תמיד, ורואה שם גם את הקבוצה הזאת.</span>';
+  return '<input id="as_ph" class="asin" type="tel" inputmode="tel" maxlength="20" autocomplete="off" dir="ltr" style="text-align:right" placeholder="טלפון (לא חובה)" aria-label="הטלפון של העוזר, לא חובה" value="'+esc(f.phone)+'">'+
+    '<input id="as_em" class="asin" type="email" inputmode="email" maxlength="80" autocomplete="off" dir="ltr" style="text-align:right" placeholder="מייל (לא חובה)" aria-label="המייל של העוזר, לא חובה" value="'+esc(f.email)+'">'+
+    '<span class="ashint">עוזר חדש נכנס לאפליקציה כשייט, עם השם והטלפון שכאן. בלי טלפון הוא לא יוכל להיכנס.</span>';
+}
+function asstBind_(){
+  var g=state.asstG; if(!g) return;
+  var keep=function(){ var f=state.asstForm; if(!f) return; if($("as_name")) f.name=$("as_name").value; if($("as_ph")) f.phone=$("as_ph").value; if($("as_em")) f.email=$("as_em").value; };
+  var sugBind=function(){ document.querySelectorAll("[data-aspick]").forEach(function(b){ b.onclick=function(){ var f=state.asstForm; f.pick=f.name=b.dataset.aspick; $("as_name").value=f.name; $("as_sug").innerHTML=""; $("as_more").innerHTML=asstMoreHTML_(); $("as_err").textContent=""; }; }); };
+  if($("as_add")) $("as_add").onclick=function(){ keep(); state.asstOpen=!state.asstOpen; if(window.sfx) sfx(state.asstOpen ? "open" : "close"); render(); if(state.asstOpen && $("as_name")){ try{ $("as_name").focus(); }catch(e){} } };
+  document.querySelectorAll("[data-asx]").forEach(function(b){ b.onclick=function(){ var r=(state.asst||[]).filter(function(x){ return x.id===b.dataset.asx; })[0]; if(!r || !confirm("להסיר את "+r.name+" מעוזרי המדריך של הקבוצה?")) return;
+    b.disabled=true;
+    post({action:"asstSet", del:true, id:r.id, who:state.who}).then(function(j){ if(j && j.ok){ state.asst=j.rows||[]; toast("✓ הוסר", "ok"); render(); } else { b.disabled=false; toast(ASST_ERR_[j&&j.error] || "לא הוסר. נסו שוב", "bad"); } }).catch(function(){ b.disabled=false; toast("אין חיבור", "bad"); }); }; });
+  if(!$("asbox")) return;
+  sugBind();
+  $("asbox").oninput=function(){ keep(); $("as_err").textContent=""; };   // מה שנכתב נשמר גם אם המסך מתרענן; הודעת שגיאה נעלמת כשמתקנים
+  $("as_name").oninput=function(){ var f=state.asstForm, had=!!f.pick; f.name=this.value; if(had && rcFold_(f.name)!==rcFold_(f.pick)){ f.pick=""; $("as_more").innerHTML=asstMoreHTML_(); } $("as_sug").innerHTML=asstSugHTML_(g); sugBind(); };
+  $("as_x").onclick=function(){ state.asstOpen=false; state.asstForm=null; render(); };
+  $("as_save").onclick=function(){ keep(); var f=state.asstForm, b=this, er=$("as_err"), name=norm(f.name), ph=f.pick ? "" : String(f.phone||"").replace(/\D/g,""), em=f.pick ? "" : norm(f.email);
+    if(/^9725\d{8}$/.test(ph)) ph="0"+ph.slice(3); else if(/^5\d{8}$/.test(ph)) ph="0"+ph;
+    if(name.split(" ").filter(Boolean).length<2){ er.textContent=ASST_ERR_["need full name"]; try{ $("as_name").focus(); }catch(e){} return; }
+    if(ph && !/^05\d{8}$/.test(ph)){ er.textContent=ASST_ERR_["bad phone"]; return; }
+    if(em && !/^[A-Za-z0-9._%][A-Za-z0-9._%+\-]*@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/.test(em)){ er.textContent=ASST_ERR_["bad email"]; return; }
+    var body={action:"asstSet", who:state.who, branch:g.branch, day:g.day, head:g.head, name:name}; if(ph) body.phone=ph; if(em) body.email=em;
+    b.disabled=true; er.textContent="";
+    post(body).then(function(j){
+      if(!(j && j.ok)){ b.disabled=false; er.textContent=ASST_ERR_[j&&j.error] || ("לא נשמר: "+((j&&j.error)||"נסו שוב")); return; }
+      state.asst=j.rows||[]; state.asstOpen=false; state.asstForm=null; toast("✓ "+name+" נוסף לעוזרי המדריך", "ok"); render();
+    }).catch(function(){ b.disabled=false; er.textContent="אין חיבור. נסו שוב."; }); };
 }
 
 // ----- רישום למרכז: רכז מסמן לכל שייט "רשום"; המדריך רואה "לא רשום" ליד השם במילוי הנוכחות -----
