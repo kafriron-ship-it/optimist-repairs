@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261203-0104">
+<meta name="build" content="20261203-1158">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=9"></script>
@@ -1855,7 +1855,8 @@ function genSet_(g){
   genShow_(); try{ if(window.genx) genx.refresh(); }catch(e){}
   ["attFrame","hoursFrame","parentFrame"].forEach(function(id){ var f=$(id); try{ if(f && f.contentWindow && f.getAttribute("src")) f.contentWindow.postMessage({type:"gender"}, location.origin); }catch(e){} });
 }
-function genMaybe_(){ try{ if(localStorage.getItem("gen_ask") || genGet_() || !pNameOk_(curWho())) return; if(document.querySelector(".pick:not([hidden])")) return; $("genPick").hidden=false; }catch(e){} }
+function genMaybe_(){ try{ if(localStorage.getItem("gen_ask") || genGet_() || !pNameOk_(curWho())) return; if(stTok() && roleStaff_(curWho())) return;   // (טל 3/12 08:43) צוות נשאל במסך המדריך, יחד עם הטלפון והמייל
+  if(document.querySelector(".pick:not([hidden])")) return; $("genPick").hidden=false; }catch(e){} }
 document.addEventListener("click", function(e){ var b=e.target.closest && e.target.closest("[data-gen]"); if(b) genSet_(b.dataset.gen); });
 $("genPick").addEventListener("click", function(e){
   var b=e.target.closest("[data-gp]"); if(b){ $("genPick").hidden=true; genSet_(b.dataset.gp); return; }
@@ -2261,7 +2262,8 @@ function askName(need, kind){ need = need===true; entryKind = (kind==="staff" ||
 // (רון) שדה הקוד מופיע רק כשהשם דומה לשם של מדריך, ורק אם אין כבר קוד תקף בטלפון
 function codeFieldUpd(){ const n=$("nameFirst").value.trim()+" "+$("nameLast").value.trim(), st=looksStaff(n);
   $("codeWrap").hidden = entryKind==="kid" || !(!stTok() && stGet("att_open")!=="1" && (entryKind==="staff" || st));   // בכניסת צוות — תמיד; בכניסת שייטים — אף פעם (טל 1/12 20:32: בלי קוד נכנסו "חצי צוות" וההתראה נכשלה)
-  $("kidStaff").hidden = !(entryKind==="kid" && st); }
+  $("kidStaff").hidden = !(entryKind==="kid" && st);
+  try{ document.querySelector("#namePick .genrow").hidden = entryKind==="staff" || (entryKind!=="kid" && st); }catch(e){} }   // (טל 3/12 08:43) צוות: "איך לפנות אליך?" לא בחלון הכניסה — נשאל פעם אחת במסך המדריך, יחד עם הטלפון והמייל
 ["nameFirst","nameLast"].forEach(id=>$(id).addEventListener("input", codeFieldUpd));
 function saveName(){ const n=($("nameFirst").value+" "+$("nameLast").value).trim().replace(/\s+/g," ");
   if(!pNameOk_(n)){ $("nameFirst").classList.add("need"); $("needName").textContent=NEED_NAME_; $("needName").hidden=false; try{ $("nameFirst").focus(); }catch(e){} return; }

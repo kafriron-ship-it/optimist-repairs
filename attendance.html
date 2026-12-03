@@ -999,6 +999,7 @@ a.ab.cam{text-decoration:none;align-items:center;gap:0;min-height:44px;font:inhe
 .lkx{flex:none;min-width:44px;min-height:44px;background:none;border:0;color:var(--muted);font-size:1rem;cursor:pointer}
 .lkbody .ghostbtn{margin-top:10px;align-self:flex-start}.lkbody .rchint{padding:8px 0}
 .detrow{display:flex;flex-direction:column;gap:8px;margin-top:10px}.detrow[hidden]{display:none}
+.detgen{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.detgen b{font:700 var(--fs-head,1rem) var(--ff,'Assistant',sans-serif);color:var(--ink)}.detgen .hchips{flex:1 1 auto;justify-content:flex-end;flex-wrap:nowrap}.detgen .hchip{flex:1 1 0;max-width:120px}
 .hprow{display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid var(--line)}
 .hprow b{flex:1;min-width:0;font:700 var(--fs-head,1rem) var(--ff,'Assistant',sans-serif);color:var(--ink);overflow-wrap:anywhere}
 .hprow span{flex:none;color:var(--muted);font:700 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif)}
@@ -1024,6 +1025,9 @@ a.ab.cam{text-decoration:none;align-items:center;gap:0;min-height:44px;font:inhe
 .rcok{display:flex;flex-direction:column;gap:3px}.rcok b{font:700 var(--fs-head,1rem) var(--ff,'Assistant',sans-serif);color:var(--ok)}.rcok span{color:var(--muted);font:600 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif)}
 .rccard{border-top:1px solid var(--line);padding:10px 0 2px}
 .rcacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.rcacts .pmbtn{flex:1 1 auto;min-height:44px}
+.rccard.rcrowi{display:flex;align-items:center;gap:8px}.rccard .rctx{flex:1 1 auto;min-width:0}.rccard.rcrowi .rcacts{flex:none;flex-wrap:nowrap;gap:2px;margin-top:0}
+.rcacts .pmbtn.rcico{flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0;border:0;background:transparent;box-shadow:none;border-radius:12px;color:var(--navy)}
+.rcacts .pmbtn.rcico svg,.rcacts .pmbtn.rcico .si{width:24px;height:24px;margin:0}.rcacts .pmbtn.rcico:active{background:color-mix(in srgb,var(--navy) 12%,transparent)}
 .rcph button{flex:0 0 88px}.rcbox .pmbtn svg{flex:none}.rcwa{box-sizing:border-box;width:100%;flex:none}
 .tchip.trc{color:var(--plan,var(--navy))!important;font-weight:700;white-space:nowrap}
 .hcd .ric.red{color:var(--stop)}
@@ -1404,7 +1408,7 @@ var PM_IC={ wind:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h10.5
   cam:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 13 5.220 3.480a.500.500 0 0 0 .780-.420V7.870a.500.500 0 0 0-.750-.430L16 10.500"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>' };
 // ===================== (רון 2/12) כרטיס שייט: בקשה לצאת לים לבד, ביום שאינו יום הפעילות =====================
 // השייט בוחר תאריך (ואם רוצה — בוקר / צהריים והערה); הבקשה עוברת לרכז, והתשובה מופיעה כאן. בלי שיבוץ לקבוצה.
-var SEA_ERR_={ "own day":"זה יום הפעילות שלך, לא צריך בקשה.", "exists":"כבר יש בקשה לתאריך הזה.", "limit":"יש כבר 3 בקשות שמחכות לתשובה.", "bad date":"אפשר לבקש עד חודש קדימה.", "age":"יציאה לים לבד היא מגיל 11.", "busy":"יותר מדי ניסיונות כרגע. נסו שוב בעוד כמה דקות." };
+var SEA_ERR_={ "own day":"זה יום הפעילות שלך, לא צריך בקשה.", "exists":"כבר יש בקשה לתאריך הזה.", "limit":"יש כבר 3 בקשות שמחכות לתשובה.", "bad date":"אפשר לבקש עד חודש קדימה.", "age":"אימון אישי הוא מגיל 11.", "busy":"יותר מדי ניסיונות כרגע. נסו שוב בעוד כמה דקות." };
 var SEA_ST_={ "ממתין":"ממתין לאישור", "אושר":"אושר", "לא אושר":"לא אושר" };
 function seaPost_(body){ var n=pKids_()[0]||""; body.name=n; body.phone=pPhones_()[n]||""; return fetch(API, {method:"POST", body:JSON.stringify(body)}).then(function(r){ return r.json(); }); }
 function seaLoad_(kids){
@@ -1422,7 +1426,7 @@ function seaHTML_(d){
   var f=state.seaForm=state.seaForm||{date:"", slot:"", note:""}, op=!!state.seaOpen;
   var up=(state.sea||[]).filter(function(r){ return r.status!=="בוטל" && toDate_(r.date)>=t0; }).sort(function(a,b){ return toDate_(a.date)-toDate_(b.date); });
   var sum = up.length ? seaLbl_(up[0].date)+' · '+(SEA_ST_[up[0].status]||up[0].status)+(up.length>1?' · ועוד '+(up.length-1):'') : 'ביום שאינו יום הפעילות שלך';
-  var hd='<button type="button" class="pmhd" data-seatog aria-expanded="'+op+'"><span class="pmkid"><b>יציאה לים לבד</b><span>'+esc(sum)+'</span></span></button>';
+  var hd='<button type="button" class="pmhd" data-seatog aria-expanded="'+op+'"><span class="pmkid"><b>אימון אישי</b><span>'+esc(sum)+'</span></span></button>';
   if(!op) return '<div class="pmcard pmsea">'+hd+'</div>';
   var rows=up.map(function(r){ return '<div class="pmsr'+(r.status==="אושר"?' mine':'')+'"><b>'+seaLbl_(r.date)+(r.slot?' · '+esc(r.slot):'')+'</b><span>'+esc(SEA_ST_[r.status]||r.status)+(r.reply?' · '+esc(r.reply):'')+'</span>'+
     '<button type="button" class="pmsb" data-seax="'+esc(r.id)+'">ביטול</button></div>'; }).join('');
@@ -1431,7 +1435,7 @@ function seaHTML_(d){
   var days=[]; for(var i=0;i<28 && days.length<10;i++){ var x=new Date(t0.getTime()); x.setDate(x.getDate()+i); var ds=x.getDate()+"/"+(x.getMonth()+1)+"/"+String(x.getFullYear()).slice(2); if(!own[ds] && !taken[ds]) days.push(ds); }
   if(f.date && days.indexOf(f.date)<0) f.date="";
   return '<div class="pmcard pmsea op">'+hd+
-    '<div class="pmmsg">בקשה לצאת לים לבד ביום שאינו יום הפעילות שלך. הרכז מאשר, והתשובה מופיעה כאן.</div>'+
+    '<div class="pmmsg">בקשה לאימון אישי ביום שאינו יום הפעילות שלך. הרכז מאשר, והתשובה מופיעה כאן.</div>'+
     (rows?'<div class="pmsealist"><span class="pmlab">הבקשות שלי</span>'+rows+'</div>':'')+
     '<span class="pmlab">בקשה חדשה · איזה יום?</span><div class="hchips">'+days.map(function(ds){ return '<button type="button" class="hchip'+(f.date===ds?' on':'')+'" data-sead="'+ds+'" aria-pressed="'+(f.date===ds)+'">'+seaLbl_(ds)+'</button>'; }).join('')+'</div>'+
     '<span class="pmlab">מתי? (לא חובה)</span><div class="hchips">'+[["בוקר","בוקר ⁦10–14⁩"],["צהריים","צהריים ⁦14–18⁩"]].map(function(o){ return '<button type="button" class="hchip'+(f.slot===o[0]?' on':'')+'" data-seas="'+o[0]+'" aria-pressed="'+(f.slot===o[0])+'">'+o[1]+'</button>'; }).join('')+'</div>'+
@@ -1458,7 +1462,7 @@ function seaBind_(main, kids){
     seaPost_({action:"seaReqCancel", id:b.dataset.seax}).then(function(j){ if(fail(j)) return; if(j && j.ok){ state.sea=j.reqs||[]; toast("✓ הבקשה בוטלה", "ok"); } else toast("לא בוטל. נסו שוב", "bad"); renderParentHome_(kids); })
       .catch(function(){ toast("אין חיבור", "bad"); renderParentHome_(kids); }); }; });
 }
-function pmIsOpen_(ci){ var o=state.pmOpen||{}; return (ci in o) ? !!o[ci] : SAILOR_MODE; }   // אצל שייט הכרטיס פתוח מההתחלה; אצל הורה — מצומצם (טל 1/12)
+function pmIsOpen_(ci){ var o=state.pmOpen||{}; return (ci in o) ? !!o[ci] : false; }   // (טל 3/12 08:00) סגור כשנכנסים, גם אצל שייט; לחיצה פותחת
 function renderParentHome_(kids){
   var d=state.pk||{}, main=$("main"), MON=HMON, t0=new Date(); t0.setHours(0,0,0,0);
   var named={};   // (טל 2/12 07:22, 07:29) השם של הילד פעם אחת, מעל הפעילויות שלו; כל פעילות בבועה משלה, עם שם הקבוצה
@@ -1679,14 +1683,14 @@ function homeRow(g, k, full){
     var typ=groupType(g), title=esc(typ||BRN[g.branch]||g.branch)+(t?' · <span dir="ltr" style="white-space:nowrap">'+esc(t.start)+'–'+esc(t.end)+'</span>':'');   // (טל 30/11) שם הקבוצה במקום הסניף
     var chips=(bds.length?'<span class="tchip bdc">🎂 '+bds.map(function(x){ return esc(norm(x.name).split(" ")[0])+' '+esc(x.b.days===0?'היום':bdayWhen(x.b)); }).join(' · ')+'</span>':'')+   // (רון 1/12) יום הולדת בקבוצה שלי — רואים בלי לפתוח
       (cs?'<span class="scchip sc-'+cs+'">'+esc(SUBLBL[cs])+'</span>':'');   // (טל 1/12 21:12) בלי "נוכחות לא מולאה"
-    var ages=groupAges(g), info=[typ?(BRN[g.branch]||g.branch):'', ages?'גיל ⁦'+ages+'⁩':'', g.students.length+' שייטים'].filter(Boolean);   // (טל 1/12 21:12) מספר השייטים נשאר, בלי התאריך הבא
     var gnl=typ?'שינוי שם הקבוצה':'לתת שם לקבוצה';   // (טל 1/12 16:37) בלי כיתוב — רק עט ליד שם הקבוצה (מופיע כשהשורה פתוחה)
     return '<div class="arow wpc'+(op?' op':'')+'"><div class="wphd mg"><button type="button" class="tdname tdn1" data-wtk="'+wk+'" aria-expanded="'+op+'"><span class="dl"><b>'+title+'</b>'+(chips?'<span class="cchips">'+chips+'</span>':'')+'</span></button>'+
       '<button type="button" class="pen wpin" data-gname="'+gi+'" aria-label="'+gnl+'" title="'+gnl+'">✏️</button>'+   // (טל 1/12 21:13) העט תמיד שם (גם אם שמות הקבוצות עוד לא נטענו)
       '<button type="button" class="tdname tdfill" data-wtk="'+wk+'" tabindex="-1" aria-hidden="true"></button></div>'+
-      '<div class="tddet"'+(op?'':' hidden')+'><div class="tdnm"><span>'+esc(info.join(" · "))+'</span>'+
-        (bds.length?'<span class="bdline">🎂 '+bds.map(function(x){ return esc(norm(x.name).split(" ")[0])+(x.b.age?' ('+x.b.age+')':'')+' '+esc(bdayWhen(x.b)); }).join(' · ')+'</span>':'')+
-        (cs?(function(){ var nx=nextReqOf_(g); return nx ? '<span>'+undoBtn_(nx)+'</span>' : ''; })():'')+'</div>'+
+      '<div class="tddet"'+(op?'':' hidden')+'>'+(function(){   // (טל 3/12 11:35) בלי "סניף · גיל · מספר שייטים" — לא רלוונטי למדריך באותו רגע
+        var nm=(bds.length?'<span class="bdline">🎂 '+bds.map(function(x){ return esc(norm(x.name).split(" ")[0])+(x.b.age?' ('+x.b.age+')':'')+' '+esc(bdayWhen(x.b)); }).join(' · ')+'</span>':'')+
+          (cs?(function(){ var nx=nextReqOf_(g); return nx ? '<span>'+undoBtn_(nx)+'</span>' : ''; })():'');
+        return nm ? '<div class="tdnm">'+nm+'</div>' : ''; })()+
       (!typ && state.ginfoOk ? '<button type="button" class="gask" data-gname="'+gi+'">מה שם הקבוצה?</button>' : '')+   // (טל 1/12 21:13) שואלים את המדריך; אחרי שנתן שם — נשאר רק העט
       '<div class="wpacts icx">'+   // (טל 30/11 23:54) בקבוצות שלי: נוכחות + תחזית. החלפה / דחייה — רק בשעות שלי
       icoPair_(nd&&t?wxBtn_(g.branch, nd.date, t.start, t.end, false, true):'', camBtn_(g.branch, true), attIco_('data-hatt="'+gi+'"'))+   // (טל 1/12 14:23) גם נוכחות — רק סימן, בלי כיתוב   // (טל 1/12) נוכחות · תחזית · מצלמה; (10:48) תחזית ומצלמה — רק אייקונים
@@ -4316,7 +4320,7 @@ function renderSubUI(){
   if(offers.length) h += '<div class="rem tap" id="sb_offers">🔔 '+offers.length+' הצעת החלפה פתוחה עבורך — לחצו</div>';
   loadSea_();
   var seaP=state.isCoord ? (state.seaAll||[]).filter(function(r){ return r.status==="ממתין"; }).length : 0;   // (רון 2/12) שייטים שמבקשים לצאת לים לבד
-  if(seaP) h += '<div class="rem tap urgent" id="sb_sea">⛵ '+(seaP===1 ? 'בקשה אחת לצאת לים מחכה' : seaP+' בקשות לצאת לים מחכות')+' לאישור שלך — לחצו</div>';
+  if(seaP) h += '<div class="rem tap urgent" id="sb_sea">⛵ '+(seaP===1 ? 'בקשה אחת לאימון אישי מחכה' : seaP+' בקשות לאימון אישי מחכות')+' לאישור שלך — לחצו</div>';
   var hqp=hreqAdmin_() ? hreqPending_().length : 0;   // (טל 1/12) בקשות שעות — רק ירדן וטל
   if(hqp) h += '<div class="rem tap urgent" id="sb_hreq">🕐 '+(hqp===1 ? 'בקשת שעות אחת מחכה' : hqp+' בקשות שעות מחכות')+' לך — לחצו</div>';
   if((state.isCoord || hoursAdmin()) && pend.length) h += '<div class="rem tap urgent" id="sb_appr">📥 '+(pend.length===1 ? 'בקשת החלפה / דחייה אחת מחכה' : pend.length+' בקשות החלפה / דחייה מחכות')+' לאישור שלך — לחצו</div>';   // (טל) רכז: למעלה ובאדום
@@ -4351,9 +4355,9 @@ function seaInbox_(){
   var pend=all.filter(function(r){ return r.status==="ממתין"; }), okd=all.filter(function(r){ return r.status==="אושר"; });
   var card=function(r, wait){ return '<div class="seacard'+(wait?'':' ok')+'"><div class="apxt"><b>'+esc(r.name)+'</b> · '+esc(BRN[r.branch]||r.branch)+' · '+(r.age ? 'גיל '+esc(r.age) : 'גיל לא ידוע')+'</div>'+
     '<div class="apxs">'+seaLbl_(r.date)+(r.slot?' · '+esc(r.slot):'')+(wait?'':' · אושר'+(r.by?' ('+esc(cleanInst(r.by))+')':''))+'</div>'+(r.note?'<div class="apxs">הערה: <b>'+esc(r.note)+'</b></div>':'')+
-    '<div class="apxic">'+(wait?'<button type="button" class="apxb" data-seaok="'+esc(r.id)+'" aria-label="לאשר יציאה לים" title="לאשר"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>':'')+
+    '<div class="apxic">'+(wait?'<button type="button" class="apxb" data-seaok="'+esc(r.id)+'" aria-label="לאשר אימון אישי" title="לאשר"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>':'')+
       '<button type="button" class="apxb" data-seano="'+esc(r.id)+'" aria-label="'+(wait?'לא לאשר':'לבטל את האישור')+'" title="'+(wait?'לא לאשר':'לבטל את האישור')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div></div>'; };
-  var H='<div class="card" style="padding:12px;margin-bottom:12px"><div class="sumh" style="margin:0 0 8px">⛵ יציאה לים לבד — בקשות של שייטים</div>';
+  var H='<div class="card" style="padding:12px;margin-bottom:12px"><div class="sumh" style="margin:0 0 8px">⛵ אימון אישי — בקשות של שייטים</div>';
   if(!pend.length) H+='<div class="apxs">אין בקשות שמחכות.</div>';
   H+=pend.map(function(r){ return card(r, true); }).join('');
   if(okd.length) H+='<div class="sumh" style="margin:12px 0 8px">מאושרות</div>'+okd.map(function(r){ return card(r, false); }).join('');
@@ -4473,19 +4477,34 @@ function myStaffRow_(){ var me=norm(state.who); return (state.staff||[]).filter(
 function detAskHTML_(){
   if(!state.linksOk || !Array.isArray(state.staff) || !staffLike_(state.who)) return '';   // linksOk = השרת כבר מכיר את השמירה של מייל
   var r=myStaffRow_(), hasPh=!!(r && String(r.phone||"").replace(/\D/g,"").length>=9), hasEm=!!(r && (r.email || r.hasEmail));
-  if(hasPh && hasEm) return '';
-  try{ var sk=+localStorage.getItem("att_det_skip")||0; if(Date.now()-sk < 30*864e5) return ''; }catch(e){}
-  var op=!!state.detOpen;
-  return '<div class="bdask detask'+(op?' op':'')+'"><div class="bdhd"><button type="button" class="bdtog" id="det_tog" aria-expanded="'+op+'"><b>'+(hasPh ? 'המייל שלך' : hasEm ? 'הטלפון שלך' : 'הטלפון והמייל שלך')+'</b></button><button type="button" id="det_skip" class="bdx" aria-label="לא עכשיו">✕</button></div>'+
-    '<div class="detrow"'+(op?'':' hidden')+'><span>לזימונים ולעדכונים מהרכז. רואים אותם רק הרכזים.</span>'+
-    (hasPh ? '' : '<input id="det_ph" class="asin" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" dir="ltr" style="text-align:right" placeholder="הטלפון שלך" aria-label="הטלפון שלך">')+
-    (hasEm ? '' : '<input id="det_em" class="asin" type="email" inputmode="email" maxlength="80" autocomplete="email" dir="ltr" style="text-align:right" placeholder="המייל שלך" aria-label="המייל שלך">')+
-    '<div class="rcerr" id="det_err" role="alert"></div><button type="button" id="det_save" class="asin bdsave">שמירה</button></div></div>';
+  var det=!(hasPh && hasEm), ask=!genAsked_(), gen=ask || (det && !!state.detGen);   // (טל 3/12 08:43) "איך לפנות אליך?" — פעם אחת, כאן, יחד עם הטלפון והמייל (לא בחלון הכניסה)
+  if(!det && !ask) return '';
+  if(!ask){ try{ var sk=+localStorage.getItem("att_det_skip")||0; if(Date.now()-sk < 30*864e5) return ''; }catch(e){} }
+  var op=!!state.detOpen, v=state.detVals||{}, g=genMine_();
+  return '<div class="bdask detask'+(op?' op':'')+'"><div class="bdhd"><button type="button" class="bdtog" id="det_tog" aria-expanded="'+op+'"><b>'+(!det ? 'איך לפנות אליך?' : gen ? 'הפרטים שלך' : hasPh ? 'המייל שלך' : hasEm ? 'הטלפון שלך' : 'הטלפון והמייל שלך')+'</b></button><button type="button" id="det_skip" class="bdx" aria-label="לא עכשיו">✕</button></div>'+
+    '<div class="detrow"'+(op?'':' hidden')+'>'+
+    (gen ? '<div class="detgen">'+(det ? '<b id="det_gl">איך לפנות אליך?</b>' : '')+'<span class="hchips" role="group" aria-label="איך לפנות אליך?">'+[["m","זכר"],["f","נקבה"]].map(function(o){ return '<button type="button" class="hchip'+(g===o[0]?' on':'')+'" data-detg="'+o[0]+'" aria-pressed="'+(g===o[0])+'">'+o[1]+'</button>'; }).join('')+'</span></div>'+(det ? '' : '<span>נשמר רק בטלפון הזה, ואפשר לשנות בהגדרות.</span>') : '')+
+    (det ? '<span>לזימונים ולעדכונים מהרכז. רואים אותם רק הרכזים.</span>' : '')+
+    (hasPh ? '' : '<input id="det_ph" class="asin" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" dir="ltr" style="text-align:right" placeholder="הטלפון שלך" aria-label="הטלפון שלך" value="'+esc(v.ph||"")+'">')+
+    (hasEm ? '' : '<input id="det_em" class="asin" type="email" inputmode="email" maxlength="80" autocomplete="email" dir="ltr" style="text-align:right" placeholder="המייל שלך" aria-label="המייל שלך" value="'+esc(v.em||"")+'">')+
+    (det ? '<div class="rcerr" id="det_err" role="alert"></div><button type="button" id="det_save" class="asin bdsave">שמירה</button>' : '')+'</div></div>';
+}
+// נבחר כבר (או שכבר נשאל ודילג) — לא שואלים שוב. הבחירה נשמרת רק בטלפון, כמו ב"הגדרות"
+function genAsked_(){ try{ return !!(genMine_() || localStorage.getItem("gen_ask")); }catch(e){ return true; } }
+function genPick_(g){
+  try{ if(window.parent!==window && typeof window.parent.genSet_==="function"){ window.parent.genSet_(g); return; } }catch(e){}   // בתוך האפליקציה: גם ההגדרות והמסכים האחרים מתעדכנים
+  try{ localStorage.setItem("att_fem", g==="f" ? "1" : "0"); localStorage.setItem("gen_ask", "1"); }catch(e){}
+  genRedraw_();
 }
 function detBind_(){
   if(!$("det_tog")) return;
   $("det_tog").onclick=function(){ state.detOpen=!state.detOpen; var w=this.closest(".detask"), r=w.querySelector(".detrow"); w.classList.toggle("op", state.detOpen); r.hidden=!state.detOpen; this.setAttribute("aria-expanded", state.detOpen); if(window.sfx) sfx(state.detOpen ? "open" : "close"); };
-  $("det_skip").onclick=function(){ try{ localStorage.setItem("att_det_skip", String(Date.now())); }catch(e){} state.detOpen=false; render(); };
+  $("det_skip").onclick=function(){ try{ localStorage.setItem("att_det_skip", String(Date.now())); localStorage.setItem("gen_ask", "1"); }catch(e){} state.detOpen=false; state.detGen=false; state.detVals=null; render(); };
+  document.querySelectorAll("[data-detg]").forEach(function(b){ b.onclick=function(){   // הבחירה נשמרת מיד; אם חסרים גם טלפון / מייל — החלון נשאר פתוח עם מה שכבר נכתב
+    state.detVals={ ph:$("det_ph") ? $("det_ph").value : "", em:$("det_em") ? $("det_em").value : "" }; state.detGen=true;
+    if(!$("det_save")) state.detOpen=false;
+    genPick_(b.dataset.detg); }; });
+  if(!$("det_save")) return;
   $("det_save").onclick=function(){ var b=this, er=$("det_err"), ph=$("det_ph") ? String($("det_ph").value).replace(/\D/g,"") : "", em=$("det_em") ? norm($("det_em").value) : "";
     if(/^9725\d{8}$/.test(ph)) ph="0"+ph.slice(3); else if(/^5\d{8}$/.test(ph)) ph="0"+ph;
     if(!ph && !em){ er.textContent="כותבים טלפון, מייל, או את שניהם."; return; }
@@ -4497,7 +4516,7 @@ function detBind_(){
       if(!(j && j.ok)){ b.disabled=false; er.textContent = j && j.error==="bad phone" ? "מספר נייד, 10 ספרות." : j && j.error==="bad email" ? "כתובת מייל לא תקינה." : "לא נשמר: "+((j&&j.error)||"נסו שוב"); return; }
       if(!Array.isArray(state.staff)) state.staff=[];
       var r=myStaffRow_(); if(!r){ r={inst:me, dob:"", phone:""}; state.staff.push(r); } if(ph) r.phone=ph; if(em){ r.email=em; r.hasEmail=true; }
-      state.detOpen=false; toast("✓ נשמר", "ok"); render();
+      state.detOpen=false; state.detGen=false; state.detVals=null; toast("✓ נשמר", "ok"); render();
     }).catch(function(){ b.disabled=false; er.textContent="אין חיבור. נסו שוב."; }); };
 }
 // ----- (טל 2/12, הצעה מהאפליקציה) אישור דוח השעות בסוף החודש -----
@@ -4759,11 +4778,12 @@ function rcDoneHTML_(d){
 // כרטיס של ניסיון. kind "inst" = המדריך אחרי הניסיון; "coord" = הרכז (לפני: הודעה להורה / ביטול; אחרי: נרשם / לא ממשיך)
 function rcCard_(t, kind){
   var g=rcGroupOf_(t), s=rcStudentOf_(t), past=rcPast_(t), own=rcOwner_(g, t), id=esc(t.id);
-  var H='<div class="rccard"><div class="apxt"><b>'+esc(t.name)+'</b></div><div class="apxs">'+(past ? 'היה בניסיון ב' : 'ניסיון ב')+esc(rcDayLbl_(t.date))+' · '+esc(g ? rcTitle_(g) : cleanInst(t.inst))+' · '+esc(BRN[t.branch]||t.branch)+'</div><div class="rcacts">';
+  var ico=kind!=="inst" && !past;   // (טל 3/12 07:55) ברשימת "בניסיון עכשיו": רק סמלים, בלי מילים — בשורה של השם
+  var H='<div class="rccard'+(ico?' rcrowi':'')+'"><div class="rctx"><div class="apxt"><b>'+esc(t.name)+'</b></div><div class="apxs">'+(past ? 'היה בניסיון ב' : 'ניסיון ב')+esc(rcDayLbl_(t.date))+' · '+esc(g ? rcTitle_(g) : cleanInst(t.inst))+' · '+esc(BRN[t.branch]||t.branch)+'</div></div><div class="rcacts">';
   if(kind==="inst")
     H+='<a class="pmbtn pri" data-rcwi="'+id+'" target="_blank" rel="noopener" href="'+esc(rcWaHref_(s ? s.phone : "", rcAfterMsg_(t)))+'">'+WA_ICON+'הודעה להורה</a><button type="button" class="pmbtn" data-rcwi="'+id+'">כבר דיברנו</button>';
   else if(!past)
-    H+='<a class="pmbtn" target="_blank" rel="noopener" href="'+esc(rcWaHref_(s ? s.phone : "", rcParentMsg_(t, g)))+'">'+WA_ICON+'הודעה להורה</a><button type="button" class="pmbtn" data-rcst="בוטל" data-rcid="'+id+'">ביטול הניסיון</button>';
+    H+='<a class="pmbtn rcico" target="_blank" rel="noopener" aria-label="הודעה להורה בוואטסאפ" title="הודעה להורה" href="'+esc(rcWaHref_(s ? s.phone : "", rcParentMsg_(t, g)))+'">'+WA_ICON+'</a><button type="button" class="pmbtn rcico" data-rcst="בוטל" data-rcid="'+id+'" aria-label="ביטול הניסיון" title="ביטול הניסיון">📆</button>';
   else
     H+=(staffPhone(own) && !nameIs_(own, state.who) ? '<a class="pmbtn" target="_blank" rel="noopener" href="'+esc(waLink(own, "היי "+waFirst(own)+", איך היה עם "+norm(t.name)+" בפעילות הניסיון ב"+rcDayLbl_(t.date)+"? מתאים לקבוצה?"))+'">'+WA_ICON+'לכתוב ל'+esc(waFirst(own))+'</a>' : '')+
       '<button type="button" class="pmbtn pri" data-rcst="נרשם" data-rcid="'+id+'">נרשם לחוג</button><button type="button" class="pmbtn" data-rcst="לא ממשיך" data-rcid="'+id+'">לא ממשיך</button>';
