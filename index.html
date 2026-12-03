@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261203-2108">
+<meta name="build" content="20261203-2118">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=9"></script>
@@ -402,6 +402,21 @@ textarea{min-height:64px;resize:vertical}
 .photobtn{display:inline-flex;align-items:center;gap:5px;text-decoration:none;margin-top:4px}
 .lightbox>div{max-width:560px;padding:12px;gap:10px}
 .lightbox img{width:100%;max-height:70vh;object-fit:contain;border-radius:12px;background:var(--chip);min-height:120px}
+.fleetp{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface);display:flex;flex-direction:column;gap:10px}
+.fleetp .fph b{font:800 1rem var(--body);color:var(--ink)}
+.fleetp .fpbr{display:flex;flex-wrap:wrap;gap:6px}
+.fleetp .fpbr button{min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 .875rem var(--body);cursor:pointer}
+.fleetp .fpbr button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--bg)}
+.fleetp .fpadd{display:flex;gap:8px}
+.fleetp .fpadd input{flex:1 1 auto;min-width:0;min-height:44px;padding:8px 12px;font:600 1rem var(--body);background:var(--surface);color:var(--ink)}
+.fleetp .fpadd button{flex:none;min-height:44px;padding:8px 16px}
+.fleetp .fperr{color:var(--stop);font:700 .875rem var(--body)}.fleetp .fperr:empty{display:none}
+.fleetp .fpl{display:flex;flex-direction:column}
+.fleetp .fpr{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;border-bottom:1px solid var(--line)}.fleetp .fpr:last-child{border-bottom:0}
+.fleetp .fpr b{font:700 1rem var(--body);color:var(--ink)}.fleetp .fpr small{color:var(--muted);font:600 .8125rem var(--body);margin-inline-start:10px;unicode-bidi:isolate;display:inline-block}
+.fleetp .fprm{flex:none;min-height:40px;padding:6px 12px;background:none;border:1px solid var(--line);border-radius:10px;color:var(--muted);font:700 .8125rem var(--body);cursor:pointer}
+.fleetp .fprm.arm{color:#fff;background:var(--stop);border-color:var(--stop)}
+#fleetEdit{margin-top:10px;min-height:44px;padding:4px 0}
 .linkbtn{display:block;background:none;border:0;padding:4px 0 0;color:var(--navy);font:600 .8125rem var(--body);text-decoration:underline;cursor:pointer}
 .empty{background:var(--surface);border:1.5px dashed var(--line);border-radius:12px;padding:28px 18px;text-align:center;color:var(--muted)}
 .empty strong{display:block;color:var(--ink);font-size:1.0625rem;margin-bottom:4px}
@@ -1116,6 +1131,9 @@ html.prole nav,html.prole #meBtn,html.prole #fbBtn{display:none!important}html.p
     <div class="inote" id="boatHint" style="margin:6px 2px 10px"></div>
     <div class="recent" id="recent"></div>
     <div class="needmsg" id="needBoat" hidden>צריך לבחור סירה</div>
+    <!-- (רון 3/12) עריכת רשימת הסירות: הוספה והסרה גם בלי דיווח על תקלה. לרכזים ולרון -->
+    <button type="button" class="linkbtn" id="fleetEdit" hidden aria-expanded="false" aria-controls="fleetPanel">עריכת רשימת הסירות</button>
+    <div class="fleetp" id="fleetPanel" hidden></div>
   </div>
 
   <div>
@@ -2388,10 +2406,66 @@ function renderRecent(){
   const shown = !q ? known : known.filter(n => byName(curType) ? fold(String(n)).includes(fold(q)) : String(n).startsWith(qn));
   $("boatX").hidden = !q;
   $("recent").innerHTML = shown.map(n=>`<button type="button" data-n="${esc(n)}" aria-pressed="${n===cur}">${esc(n)}${cnt[n]?`<i class="${stopB[n]?"stop":""}" title="${stopB[n]?"לא יוצאת למים · ":""}${cnt[n]===1?"תקלה פתוחה":cnt[n]+" תקלות פתוחות"}"></i>`:""}</button>`).join("");
+  renderFleet();
 }
 $("boatX").addEventListener("click", ()=>{ $("boat").value = ""; renderRecent(); renderChips(); validate(); $("boat").focus(); });
 $("boat").addEventListener("keydown", e=>{ if(e.key==="Enter") e.target.blur(); });
 $("recent").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; $("boat").value = normBoat($("boat").value)===b.dataset.n ? "" : b.dataset.n; renderRecent(); renderChips(); validate(); });
+
+/* ---------- (רון 3/12) עריכת רשימת הסירות: מוסיפים ומסירים סירה גם בלי דיווח על תקלה. רק לרכזים ולרון ---------- */
+var fleetOpen = false, fleetBr = "";
+function fleetCan(){ try{ const w = attWords(curWho()); return w.length>1 && staffOK() && CODE_ADMINS.some(c=>attWords(c).every(x=>w.indexOf(x)>-1)); }catch(e){ return false; } }
+function fleetList(br){
+  const s = new Set();
+  (((fleetB[br]||{})[curType])||[]).forEach(n=>{ const x=normBoat(n); if(x && !pendingBoat.has(boatKey(br, curType, x))) s.add(x); });
+  allReports.forEach(r=>{ if(typeOf(r)===curType && brOf(r)===br && !boatGone(r)){ const b=normBoat(r.boat); if(b) s.add(b); } });
+  return [...s].sort((a,b)=>(/^\d+$/.test(a)&&/^\d+$/.test(b)) ? a-b : a.localeCompare(b,"he"));
+}
+function renderFleet(force){
+  const btn = $("fleetEdit"), p = $("fleetPanel"); if(!btn || !p) return;
+  const can = fleetCan(); btn.hidden = !can; if(!can) fleetOpen = false;
+  btn.setAttribute("aria-expanded", String(!!fleetOpen)); btn.textContent = fleetOpen ? "סגירת העריכה" : "עריכת רשימת הסירות";
+  p.hidden = !fleetOpen; if(!fleetOpen){ p.innerHTML = ""; p.dataset.k = ""; return; }
+  if(!BRANCHES.includes(fleetBr)) fleetBr = repBranch || BRANCHES.find(b=>fleetList(b).length) || (BRANCHES.includes(DEF_BRANCH) ? DEF_BRANCH : BRANCHES[0]);   // ברירת מחדל: הסניף שנבחר בדיווח, ואם לא נבחר — סניף שיש בו סירות מהסוג הזה
+  const key = curType+"|"+fleetBr, ae = document.activeElement;
+  if(!force && ae && ae.id==="fleetNew" && p.dataset.k===key) return;   // לא בונים מחדש באמצע הקלדה (רענון ברקע)
+  const motor = byName(curType), list = fleetList(fleetBr), open = {}, keep = p.dataset.k===key ? (($("fleetNew")||{}).value||"") : "";
+  allReports.forEach(r=>{ if(r.status==="open" && typeOf(r)===curType && brOf(r)===fleetBr && !boatGone(r)){ const b=normBoat(r.boat); open[b]=(open[b]||0)+1; } });
+  const ph = motor ? "שם של סירה חדשה" : "מספר של סירה חדשה";
+  p.dataset.k = key;
+  p.innerHTML = `<div class="fph"><b>${esc(curType)} · ${list.length} ${list.length===1?"סירה":"סירות"}</b></div>`+
+    (BRANCHES.length>1 ? `<div class="fpbr" role="group" aria-label="סניף">${BRANCHES.map(b=>`<button type="button" data-fbr="${esc(b)}" aria-pressed="${b===fleetBr}">${esc(b)}</button>`).join("")}</div>` : "")+
+    `<div class="fpadd"><input id="fleetNew" type="text" inputmode="${motor?"text":"numeric"}" maxlength="${motor?20:4}" placeholder="${ph}" aria-label="${ph}" autocomplete="off" enterkeyhint="done"><button type="button" class="ghost" id="fleetAdd">הוספה</button></div>`+
+    `<div class="fperr" id="fleetErr" role="alert"></div>`+
+    `<div class="fpl">${list.map(n=>`<div class="fpr"><span><b>${esc(n)}</b>${open[n]?`<small>${open[n]===1?"תקלה פתוחה":"תקלות פתוחות: "+open[n]}</small>`:""}</span><button type="button" class="fprm" data-frm="${esc(n)}">הסרה</button></div>`).join("") || `<span class="inote">אין עדיין סירות ברשימה הזאת.</span>`}</div>`;
+  $("fleetNew").value = keep;
+}
+async function fleetAddBoat(){
+  const inp = $("fleetNew"), err = $("fleetErr"), btn = $("fleetAdd"); if(!inp || !fleetCan()) return;
+  const motor = byName(curType), boat = normBoat(inp.value), br = fleetBr, type = curType, name = motor ? boat : type+" "+boat;
+  err.textContent = "";
+  if(!boat){ err.textContent = motor ? "כתבו את שם הסירה." : "כתבו את מספר הסירה."; inp.focus(); return; }
+  if(!motor && !/^\d{1,4}$/.test(boat)){ err.textContent = "מספר סירה: ספרות בלבד."; inp.focus(); return; }
+  if(fleetList(br).some(n=>fold(String(n))===fold(boat))){ err.textContent = "הסירה הזו כבר ברשימה."; inp.focus(); return; }
+  btn.disabled = true;
+  try{
+    await api("add", {branch:br, type, boat, note:"", stop:false, reporter:curWho(), items:[], photo:""});   // בלי פריטים: השרת רק מוסיף את הסירה לרשימה
+    const fb = fleetB[br] || (fleetB[br] = {}), l = (fb[type]||[]).map(String); if(!l.map(normBoat).includes(boat)){ l.push(boat); fb[type] = l; }
+    inp.value = ""; renderRecent(); renderFleet(true); toast(`${name} נוספה לרשימה · ${br}`); if($("fleetNew")) $("fleetNew").focus();
+  }catch(e){ btn.disabled = false; err.textContent = "הסירה לא נוספה. בדקו את החיבור ונסו שוב."; }
+}
+$("fleetEdit").addEventListener("click", ()=>{ fleetOpen = !fleetOpen; if(fleetOpen && repBranch) fleetBr = repBranch; renderFleet(true); if(fleetOpen) $("fleetPanel").scrollIntoView({behavior:"smooth", block:"nearest"}); });
+$("fleetPanel").addEventListener("keydown", e=>{ if(e.key==="Enter" && e.target.id==="fleetNew"){ e.preventDefault(); fleetAddBoat(); } });
+$("fleetPanel").addEventListener("input", e=>{ if(e.target.id==="fleetNew" && $("fleetErr")) $("fleetErr").textContent = ""; });
+$("fleetPanel").addEventListener("click", e=>{
+  const br = e.target.closest("[data-fbr]"); if(br){ fleetBr = br.dataset.fbr; renderFleet(true); return; }
+  if(e.target.closest("#fleetAdd")){ fleetAddBoat(); return; }
+  const rm = e.target.closest("[data-frm]"); if(!rm || !fleetCan()) return;
+  const boat = rm.dataset.frm, k = boatKey(fleetBr, curType, boat), n = allReports.filter(r=>boatKey(brOf(r), typeOf(r), r.boat)===k).length;
+  if(!rm.classList.contains("arm")){ rm.classList.add("arm"); rm.textContent = n ? `להסיר? ${n===1?"הדיווח עליה יימחק":n+" הדיווחים עליה יימחקו"}. לחצו שוב` : "להסיר? לחצו שוב"; setTimeout(()=>{ if(rm.isConnected){ rm.classList.remove("arm"); rm.textContent = "הסרה"; } }, 4000); return; }
+  pendingBoat.set(k, setTimeout(()=>commitBoatDel(k), 6000)); applyView(); render(); renderFleet(true);
+  snack(`${byName(curType)?boat:curType+" "+boat} הוסרה מהרשימה`, ()=>{ clearTimeout(pendingBoat.get(k)); pendingBoat.delete(k); applyView(); render(); renderFleet(true); });
+});
 
 /* ---------- photo ---------- */
 let photoData = null;
