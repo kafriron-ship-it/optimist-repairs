@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261203-1357">
+<meta name="build" content="20261203-1817">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=9"></script>
@@ -1850,12 +1850,16 @@ function genShow_(){ var g=genGet_(); document.querySelectorAll("[data-gen]").fo
   var mg=$("mnGen"); if(mg){ mg.querySelectorAll(".segopt").forEach(function(o){ o.classList.toggle("on", o.dataset.g===g); }); mg.setAttribute("aria-label", "מגדר: "+(g==="f" ? "נקבה" : g==="m" ? "זכר" : "לא נבחר")); } }
 // (טל 1/12 22:10) שורת "מגדר" בהגדרות: לחיצה על "זכר" / "נקבה" בוחרת; לחיצה על השורה מחליפה
 (function(){ var mg=$("mnGen"); if(!mg) return; mg.addEventListener("click", function(e){ var o=e.target.closest(".segopt"); genSet_(o ? o.dataset.g : (genGet_()==="m" ? "f" : "m")); }); })();
+// (טל 3/12 14:12: "הוא שואל אותי כל פעם… הוא צריך לשמור את זה") התשובה נזכרת במכשיר לפי השם, גם אחרי התנתקות וכניסה מחדש ("gen_mem")
+function genMemPut_(g){ try{ var k=String(curWho()||"").trim().replace(/\s+/g," "); if(!k) return; var m=JSON.parse(localStorage.getItem("gen_mem")||"{}")||{}; m[k]=(g==="f" || g==="m") ? g : "x"; var ks=Object.keys(m); if(ks.length>20) delete m[ks[0]]; localStorage.setItem("gen_mem", JSON.stringify(m)); }catch(e){} }
+function genRestore_(){ try{ if(localStorage.getItem("gen_ask") || genGet_()) return; var v=(JSON.parse(localStorage.getItem("gen_mem")||"{}")||{})[String(curWho()||"").trim().replace(/\s+/g," ")]; if(!v) return; if(v==="f" || v==="m") localStorage.setItem("att_fem", v==="f" ? "1" : "0"); localStorage.setItem("gen_ask", "1"); genShow_(); }catch(e){} }
 function genSet_(g){
   try{ if(g==="f" || g==="m") localStorage.setItem("att_fem", g==="f" ? "1" : "0"); localStorage.setItem("gen_ask", "1"); }catch(e){}
+  genMemPut_(g);
   genShow_(); try{ if(window.genx) genx.refresh(); }catch(e){}
   ["attFrame","hoursFrame","parentFrame"].forEach(function(id){ var f=$(id); try{ if(f && f.contentWindow && f.getAttribute("src")) f.contentWindow.postMessage({type:"gender"}, location.origin); }catch(e){} });
 }
-function genMaybe_(){ try{ if(localStorage.getItem("gen_ask") || genGet_() || !pNameOk_(curWho())) return; if(stTok() && roleStaff_(curWho())) return;   // (טל 3/12 08:43) צוות נשאל במסך המדריך, יחד עם הטלפון והמייל
+function genMaybe_(){ try{ genRestore_(); if(localStorage.getItem("gen_ask") || genGet_() || !pNameOk_(curWho())) return; if(stTok() && roleStaff_(curWho())) return;   // (טל 3/12 08:43) צוות נשאל במסך המדריך, יחד עם הטלפון והמייל
   if(document.querySelector(".pick:not([hidden])")) return; $("genPick").hidden=false; }catch(e){} }
 document.addEventListener("click", function(e){ var b=e.target.closest && e.target.closest("[data-gen]"); if(b) genSet_(b.dataset.gen); });
 $("genPick").addEventListener("click", function(e){
@@ -2263,7 +2267,7 @@ function askName(need, kind){ need = need===true; entryKind = (kind==="staff" ||
 function codeFieldUpd(){ const n=$("nameFirst").value.trim()+" "+$("nameLast").value.trim(), st=looksStaff(n);
   $("codeWrap").hidden = entryKind==="kid" || !(!stTok() && stGet("att_open")!=="1" && (entryKind==="staff" || st));   // בכניסת צוות — תמיד; בכניסת שייטים — אף פעם (טל 1/12 20:32: בלי קוד נכנסו "חצי צוות" וההתראה נכשלה)
   $("kidStaff").hidden = !(entryKind==="kid" && st);
-  try{ document.querySelector("#namePick .genrow").hidden = entryKind==="staff" || (entryKind!=="kid" && st); }catch(e){} }   // (טל 3/12 08:43) צוות: "איך לפנות אליך?" לא בחלון הכניסה — נשאל פעם אחת במסך המדריך, יחד עם הטלפון והמייל
+  try{ document.querySelector("#namePick .genrow").hidden = true; }catch(e){} }   // (טל 3/12 13:41) גם בכניסת שייטים והורים: "איך לפנות אליך?" לא בחלון הכניסה — נשאל פעם אחת אחרי ההזדהות הראשונה   // (טל 3/12 08:43) צוות: "איך לפנות אליך?" לא בחלון הכניסה — נשאל פעם אחת במסך המדריך, יחד עם הטלפון והמייל
 ["nameFirst","nameLast"].forEach(id=>$(id).addEventListener("input", codeFieldUpd));
 function saveName(){ const n=($("nameFirst").value+" "+$("nameLast").value).trim().replace(/\s+/g," ");
   if(!pNameOk_(n)){ $("nameFirst").classList.add("need"); $("needName").textContent=NEED_NAME_; $("needName").hidden=false; try{ $("nameFirst").focus(); }catch(e){} return; }

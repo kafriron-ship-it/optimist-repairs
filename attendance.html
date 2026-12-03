@@ -4682,16 +4682,20 @@ function detAskHTML_(){
     (det ? '<div class="rcerr" id="det_err" role="alert"></div><button type="button" id="det_save" class="asin bdsave">שמירה</button>' : '')+'</div></div>';
 }
 // נבחר כבר (או שכבר נשאל ודילג) — לא שואלים שוב. הבחירה נשמרת רק בטלפון, כמו ב"הגדרות"
-function genAsked_(){ try{ return !!(genMine_() || localStorage.getItem("gen_ask")); }catch(e){ return true; } }
+function genAsked_(){ try{ if(genMine_() || localStorage.getItem("gen_ask")) return true;
+  var v=(JSON.parse(localStorage.getItem("gen_mem")||"{}")||{})[norm(state.who)];   // (טל 3/12 14:12) מי שכבר ענה במכשיר הזה (גם לפני התנתקות וכניסה מחדש) — לא נשאל שוב
+  if(!v) return false;
+  if(v==="f" || v==="m") localStorage.setItem("att_fem", v==="f" ? "1" : "0"); localStorage.setItem("gen_ask", "1"); return true; }catch(e){ return true; } }
+function genMem_(g){ try{ var k=norm(state.who); if(!k) return; var m=JSON.parse(localStorage.getItem("gen_mem")||"{}")||{}; m[k]=(g==="f" || g==="m") ? g : "x"; var ks=Object.keys(m); if(ks.length>20) delete m[ks[0]]; localStorage.setItem("gen_mem", JSON.stringify(m)); }catch(e){} }
 function genPick_(g){
   try{ if(window.parent!==window && typeof window.parent.genSet_==="function"){ window.parent.genSet_(g); return; } }catch(e){}   // בתוך האפליקציה: גם ההגדרות והמסכים האחרים מתעדכנים
   try{ localStorage.setItem("att_fem", g==="f" ? "1" : "0"); localStorage.setItem("gen_ask", "1"); }catch(e){}
-  genRedraw_();
+  genMem_(g); genRedraw_();
 }
 function detBind_(){
   if(!$("det_tog")) return;
   $("det_tog").onclick=function(){ state.detOpen=!state.detOpen; var w=this.closest(".detask"), r=w.querySelector(".detrow"); w.classList.toggle("op", state.detOpen); r.hidden=!state.detOpen; this.setAttribute("aria-expanded", state.detOpen); if(window.sfx) sfx(state.detOpen ? "open" : "close"); };
-  $("det_skip").onclick=function(){ try{ localStorage.setItem("att_det_skip", String(Date.now())); localStorage.setItem("gen_ask", "1"); }catch(e){} state.detOpen=false; state.detGen=false; state.detVals=null; render(); };
+  $("det_skip").onclick=function(){ try{ localStorage.setItem("att_det_skip", String(Date.now())); if(!localStorage.getItem("gen_ask") && !genMine_()) genMem_(""); localStorage.setItem("gen_ask", "1"); }catch(e){} state.detOpen=false; state.detGen=false; state.detVals=null; render(); };
   document.querySelectorAll("[data-detg]").forEach(function(b){ b.onclick=function(){   // הבחירה נשמרת מיד; אם חסרים גם טלפון / מייל — החלון נשאר פתוח עם מה שכבר נכתב
     state.detVals={ ph:$("det_ph") ? $("det_ph").value : "", em:$("det_em") ? $("det_em").value : "" }; state.detGen=true;
     if(!$("det_save")) state.detOpen=false;
