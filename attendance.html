@@ -1031,7 +1031,7 @@ a.ab.cam{text-decoration:none;align-items:center;gap:0;min-height:44px;font:inhe
 .hcd.lv .h.lvh{font-size:.625rem!important;font-weight:800;color:var(--muted)}
 label.addstep{display:block}
 .evsoon{display:flex;flex-direction:column;gap:8px;border-inline-start:4px solid var(--flag)!important}.evsoon.pmcard{padding:12px 14px}.evsoon .evrow+.evrow{border-top:1px solid var(--line);padding-top:8px}.evin{font:800 var(--fs-foot,.75rem) var(--ff,'Assistant',sans-serif);color:var(--warn-ink,var(--flag));font-style:normal}
-.evmine .evrow+.evrow{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}.evmine .evmbody{padding:4px 14px 12px}
+.evmine .evrow+.evrow,.evmine .evitem+.evitem{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}.evpen{background:none;border:0;padding:4px 6px;margin-inline-start:2px;min-width:32px;min-height:32px;color:var(--navy);font:inherit;vertical-align:middle;cursor:pointer}.evmine .asbox{margin:8px 0 0}.evdel{align-self:flex-start}.evmine .evmbody{padding:4px 14px 12px}
 .detgen{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.detgen b{font:700 var(--fs-head,1rem) var(--ff,'Assistant',sans-serif);color:var(--ink)}.detgen .hchips{flex:1 1 auto;justify-content:flex-end;flex-wrap:nowrap}.detgen .hchip{flex:1 1 0;max-width:120px}
 .hprow{display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid var(--line)}
 .hprow b{flex:1;min-width:0;font:700 var(--fs-head,1rem) var(--ff,'Assistant',sans-serif);color:var(--ink);overflow-wrap:anywhere}
@@ -1562,7 +1562,7 @@ function seaBind_(main, kids){
 function pmIsOpen_(ci){ var o=state.pmOpen||{}; return (ci in o) ? !!o[ci] : false; }   // (טל 3/12 08:00) סגור כשנכנסים, גם אצל שייט; לחיצה פותחת
 function renderParentHome_(kids){
   var d=state.pk||{}, main=$("main"), MON=HMON, t0=new Date(); t0.setHours(0,0,0,0);
-  var named={}, usedEv={};   // (טל 2/12 07:22, 07:29) השם של הילד פעם אחת, מעל הפעילויות שלו; כל פעילות בבועה משלה, עם שם הקבוצה
+  var named={}, usedEv={}; evSoonList_(d.events).forEach(function(x){ usedEv[x.e.id]=1; });   // (טל 3/12 22:45) אירוע שכבר מוצג למעלה לא חוזר ברשימה. (טל 2/12 07:22, 07:29) השם של הילד פעם אחת, מעל הפעילויות שלו; כל פעילות בבועה משלה, עם שם הקבוצה
   var cards=(d.kids||[]).map(function(k, ci){
     var g=(state.all||[]).filter(function(x){ return x.branch===k.branch && x.day===k.day && String(x.head)===String(k.head); })[0]; if(!g) return '';
     var nameHd = named[k.name] ? '' : '<div class="pmname" role="heading" aria-level="2">'+esc(k.name)+'</div>'; named[k.name]=1;
@@ -1947,6 +1947,7 @@ function renderHome(groups){
   document.querySelectorAll("[data-tdk]").forEach(function(b){ b.onclick=function(){ var row=b.closest(".tdc"), op=!row.classList.contains("op"), k=b.dataset.tdk;
     state.tdOpen=state.tdOpen||{}; state.tdOpen[k]=op; row.classList.toggle("op", op); b.setAttribute("aria-expanded", op); if(window.sfx) sfx(op ? "open" : "close"); row.querySelector(".tddet").hidden=!op; }; });
   bindWorkPlan();
+  evBind_();   // (טל 3/12 22:41) האירועים מנוהלים מ"האירועים שלי" — גם כשסידור העבודה סגור
   bindBdayAsk();
   document.querySelectorAll("[data-cinst]").forEach(function(b){ b.onclick=function(){ underRow(b); setInstOpen(state.groups[+b.dataset.cinst]); }; });
   // רכז: החלפה / דחייה בשם המדריך של הקבוצה
@@ -3018,7 +3019,7 @@ function wpPlusBody_(ds){
   return H;
 }
 function wpEvOpen_(ds, on){
-  if(!on){ state.evOpen=false; state.evForm=null; state.evDay=""; return; }
+  if(!on){ state.evOpen=false; state.evForm=null; state.evDay=""; state.evEdit=""; return; }
   state.evOpen=true; state.evDay=ds; state.evForm={title:"", date:isoOf(ds), start:"", end:"", place:"", note:"", insts:{}, groups:{}, sailors:[]};
 }
 function workPlanHTML(){
@@ -3029,7 +3030,7 @@ function workPlanHTML(){
   var kids=all.reduce(function(n,g){ return n+g.students.length; },0);
   var bar='<button class="clubbar" id="wpbar" aria-expanded="'+open+'"><span class="cbl" style="color:var(--navy)">סידור עבודה</span><span class="cbs">'+all.length+' קבוצות · '+kids+' שייטים</span><span class="cbc">'+(open?'▴':'▾')+'</span></button>';
   if(!open || !days.length) return '<div class="clubwrap">'+bar+'</div>';
-  if(wpCalMode_() || wpView_()!=="week") return '<div class="clubwrap wgbox">'+bar+'<div class="wgbody wpcalbody">'+evStripHTML_(true)+wpCalHTML_(all)+'</div></div>';   // (טל) בטלפון — יומן; במחשב — "שבועי" הוא הטבלה, "חודשי" / "יומי" הם היומן
+  if(wpCalMode_() || wpView_()!=="week") return '<div class="clubwrap wgbox">'+bar+'<div class="wgbody wpcalbody">'+wpCalHTML_(all)+'</div></div>';   // (טל) בטלפון — יומן; במחשב — "שבועי" הוא הטבלה, "חודשי" / "יומי" הם היומן
   var ws=wpWeekStart_(), we=new Date(ws); we.setDate(ws.getDate()+6);
   var dsOf=function(d){ var x=new Date(ws); x.setDate(ws.getDate()+DORD.indexOf(d)); return dmy_(x); };
   var wk=state.wpWeek||0, sel=state.wpSel||null;
@@ -3069,7 +3070,7 @@ function workPlanHTML(){
         '<div class="dacts"><button class="ab att" data-watt="'+sel.gi+'">📋 נוכחות</button>'+(canReq?'<button class="ab sub" data-wsub="'+sel.gi+'">🔄 החלפה</button><button class="ab post" data-wpost="'+sel.gi+'">📆 דחייה</button>':'')+'<button class="ab inf" data-winst="'+sel.gi+'">✏️ פרטים</button></div></div>';
     }
   }
-  return '<div class="clubwrap wgbox">'+bar+'<div class="wgbody">'+evStripHTML_()+nav+T+(A||'<div class="wglg">לחיצה על קבוצה — נוכחות / החלפה / דחייה לאותו תאריך · בטלפון גוללים הצידה</div>')+'</div></div>';
+  return '<div class="clubwrap wgbox">'+bar+'<div class="wgbody">'+nav+T+(A||'<div class="wglg">לחיצה על קבוצה — נוכחות / החלפה / דחייה לאותו תאריך · בטלפון גוללים הצידה</div>')+'</div></div>';
 }
 function bindWorkPlan(){
   if($("wpbar")) $("wpbar").onclick=function(){ secToggle_("wpbar", function(){ return wpOpenState(); }, function(){ state.wpOpen=!wpOpenState(); try{ localStorage.setItem("att_wp_open", state.wpOpen?"1":"0"); }catch(e){} renderWorkPlanInline(); }); };
@@ -4527,7 +4528,7 @@ function loadB1_(){
     if(old(r[0]) && old(r[1]) && old(r[2])){ state.b1Off=true; b1Refresh_(); return; }
     var had=JSON.stringify([state.reg||null, state.safety||null, state.safeWk||null, state.links||null, state.asst||null, state.events||null, state.abs||null]);
     if(r[5] && r[5].ok){ state.abs=r[5].rows||[]; state.absOk=true; }   // (טל 3/12 22:01) הודעות מראש על היעדרות; שרת ישן — לא מופיע
-    if(r[4] && r[4].ok){ state.events=r[4].events||[]; state.evOk=true; }   // (טל 3/12 12:47) אירועים; שרת ישן — לא מופיע
+    if(r[4] && r[4].ok){ state.events=r[4].events||[]; state.evOk=true; state.evEditOk=!!r[4].edit; }   // (טל 3/12 12:47) אירועים; שרת ישן — לא מופיע
     if(r[3] && r[3].ok){ state.asst=r[3].rows||[]; state.asstOk=true; }   // (טל 3/12 12:46) עוזרי מדריך; שרת ישן — השורה לא מופיעה
     if(r[0] && r[0].ok){ var m={}; (r[0].reg||[]).forEach(function(k){ m[k]=1; }); state.reg=m; state.regOk=true; }
     if(r[1] && r[1].ok){ state.safety=r[1].rows||[]; state.safeOk=true; if(Array.isArray(r[1].weekly)){ state.safeWk=r[1].weekly; state.safeWkOk=true; } }   // weekly: רק בשרת שתומך באחראי קבוע
@@ -4610,9 +4611,9 @@ function evCalHref_(e){   // "הוספה ליומן" — יומן גוגל, בל
   else { var n=new Date(x); n.setDate(n.getDate()+1); dates=ymd(x)+"/"+ymd(n); }
   return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(e.title)+"&dates="+dates+"&ctz=Asia%2FJerusalem"+(e.place ? "&location="+encodeURIComponent(e.place) : "")+(e.note ? "&details="+encodeURIComponent(e.note) : "");
 }
-function evMsg_(e){ return "כאן "+waFirst(state.who)+" ממרכז דניאל. "+e.title+": "+evDayLbl_(e.date)+(e.start ? " בשעה "+e.start : "")+(e.place ? ", "+e.place : "")+"."+(e.note ? " "+e.note : ""); }
+function evMsg_(e, first, many){ return "היי"+(first ? " "+first : "")+" 😊 יש לנו "+e.title+"! "+evDayLbl_(e.date)+(e.start ? " בשעה "+e.start : "")+(e.place ? ", "+e.place : "")+"."+(e.note ? " "+e.note+(/[.!?]$/.test(e.note) ? "" : ".") : "")+" "+(many ? "נשמח לראות אתכם!" : "נשמח לראות אותך!")+" "+waFirst(state.who)+", מרכז דניאל"; }   // (טל 3/12 22:36) קליל ונחמד, עם חיוך
 var EV_CAL_IC='<a class="apxb evic" href="HREF" target="_blank" rel="noopener" aria-label="הוספה ליומן" title="הוספה ליומן">📅</a>';
-function evRowHTML_(e, extra, ics){ return '<div class="evrow"><div class="evtx"><b>'+esc(e.title)+'</b><span>'+esc(evWhen_(e))+(e.place ? ' · '+esc(e.place) : '')+'</span>'+(extra ? '<span>'+esc(extra)+'</span>' : '')+(e.note ? '<span>'+esc(e.note)+'</span>' : '')+'</div><div class="evics">'+(ics||'')+EV_CAL_IC.replace("HREF", esc(evCalHref_(e)))+'</div></div>'; }
+function evRowHTML_(e, extra, ics, pen){ return '<div class="evrow"><div class="evtx"><b>'+esc(e.title)+(pen||'')+'</b><span>'+esc(evWhen_(e))+(e.place ? ' · '+esc(e.place) : '')+'</span>'+(extra ? '<span>'+esc(extra)+'</span>' : '')+(e.note ? '<span>'+esc(e.note)+'</span>' : '')+'</div><div class="evics">'+(ics||'')+EV_CAL_IC.replace("HREF", esc(evCalHref_(e)))+'</div></div>'; }
 // רכז: בתוך "סידור עבודה"
 function evStripHTML_(noAdd){   // (טל 3/12 20:09) ביומן מוסיפים אירוע מתוך היום (הפלוס של היום); שם נשארת כאן רק הרשימה
   if(!state.evOk || !state.isCoord) return '';
@@ -4626,9 +4627,9 @@ function evStripHTML_(noAdd){   // (טל 3/12 20:09) ביומן מוסיפים �
         '<div class="evfoot">'+(miss ? '<button type="button" class="linkbtn" data-evhrs="'+esc(e.id)+'">רישום שעות '+(miss===1 ? 'למדריך אחד' : 'ל-'+miss+' מדריכים')+'</button>' : '')+'<button type="button" class="linkbtn" data-evx="'+esc(e.id)+'">ביטול האירוע</button></div>'+(wa ? evWaHTML_(e) : '')+'</div>'; }).join('')+'</div>';
 }
 function evWaHTML_(e){
-  var msg=evMsg_(e), rows=[], seen={};
-  e.insts.forEach(function(n){ rows.push({ name:n, href:(staffPhone(n) && !nameIs_(n, state.who)) ? waLink(n, "היי "+waFirst(n)+", "+msg) : "", me:nameIs_(n, state.who) }); });
-  var kid=function(st){ var k=rcFold_(st.name); if(seen[k]) return; seen[k]=1; rows.push({ name:norm(st.name), href:waPhone_(st.phone) ? rcWaHref_(st.phone, "היי, "+msg) : "" }); };
+  var rows=[], seen={};
+  e.insts.forEach(function(n){ rows.push({ name:n, href:(staffPhone(n) && !nameIs_(n, state.who)) ? waLink(n, evMsg_(e, waFirst(n))) : "", me:nameIs_(n, state.who) }); });
+  var kid=function(st){ var k=rcFold_(st.name); if(seen[k]) return; seen[k]=1; rows.push({ name:norm(st.name), href:waPhone_(st.phone) ? rcWaHref_(st.phone, evMsg_(e, "", true)) : "" }); };
   e.groups.forEach(function(k){ var g=evGroupOf_(k); if(g) g.students.forEach(kid); });
   e.sailors.forEach(function(n){ var f=rcFold_(n); (state.all||[]).some(function(g){ return g.students.some(function(st){ if(rcFold_(st.name)===f){ kid(st); return true; } return false; }); }); });
   if(!rows.length) return '<div class="evwa"><span class="ashint">לאירוע הזה לא שויכו משתתפים.</span></div>';
@@ -4648,7 +4649,8 @@ function evFormHTML_(){
     '<span class="aslab">שייטים מסוימים</span><div class="evtags" id="ev_sl"></div><div class="evpk"><input id="ev_q" class="asin" maxlength="60" autocomplete="off" placeholder="שם של שייט" aria-label="הוספת שייט לפי שם" aria-controls="ev_sug" aria-expanded="false"><div class="evdd" id="ev_sug" hidden></div></div>'+
     '<span class="ashint">המשויכים מקבלים התראה באפליקציה, והאירוע מופיע אצלם.</span>'+
     '<div class="rcerr" id="ev_err" role="alert"></div>'+
-    '<div class="rcrow"><button type="button" class="asin pri" id="ev_save">שמירה</button><button type="button" class="asin" id="ev_x">ביטול</button></div></div>';
+    '<div class="rcrow"><button type="button" class="asin pri" id="ev_save">שמירה</button><button type="button" class="asin" id="ev_x">'+(f.id ? 'סגירה' : 'ביטול')+'</button></div>'+
+    (f.id ? '<button type="button" class="linkbtn evdel" data-evx="'+esc(f.id)+'">ביטול האירוע</button>' : '')+'</div>';
 }
 // (טל 3/12 20:09) בחירה מרובה בלי בועות: שורת חיפוש, תפריט נפתח מתחתיה, והנבחרים מעליה (עם ✕)
 function evPick_(o){
@@ -4669,15 +4671,21 @@ function evPick_(o){
 }
 function evBind_(){
   if(!state.evOk || !state.isCoord) return;
-  var redraw=function(){ if(typeof renderWorkPlanInline==="function") renderWorkPlanInline(); else render(); };
+  var redraw=function(){ render(); };   // האירועים מנוהלים גם מחוץ לסידור העבודה ("האירועים שלי") — מציירים את כל הבית
   var keep=function(){ var f=state.evForm; if(!f || !$("evbox")) return; f.title=$("ev_title").value; f.date=$("ev_date").value; f.start=$("ev_start").value; f.end=$("ev_end").value; f.place=$("ev_place").value; f.note=$("ev_note").value; };
   if($("ev_add")) $("ev_add").onclick=function(){ keep(); if(state.evDay){ state.evDay=""; state.evForm=null; state.evOpen=true; } else state.evOpen=!state.evOpen; if(window.sfx) sfx(state.evOpen ? "open" : "close"); redraw(); if(state.evOpen && $("ev_title")){ try{ $("ev_title").focus(); }catch(e){} } };
   if($("ev_tog")) $("ev_tog").onclick=function(){ keep(); state.evStripOpen=!state.evStripOpen; if(window.sfx) sfx(state.evStripOpen ? "open" : "close"); redraw(); };
+  document.querySelectorAll("[data-eved]").forEach(function(b){ b.onclick=function(){ var e=(state.events||[]).filter(function(x){ return x.id===b.dataset.eved; })[0]; if(!e) return;
+    if(state.evEdit===e.id){ state.evEdit=""; state.evForm=null; }
+    else { var im={}, gm={}; e.insts.forEach(function(n){ im[n]=1; }); e.groups.forEach(function(k){ gm[k]=1; });
+      state.evEdit=e.id; state.evOpen=false; state.evDay=""; state.wpPlus="";
+      state.evForm={id:e.id, old:{title:e.title, date:e.date, start:e.start||"", end:e.end||"", insts:e.insts.slice()}, title:e.title, date:isoOf(e.date), start:e.start||"", end:e.end||"", place:e.place||"", note:e.note||"", insts:im, groups:gm, sailors:e.sailors.slice()}; }
+    redraw(); }; });
   document.querySelectorAll("[data-evhrs]").forEach(function(b){ b.onclick=function(){ var e=(state.events||[]).filter(function(x){ return x.id===b.dataset.evhrs; })[0]; if(!e) return; var miss=evHoursMissing_(e); if(!miss.length) return; b.disabled=true; b.textContent="רושם שעות…"; evHoursSync_(e, false, miss, evHoursDone_(false)); }; });
   document.querySelectorAll("[data-evwa]").forEach(function(b){ b.onclick=function(){ keep(); state.evWa = state.evWa===b.dataset.evwa ? "" : b.dataset.evwa; redraw(); }; });
   document.querySelectorAll("[data-evx]").forEach(function(b){ b.onclick=function(){ var e=(state.events||[]).filter(function(x){ return x.id===b.dataset.evx; })[0]; if(!e || !confirm("לבטל את האירוע \""+e.title+"\"? המשויכים יקבלו הודעה שהוא בוטל.")) return;
     b.disabled=true;
-    post({action:"eventSet", del:true, id:e.id, who:state.who}).then(function(j){ if(j && j.ok){ state.events=j.events||[]; toast("✓ האירוע בוטל", "ok"); render(); evHoursSync_(e, true, null, evHoursDone_(true)); } else { b.disabled=false; toast(EV_ERR_[j&&j.error] || ((j&&j.error)||"לא בוטל. נסו שוב"), "bad"); } }).catch(function(){ b.disabled=false; toast("אין חיבור", "bad"); }); }; });
+    post({action:"eventSet", del:true, id:e.id, who:state.who}).then(function(j){ if(j && j.ok){ state.events=j.events||[]; state.evEdit=""; state.evForm=null; toast("✓ האירוע בוטל", "ok"); render(); evHoursSync_(e, true, null, evHoursDone_(true)); } else { b.disabled=false; toast(EV_ERR_[j&&j.error] || ((j&&j.error)||"לא בוטל. נסו שוב"), "bad"); } }).catch(function(){ b.disabled=false; toast("אין חיבור", "bad"); }); }; });
   if(!$("evbox")) return;
   var f=state.evForm;
   $("evbox").oninput=function(){ keep(); $("ev_err").textContent=""; };
@@ -4688,18 +4696,23 @@ function evBind_(){
   evPick_({ q:"ev_q", dd:"ev_sug", tags:"ev_sl", min:2, max:8,
     opts:function(s){ var seen={}, out=[]; (state.all||[]).forEach(function(g){ g.students.forEach(function(st){ var k=rcFold_(st.name); if(!k || seen[k] || k.indexOf(s)<0) return; seen[k]=1; out.push({k:norm(st.name), l:norm(st.name)}); }); }); return out; },
     has:function(k){ var x=rcFold_(k); return f.sailors.some(function(n){ return rcFold_(n)===x; }); }, add:function(k){ if(f.sailors.length<40) f.sailors.push(k); }, del:function(k){ f.sailors=f.sailors.filter(function(n){ return n!==k; }); }, sel:function(){ return f.sailors.map(function(n){ return {k:n, l:n}; }); } });
-  $("ev_x").onclick=function(){ state.evOpen=false; state.evForm=null; state.evDay=""; redraw(); };
+  $("ev_x").onclick=function(){ state.evOpen=false; state.evForm=null; state.evDay=""; state.evEdit=""; redraw(); };
   $("ev_save").onclick=function(){ keep(); var b=this, er=$("ev_err"), title=norm(f.title), m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(f.date||"");
     if(!title){ er.textContent=EV_ERR_["empty title"]; try{ $("ev_title").focus(); }catch(e){} return; }
     if(!m){ er.textContent="בוחרים תאריך."; return; }
     if((f.end && !f.start) || (f.start && f.end && f.end<=f.start)){ er.textContent=EV_ERR_["bad time"]; return; }
     if(Object.keys(f.insts).length && !(f.start && f.end)){ er.textContent="כשמשויכים מדריכים צריך שעת התחלה וסיום, כדי שהשעות יירשמו להם."; return; }
-    var body={action:"eventSet", who:state.who, title:title, date:(+m[3])+"/"+(+m[2])+"/"+m[1].slice(2), start:f.start||"", end:f.end||"", place:norm(f.place), note:norm(f.note), insts:Object.keys(f.insts), groups:Object.keys(f.groups), sailors:f.sailors.slice()};
+    var oldE=f.id ? (f.old||null) : null;
+    var body={action:"eventSet", who:state.who, id:f.id||undefined, title:title, date:(+m[3])+"/"+(+m[2])+"/"+m[1].slice(2), start:f.start||"", end:f.end||"", place:norm(f.place), note:norm(f.note), insts:Object.keys(f.insts), groups:Object.keys(f.groups), sailors:f.sailors.slice()};
     b.disabled=true; er.textContent="";
     post(body).then(function(j){
       if(!(j && j.ok)){ b.disabled=false; er.textContent=EV_ERR_[j&&j.error] || ("לא נשמר: "+((j&&j.error)||"נסו שוב")); return; }
-      state.events=j.events||[]; state.evOpen=false; state.evForm=null; state.evDay=""; toast("✓ האירוע נשמר"+(j.pushed ? " · התראה נשלחה ל-"+j.pushed : ""), "ok"); render();
-      evHoursSync_({title:body.title, date:body.date, start:body.start, end:body.end, insts:body.insts}, false, null, evHoursDone_(false));
+      state.events=j.events||[]; state.evOpen=false; state.evForm=null; state.evDay=""; state.evEdit=""; toast((oldE ? "✓ האירוע עודכן" : "✓ האירוע נשמר")+(j.pushed ? " · התראה נשלחה ל-"+j.pushed : ""), "ok"); render();
+      var newE={title:body.title, date:body.date, start:body.start, end:body.end, insts:body.insts};
+      if(!oldE) evHoursSync_(newE, false, null, evHoursDone_(false));
+      else if(oldE.title===newE.title && oldE.date===newE.date && oldE.start===newE.start && oldE.end===newE.end)   // רק המשויכים השתנו: מוחקים למי שירד, רושמים למי שנוסף
+        evHoursSync_(oldE, true, oldE.insts.filter(function(n){ return newE.insts.indexOf(n)<0; }), function(){ evHoursSync_(newE, false, newE.insts.filter(function(n){ return oldE.insts.indexOf(n)<0; }), evHoursDone_(false)); });
+      else evHoursSync_(oldE, true, null, function(){ evHoursSync_(newE, false, null, evHoursDone_(false)); });
     }).catch(function(){ b.disabled=false; er.textContent="אין חיבור. נסו שוב."; }); };
 }
 // מדריך: האירועים שהוא משויך אליהם (בשמו, או דרך קבוצה שלו)
@@ -4727,24 +4740,32 @@ function evHoursSync_(e, del, only, done){
 function evHoursDone_(del){ return function(ok, fail){
   if(fail.length) toast((del ? "השעות של האירוע לא נמחקו ל: " : "השעות לא נרשמו ל: ")+fail.map(function(n){ return waFirst(n); }).join(", "), "bad");
   else if(ok) toast((del ? "✓ שעות האירוע נמחקו " : "✓ השעות נרשמו ")+(ok===1 ? "למדריך אחד" : "ל-"+ok+" מדריכים"), "ok");
-  if(ok){ if(typeof renderWorkPlanInline==="function" && $("wpinline")) renderWorkPlanInline(); if($("homehours")) renderHomeHours(); } }; }
+  if(ok && $("homehours") && !$("evbox")) render(); }; }   // מציירים מחדש (הקישור "רישום שעות" נעלם, השעות מתעדכנות) — אלא אם טופס אירוע פתוח באמצע הקלדה
 function evMineList_(){ var me=state.who; return state.evOk ? (state.events||[]).filter(function(e){ return e.insts.some(function(n){ return nameIs_(n, me) || nameIs_(me, n); }) || (!state.isCoord && e.groups.some(function(k){ var g=evGroupOf_(k); return !!g && (state.groups||[]).indexOf(g)>-1; })); }) : []; }
 // (טל 3/12 22:10) שבעה ימים לפני אירוע הוא צף לראש העמוד: רכז רואה כל אירוע, מדריך את שלו, שייט והורה את מה שהילד משויך אליו
 function evInDays_(n){ return n===0 ? "היום" : n===1 ? "מחר" : n===2 ? "בעוד יומיים" : "בעוד "+n+" ימים"; }
+function evSoonList_(list){ var t=new Date(); t.setHours(0,0,0,0); return (list||[]).map(function(e){ return {e:e, n:Math.round((toDate_(e.date)-t)/864e5)}; }).filter(function(x){ return x.n>=0 && x.n<=7; }).sort(function(a,b){ return a.n-b.n; }).slice(0,3); }
 function evSoonHTML_(list, cls){
-  var t=new Date(); t.setHours(0,0,0,0);
-  var L=(list||[]).map(function(e){ return {e:e, n:Math.round((toDate_(e.date)-t)/864e5)}; }).filter(function(x){ return x.n>=0 && x.n<=7; }).sort(function(a,b){ return a.n-b.n; }).slice(0,3);
+  var L=evSoonList_(list);
   if(!L.length) return '';
   return '<div class="'+(cls||'card')+' evsoon" role="status" aria-label="אירועים קרובים">'+L.map(function(x){ var e=x.e;
     return '<div class="evrow"><div class="evtx"><i class="evin">אירוע '+esc(evInDays_(x.n))+'</i><b>'+esc(e.title)+'</b><span>'+esc(evWhen_(e))+(e.place ? ' · '+esc(e.place) : '')+'</span>'+(e.note ? '<span>'+esc(e.note)+'</span>' : '')+'</div><div class="evics">'+EV_CAL_IC.replace("HREF", esc(evCalHref_(e)))+'</div></div>'; }).join('')+'</div>';
 }
 function evMineHTML_(){
   if(!state.evOk) return '';
-  var mine=evMineList_();
+  var co=!!state.isCoord, mine=co ? (state.events||[]) : evMineList_();   // (טל 3/12 22:41) רכז מנהל מכאן את כל האירועים
   if(!mine.length) return '';
-  var op=!!state.evMineOpen;
-  return '<div class="clubwrap evmine"><button class="clubbar" id="evmbar" aria-expanded="'+op+'"><span class="cbl" style="color:var(--ink)">האירועים שלי</span><span class="cbs">'+mine.length+'</span><span class="cbc">'+(op?'▴':'▾')+'</span></button>'+
-    (op ? '<div class="clubbody lkbody evmbody">'+mine.slice(0,6).map(function(e){ return evRowHTML_(e, ""); }).join('')+'</div>' : '')+'</div>';
+  var op=!!state.evMineOpen, missAny=co && mine.some(function(e){ return evHoursMissing_(e).length>0; });
+  var rows=!op ? '' : mine.slice(0, co ? 12 : 6).map(function(e){
+    if(!co) return evRowHTML_(e, "");
+    var parts=[], wa=state.evWa===e.id, miss=evHoursMissing_(e).length, ed=state.evEdit===e.id;
+    if(e.insts.length) parts.push(e.insts.length===1 ? waFirst(e.insts[0]) : e.insts.length+' מדריכים'); if(e.groups.length) parts.push(e.groups.length===1 ? 'קבוצה אחת' : e.groups.length+' קבוצות'); if(e.sailors.length) parts.push(e.sailors.length===1 ? 'שייט אחד' : e.sailors.length+' שייטים');
+    var pen=state.evEditOk ? '<button type="button" class="evpen" data-eved="'+esc(e.id)+'" aria-expanded="'+ed+'" aria-label="עריכת האירוע" title="עריכת האירוע">✏️</button>' : '';   // העט מופיע כשהשרת יודע לערוך אירוע
+    var foot=(miss ? '<button type="button" class="linkbtn" data-evhrs="'+esc(e.id)+'">רישום שעות '+(miss===1 ? 'למדריך אחד' : 'ל-'+miss+' מדריכים')+'</button>' : '')+(state.evEditOk ? '' : '<button type="button" class="linkbtn" data-evx="'+esc(e.id)+'">ביטול האירוע</button>');
+    return '<div class="evitem">'+evRowHTML_(e, parts.join(' · '), '<button type="button" class="apxb evic" data-evwa="'+esc(e.id)+'" aria-expanded="'+wa+'" aria-label="הודעות וואטסאפ למשויכים" title="וואטסאפ למשויכים">'+WA_ICON+'</button>', pen)+
+      (foot ? '<div class="evfoot">'+foot+'</div>' : '')+(wa ? evWaHTML_(e) : '')+(ed ? evFormHTML_() : '')+'</div>'; }).join('');
+  return '<div class="clubwrap evmine"><button class="clubbar" id="evmbar" aria-expanded="'+op+'"><span class="cbl" style="color:var(--ink)">האירועים שלי</span><span class="cbs">'+mine.length+(missAny ? ' · <b>חסרות שעות</b>' : '')+'</span><span class="cbc">'+(op?'▴':'▾')+'</span></button>'+
+    (op ? '<div class="clubbody lkbody evmbody">'+rows+'</div>' : '')+'</div>';
 }
 // שייט / הורה: בלון לכל אירוע
 function evPmHTML_(list){
