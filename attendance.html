@@ -979,6 +979,8 @@ a.ab.cam{text-decoration:none;align-items:center;gap:0;min-height:44px;font:inhe
 .apxt{font:600 var(--fs-head,1rem) var(--ff,'Assistant',sans-serif);color:var(--ink)}.apxt b{font-weight:700}
 .apxs{font:600 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);color:var(--muted);margin-top:2px}.apxs b{color:var(--ink);font-weight:700}
 /* (טל 2/12) רישום למרכז · אחראי בטיחות · קישורים למדריכים · טלפון ומייל של מדריך */
+.tchip.abs{color:var(--warn-ink,var(--flag))!important;font-weight:700;white-space:normal}
+.pmabsw{display:flex;flex-direction:column;gap:8px}.pmabsw .pmbtn{flex:none}.pmabs{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:4px 12px;border-radius:12px;background:color-mix(in srgb,var(--flag) 10%,transparent);color:var(--ink);font:600 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif)}.pmabsf{display:flex;flex-direction:column;gap:8px}.pmabsf .hchips{gap:8px}
 .tchip.nreg{color:var(--warn-ink,var(--flag))!important;font-weight:700;white-space:nowrap}
 .regbar{margin:0 2px 10px;display:flex;gap:8px;flex-wrap:wrap}
 .regbox{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:none;color:var(--muted);font:700 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);cursor:pointer}
@@ -1352,7 +1354,7 @@ function parentBoot_(){
     // ילד שהטלפון שלו עוד לא אומת (נכנסו לפני האימות / המספר בגיליון השתנה) — כרטיס אימות במקום הפרטים
     var ver=[]; res=res.map(function(j, qi){ if(j && !j.ok && (j.error in PPHONE_ERR_)){ ver.push({name:kids[qi], err:j.error}); return {ok:true, kids:[], skip:1}; } return j; });
     if(res.some(function(j){ return !j || !j.ok; })) throw new Error("srv");
-    var d={kids:[], groups:[], sched:[], ginfo:[], shoko:[], safety:[], events:[], verify:ver}, seen={};
+    var d={kids:[], groups:[], sched:[], ginfo:[], shoko:[], safety:[], events:[], abs:[], verify:ver}, seen={};
     res.forEach(function(j, qi){
       (j.kids||[]).forEach(function(k){ var id=k.name+"|"+k.branch+"|"+k.day+"|"+k.head; if(!seen["k"+id]){ seen["k"+id]=1; d.kids.push({name:k.name, branch:k.branch, day:k.day, head:k.head, q:qi, asst:k.asst?1:0, own:k.own?1:0}); } });   // (טל 3/12 12:46) asst = הקבוצה שבה הוא עוזר מדריך
       (j.groups||[]).forEach(function(g){ var id="g"+g.branch+"|"+g.day+"|"+g.head, o=seen[id];
@@ -1361,6 +1363,7 @@ function parentBoot_(){
       (j.ginfo||[]).forEach(function(r){ var id="i"+r.key; if(!seen[id]){ seen[id]=1; d.ginfo.push(r); } });
       (j.safety||[]).forEach(function(r){ var id="f"+r.date+"|"+r.branch; if(!seen[id]){ seen[id]=1; d.safety.push(r); } });
       (j.events||[]).forEach(function(e){ var id="e"+e.id; if(!seen[id]){ seen[id]=1; d.events.push(e); } });   // (טל 3/12 12:47) אירועים שהילד שויך אליהם
+      if(Array.isArray(j.abs)){ d.absOk=true; j.abs.forEach(function(a){ var id="a"+a.id; if(!seen[id]){ seen[id]=1; d.abs.push(a); } }); }   // (טל 3/12 22:01) הודעות על היעדרות; שרת ישן — הכפתור לא מופיע
       (j.shoko||[]).forEach(function(r){ var id="h"+r.branch+"|"+r.day+"|"+r.head+"|"+r.date, o=seen[id]; if(!o){ seen[id]=r; d.shoko.push(r); } else if(r.mine) o.mine=true; });
     });
     d.none=kids.filter(function(n, qi){ return !res[qi].skip && !d.kids.some(function(k){ return k.q===qi; }); });
@@ -1452,6 +1455,42 @@ function seaLoad_(kids){
   }).catch(function(){});
 }
 function seaLbl_(ds){ var WD=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"], x=toDate_(ds); return WD[x.getDay()]+' '+x.getDate()+'/'+(x.getMonth()+1); }
+// ----- (טל 3/12 22:01) הורה מודיע מראש שהילד לא מגיע: בוחרים תאריך מהתאריכים הקרובים של הקבוצה, ואפשר לפרט. המדריך מקבל התראה ורואה את זה בנוכחות -----
+var ABS_ERR_={ "exists":"כבר נשלחה הודעה על התאריך הזה.", "limit":"יש כבר שמונה הודעות פתוחות. אפשר לבטל אחת ולשלוח חדשה.", "bad date":"התאריך הזה כבר לא מתאים. בחרו תאריך אחר.", "no group":"הקבוצה לא נמצאה. רעננו את העמוד ונסו שוב.", "phone":"מספר הטלפון לא תואם למה שרשום. התנתקו והיכנסו שוב.", "busy":"יש עומס כרגע. נסו שוב בעוד רגע." };
+function absHTML_(d, k, g, ci, fut){
+  if(!d.absOk || SAILOR_MODE || (k.asst && !k.own)) return '';
+  var mine=(d.abs||[]).filter(function(a){ return a.name===k.name && a.branch===k.branch && a.day===k.day && String(a.head)===String(k.head); }).sort(function(a,b){ return toDate_(a.date)-toDate_(b.date); });
+  var f=(state.absF && state.absF[ci]) || null, taken={}; mine.forEach(function(a){ taken[a.date]=1; });
+  var dates=(fut||[]).map(function(x){ return dmy_(x); }).filter(function(ds){ return !taken[ds]; }).slice(0,6), sh=function(ds){ return ds.replace(/\/\d+$/, ""); };
+  var list=mine.map(function(a){ return '<div class="pmabs"><span><b>'+esc(sh(a.date))+'</b> · לא בפעילות'+(a.note ? ' · '+esc(a.note) : '')+'</span><button type="button" class="linkbtn" data-absx="'+ci+'|'+esc(a.id)+'" aria-label="ביטול ההודעה על '+esc(sh(a.date))+'">ביטול</button></div>'; }).join('');
+  var body = f ? '<div class="pmabsf"><span class="pmlab">באיזה תאריך '+esc(k.name.split(" ")[0])+' לא בפעילות?</span><div class="hchips">'+dates.map(function(ds){ return '<button type="button" class="hchip'+(f.date===ds?' on':'')+'" data-absd="'+ci+'|'+ds+'" aria-pressed="'+(f.date===ds)+'">'+esc(sh(ds))+'</button>'; }).join('')+'</div>'+
+        '<input type="text" class="asin" maxlength="120" autocomplete="off" placeholder="פירוט (לא חובה)" aria-label="פירוט, לא חובה" data-absn="'+ci+'" value="'+esc(f.note||"")+'">'+
+        '<div class="rcerr" data-abse="'+ci+'" role="alert"></div>'+
+        '<div class="rcrow"><button type="button" class="asin pri" data-absok="'+ci+'">שליחה למדריך</button><button type="button" class="asin" data-absno="'+ci+'">ביטול</button></div></div>'
+      : (dates.length ? '<button type="button" class="pmbtn" data-absopen="'+ci+'">הודעה על היעדרות</button>' : '');
+  return (list || body) ? '<div class="pmabsw">'+list+body+'</div>' : '';
+}
+function absBind_(main, kids, d){
+  var F=function(ci){ return (state.absF=state.absF||{})[ci]; }, K=function(ci){ return (d.kids||[])[+ci]; };
+  var keep=function(ci){ var f=F(ci), inp=main.querySelector('[data-absn="'+ci+'"]'); if(f && inp) f.note=inp.value; };
+  var send=function(k, body){ var n=kids[k.q]||k.name; body.action="absSet"; body.name=n; body.phone=pPhones_()[n]||""; return fetch(API, {method:"POST", body:JSON.stringify(body)}).then(function(r){ return r.json(); }); };
+  var apply=function(k, j){ d.abs=(d.abs||[]).filter(function(a){ return a.name!==k.name; }).concat(j.abs||[]); try{ var c=JSON.parse(localStorage.getItem("pk_cache")||"null"); if(c && c.d){ c.d.abs=d.abs; localStorage.setItem("pk_cache", JSON.stringify(c)); } }catch(e){} };
+  main.querySelectorAll("[data-absopen]").forEach(function(b){ b.onclick=function(){ (state.absF=state.absF||{})[b.dataset.absopen]={date:"", note:""}; renderParentHome_(kids); }; });
+  main.querySelectorAll("[data-absno]").forEach(function(b){ b.onclick=function(){ delete state.absF[b.dataset.absno]; renderParentHome_(kids); }; });
+  main.querySelectorAll("[data-absd]").forEach(function(b){ b.onclick=function(){ var p=b.dataset.absd.split("|"), f=F(p[0]); if(!f) return; keep(p[0]); f.date = f.date===p[1] ? "" : p[1]; renderParentHome_(kids); }; });
+  main.querySelectorAll("[data-absok]").forEach(function(b){ b.onclick=function(){ var ci=b.dataset.absok, f=F(ci), k=K(ci), er=main.querySelector('[data-abse="'+ci+'"]'); if(!f || !k) return; keep(ci);
+    if(!f.date){ er.textContent="בוחרים תאריך."; return; }
+    b.disabled=true; er.textContent="";
+    send(k, {branch:k.branch, day:k.day, head:k.head, date:f.date, note:norm(f.note)}).then(function(j){
+      if(!(j && j.ok)){ b.disabled=false; er.textContent=ABS_ERR_[j&&j.error] || "ההודעה לא נשלחה. נסו שוב."; return; }
+      apply(k, j); delete state.absF[ci]; toast("✓ ההודעה נשלחה למדריך", "ok"); renderParentHome_(kids);
+    }).catch(function(){ b.disabled=false; er.textContent="אין חיבור. נסו שוב."; }); }; });
+  main.querySelectorAll("[data-absx]").forEach(function(b){ b.onclick=function(){ var p=b.dataset.absx.split("|"), k=K(p[0]); if(!k) return; b.disabled=true;
+    send(k, {del:true, id:p[1]}).then(function(j){ if(j && j.ok){ apply(k, j); toast("✓ ההודעה בוטלה", "ok"); renderParentHome_(kids); } else { b.disabled=false; toast("לא בוטל. נסו שוב", "bad"); } }).catch(function(){ b.disabled=false; toast("אין חיבור", "bad"); }); }; });
+}
+// לצוות: מי הודיע מראש שלא יגיע בתאריך הזה (מופיע ליד השם במילוי הנוכחות)
+function absOf_(g, s, date){ if(!state.absOk) return null; var k=rcFold_(s.name); return (state.abs||[]).filter(function(a){ return a.date===date && a.branch===g.branch && a.day===g.day && String(a.head)===String(g.head) && rcFold_(a.name)===k; })[0] || null; }
+function absChip_(g, s, date){ var a=absOf_(g, s, date); if(!a) return ''; var n=norm(a.note); return '<span class="tchip abs"'+(n ? ' title="'+esc(n)+'"' : '')+'>הודיעו: לא מגיע'+(n ? ' · '+esc(n.length>40 ? n.slice(0,39)+"…" : n) : '')+'</span>'; }
 function seaHTML_(d){
   if(!SAILOR_MODE || !state.seaOk) return '';
   var t0=new Date(); t0.setHours(0,0,0,0);
@@ -1526,6 +1565,7 @@ function renderParentHome_(kids){
       '<div class="pmacts">'+(BCAM[g.branch]?'<a class="pmbtn pri" href="'+BCAM[g.branch]+'" target="_blank" rel="noopener">'+PM_IC.cam+'מצלמת חוף</a>':'')+
         (plan?'<button type="button" class="pmbtn" data-pmplan="'+ci+'" aria-expanded="'+plOp+'">'+(plOp?'הסתרת התאריכים':'כל התאריכים')+'</button>':'')+'</div>'+
       (plan?'<div class="pmplan" id="pmplan'+ci+'"'+(plOp?'':' hidden')+'><span class="pmlab">תאריכי הפעילות עד סוף השנה</span>'+plan+'</div>':'')+
+      absHTML_(d, k, g, ci, fut)+
       ((k.asst && !k.own) ? '' : shokoHTML_(d, k, g, ci, fut))+
     '</div>';
   }).map(function(html, ci){ var k=(d.kids||[])[ci]; if(!html || !k) return html;   // (אור 2/12) אירוע של הקבוצה — בלון מתחת לפעילות שלה
@@ -1556,6 +1596,7 @@ function renderParentHome_(kids){
   tog("data-pmtog", "pmOpen"); tog("data-shtog", "shOpen"); tog("data-evpm", "evPm");
   main.querySelectorAll("[data-pmrm]").forEach(function(b){ b.onclick=function(){ pSay_("remove", +b.dataset.pmrm); }; });
   seaBind_(main, kids);
+  absBind_(main, kids, d);   // (טל 3/12 22:01) הודעה מראש על היעדרות
   // (טל / רון 1/12 ערב) אימות חד-פעמי להורה שכבר נכנס: מקלידים את הטלפון שרשום לילד; נכון — נשמר בטלפון והפרטים נטענים
   main.querySelectorAll("[data-pvok]").forEach(function(b){ var vi=b.dataset.pvok, inp=main.querySelector('[data-pvi="'+vi+'"]'), er=main.querySelector('[data-pve="'+vi+'"]'), v=(d.verify||[])[+vi];
     var say=function(m){ er.textContent=m; er.hidden=!m; };
@@ -3105,7 +3146,7 @@ function renderStudents(){
     var ask = state.askReason && state.askReason.row===s.row && state.askReason.date===date;
     var bb = bdayOn() ? bdayInfo(s.dob) : null;
     return '<div class="st">'+
-      '<button class="nm" data-card="'+idx+'">'+esc(s.name)+(rcChip_(cur, s) || regChip_(cur, s))+(s.notes&&s.notes.length?' ⚠️':'')+(bb&&bb.days<=7?'<span class="bday">🎂 '+esc(bdayWhen(bb))+(bb.age?' · '+bb.age:'')+'</span>':'')+'<small>'+esc(s.parent||"")+(s.shirt?' · חולצה '+esc(s.shirt):'')+'</small></button>'+
+      '<button class="nm" data-card="'+idx+'">'+esc(s.name)+(rcChip_(cur, s) || regChip_(cur, s))+absChip_(cur, s, date)+(s.notes&&s.notes.length?' ⚠️':'')+(bb&&bb.days<=7?'<span class="bday">🎂 '+esc(bdayWhen(bb))+(bb.age?' · '+bb.age:'')+'</span>':'')+'<small>'+esc(s.parent||"")+(s.shirt?' · חולצה '+esc(s.shirt):'')+'</small></button>'+
       (regMode ? '<button type="button" class="regbox'+(regOn_(cur, s)?' on':'')+'" data-reg="'+idx+'" role="checkbox" aria-checked="'+regOn_(cur, s)+'"><i></i>רשום</button>' : '<div class="seg">'+
         '<button data-mark="v" data-row="'+s.row+'" class="'+(v==="v"?"ok":"")+'">✓</button>'+
         '<button data-mark="x" data-row="'+s.row+'" class="'+(v==="x"?"no":"")+'">✗</button>'+
@@ -4456,15 +4497,16 @@ function loadB1_(){
   if(state.b1Off || PARENT_MODE || !Array.isArray(state.all) || (state.b1T && Date.now()-state.b1T<120e3)) return;
   state.b1T=Date.now();
   var old=function(j){ return j && !j.ok && /unknown action/i.test(j.error||""); };
-  Promise.all([api({action:"regList"}), api({action:"safetyList"}), api({action:"linksList"}), post({action:"asstList", who:state.who}).catch(function(){ return null; }), post({action:"eventList", who:state.who}).catch(function(){ return null; })]).then(function(r){
+  Promise.all([api({action:"regList"}), api({action:"safetyList"}), api({action:"linksList"}), post({action:"asstList", who:state.who}).catch(function(){ return null; }), post({action:"eventList", who:state.who}).catch(function(){ return null; }), api({action:"absList"}).catch(function(){ return null; })]).then(function(r){
     if(old(r[0]) && old(r[1]) && old(r[2])){ state.b1Off=true; b1Refresh_(); return; }
-    var had=JSON.stringify([state.reg||null, state.safety||null, state.safeWk||null, state.links||null, state.asst||null, state.events||null]);
+    var had=JSON.stringify([state.reg||null, state.safety||null, state.safeWk||null, state.links||null, state.asst||null, state.events||null, state.abs||null]);
+    if(r[5] && r[5].ok){ state.abs=r[5].rows||[]; state.absOk=true; }   // (טל 3/12 22:01) הודעות מראש על היעדרות; שרת ישן — לא מופיע
     if(r[4] && r[4].ok){ state.events=r[4].events||[]; state.evOk=true; }   // (טל 3/12 12:47) אירועים; שרת ישן — לא מופיע
     if(r[3] && r[3].ok){ state.asst=r[3].rows||[]; state.asstOk=true; }   // (טל 3/12 12:46) עוזרי מדריך; שרת ישן — השורה לא מופיעה
     if(r[0] && r[0].ok){ var m={}; (r[0].reg||[]).forEach(function(k){ m[k]=1; }); state.reg=m; state.regOk=true; }
     if(r[1] && r[1].ok){ state.safety=r[1].rows||[]; state.safeOk=true; if(Array.isArray(r[1].weekly)){ state.safeWk=r[1].weekly; state.safeWkOk=true; } }   // weekly: רק בשרת שתומך באחראי קבוע
     if(r[2] && r[2].ok){ state.links=(r[2].links||[]).filter(function(l){ return /^https:\/\//.test(l.url||""); }); state.linksOk=true; }
-    if(JSON.stringify([state.reg||null, state.safety||null, state.safeWk||null, state.links||null, state.asst||null, state.events||null])!==had) b1Refresh_();
+    if(JSON.stringify([state.reg||null, state.safety||null, state.safeWk||null, state.links||null, state.asst||null, state.events||null, state.abs||null])!==had) b1Refresh_();
   }).catch(function(){ state.b1T=0; });
 }
 
