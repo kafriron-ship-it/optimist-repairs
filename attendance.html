@@ -4440,12 +4440,12 @@ function safeTodayAll_(list){   // לרכז, בראש "היום במועדון"
 var LK_ERR_={ "bad url":"הכתובת צריכה להתחיל ב-https://", "limit":"אפשר עד 12 קישורים.", "empty title":"צריך כותרת.", "not found":"הקישור כבר לא קיים." };
 function lkBarHTML_(){
   var n=(state.links||[]).length;
-  if(!state.linksOk || !(state.isCoord || n)) return '';
+  if(!state.linksOk) return '';   // (טל 3/12 11:56) הכפתור מופיע גם למדריך, וגם כשעוד אין חומר
   var op=!!state.lkOpen;
   var bar='<button class="clubbar" id="lkbar" aria-expanded="'+op+'"><span class="cbl">חומרים למדריכים</span><span class="cbs">'+(n===1 ? 'קישור אחד' : n ? n+' קישורים' : 'עוד אין קישורים')+'</span><span class="cbc">'+(op?'▴':'▾')+'</span></button>';
   if(!op) return '<div class="clubwrap" id="lkwrap">'+bar+'</div>';
   var rows=(state.links||[]).map(function(l){ return '<div class="lkrow"><a class="lka" href="'+esc(l.url)+'" target="_blank" rel="noopener noreferrer">'+esc(l.title)+'</a>'+(state.isCoord ? '<button type="button" class="lkx" data-lkx="'+esc(l.id)+'" aria-label="מחיקת הקישור '+esc(l.title)+'">✕</button>' : '')+'</div>'; }).join('');
-  return '<div class="clubwrap" id="lkwrap">'+bar+'<div class="clubbody lkbody">'+(rows || '<div class="rchint">כאן יופיעו קישורים לכל המדריכים, למשל תיק חפיפה ומאגר פעילויות.</div>')+(state.isCoord ? '<button type="button" class="ghostbtn" id="lk_add">קישור חדש</button>' : '')+'</div></div>';
+  return '<div class="clubwrap" id="lkwrap">'+bar+'<div class="clubbody lkbody">'+(rows || '<div class="rchint">'+(state.isCoord ? 'כאן יופיעו קישורים לכל המדריכים, למשל תיק חפיפה ומאגר פעילויות.' : 'עוד אין כאן חומרים. הרכז מוסיף לכאן קישורים, למשל תיק חפיפה ומאגר פעילויות.')+'</div>')+(state.isCoord ? '<button type="button" class="ghostbtn" id="lk_add">קישור חדש</button>' : '')+'</div></div>';
 }
 function lkBind_(){
   if($("lkbar")) $("lkbar").onclick=function(){ state.lkOpen=!state.lkOpen; if(window.sfx) sfx(state.lkOpen ? "open" : "close"); render(); };
