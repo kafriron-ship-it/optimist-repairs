@@ -4863,7 +4863,7 @@ function safeOf_(ds, branch){ var r=(state.safety||[]).filter(function(x){ retur
 function safeLineHTML_(ds, list){
   if(!state.safeOk) return '';
   var brs=[]; (list||[]).forEach(function(g){ if(brs.indexOf(g.branch)<0) brs.push(g.branch); });
-  var opts=HSTAFF.slice().sort(function(a,b){ return a.localeCompare(b,"he"); });
+  var opts=HSTAFF.concat(COORDS.filter(function(c){ return !HSTAFF.some(function(n){ return norm(n)===norm(c); }); })).sort(function(a,b){ return a.localeCompare(b,"he"); });   // (טל 3/12 23:54) גם רכז שלא ברשימת המדריכים (ירדן)
   var rows=brs.map(function(br){ var cur=safeOf_(ds, br), lab='אחראי בטיחות · '+esc(BRN[br]||br);
     if(!state.isCoord) return cur ? '<div class="sfrow"><span>'+lab+'</span><b>'+esc(cleanInst(cur))+'</b></div>' : '';
     var names=opts.slice(); if(cur && names.indexOf(cur)<0) names.unshift(cur);
@@ -5545,7 +5545,7 @@ function defaultTimes(g){
 }
 function openAssign(g){
   var p=$("asgpanel"); if(!p) return;
-  var opts=HSTAFF.slice().sort(function(a,b){ return a.localeCompare(b,"he"); });
+  var opts=HSTAFF.concat(COORDS.filter(function(c){ return !HSTAFF.some(function(n){ return norm(n)===norm(c); }); })).sort(function(a,b){ return a.localeCompare(b,"he"); });   // (טל 3/12 23:54) גם רכז שלא ברשימת המדריכים (ירדן)
   var def=cleanInst(g.instructor);
   var hit=HSTAFF.filter(function(n){ return String(g.instructor||"").indexOf(n)>-1; })[0];
   if(!hit){ var toks=String(g.instructor||"").split(/[\s+\-,·]+/).map(canonWord);
