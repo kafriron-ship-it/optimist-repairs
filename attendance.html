@@ -1255,7 +1255,7 @@ try{ if(/[?&]embed=/.test(location.search)) document.documentElement.classList.a
 var HOURS_MODE=false; try{ HOURS_MODE=/[?&]hours=1/.test(location.search); }catch(e){}   // טאב "שעות" נפרד
 var PARENT_MODE=false; try{ PARENT_MODE=/[?&]parent=1/.test(location.search); }catch(e){}   // (רון 1/12) מסך הורים: הילד והקבוצה שלו
 var SAILOR_MODE=false; try{ SAILOR_MODE=PARENT_MODE && /[?&]sailor=1/.test(location.search); }catch(e){}   // (רון 2/12) כרטיס שייט: אותו מסך, לשייט עצמו (השם שלו = הילד)
-// (טל 3/12 21:34, רון) משתמש הבדיקה "בדיקה בדיקה": רואה את המסך בתור מישהו אחר (רכז / מדריך / שייט / הורה) עם הנתונים האמיתיים. הבחירה נשמרת במכשיר (לא בכתובת), ובמצב הזה שום דבר לא נשמר.
+// (טל 3/12 21:34, רון) משתמש הבדיקה "בדיקה בדיקה": רואה את המסך בתור מישהו אחר (רכז / מדריך / שייט / הורה) עם הנתונים האמיתיים. הבחירה נשמרת במכשיר (לא בכתובת). (רון 4/12) שמירות במצב הזה מדומות: נשארות במכשיר ולא יוצאות ממנו.
 var DEV=null;
 try{ if(/[?&]dev=1/.test(location.search) && String(localStorage.getItem("who")||"").replace(/\s+/g," ").trim()==="בדיקה בדיקה" && localStorage.getItem("att_tok")){
   var dv0=JSON.parse(localStorage.getItem("dev_view")||"null"), dk0=SAILOR_MODE ? "sailor" : PARENT_MODE ? "parent" : "staff";
@@ -1325,14 +1325,285 @@ var state = { who:"", data:null, day:"", dates:[], di:0, groups:[], gi:0, isCoor
 
 try{ state.who = localStorage.getItem("who") || localStorage.getItem("att_who") || ""; }catch(e){}
 if(DEV && DEV.kind==="staff") state.who = DEV.name || "טל הררי";   // מצב בדיקה: המסך של מי שנבחר
-// מצב בדיקה: רק קריאות עוברות לשרת. כל פעולה אחרת נעצרת כאן, לפני שהיא יוצאת מהמכשיר.
-if(DEV){ (function(){ var F=window.fetch, last=0,
-  READ={all:1,rosterAll:1,roster:1,hoursRead:1,schedRead:1,subReqList:1,groupInfoRead:1,staffRead:1,hreqList:1,trialList:1,regList:1,safetyList:1,linksList:1,asstList:1,eventList:1,absList:1,hoursApproveList:1,seaReqList:1,seaReqMine:1,kidFind:1,kidCheck:1,shokoList:1,pushKey:1,chk:1},
-  QUIET={schedFill:1,parentReg:1,pushSub:1,pushSubP:1,pushUnsub:1,pushUnsubP:1,pushChk:1,groupInfoSet:1};
+// מצב בדיקה (רון 4/12): קריאות עוברות לשרת כרגיל. שמירות לא יוצאות מהמכשיר: הן נרשמות כאן (dev_sim) ומוצגות מעל הנתונים האמיתיים,
+// עד שמנקים אותן בפס העליון. התשובות מחקות את השרת (אותם שדות והשגיאות העיקריות). התראות והגיליונות עצמם לא מושפעים.
+if(DEV){ (function(){ var F=window.fetch, last=0, SK="dev_sim", OK={ok:true}, RAW={},
+  READ={all:1,rosterAll:1,roster:1,hoursRead:1,schedRead:1,subReqList:1,groupInfoRead:1,staffRead:1,hreqList:1,trialList:1,regList:1,safetyList:1,linksList:1,asstList:1,eventList:1,absList:1,gwaList:1,hoursApproveList:1,seaReqList:1,seaReqMine:1,kidFind:1,kidCheck:1,shokoList:1,pushKey:1,chk:1},
+  QUIET={parentReg:1,pushSub:1,pushSubP:1,pushUnsub:1,pushUnsubP:1,pushChk:1},
+  ADM=["טל הררי","ירדן סדן","עידו חן","רון כפרי"];
+  function n(s){ return String(s==null?"":s).trim().replace(/\s+/g," "); }
+  function J(){ try{ var a=JSON.parse(localStorage.getItem(SK)||"[]"); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+  function log(ops){ var a=J(); if(a.length+ops.length>1500) throw new Error("מצב בדיקה: יותר מדי שינויים. מנקים אותם בפס העליון");
+    try{ localStorage.setItem(SK, JSON.stringify(a.concat(ops))); }catch(e){ throw new Error("מצב בדיקה: אין מקום במכשיר לשינויים נוספים"); } }
+  function uid(){ return "t"+Math.random().toString(36).slice(2,9); }
+  function frow(){ return 900000+Math.floor(Math.random()*90000); }   // שורה שלא קיימת בגיליון
+  function p2(x){ return ("0"+x).slice(-2); }
+  function dmy(d){ return d.getDate()+"/"+(d.getMonth()+1)+"/"+String(d.getFullYear()).slice(2); }
+  function now(){ var d=new Date(); return dmy(d)+" "+p2(d.getHours())+":"+p2(d.getMinutes()); }
+  function pd(s){ var m=/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/.exec(n(s)); return m ? new Date(+m[3]<100 ? 2000+(+m[3]) : +m[3], +m[2]-1, +m[1]) : null; }
+  function today(){ var d=new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function fold(s){ return n(s).replace(/[\-–־]/g," ").replace(/[׳'"״`.]/g,"").replace(/ך/g,"כ").replace(/ם/g,"מ").replace(/ן/g,"נ").replace(/ף/g,"פ").replace(/ץ/g,"צ").replace(/\s+/g," ").trim(); }
+  function isAdm(w){ var b=fold(w).split(" "); return b.length>1 && ADM.some(function(c){ return fold(c).split(" ").every(function(x){ return b.indexOf(x)>-1; }); }); }
+  function tr(x){ return x===true || x==="true" || x===1 || x==="1"; }
+  function clone(x){ return JSON.parse(JSON.stringify(x)); }
+  function bad(m){ return {ok:false, error:m}; }
+  function br(b){ return n(b.branch)||"jaffa"; }
+  function uniq(a){ var o=[]; (Array.isArray(a) ? a : []).forEach(function(x){ x=n(x); if(x && o.indexOf(x)<0) o.push(x); }); return o; }
+  function byId(j, id){ return ((j && (j.rows||j.events||j.links))||[]).filter(function(r){ return r.id===id; })[0] || null; }
+
+  // ----- טבלאות פשוטות: put / del / patch (רק אם קיים) / up (מעדכן או מוסיף) -----
+  var KEY={ ev:"id", links:"id", asst:"id", trial:"id", sub:"id", hreq:"id", sea:"id", gwa:"key", ginfo:"key",
+    safe:function(r){ return r.date+"|"+r.branch; }, safeWk:function(r){ return (+r.wd)+"|"+r.branch; },
+    abs:function(r){ return [r.name,r.branch,r.day,r.head,r.date].join("|"); }, shoko:function(r){ return [r.branch,r.day,r.head,r.date].join("|"); },
+    staff:function(r){ return n(r.inst); }, happ:function(r){ return n(r.inst); } };
+  function kOf(name, r){ var k=KEY[name.split(":")[0]]; return String(typeof k==="function" ? k(r) : r[k]); }
+  function tbl(name, rows, map){ var out=(rows||[]).slice();
+    J().forEach(function(o){ if(o.t!==name) return; var i=-1, x, c, k, v;
+      for(x=0;x<out.length;x++){ if(kOf(name, out[x])===String(o.k)){ i=x; break; } }
+      if(o.op==="del"){ if(i>=0) out.splice(i,1); return; }
+      if(o.op==="put"){ v=map ? map(o.v) : o.v; if(!v){ if(i>=0) out.splice(i,1); } else if(i>=0) out[i]=v; else out.push(v); return; }
+      if(o.op==="patch" && i<0) return;
+      c={}; if(i>=0){ for(k in out[i]) c[k]=out[i][k]; } else { for(k in (o.base||{})) c[k]=o.base[k]; }
+      for(k in o.v) c[k]=o.v[k]; if(i>=0) out[i]=c; else out.push(c); });
+    return out; }
+  function evSort(a){ return a.slice().sort(function(x,y){ return ((pd(x.date)||0)-(pd(y.date)||0)) || (x.start<y.start ? -1 : x.start>y.start ? 1 : 0); }); }
+
+  // ----- שעות ופעילויות קבועות: אותו סדר פעולות כמו בגיליון -----
+  function hm(x){ x=n(x); var m=x.match(/^(\d{1,2}):(\d{2})/); return m ? String(+m[1]*60 + +m[2]) : x; }
+  function hFind(R, inst, date, act, start, lvl){ var all=[], by=[], i;
+    for(i=0;i<R.length;i++){ if(n(R[i].inst)!==inst || n(R[i].date)!==date) continue; all.push(i); if(n(R[i].act)===n(act)){ if(hm(R[i].start)===hm(start)) return i; by.push(i); } }
+    return (lvl>=1 && by.length) ? by[0] : (lvl>=2 && all.length===1) ? all[0] : -1; }
+  function hRow(b, inst){ return {inst:inst, date:n(b.date), act:n(b.act), start:n(b.start), end:n(b.end), total:n(b.total)}; }
+  function hours(mk, rows){ var R=(rows||[]).slice();
+    J().forEach(function(o){ if(o.t!=="hours:"+mk) return; var b=o.b, i, v, x;
+      if(o.op==="set"){ var inst=n(b.inst), date=n(b.date), og=b.orig||null;
+        if(og) i=hFind(R, inst, date, og.act, og.start, 2); else if(b.add) i=hFind(R, inst, date, b.act, b.start, 0);
+        else { i=-1; for(x=0;x<R.length;x++){ if(n(R[x].inst)===inst && n(R[x].date)===date){ i=x; break; } } }
+        v=hRow(b, inst); var empty=!v.act && !v.start && !v.end && !v.total;
+        if(i>=0){ if(empty) R.splice(i,1); else R[i]=v; } else if(!empty) R.push(v); }
+      else if(o.op==="move"){ i=hFind(R, n(b.from), n(b.date), b.act, b.start, 2); if(i>=0) R.splice(i,1);
+        i=hFind(R, n(b.to), n(b.date), b.act, b.start, 0); v=hRow(b, n(b.to)); if(i>=0) R[i]=v; else R.push(v); }
+      else if(o.op==="deljob"){ i=hFind(R, n(b.inst), n(b.date), b.act, b.start, b.lvl); if(i>=0) R.splice(i,1); }
+      else if(o.op==="addmiss"){ if(hFind(R, n(b.inst), n(b.date), b.act, b.start, 1)<0) R.push(hRow(b, n(b.inst))); }
+      else if(o.op==="add") R.push(hRow(b, n(b.inst))); });
+    return R; }
+  function schedH(s, e){ var pt=function(x){ x=n(x); var m=x.match(/^(\d{1,2}):(\d{2})$/); if(m) return +m[1]*60 + +m[2]; if(/^\d{1,2}$/.test(x)) return +x*60; return null; }, a=pt(s), b=pt(e);
+    if(a==null || b==null) return ""; var h=(b-a)/60; if(h<0) h+=24; return String(Math.round(h*100)/100); }
+  function sched(rows){ var R=(rows||[]).slice();
+    J().forEach(function(o){ if(o.t!=="sched") return; var b=o.b, inst=n(b.inst), dow=String(n(b.dow)), key=n(b.orig ? b.orig.act : b.act), i=-1, x;
+      for(x=0;x<R.length;x++){ if(n(R[x].inst)===inst && String(n(R[x].dow))===dow && (!b.multi || n(R[x].act)===key)){ i=x; break; } }
+      var v={inst:inst, dow:dow, act:n(b.act), start:n(b.start), end:n(b.end)}, empty=!v.act && !v.start && !v.end;
+      if(i>=0){ if(empty) R.splice(i,1); else R[i]=v; } else if(!empty) R.push(v); });
+    return R; }
+
+  // ----- רשימות הקבוצות -----
+  function stu(s, row){ return {row:row, name:n(s.name), gender:n(s.gender), shirt:n(s.shirt), age:n(s.age), dob:n(s.dob), parent:n(s.parent), phone:n(s.phone), attendance:{}, notes:[]}; }
+  function roster(groups){ var G=(groups||[]).slice();
+    var find=function(o, f){ for(var i=0;i<G.length;i++){ if((G[i].branch||"jaffa")===o.branch && G[i].day===o.day && f(G[i])) return i; } return -1; };
+    var same=function(g, o){ return (g.branch||"jaffa")===o.branch && g.day===o.day; };
+    var byGroup=function(o){ return function(g){ return o.head ? +g.head===+o.head : (!o.group || n(g.instructor)===o.group); }; };
+    J().forEach(function(o){ if(o.t!=="roster") return; var i, k;
+      if(o.op==="mark") G.forEach(function(g){ if(!same(g, o) || !(g.dateCols||[]).some(function(c){ return c.date===o.date; })) return;
+        (g.students||[]).forEach(function(s){ o.marks.forEach(function(m){ if(+s.row!==+m.row) return; s.attendance=s.attendance||{}; if(m.value) s.attendance[o.date]=m.value; else delete s.attendance[o.date]; }); }); });
+      else if(o.op==="note") G.forEach(function(g){ if(same(g, o)) (g.students||[]).forEach(function(s){ if(n(s.name)===o.student) s.notes=(s.notes||[]).concat([o.v]); }); });
+      else if(o.op==="addStu"){ i=find(o, byGroup(o)); if(i>=0) G[i].students=(G[i].students||[]).concat([clone(o.v)]); }
+      else if(o.op==="rmStu"){ i=find(o, byGroup(o)); if(i<0) return; k=-1; (G[i].students||[]).some(function(s, x){ if(n(s.name)===o.name){ k=x; return true; } return false; });
+        if(k>=0){ G[i].students=G[i].students.slice(); G[i].students.splice(k,1); if(!G[i].students.length) G.splice(i,1); } }
+      else if(o.op==="inst"){ i=find(o, function(g){ return +g.head===+o.head; }); if(i>=0) G[i].instructor=o.name||"קבוצה"; }
+      else if(o.op==="dob") G.forEach(function(g){ if(same(g, o)) (g.students||[]).forEach(function(s){ if(+s.row===+o.row && n(s.name)===o.name) s.dob=o.dob; }); });
+      else if(o.op==="group"){ var tpl=null; G.forEach(function(g){ if(same(g, o) && (!tpl || (g.dateCols||[]).length>(tpl.dateCols||[]).length)) tpl=g; });
+        G.push({branch:o.branch, day:o.day, instructor:o.inst||"קבוצה", head:o.head, dateCols:tpl ? clone(tpl.dateCols||[]) : [], students:clone(o.students)}); } });
+    return G; }
+
+  // ----- כרטיס השייט / מסך ההורים: מה שהשרת מחזיר לילד, עם השינויים המדומים -----
+  function kid(){ return RAW.kid || {names:[n(DEV.name)], kids:[], abs:[], shoko:[], events:[], safety:[]}; }
+  function kidName(){ return kid().names[0] || n(DEV.name); }
+  function isKid(x){ return kid().names.indexOf(n(x))>-1; }
+  function kidAbs(){ var t=today(); return tbl("abs", kid().abs, function(v){ return isKid(v.name) ? v : null; }).filter(function(r){ var d=pd(r.date); return d && d>=t; }); }
+  function kidShoko(){ var k=kid(), t=today();
+    return tbl("shoko", k.shoko, function(v){ return {branch:v.branch, day:v.day, head:v.head, date:v.date, by:n(v.kid).split(" ")[0], mine:isKid(v.kid)}; })
+      .filter(function(r){ var d=pd(r.date); return d && d>=t && k.kids.some(function(h){ return !(h.asst && !h.own) && h.branch===r.branch && h.day===r.day && String(h.head)===String(r.head); }); }); }
+  function kidSea(){ return tbl("sea", RAW.sea||[], function(v){ return isKid(v.name) ? {id:v.id, date:v.date, slot:v.slot, note:v.note, status:v.status, reply:v.reply} : null; }); }
+  function kidEv(){ var k=kid();
+    return evSort(tbl("ev", k.events, function(v){ var gh=null, byName=false;
+      k.kids.forEach(function(h){ if(!gh && (v.groups||[]).indexOf(h.branch+"|"+h.day+"|"+h.head)>-1) gh=h; if((v.sailors||[]).some(function(s){ return fold(s)===fold(h.name); })) byName=true; });
+      if(!gh && !byName) return null;
+      var o={id:v.id, title:v.title, date:v.date, start:v.start, end:v.end, place:v.place, note:v.note}; if(gh){ o.branch=gh.branch; o.day=gh.day; o.head=gh.head; } return o; })); }
+  function kidSafe(){ var k=kid(), out=k.safety.slice(), brs={}, t=today(), ops=J();
+    k.kids.forEach(function(h){ brs[h.branch]=1; });
+    var set=function(date, b0, name){ out=out.filter(function(r){ return !(r.date===date && r.branch===b0); }); if(name) out.push({date:date, branch:b0, name:name}); };
+    ops.forEach(function(o){ if(o.t!=="safeWk") return; var p=String(o.k).split("|"); if(!brs[p[1]]) return;
+      for(var i=0;i<=31;i++){ var d=new Date(t.getFullYear(), t.getMonth(), t.getDate()+i); if(d.getDay()===+p[0]) set(dmy(d), p[1], o.op==="del" ? "" : o.v.name); } });
+    var last={}; ops.forEach(function(o){ if(o.t==="safe") last[o.k]=o; });   // תאריך מסוים גובר על הקבוע; שורה שנמחקה (כשנקבע קבוע) כבר לא נחשבת
+    Object.keys(last).forEach(function(k){ var o=last[k], p=String(k).split("|"), d=pd(p[0]); if(o.op==="put" && brs[p[1]] && d && d>=t && d-t<=31*864e5) set(p[0], p[1], o.v.name); });
+    return out.sort(function(a, b){ return (pd(a.date)||0)-(pd(b.date)||0); }); }
+
+  // ----- קריאות: התשובה האמיתית, ומעליה השינויים המדומים -----
+  var PATCH={
+    rosterAll:function(j){ j.groups=roster(j.groups); },
+    hoursRead:function(j, p){ j.rows=hours(n(p.month||j.month), j.rows); },
+    schedRead:function(j){ j.rows=sched(j.rows); },
+    subReqList:function(j){ j.rows=tbl("sub", j.rows).filter(function(r){ return r.status!=="נדחה" && r.status!=="בוטל ע״י רכז"; }); },
+    hreqList:function(j, p){ var w=fold(p.inst||""); j.rows=tbl("hreq", j.rows).filter(function(r){ return !w || fold(r.inst)===w; }); },
+    groupInfoRead:function(j){ j.rows=tbl("ginfo", j.rows); },
+    staffRead:function(j){ j.rows=tbl("staff", j.rows); },
+    trialList:function(j){ j.rows=tbl("trial", j.rows); },
+    regList:function(j){ var m={}; (j.reg||[]).forEach(function(k){ m[k]=1; }); J().forEach(function(o){ if(o.t!=="reg") return; if(o.op==="put") m[o.k]=1; else delete m[o.k]; }); j.reg=Object.keys(m); },
+    safetyList:function(j){ var wk=Array.isArray(j.weekly) ? tbl("safeWk", j.weekly) : null; if(wk) j.weekly=wk; j.rows=tbl("safe", j.rows).filter(function(r){ return r.name || (wk && wk.length); }); },
+    linksList:function(j){ j.links=tbl("links", j.links); },
+    asstList:function(j){ j.rows=tbl("asst", j.rows); },
+    eventList:function(j){ j.events=evSort(tbl("ev", j.events)); },
+    absList:function(j){ j.rows=tbl("abs", j.rows); },
+    gwaList:function(j){ j.rows=tbl("gwa", j.rows); },
+    hoursApproveList:function(j, p){ j.rows=tbl("happ:"+n(p.month||j.month), j.rows); },
+    seaReqList:function(j){ j.rows=tbl("sea", j.rows); },
+    shokoList:function(j){ j.rows=tbl("shoko", j.rows); },
+    seaReqMine:function(j){ RAW.sea=j.reqs||[]; j.reqs=kidSea(); },
+    kidFind:function(j){ if(!(j.kids||[]).length) return;
+      RAW.kid={names:j.kids.map(function(h){ return n(h.name); }), kids:j.kids, abs:j.abs||[], shoko:j.shoko||[], events:j.events||[], safety:j.safety||[]};
+      j.events=kidEv(); j.abs=kidAbs(); j.shoko=kidShoko(); if(SAILOR_MODE) j.safety=kidSafe();
+      J().forEach(function(o){ if(o.t==="roster" && o.op==="inst") (j.groups||[]).forEach(function(g){ if(g.branch===o.branch && g.day===o.day && +g.head===+o.head) g.instructor=o.name||"קבוצה"; }); }); }
+  };
+  function real(act, extra){ var b={action:act, who:state.who}, k, t=stTok_(); if(t) b.tok=t; for(k in (extra||{})) b[k]=extra[k];
+    return F(API, {method:"POST", body:JSON.stringify(b)}).then(function(r){ return r.json(); }); }
+  function view(act, extra){ return real(act, extra).then(function(j){ if(j && j.ok && PATCH[act]) PATCH[act](j, extra||{}); return j; }); }
+
+  // ----- שמירות: נרשמות במכשיר, והתשובה כמו של השרת -----
+  var W={};
+  var mv=function(v){ return (v==="v" || v==="נוכח") ? "v" : (v==="x" || v==="נעדר") ? "x" : ""; };
+  W.mark=function(b){ var v=mv(b.value); log([{t:"roster", op:"mark", branch:br(b), day:b.day, date:String(b.date), marks:[{row:+b.row, value:v}]}]); return {ok:true, row:+b.row, date:b.date, value:v}; };
+  W.markMany=function(b){ var m=(b.marks||[]).map(function(x){ return {row:+x.row, value:mv(x.value)}; }); if(m.length) log([{t:"roster", op:"mark", branch:br(b), day:b.day, date:String(b.date), marks:m}]);
+    return {ok:true, done:m.map(function(x){ return x.row; }), bad:[]}; };
+  W.addNote=function(b){ var note=String(b.note||"").trim().slice(0,300); if(!note) return bad("empty note");
+    log([{t:"roster", op:"note", branch:br(b), day:n(b.day), student:n(b.student), v:{note:note, by:n(b.by), at:Date.now()}}]); return OK; };
+  W.addStudent=function(b){ var name=n(b.name), row=frow(); if(!name) return bad("empty name"); log([{t:"roster", op:"addStu", branch:br(b), day:b.day, group:n(b.group), v:stu(b, row)}]); return {ok:true, row:row, name:name}; };
+  W.removeStudent=function(b){ var name=n(b.name); if(!name) return bad("empty name"); log([{t:"roster", op:"rmStu", branch:br(b), day:b.day, group:n(b.group), name:name}]); return {ok:true, row:0, name:name, group:n(b.group)}; };
+  W.setGroupInst=function(b){ log([{t:"roster", op:"inst", branch:br(b), day:b.day, head:+b.head, name:n(b.name)}]); return {ok:true, col:1}; };
+  W.setStudentDob=function(b){ log([{t:"roster", op:"dob", branch:br(b), day:b.day, row:+b.row, name:n(b.name), dob:n(b.dob)}]); return OK; };
+  W.createGroup=function(b){ var L=(b.students||[]).slice(0,80).map(function(s){ return stu(s||{}, frow()); }).filter(function(s){ return s.name; }), head=frow(); if(!L.length) return bad("no students");
+    log([{t:"roster", op:"group", branch:br(b), day:n(b.day), head:head, inst:n(b.inst).slice(0,60), students:L}]); return {ok:true, head:head, n:L.length}; };
+  W.staffSet=function(b){ var inst=n(b.inst), v={}, ph=b.phone!=null, em=b.email!=null; if(!inst) return bad("need inst");
+    if((ph || em) && !(isAdm(b.who) || n(b.who)===inst)) return bad("רק רכז או המדריך עצמו");
+    if((!ph && !em) || b.dob!=null) v.dob=n(b.dob); if(ph) v.phone=String(b.phone).replace(/\D/g,""); if(em){ v.email=n(b.email); v.hasEmail=!!v.email; }
+    log([{t:"staff", op:"up", k:inst, v:v, base:{inst:inst, dob:"", phone:""}}]); return OK; };
+  W.groupInfoSet=function(b){ var b0=n(b.branch), day=n(b.day), head=Number(b.head), type=n(b.type).slice(0,80), key=b0+"|"+day+"|"+head; if(!b0 || !day || !head) return bad("need branch+day+head");
+    log([type ? {t:"ginfo", op:"put", k:key, v:{key:key, branch:b0, day:day, head:String(head), inst:n(b.inst), type:type}} : {t:"ginfo", op:"del", k:key}]); return OK; };
+  W.hoursSet=function(b){ if(!n(b.inst) || !n(b.date)) return bad("need inst+date");
+    log([{t:"hours:"+n(b.month), op:"set", b:{inst:b.inst, date:b.date, act:b.act, start:b.start, end:b.end, total:b.total, orig:b.orig||null, add:b.add ? 1 : 0}}]); return OK; };
+  W.schedSet=function(b){ if(!n(b.inst) || n(b.dow)==="") return bad("need inst+dow");
+    log([{t:"sched", op:"set", b:{inst:b.inst, dow:b.dow, act:b.act, start:b.start, end:b.end, multi:b.multi ? 1 : 0, orig:b.orig||null}}]); return OK; };
+  W.schedFill=function(b){ var inst=n(b.inst), mk=n(b.month); if(!inst || !mk) return bad("need inst+month");
+    return Promise.all([view("schedRead"), view("hoursRead", {month:mk})]).then(function(r){ var p=mk.split("-"), y=+p[0], m=+p[1], by={}, ex={}, ops=[];
+      if(!(r[0] && r[0].ok && r[1] && r[1].ok)) return bad("נסו שוב");
+      (r[0].rows||[]).forEach(function(x){ if(n(x.inst)===inst && (!n(b.act) || n(x.act)===n(b.act))) (by[String(x.dow)]=by[String(x.dow)]||[]).push(x); });
+      (r[1].rows||[]).forEach(function(x){ if(n(x.inst)===inst) ex[n(x.date)+"|"+n(x.act)]=1; });
+      for(var d=1, nd=new Date(y, m, 0).getDate(); d<=nd; d++){ var L=by[String(new Date(y, m-1, d).getDay())]; if(!L) continue; var date=d+"/"+m+"/"+String(y).slice(2);
+        L.forEach(function(x){ var k=date+"|"+n(x.act); if(ex[k]) return; ex[k]=1; ops.push({t:"hours:"+mk, op:"add", q:1, b:{inst:inst, date:date, act:n(x.act), start:n(x.start), end:n(x.end), total:schedH(x.start, x.end)}}); }); }
+      if(ops.length) log(ops); return {ok:true, added:ops.length}; }); };
+  W.hoursApprove=function(b){ var inst=n(b.who).slice(0,40), mk=n(b.month), at=now(); if(!inst) return bad("need who"); if(!/^\d{4}-\d{2}$/.test(mk)) return bad("bad month");
+    log([{t:"happ:"+mk, op:"put", k:inst, v:{inst:inst, at:at}}]); return {ok:true, month:mk, at:at}; };
+  W.hreqCreate=function(b){ var inst=n(b.inst).slice(0,60), date=n(b.date), text=n(b.text).slice(0,300), o=b.orig||null, p=date.split("/"), id=uid(); if(!inst || !date || !text) return bad("need inst+date+text"); if(p.length<3) return bad("bad date");
+    log([{t:"hreq", op:"put", k:id, v:{id:id, inst:inst, month:"20"+p[2].slice(-2)+"-"+p2(+p[1]), date:date, origAct:o ? n(o.act).slice(0,80) : "", origStart:o ? n(o.start) : "", text:text, status:"ממתין", at:now(), by:"", doneAt:"", act:"", start:"", end:"", total:"", reply:""}}]);
+    return {ok:true, id:id}; };
+  W.hreqCancel=function(b){ var id=n(b.id); if(!id) return bad("need id");
+    return view("hreqList").then(function(j){ var q=byId(j, id); if(!q) return bad("not found"); if(q.status!=="ממתין") return bad("not pending"); if(n(b.inst) && fold(q.inst)!==fold(b.inst)) return bad("not yours");
+      log([{t:"hreq", op:"patch", k:id, v:{status:"בוטל", by:n(b.inst), doneAt:now()}}]); return OK; }); };
+  W.hreqResolve=function(b){ var id=n(b.id); if(!id) return bad("need id");
+    return view("hreqList").then(function(j){ var q=byId(j, id), okv=!!b.ok, del=!!b.del, act=n(b.act).slice(0,80), st=n(b.start), en=n(b.end), tot=n(b.total), ops=[], og;
+      if(!q) return bad("not found"); if(q.status!=="ממתין") return bad("not pending"); og={act:q.origAct, start:q.origStart};
+      if(okv && del){ if(!q.origAct) return bad("nothing to delete"); ops.push({t:"hours:"+q.month, op:"set", b:{inst:q.inst, date:q.date, orig:og, act:"", start:"", end:"", total:""}}); }
+      else if(okv){ if(!act) return bad("need act"); ops.push({t:"hours:"+q.month, op:"set", b:q.origAct ? {inst:q.inst, date:q.date, orig:og, act:act, start:st, end:en, total:tot} : {inst:q.inst, date:q.date, add:1, act:act, start:st, end:en, total:tot}}); }
+      ops.push({t:"hreq", op:"patch", k:id, v:{status:okv ? "אושר" : "נדחה", by:n(b.by).slice(0,60), doneAt:now(), act:del ? "(נמחק)" : act, start:del ? "" : st, end:del ? "" : en, total:del ? "" : tot, reply:n(b.reply).slice(0,200)}});
+      log(ops); return {ok:true, status:okv ? "אושר" : "נדחה", pushed:0}; }); };
+  // החלפות ודחיות
+  function subRow(b, st, extra){ var v={id:uid(), requester:n(b.requester), month:n(b.month), date:n(b.date), act:n(b.act), start:n(b.start), end:n(b.end), total:n(b.total), proposed:[], accepted:[], status:st, chosen:"", reason:""}, k; for(k in extra) v[k]=extra[k]; return v; }
+  function subDo(b, f){ var id=n(b.id); if(!id) return bad("need id");
+    return view("subReqList").then(function(j){ var r=byId(j, id), ops=[], e; if(!r) return bad("request not found"); e=f(r, ops); if(e) return bad(e); if(ops.length) log(ops); return OK; }); }
+  W.subReqCreate=function(b){ var pr=uniq(b.proposed), v; if(!n(b.requester) || !n(b.date)) return bad("need requester+date"); if(!pr.length) return bad("no proposed"); v=subRow(b, "ממתין", {proposed:pr}); log([{t:"sub", op:"put", k:v.id, v:v}]); return {ok:true, id:v.id}; };
+  W.subReqCancel=function(b){ var v; if(!n(b.requester) || !n(b.date)) return bad("need requester+date"); v=subRow(b, "ביטול ממתין", {reason:n(b.reason).slice(0,200)}); log([{t:"sub", op:"put", k:v.id, v:v}]); return {ok:true, id:v.id}; };
+  W.subReqAccept=function(b){ var inst=n(b.inst); if(!inst) return bad("need id+inst"); return subDo(b, function(r){ if(r.status!=="ממתין") return "request not pending"; if((r.accepted||[]).map(n).indexOf(inst)<0) return "not approved"; }); };
+  W.subReqApprove=function(b){ return subDo(b, function(r, ops){ if(r.status!=="ממתין") return "request not pending"; var ap=uniq(b.approved); if(!ap.length) ap=(r.proposed||[]).slice(); ops.push({t:"sub", op:"patch", k:r.id, v:{accepted:ap, status:"פתוח"}}); }); };
+  W.subReqTake=function(b){ var inst=n(b.inst); if(!inst) return bad("need id+inst");
+    return subDo(b, function(r, ops){ if(r.status!=="פתוח") return "request not open"; if((r.accepted||[]).map(n).indexOf(inst)<0) return "not approved";
+      ops.push({t:"hours:"+n(r.month), op:"move", b:{from:n(r.requester), to:inst, date:n(r.date), act:n(r.act), start:n(r.start), end:n(r.end), total:n(r.total)}}, {t:"sub", op:"patch", k:r.id, v:{status:"הושלם", chosen:inst}}); }); };
+  W.subReqCancelApprove=function(b){ return subDo(b, function(r, ops){ if(r.status!=="ביטול ממתין") return "not a pending cancel";
+    if(n(r.month)) ops.push({t:"hours:"+n(r.month), op:"deljob", b:{inst:n(r.requester), date:n(r.date), act:n(r.act), start:n(r.start), lvl:2}}); ops.push({t:"sub", op:"patch", k:r.id, v:{status:"בוטל"}}); }); };
+  W.subReqReject=function(b){ return subDo(b, function(r, ops){ ops.push({t:"sub", op:"patch", k:r.id, v:{status:"נדחה"}}); }); };
+  W.subReqUndo=function(b){ return subDo(b, function(r, ops){ var st=r.status, mk=n(r.month), row={inst:n(r.requester), date:n(r.date), act:n(r.act), start:n(r.start), end:n(r.end), total:n(r.total)}, done=st==="הושלם" || st==="אושר";
+    if(mk && done && n(r.chosen)) ops.push({t:"hours:"+mk, op:"deljob", b:{inst:n(r.chosen), date:row.date, act:row.act, start:row.start, lvl:1}});
+    if(mk && (done || st==="בוטל") && (row.start || row.total)) ops.push({t:"hours:"+mk, op:"addmiss", b:row});
+    ops.push({t:"sub", op:"patch", k:r.id, v:{status:"בוטל ע״י רכז"}}); }); };
+  // כרטיס השייט ומסך ההורים
+  var noKid=function(){ return RAW.kid ? null : bad("הכרטיס עוד נטען. נסו שוב בעוד רגע"); };
+  W.seaReqCreate=function(b){ var date=n(b.date), d=pd(date), slot=n(b.slot), id=uid(), h; if(noKid()) return noKid(); if(!d || d<today()) return bad("bad date"); if(["בוקר","צהריים"].indexOf(slot)<0) slot="";
+    if(kidSea().some(function(r){ return r.date===date && /^(ממתין|אושר)$/.test(r.status); })) return bad("exists"); h=kid().kids[0]||{};
+    log([{t:"sea", op:"put", k:id, v:{id:id, name:kidName(), branch:h.branch||"", date:date, slot:slot, note:n(b.note).slice(0,120), status:"ממתין", by:"", reply:"", at:now(), age:""}}]); return {ok:true, reqs:kidSea()}; };
+  W.seaReqCancel=function(b){ var id=n(b.id), r=kidSea().filter(function(x){ return x.id===id; })[0]; if(!r) return bad("not yours"); if(/^(ממתין|אושר)$/.test(r.status)) log([{t:"sea", op:"patch", k:id, v:{status:"בוטל"}}]); return {ok:true, reqs:kidSea()}; };
+  W.seaReqResolve=function(b){ var ok=tr(b.ok), id=n(b.id), st=ok ? "אושר" : "לא אושר"; if(!isAdm(b.who)) return bad("רק רכז יכול לאשר אימון אישי");
+    return view("seaReqList").then(function(j){ var r=byId(j, id); if(!r) return bad("not found"); if(r.status==="בוטל") return bad("cancelled");
+      log([{t:"sea", op:"patch", k:id, v:{status:st, by:n(b.who).slice(0,40), reply:n(b.reply).slice(0,120)}}]); return {ok:true, status:st, pushed:0}; }); };
+  var shKey=function(b){ return [n(b.branch), n(b.day), n(b.head), n(b.date)].join("|"); }, shCur=function(k){ return kidShoko().filter(function(r){ return kOf("shoko", r)===k; })[0]; };
+  W.shokoTake=function(b){ var k=shKey(b), cur, d=pd(b.date); if(noKid()) return noKid(); if(!d || d<today()) return bad("bad date"); cur=shCur(k); if(cur && !cur.mine) return {ok:false, error:"taken", shoko:kidShoko()};
+    if(!cur) log([{t:"shoko", op:"put", k:k, v:{branch:n(b.branch), day:n(b.day), head:n(b.head), date:n(b.date), kid:kidName(), parent:n(b.parent).slice(0,40)}}]); return {ok:true, shoko:kidShoko()}; };
+  W.shokoCancel=function(b){ var k=shKey(b), cur; if(noKid()) return noKid(); cur=shCur(k); if(cur && !cur.mine) return bad("not yours"); if(cur) log([{t:"shoko", op:"del", k:k}]); return {ok:true, shoko:kidShoko()}; };
+  W.absSet=function(b){ var mine, r0, v, d; if(noKid()) return noKid(); mine=kidAbs();
+    if(tr(b.del)){ r0=mine.filter(function(x){ return x.id===n(b.id); })[0]; if(!r0) return bad("not yours"); log([{t:"abs", op:"del", k:kOf("abs", r0)}]); return {ok:true, abs:kidAbs()}; }
+    v={id:uid(), name:kidName(), branch:n(b.branch), day:n(b.day), head:n(b.head), date:n(b.date), note:n(b.note).slice(0,120)}; d=pd(v.date);
+    if(!kid().kids.some(function(h){ return !(h.asst && !h.own) && h.branch===v.branch && h.day===v.day && String(h.head)===v.head; })) return bad("no group");
+    if(!/^\d{1,2}\/\d{1,2}\/\d{2}$/.test(v.date) || !d || d<today()) return bad("bad date");
+    if(mine.some(function(r){ return r.date===v.date && r.branch===v.branch && r.day===v.day && String(r.head)===v.head; })) return bad("exists"); if(mine.length>=8) return bad("limit");
+    log([{t:"abs", op:"put", k:kOf("abs", v), v:v}]); return {ok:true, abs:kidAbs()}; };
+  // גיוס, עוזרים, אירועים, רישום, בטיחות, קישורים
+  W.trialCreate=function(b){ var name=n(b.name).slice(0,60), date=n(b.date), d=pd(date), id=uid(), row=frow(), v; if(!isAdm(b.who)) return bad("רק רכז יכול לשבץ לניסיון"); if(!name) return bad("empty name");
+    if(!/^\d{1,2}\/\d{1,2}\/\d{2}$/.test(date) || !d || d<today()) return bad("bad date"); v=stu(b, row); v.name=name;
+    log([{t:"roster", op:"addStu", branch:br(b), day:n(b.day), head:+b.head, v:v}, {t:"trial", op:"put", k:id, v:{id:id, name:name, branch:br(b), day:n(b.day), inst:n(b.inst).slice(0,60), date:date, status:"ניסיון", by:n(b.who).slice(0,40), coord:false, instDone:false}}]);
+    return {ok:true, id:id, row:row, name:name, pushed:0}; };
+  W.trialSet=function(b){ var id=n(b.id), st=n(b.status); if(st && ["נרשם","לא ממשיך","בוטל"].indexOf(st)<0) return bad("bad status"); if(!st && n(b.part)!=="inst") return bad("bad part"); if(st && !isAdm(b.who)) return bad("רק רכז יכול לסגור ניסיון");
+    return view("trialList").then(function(j){ var r=byId(j, id), ops; if(!r) return bad("not found"); ops=[{t:"trial", op:"patch", k:id, v:st ? {status:st, coord:true} : {instDone:true}}];
+      if(st==="נרשם") ops.push({t:"reg", op:"put", k:r.branch+"|"+fold(r.name)}); log(ops); return {ok:true, status:st||r.status}; }); };
+  W.asstSet=function(b){ if(fold(b.who).split(" ").length<2) return bad("no name");
+    return real("asstList").then(function(j0){ var rows, b0, day, head, name, w, mine, id; if(!(j0 && j0.ok)) return j0||bad("נסו שוב"); rows=tbl("asst", j0.rows);
+      if(tr(b.del)){ if(!rows.some(function(x){ return x.id===n(b.id); })) return bad("not found"); log([{t:"asst", op:"del", k:n(b.id)}]); }
+      else { b0=n(b.branch); day=n(b.day); head=n(b.head); name=n(b.name).slice(0,60); w=fold(name).split(" ").filter(String); if(w.length<2 || w.length>5) return bad("need full name");
+        mine=rows.filter(function(x){ return x.branch===b0 && x.day===day && String(x.head)===head; }); if(mine.some(function(x){ return fold(x.name)===fold(name); })) return bad("exists"); if(mine.length>=4) return bad("limit");
+        id=uid(); log([{t:"asst", op:"put", k:id, v:{id:id, branch:b0, day:day, head:head, name:name, hasPhone:!!n(b.phone), hasEmail:!!n(b.email)}}]); }
+      return {ok:true, rows:tbl("asst", j0.rows)}; }); };
+  W.eventSet=function(b){ if(!isAdm(b.who)) return bad("רק רכז יכול להוסיף או לבטל אירוע");
+    return real("eventList").then(function(j0){ var rows, id=n(b.id), t0=today().getTime(), old, title, d, e0="", tm, start, end, rec;
+      if(!(j0 && j0.ok)) return j0||bad("נסו שוב"); rows=tbl("ev", j0.events); old=id ? rows.filter(function(x){ return x.id===id; })[0] : null;
+      var fin=function(nid){ var o={ok:true, edit:1, events:evSort(tbl("ev", j0.events)), pushed:0}; if(nid) o.id=nid; return o; };
+      if(tr(b.del)){ if(!old) return bad("not found"); log([{t:"ev", op:"del", k:id}]); return fin(); }
+      title=n(b.title).slice(0,60); if(!title) return bad("empty title"); d=pd(b.date); if(!d || d.getTime()<t0 || d.getTime()>t0+370*864e5) return bad("bad date");
+      tm=function(x){ x=n(x); if(!x) return ""; var m=/^(\d{1,2}):(\d{2})$/.exec(x); if(!m || +m[1]>23 || +m[2]>59){ e0="bad time"; return ""; } return p2(m[1])+":"+m[2]; };
+      start=tm(b.start); end=tm(b.end); if(e0 || (end && !start) || (start && end && end<=start)) return bad("bad time"); if(id && !old) return bad("not found");
+      rec={id:old ? old.id : uid(), title:title, date:dmy(d), start:start, end:end, place:n(b.place).slice(0,60), note:n(b.note).slice(0,200), insts:uniq(b.insts), groups:uniq(b.groups), sailors:uniq(b.sailors), by:old ? old.by : n(b.who).slice(0,60)};
+      log([{t:"ev", op:"put", k:rec.id, v:rec}]); return fin(rec.id); }); };
+  W.gwaSet=function(b){ var b0=n(b.branch), day=n(b.day), head=String(Number(b.head)||""), url=String(b.url==null ? "" : b.url).trim(), key=b0+"|"+day+"|"+head; if(!b0 || !day || !head) return bad("need branch+day+head"); if(url && !GWA_RE_.test(url)) return bad("bad url");
+    log([url ? {t:"gwa", op:"put", k:key, v:{key:key, url:url}} : {t:"gwa", op:"del", k:key}]); return {ok:true, key:key, url:url}; };
+  W.regSet=function(b){ var b0=n(b.branch), names=uniq(Array.isArray(b.names) ? b.names : [b.name]), on=tr(b.reg); if(!isAdm(b.who)) return bad("רק רכז יכול לסמן רישום"); if(!names.length) return bad("empty name");
+    log(names.map(function(x){ return {t:"reg", op:on ? "put" : "del", k:b0+"|"+fold(x.slice(0,60))}; })); return {ok:true, reg:on, n:names.length}; };
+  W.safetySet=function(b){ var b0=n(b.branch), date=n(b.date), d=pd(date), name=n(b.name).slice(0,40), wk=tr(b.weekly), wd, ops=[]; if(!isAdm(b.who)) return bad("רק רכז יכול לקבוע אחראי בטיחות"); if(!/^\d{1,2}\/\d{1,2}\/\d{2}$/.test(date) || !d) return bad("bad date"); wd=d.getDay();
+    if(wk) ops.push(name ? {t:"safeWk", op:"put", k:wd+"|"+b0, v:{wd:wd, branch:b0, name:name}} : {t:"safeWk", op:"del", k:wd+"|"+b0}, {t:"safe", op:"del", k:date+"|"+b0});
+    else ops.push({t:"safe", op:"put", k:date+"|"+b0, v:{date:date, branch:b0, name:name}});
+    log(ops); return {ok:true, date:date, branch:b0, name:name, weekly:wk ? 1 : 0, wd:wd}; };
+  W.linkSet=function(b){ var id=n(b.id), del=tr(b.del), title=n(b.title).slice(0,40), url=String(b.url==null ? "" : b.url).trim(); if(!isAdm(b.who)) return bad("רק רכז יכול לערוך קישורים");
+    if(!del){ if(!title) return bad("empty title"); if(!/^https:\/\/[^\s<>"'`\\]{4,300}$/.test(url)) return bad("bad url"); }
+    return real("linksList").then(function(j0){ var has, nid; if(!(j0 && j0.ok)) return j0||bad("נסו שוב"); has=!!id && tbl("links", j0.links).some(function(x){ return x.id===id; });
+      if(del){ if(!has) return bad("not found"); log([{t:"links", op:"del", k:id}]); }
+      else if(has) log([{t:"links", op:"patch", k:id, v:{title:title, url:url}}]);
+      else { if(id) return bad("not found"); nid=uid(); log([{t:"links", op:"put", k:nid, v:{id:nid, title:title, url:url}}]); }
+      return {ok:true, links:tbl("links", j0.links).filter(function(r){ return /^https:\/\//.test(r.url||""); })}; }); };
+
+  function resp(j){ return new Response(JSON.stringify(j), {status:200, headers:{"Content-Type":"application/json"}}); }
   window.fetch=function(u, o){ try{ var url=String((u && u.url) || u || "");
-    if(API && url.indexOf(API)===0){ var act=""; if(o && o.body){ try{ act=JSON.parse(o.body).action||""; }catch(e){} } else { var m=/[?&]action=([^&]+)/.exec(url); act=m ? decodeURIComponent(m[1]) : "all"; }
-      if(!READ[act]){ if(!QUIET[act] && Date.now()-last>6000){ last=Date.now(); try{ toast("מצב בדיקה: לא נשמר", "bad"); }catch(e){} }
-        return Promise.resolve(new Response(JSON.stringify({ok:false, error:"מצב בדיקה: לא נשמר"}), {status:200, headers:{"Content-Type":"application/json"}})); } }
+    if(API && url.indexOf(API)===0){ var b={}, act, self=this, args=arguments;
+      if(o && o.body){ try{ b=JSON.parse(o.body)||{}; }catch(e){ b={}; } } else url.replace(/[?&]([^=&#]+)=([^&#]*)/g, function(_, k, v){ try{ b[k]=decodeURIComponent(v); }catch(e){} return _; });
+      act=b.action || "all";
+      if(READ[act]){ if(!PATCH[act]) return F.apply(self, args);
+        return F.apply(self, args).then(function(r){ var c=r.clone(); return r.json().then(function(j){ if(j && j.ok){ try{ PATCH[act](j, b); }catch(e){} } return resp(j); }, function(){ return c; }); }); }
+      return new Promise(function(res){ res(W[act] ? W[act](b) : QUIET[act] ? {ok:true, n:1} : null); }).then(function(j){
+        if(!j){ if(Date.now()-last>6000){ last=Date.now(); try{ toast("מצב בדיקה: הפעולה הזו לא נשמרת", "bad"); }catch(e){} } j=bad("מצב בדיקה: הפעולה הזו לא נשמרת"); }
+        return resp(j); }, function(e){ return resp(bad(String((e && e.message) || e))); }); }
   }catch(e){} return F.apply(this, arguments); }; })(); }
 
 function fmtToday(d){ return d.getDate()+"/"+(d.getMonth()+1)+"/"+String(d.getFullYear()).slice(2); }

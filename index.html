@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261204-0008">
+<meta name="build" content="20261204-0954">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=9"></script>
@@ -1866,8 +1866,15 @@ function devBar_(){
     '<optgroup label="רכזים">'+ATT_COORDS.map(opt).join('')+'</optgroup><optgroup label="מדריכים">'+staff.map(opt).join('')+'</optgroup>'+
     '<optgroup label="לפי שם של שייט"><option value="__sailor"'+(v.kind==="sailor"?' selected':'')+'>שייט…</option><option value="__parent"'+(v.kind==="parent"?' selected':'')+'>הורה…</option></optgroup></select>'+
     (v.kind==="staff" ? '' : '<input id="devKid" type="text" maxlength="40" autocomplete="off" placeholder="שם מלא של השייט" aria-label="שם מלא של השייט" value="'+esc(v.name==="?" ? "" : v.name)+'"><button type="button" class="ghost" id="devGo">הצגה</button>')+
-    '<small>רואים את הנתונים האמיתיים, כמו שהאדם הזה רואה. שום דבר לא נשמר.</small>';
+    '<small>רואים את הנתונים האמיתיים, כמו שהאדם הזה רואה. מה ששומרים כאן נשאר רק במכשיר הזה ולא מגיע לאף אחד.</small>'+
+    '<button type="button" class="ghost" id="devClr"'+(devSimN_() ? '' : ' hidden')+'>ניקוי שינויי הבדיקה</button>';
 }
+// (רון 4/12) שמירות מדומות במצב בדיקה: נרשמות במכשיר (dev_sim). כאן רק סופרים ומנקים אותן
+function devSimN_(){ try{ var a=JSON.parse(localStorage.getItem("dev_sim")||"[]"); return Array.isArray(a) ? a.filter(function(o){ return o && !o.q; }).length : 0; }catch(e){ return 0; } }
+window.addEventListener("storage", function(e){ if(e && e.key && e.key!=="dev_sim") return; var b=$("devClr"); if(b) b.hidden=!devSimN_(); });
+document.addEventListener("click", function(e){ if(!e.target || e.target.id!=="devClr") return; if(!confirm("לנקות את כל שינויי הבדיקה? המסך יחזור לנתונים האמיתיים.")) return;
+  try{ ["dev_sim","att_cache","att_hcache","att_roster","pk_cache"].forEach(function(k){ localStorage.removeItem(k); }); }catch(x){}
+  devBar_(); var f=$("hoursFrame"); if(f) f.dataset.who=""; loadFrame("hoursFrame", hoursUrl_()); toast("שינויי הבדיקה נוקו"); });
 document.addEventListener("change", function(e){ if(!e.target || e.target.id!=="devSel") return; var val=e.target.value;
   if(val==="__sailor" || val==="__parent"){ try{ localStorage.setItem("dev_view", JSON.stringify({kind:val==="__sailor" ? "sailor" : "parent", name:"?"})); }catch(x){} devBar_(); var i=$("devKid"); if(i) i.focus(); }
   else devSet_("staff", val); });
@@ -1932,7 +1939,7 @@ function logoutAsk_(){
 function logoutDo_(){
   var done=false, btn=$("outYes"); btn.disabled=true;
   var fin=function(){ if(done) return; done=true;
-    try{ ["who","att_who","role","pkids","pphones","pname","preg","pk_cache","pk_push","att_tok","att_ok","att_cache","att_hcache","att_roster","att_gender","att_fem","gen_ask","push_on","push_ep","push_chk","bioOn","bioId","sinel_work","sinel_day","dev_view"].forEach(function(k){ localStorage.removeItem(k); }); store.set("who",""); store.set("pin",""); localStorage.setItem("att_open","0"); }catch(e){}   // att_open="0": בלי קוד מדריכים — אין מסכי צוות (טל 1/12 20:32)
+    try{ ["who","att_who","role","pkids","pphones","pname","preg","pk_cache","pk_push","att_tok","att_ok","att_cache","att_hcache","att_roster","att_gender","att_fem","gen_ask","push_on","push_ep","push_chk","bioOn","bioId","sinel_work","sinel_day","dev_view","dev_sim"].forEach(function(k){ localStorage.removeItem(k); }); store.set("who",""); store.set("pin",""); localStorage.setItem("att_open","0"); }catch(e){}   // att_open="0": בלי קוד מדריכים — אין מסכי צוות (טל 1/12 20:32)
     try{ history.replaceState(null, "", location.pathname+location.search); }catch(e){}
     location.reload();
   };
