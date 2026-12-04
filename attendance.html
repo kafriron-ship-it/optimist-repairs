@@ -2548,6 +2548,7 @@ function hreqInbox_(){
   state.hmCache=state.hmCache||{};
   p.innerHTML='<div class="card hqbox"><div class="sumh" style="margin:0 0 8px">🕐 בקשות שעות</div>'+skel(1)+'</div>'; p.scrollIntoView({behavior:"smooth",block:"center"});
   Promise.all(Object.keys(months).map(function(m){ return state.hmCache[m] ? Promise.resolve() : api({action:"hoursRead", month:m}).then(function(j){ state.hmCache[m]=(j&&j.rows)||[]; }).catch(function(){}); })).then(function(){
+    if(!p.querySelector(".hqbox")) return;   // (עידו 4/12 12:38) החלון נסגר או הוחלף בינתיים — לא מציירים אותו שוב
     var acts=HACTS.map(hActLabel);
     var H='<div class="card hqbox"><div class="sumh" style="margin:0 0 8px">🕐 בקשות שעות</div><datalist id="hq_acts">'+acts.map(function(a){ return '<option value="'+esc(a)+'">'; }).join('')+'</datalist>';
     if(!pend.length) H+='<div style="color:var(--muted)">אין בקשות שמחכות.</div>';
@@ -4920,15 +4921,18 @@ function renderSubUI(){
   if(trC.length) h += '<div class="rem tap" id="sb_trc">💬 '+(trC.length===1 ? 'לדבר עם '+esc(rcInstFirst_(trC[0]))+' על '+esc(trC[0].name)+' (היה בניסיון)' : trC.length+' שייטים היו בניסיון. לדבר עם המדריכים')+'</div>';
   box.innerHTML=h;
   function toTop(){ var sp=$("subpanel"); if(sp && box.nextSibling!==sp) box.parentNode.insertBefore(sp, box.nextSibling); }
-  if($("sb_tri")) $("sb_tri").onclick=function(){ toTop(); rcInbox_("inst"); };
-  if($("sb_happ")) $("sb_happ").onclick=function(){ toTop(); happPanel_(); };
-  if($("sb_trc")) $("sb_trc").onclick=function(){ toTop(); rcInbox_("coord"); };
-  if($("sb_offers")) $("sb_offers").onclick=function(){ toTop(); attOffers(); };
+  // (עידו 4/12 12:38) לחיצה שנייה על הבלון סוגרת את החלון שלו — לא רק הכפתור "סגור". מזהים את החלון לפי כפתור הסגירה שלו, או לפי סימון על התוכן שנפתח
+  var sbTog=function(sel, open){ return function(){ var p=$("subpanel"); if(p && p.querySelector(sel)){ p.innerHTML=""; if(window.sfx) sfx("close"); return; } toTop(); open(); }; };
+  var sbMark=function(kind, open){ return function(){ var p=$("subpanel"), c=p && p.firstElementChild; if(c && c.dataset.sb===kind){ p.innerHTML=""; if(window.sfx) sfx("close"); return; } toTop(); open(); c=p && p.firstElementChild; if(c) c.dataset.sb=kind; }; };
+  if($("sb_tri")) $("sb_tri").onclick=sbMark("tri", function(){ rcInbox_("inst"); });
+  if($("sb_happ")) $("sb_happ").onclick=sbMark("happ", happPanel_);
+  if($("sb_trc")) $("sb_trc").onclick=sbMark("trc", function(){ rcInbox_("coord"); });
+  if($("sb_offers")) $("sb_offers").onclick=sbTog("#ar_close", attOffers);
   box.querySelectorAll("[data-stuckno]").forEach(function(b){ b.onclick=function(){ (state.stuckSkip=state.stuckSkip||{})[b.dataset.stuckno]=1; renderSubUI(); }; });
   box.querySelectorAll("[data-stuckgo]").forEach(function(b){ b.onclick=function(){ swapStuckGo_(b.dataset.stuckgo, b); }; });
-  if($("sb_appr")) $("sb_appr").onclick=function(){ toTop(); attApprovals(); };
-  if($("sb_hreq")) $("sb_hreq").onclick=function(){ toTop(); hreqInbox_(); };
-  if($("sb_sea")) $("sb_sea").onclick=function(){ toTop(); seaInbox_(); };
+  if($("sb_appr")) $("sb_appr").onclick=sbTog("#ar_close2", attApprovals);
+  if($("sb_hreq")) $("sb_hreq").onclick=sbTog(".hqbox", hreqInbox_);
+  if($("sb_sea")) $("sb_sea").onclick=sbTog("#sea_close", seaInbox_);
 }
 // (רון 2/12) רכז: בקשות של שייטים לצאת לים לבד — ✓ מאשר, ✕ לא מאשר. נטען עם המסך, ושוב אחרי שתי דקות.
 function loadSea_(){
