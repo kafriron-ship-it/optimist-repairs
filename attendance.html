@@ -1065,6 +1065,7 @@ label.addstep{display:block}
 .rcph button{flex:0 0 88px}.rcbox .pmbtn svg{flex:none}.rcwa{box-sizing:border-box;width:100%;flex:none}
 .tchip.trc{color:var(--plan,var(--navy))!important;font-weight:700;white-space:nowrap}
 .hcd .ric.red{color:var(--stop)}
+.tdc .tddet .tdnm>span{display:block}
 .tdc .tddet .tdic{flex-basis:100%;display:flex;justify-content:center;align-items:center;gap:10px}
 .tdc .tddet .tdic .ab.ico{flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:12px!important;color:var(--navy)!important;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .tdc .tddet .tdic .ab.ico .si{width:24px!important;height:24px!important;margin:0!important}.tdc .tddet .tdic .ab.gwa.ico svg{width:24px;height:24px}
@@ -2134,12 +2135,16 @@ function clubToday(groups, todayName){
   var sum = list.length+' קבוצות'+(isToday ? ' · נוכחות <span dir="ltr">'+done+'/'+list.length+'</span>' : '');
   var bar='<button class="clubbar'+(open?' open':'')+'" id="clubbar" aria-expanded="'+open+'"><span class="cbl">'+label+'</span><span class="cbs'+((open && isToday && safeTodayAll_(list)) ? ' cbsr' : '')+'">'+((open && isToday) ? safeTodayAll_(list) : '')+'</span><span class="cbc">'+(open?'▴':'▾')+'</span></button>';   // (טל 1/12) בלי "N קבוצות · נוכחות · לא מולאו" בפס — רק "היום במועדון". (טל 3/12 21:02) כשפתוח: אחראי הבטיחות עולה לשורת הכותרת
   // (טל, הצעה מהאפליקציה 2/12 15:13) "לחלק לבוקר וצהריים" — כמו ביום של סידור העבודה
+  // (טל 4/12 10:06, 10:43) אימון אישי שאושר: בשעות שהשייט ביקש (בוקר / צהריים; בלי שעה — בסוף), ולחיצה פותחת את הפרטים
+  var seaL=seaAp(isToday ? todayDmy() : (list[0] ? dateOf(list[0]) : "")), seaKind=function(r){ return r.slot==="בוקר" ? "am" : r.slot==="צהריים" ? "pm" : ""; };
+  var seaRow=function(r){ var k="sea"+r.id, op=!!(state.tdOpen&&state.tdOpen[k]);
+    return '<div class="tdc'+(op?' op':'')+'"><button class="tdname" data-tdk="'+esc(k)+'" aria-expanded="'+op+'"><b>'+esc(r.name)+' <span class="wpsub">· אימון אישי</span></b></button>'+
+      '<div class="tddet"'+(op?'':' hidden')+'><div class="tdnm"><span>'+esc(BRN[r.branch]||r.branch)+(r.slot ? ' · '+esc(r.slot)+' \u2066'+(r.slot==="בוקר" ? "10:00–14:00" : "14:00–18:00")+'\u2069' : ' · בלי שעה')+(r.age ? ' · גיל '+esc(r.age) : '')+'</span>'+
+      (r.note ? '<span>הערה: '+esc(r.note)+'</span>' : '')+(r.by ? '<span>אישר: '+esc(cleanInst(r.by))+(r.reply ? ' · '+esc(r.reply) : '')+'</span>' : '')+'</div></div></div>'; };
   var body=[["am","☀️ בוקר"],["pm","🌤 צהריים"],["","❓ עוד לא נקבע מתי"]].map(function(sl){
-    var part=rows.filter(function(_, i){ return kinds[i]===sl[0]; });
-    return part.length ? '<div class="tdsl"><div class="dws">'+sl[1]+'</div>'+part.join('')+'</div>' : '';
+    var part=rows.filter(function(_, i){ return kinds[i]===sl[0]; }).concat(seaL.filter(function(r){ return seaKind(r)===sl[0]; }).map(seaRow));
+    return part.length ? '<div class="tdsl"><div class="dws">'+(sl[0]==="" && !rows.some(function(_, i){ return kinds[i]===""; }) ? 'אימון אישי · בלי שעה' : sl[1])+'</div>'+part.join('')+'</div>' : '';
   }).join('');
-  var seaL=seaAp(isToday ? todayDmy() : (list[0] ? dateOf(list[0]) : ""));
-  if(seaL.length) body+='<div class="tdsl"><div class="dws">אימון אישי</div>'+seaL.map(function(r){ return '<div class="tdc"><div class="tdsea"><b>'+esc(r.name)+'</b><span>'+esc([r.slot, BRN[r.branch]||r.branch].filter(Boolean).join(" · "))+'</span></div></div>'; }).join('')+'</div>';
   return '<div class="clubwrap">'+bar+(open?'<div class="clubbody">'+body+'</div>':'')+'</div>';
 }
 function byDay(list){
