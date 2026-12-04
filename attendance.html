@@ -1815,12 +1815,13 @@ function seaHTML_(d){
     '<button type="button" class="pmsb" data-seax="'+esc(r.id)+'">ביטול</button></div>'; }).join('');
   var own={}, taken={}; (d.kids||[]).forEach(function(k){ var g=(state.all||[]).filter(function(x){ return x.branch===k.branch && x.day===k.day && String(x.head)===String(k.head); })[0]; ((g&&g.dateCols)||[]).forEach(function(c){ own[c.date]=1; }); });
   (state.sea||[]).forEach(function(r){ if(/^(ממתין|אושר)$/.test(r.status)) taken[r.date]=1; });
-  var days=[]; for(var i=0;i<28 && days.length<10;i++){ var x=new Date(t0.getTime()); x.setDate(x.getDate()+i); var ds=x.getDate()+"/"+(x.getMonth()+1)+"/"+String(x.getFullYear()).slice(2); if(!own[ds] && !taken[ds]) days.push(ds); }
+  var days=[]; for(var i=0;i<=30;i++){ var x=new Date(t0.getTime()); x.setDate(x.getDate()+i); var ds=x.getDate()+"/"+(x.getMonth()+1)+"/"+String(x.getFullYear()).slice(2); if(!own[ds] && !taken[ds]) days.push(ds); }
   if(f.date && days.indexOf(f.date)<0) f.date="";
   return '<div class="pmcard pmsea op">'+hd+
     '<div class="pmmsg">בקשה לאימון אישי ביום שאינו יום הפעילות שלך. הרכז מאשר, והתשובה מופיעה כאן.</div>'+
     (rows?'<div class="pmsealist"><span class="pmlab">הבקשות שלי</span>'+rows+'</div>':'')+
-    '<span class="pmlab">בקשה חדשה · איזה יום?</span><div class="hchips">'+days.map(function(ds){ return '<button type="button" class="hchip'+(f.date===ds?' on':'')+'" data-sead="'+ds+'" aria-pressed="'+(f.date===ds)+'">'+seaLbl_(ds)+'</button>'; }).join('')+'</div>'+
+    // (טל 4/12 11:00) תפריט נפתח במקום כפתורים — כל הימים שאפשר לבקש (30 יום קדימה), לא רק עשרה
+    '<label class="pmlab" for="sea_day">בקשה חדשה · איזה יום?</label><select class="asin" id="sea_day"><option value="">בחירת יום</option>'+days.map(function(ds){ return '<option value="'+ds+'"'+(f.date===ds?' selected':'')+'>'+seaLbl_(ds)+'</option>'; }).join('')+'</select>'+
     (f.date ? '<div class="pmseawx" id="sea_wx" data-br="'+esc(((d.kids||[])[0]||{}).branch||"jaffa")+'" role="status"><b>'+gen3_("בדקו את התחזית", "בדוק את התחזית", "בדקי את התחזית")+'</b><span>'+seaLbl_(f.date)+(f.slot ? ' · '+esc(f.slot) : '')+'</span><div class="pmwx"><div class="pmmsg">טוען תחזית…</div></div></div>' : '')+   // (טל 4/12 10:08) בוחרים יום → מיד רואים אם זה יום מתאים
     '<span class="pmlab">מתי? (לא חובה)</span><div class="hchips">'+[["בוקר","בוקר ⁦10–14⁩"],["צהריים","צהריים ⁦14–18⁩"]].map(function(o){ return '<button type="button" class="hchip'+(f.slot===o[0]?' on':'')+'" data-seas="'+o[0]+'" aria-pressed="'+(f.slot===o[0])+'">'+o[1]+'</button>'; }).join('')+'</div>'+
     '<input class="asin" id="sea_note" maxlength="120" placeholder="הערה לרכז (לא חובה)" value="'+esc(f.note||"")+'">'+
@@ -1836,7 +1837,7 @@ function seaBind_(main, kids){
     pwxSimple_(wx.dataset.br, sf.date, wsl).then(function(x){ if(!wel.isConnected) return; wel.innerHTML = x ? pmTiles_(x) : '<div class="pmmsg">עוד אין תחזית ליום הזה. היא מגיעה כשבועיים מראש.</div>'; })
       .catch(function(){ if(wel.isConnected) wel.innerHTML='<div class="pmmsg">אין תחזית כרגע.</div>'; }); }
   main.querySelectorAll("[data-seatog]").forEach(function(b){ b.onclick=function(){ keep(); state.seaOpen=!state.seaOpen; renderParentHome_(kids); }; });
-  main.querySelectorAll("[data-sead]").forEach(function(b){ b.onclick=function(){ keep(); state.seaForm.date = state.seaForm.date===b.dataset.sead ? "" : b.dataset.sead; renderParentHome_(kids); }; });
+  if($("sea_day")) $("sea_day").onchange=function(){ keep(); state.seaForm.date=this.value; renderParentHome_(kids); try{ $("sea_day").focus({preventScroll:true}); }catch(e){} };
   main.querySelectorAll("[data-seas]").forEach(function(b){ b.onclick=function(){ keep(); state.seaForm.slot = state.seaForm.slot===b.dataset.seas ? "" : b.dataset.seas; renderParentHome_(kids); }; });
   var fail=function(j){ if(j && !j.ok && (j.error in PPHONE_ERR_)){ toast("צריך לאמת שוב את מספר הטלפון", "bad"); pPhoneSet_(pKids_()[0]||"", ""); try{ localStorage.removeItem("pk_cache"); }catch(e){} state.seaOk=false; parentBoot_(); return true; } return false; };
   if($("sea_send")) $("sea_send").onclick=function(){ keep(); var f=state.seaForm, b=this, er=$("sea_err"), say=function(m){ er.textContent=m; er.hidden=!m; };
