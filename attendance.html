@@ -1134,6 +1134,10 @@ label.addstep{display:block}
 .pmrows span,.pmnext span,.pmlab{font:700 var(--fs-foot) var(--ff);color:var(--muted)}
 .pmrows b{font:700 var(--fs-head) var(--ff);color:var(--ink);text-align:end}
 .pmrows b span{font:inherit;color:inherit}
+.pmseaact .seachips{display:flex;flex-wrap:wrap;gap:8px}
+.pmseaact .seachips span{display:inline-flex;align-items:center;min-height:34px;padding:0 14px;border-radius:999px;background:color-mix(in srgb,var(--navy) 8%,transparent);color:var(--ink);font:700 var(--fs-sub) var(--ff)}
+.pmseaact .seanote{margin:0;font:600 var(--fs-sub)/1.5 var(--ff);color:var(--muted)}.pmseaact .seanote b{font-weight:700;color:var(--ink)}
+.pmseaact .seaquit{align-self:flex-end;min-height:44px;padding:0 4px;border:0;background:none;font:700 var(--fs-sub) var(--ff);color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.pmseaact .seaquit:disabled{opacity:.5}
 .pmnext{display:flex;flex-direction:column;gap:2px}
 .pmnext b{font:800 1.25rem/1.2 var(--ff);color:var(--ink)}
 .pmtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -1839,10 +1843,10 @@ function seaActHTML_(d, kid){   // (טל 4/12 14:15) גם אצל ההורה: ה�
     if(!op) return '<div class="pmcard pmseaact">'+hd+'</div>';
     var ps=(d.safety||[]).filter(function(x){ return x.date===r.date && x.branch===br; })[0];
     return '<div class="pmcard op pmseaact">'+hd+
-      '<div class="pmrows"><div><span>איפה</span><b>'+esc(BRN[br]||br)+'</b></div>'+(seaBoat_(r.note).boat ? '<div><span>במה</span><b>'+esc(seaBoat_(r.note).boat)+'</b></div>' : '')+(r.with ? '<div><span>עם מי</span><b>'+esc(r.with)+'</b></div>' : '')+
-      (ps && ps.name ? '<div><span>אחראי בטיחות</span><b>'+esc(cleanInst(ps.name))+'</b></div>' : '')+(r.reply ? '<div><span>מהרכז</span><b>'+esc(r.reply)+'</b></div>' : '')+'</div>'+
-      '<div class="pmwx" data-seaactwx="'+esc([r.date, r.slot||"", br].join("|"))+'"><div class="pmmsg">טוען תחזית…</div></div>'+
-      (SAILOR_MODE ? '<div class="pmacts"><button type="button" class="pmbtn" data-seaactx="'+esc(r.id)+'">ביטול האימון</button></div>' : '')+'</div>'; }).join('');
+      '<div class="seachips"><span>'+esc(BRN[br]||br)+'</span>'+(seaBoat_(r.note).boat ? '<span>'+esc(seaBoat_(r.note).boat)+'</span>' : '')+(r.with ? '<span>עם '+esc(r.with)+'</span>' : '')+'</div>'+   // (טל 4/12 16:01) פחות שורות
+      ((ps && ps.name) || r.reply ? '<p class="seanote">'+(ps && ps.name ? 'אחראי בטיחות: <b>'+esc(cleanInst(ps.name))+'</b>' : '')+(ps && ps.name && r.reply ? ' · ' : '')+(r.reply ? 'מהרכז: <b>'+esc(r.reply)+'</b>' : '')+'</p>' : '')+
+      '<div class="pmwx" data-seaactwx="'+esc([r.date, r.slot||"", br].join("|"))+'" hidden></div>'+
+      (SAILOR_MODE ? '<button type="button" class="seaquit" data-seaactx="'+esc(r.id)+'">ביטול האימון</button>' : '')+'</div>'; }).join('');
 }
 function seaHTML_(d){
   if(!SAILOR_MODE || !state.seaOk) return '';
@@ -1882,7 +1886,7 @@ function seaBind_(main, kids){
   var keep=function(){ var n=$("sea_note"), m=$("sea_mate"); if(n && state.seaForm) state.seaForm.note=n.value; if(m && state.seaForm) state.seaForm.mate=m.value; };
   main.querySelectorAll("[data-seaact]").forEach(function(b){ b.onclick=function(){ keep(); var o=(state.seaActOpen=state.seaActOpen||{}); o[b.dataset.seaact]=!o[b.dataset.seaact]; renderParentHome_(kids); var nb=main.querySelector('[data-seaact="'+b.dataset.seaact+'"]'); if(nb){ try{ nb.focus({preventScroll:true}); }catch(e){} } }; });
   main.querySelectorAll("[data-seaactwx]").forEach(function(el){ var p=el.dataset.seaactwx.split("|"), sl=p[1]==="בוקר" ? {start:"10", end:"14"} : p[1]==="צהריים" ? {start:"14", end:"18"} : null;
-    pwxSimple_(p[2], p[0], sl).then(function(x){ if(el.isConnected) el.innerHTML = x ? pmTiles_(x) : '<div class="pmmsg">התחזית תופיע כשבועיים לפני האימון.</div>'; }).catch(function(){ if(el.isConnected) el.innerHTML='<div class="pmmsg">אין תחזית כרגע.</div>'; }); });
+    pwxSimple_(p[2], p[0], sl).then(function(x){ if(el.isConnected && x){ el.innerHTML=pmTiles_(x); el.hidden=false; } }).catch(function(){}); });   // כשאין תחזית — בלי שורה
   var wx=$("sea_wx"), sf=state.seaForm;
   if(wx && sf && sf.date){ var wel=wx.querySelector(".pmwx"), wsl=sf.slot==="בוקר" ? {start:"10", end:"14"} : sf.slot==="צהריים" ? {start:"14", end:"18"} : null;
     pwxSimple_(wx.dataset.br, sf.date, wsl).then(function(x){ if(!wel.isConnected) return; wel.innerHTML = x ? pmTiles_(x) : '<div class="pmmsg">עוד אין תחזית ליום הזה. היא מגיעה כשבועיים מראש.</div>'; })
