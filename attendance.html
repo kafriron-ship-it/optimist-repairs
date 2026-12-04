@@ -1803,6 +1803,18 @@ function absBind_(main, kids, d){
 // לצוות: מי הודיע מראש שלא יגיע בתאריך הזה (מופיע ליד השם במילוי הנוכחות)
 function absOf_(g, s, date){ if(!state.absOk) return null; var k=rcFold_(s.name); return (state.abs||[]).filter(function(a){ return a.date===date && a.branch===g.branch && a.day===g.day && String(a.head)===String(g.head) && rcFold_(a.name)===k; })[0] || null; }
 function absChip_(g, s, date){ var a=absOf_(g, s, date); if(!a) return ''; var n=norm(a.note); return '<span class="tchip abs"'+(n ? ' title="'+esc(n)+'"' : '')+'>הודיעו: לא מגיע'+(n ? ' · '+esc(n.length>40 ? n.slice(0,39)+"…" : n) : '')+'</span>'; }
+// (טל 4/12 11:15) אימון אישי שהרכז אישר — בלון פעילות משלו במסך של השייט, עד שהתאריך עובר
+function seaActHTML_(d){
+  if(!SAILOR_MODE) return '';
+  var t0=new Date(); t0.setHours(0,0,0,0); var br=((d.kids||[])[0]||{}).branch||"jaffa";
+  return (state.sea||[]).filter(function(r){ return r.status==="אושר" && toDate_(r.date)>=t0; }).sort(function(x,y){ return toDate_(x.date)-toDate_(y.date); }).map(function(r){
+    var dt=toDate_(r.date), add=Math.round((dt-t0)/864e5), dn=DAYS[dt.getDay()], when=add===0 ? 'היום' : add===1 ? 'מחר' : 'יום '+dn, hrs=r.slot==="בוקר" ? "10:00–14:00" : r.slot==="צהריים" ? "14:00–18:00" : "";
+    var ps=(d.safety||[]).filter(function(x){ return x.date===r.date && x.branch===br; })[0];
+    return '<div class="pmcard op pmseaact"><div class="pmkid"><b>אימון אישי</b><span>'+when+' · '+dt.getDate()+'/'+(dt.getMonth()+1)+'</span></div>'+
+      '<div class="pmrows"><div><span>מתי</span><b>יום '+esc(dn)+(hrs ? ' · <span dir="ltr">'+hrs+'</span>' : '')+'</b></div><div><span>איפה</span><b>'+esc(BRN[br]||br)+'</b></div>'+
+      (ps && ps.name ? '<div><span>אחראי בטיחות</span><b>'+esc(cleanInst(ps.name))+'</b></div>' : '')+(r.reply ? '<div><span>מהרכז</span><b>'+esc(r.reply)+'</b></div>' : '')+'</div>'+
+      '<div class="pmwx" data-seaactwx="'+esc([r.date, r.slot||"", br].join("|"))+'"><div class="pmmsg">טוען תחזית…</div></div></div>'; }).join('');
+}
 function seaHTML_(d){
   if(!SAILOR_MODE || !state.seaOk) return '';
   var t0=new Date(); t0.setHours(0,0,0,0);
@@ -1832,6 +1844,8 @@ function pmTiles_(x){ var n=SAILOR_MODE;   // (טל 4/12 10:36) שייט רוא�
   return '<div class="pmtiles'+(n?' num':'')+'"><div>'+PM_IC.wind+'<span>רוח</span><b>'+x.wind+'</b>'+(n && x.windN ? '<i>'+x.windN+'</i>' : '')+'</div><div>'+PM_IC.wave+'<span>גלים</span><b>'+(x.wave||"—")+'</b>'+(n && x.waveN ? '<i>'+x.waveN+'</i>' : '')+'</div><div>'+PM_IC.temp+'<span>טמפרטורה</span><b dir="ltr">'+x.temp+'</b></div></div>'; }
 function seaBind_(main, kids){
   var keep=function(){ var n=$("sea_note"); if(n && state.seaForm) state.seaForm.note=n.value; };
+  main.querySelectorAll("[data-seaactwx]").forEach(function(el){ var p=el.dataset.seaactwx.split("|"), sl=p[1]==="בוקר" ? {start:"10", end:"14"} : p[1]==="צהריים" ? {start:"14", end:"18"} : null;
+    pwxSimple_(p[2], p[0], sl).then(function(x){ if(el.isConnected) el.innerHTML = x ? pmTiles_(x) : '<div class="pmmsg">התחזית תופיע כשבועיים לפני האימון.</div>'; }).catch(function(){ if(el.isConnected) el.innerHTML='<div class="pmmsg">אין תחזית כרגע.</div>'; }); });
   var wx=$("sea_wx"), sf=state.seaForm;
   if(wx && sf && sf.date){ var wel=wx.querySelector(".pmwx"), wsl=sf.slot==="בוקר" ? {start:"10", end:"14"} : sf.slot==="צהריים" ? {start:"14", end:"18"} : null;
     pwxSimple_(wx.dataset.br, sf.date, wsl).then(function(x){ if(!wel.isConnected) return; wel.innerHTML = x ? pmTiles_(x) : '<div class="pmmsg">עוד אין תחזית ליום הזה. היא מגיעה כשבועיים מראש.</div>'; })
@@ -1896,6 +1910,8 @@ function renderParentHome_(kids){
     '<div class="pmvrow"><input type="tel" inputmode="tel" class="asin" maxlength="20" dir="ltr" placeholder="מספר הטלפון" aria-label="מספר הטלפון שרשום בהרשמה" data-pvi="'+vi+'"><button type="button" class="asin pri" data-pvok="'+vi+'">אישור</button></div>'+
     '<div class="pmverr" data-pve="'+vi+'"'+(PPHONE_ERR_[v.err] && v.err!=="need phone" ? '' : ' hidden')+'>'+esc((v.err!=="need phone" && PPHONE_ERR_[v.err])||"")+'</div></div>'; }).join('');
   var none=(d.none||[]).map(function(n){ return '<div class="pmcard"><div class="pmkid"><b>'+esc(n)+'</b></div><div class="pmmsg">'+(SAILOR_MODE?'לא מצאנו את השם הזה ברשימות. בפרופיל לוחצים "התנתק" ונכנסים שוב עם השם כמו בהרשמה, או פונים למדריך.':'לא מצאנו את השם הזה ברשימות. בדקו שהוא כתוב כמו בהרשמה, או פנו לרכז.')+'</div></div>'; }).join('');
+  var seaAct=(d.kids||[]).length ? seaActHTML_(d) : '', nmAt=cards.indexOf('</div>', cards.indexOf('<div class="pmname"'));   // (טל 4/12 11:15) האימון האישי שאושר — מתחת לשם של השייט, מעל הפעילות הקבועה
+  if(seaAct) cards = (cards.indexOf('<div class="pmname"')===0 && nmAt>0) ? cards.slice(0, nmAt+6)+seaAct+cards.slice(nmAt+6) : seaAct+cards;
   main.innerHTML='<div class="pmwrap">'+evSoonHTML_(d.events, 'pmcard')+verify+cards+((d.kids||[]).length ? seaHTML_(d) : '')+none+
     (anyShoko?'<button type="button" class="pmswitch" id="pm_push" role="switch" aria-pressed="'+pushOn+'"><span><b>התראות סבב שוקו</b><small>'+(SAILOR_MODE?'כשזה התור שלך (יום לפני ובבוקר), וכשלפעילות של מחר עוד אין מתנדב':'כשזה התור שלכם (יום לפני ובבוקר), וכשלפעילות של מחר עוד אין מתנדב')+'</small></span><i aria-hidden="true"></i></button>':'')+
     '<p class="pmmsg pmfoot">התחזית היא לשעות הפעילות ומתעדכנת במהלך היום. הודעות על שינויים וביטולים נשלחות בוואטסאפ.</p>'+
@@ -4646,8 +4662,9 @@ function pmsgMark_(id){ try{ var s=pmsgSeen_(); if(s.indexOf(id)<0){ s.push(id);
 function pmsgDue_(){ var me=norm(state.who), seen=pmsgSeen_(), t=new Date(); t.setHours(0,0,0,0);
   return (state.reqs||[]).filter(function(r){ if(norm(r.requester)!==me || seen.indexOf(r.id)>-1) return false; try{ if(toDate_(r.date)<t) return false; }catch(e){ return false; }
     return r.status==="בוטל" || (r.status==="הושלם" && !!norm(r.chosen) && norm(r.chosen)!==me); }); }
-function waMySwapText(r){ var sub=norm(r.chosen);
-  return ["שלום הורים 👋", "עדכון לגבי הפעילות:"].concat(waLines_(r.act, r.date, r.start, r.end), ["• במקומי "+gx_("ידריך","תדריך",sub)+" "+sub, "", "הפעילות מתקיימת כרגיל 🙂"]).join("\n"); }
+function waStaffTel_(name){ var x=staffPhone(name); return x ? "0"+x.slice(3,5)+"-"+x.slice(5) : ""; }
+function waMySwapText(r){ var sub=norm(r.chosen), tel=waStaffTel_(sub);   // (טל 4/12 11:12) שם מלא וטלפון של המחליף; בלי מספר רשום — רק השם
+  return ["שלום הורים 👋", "עדכון לגבי הפעילות:"].concat(waLines_(r.act, r.date, r.start, r.end), ["• במקומי "+gx_("ידריך","תדריך",sub)+" "+sub], tel ? ["• טלפון: "+tel] : [], ["", "הפעילות מתקיימת כרגיל 🙂"]).join("\n"); }
 function pmsgOffer_(){
   if(PARENT_MODE) return; var due=pmsgDue_(), o=state.waOffer;
   if(o && !o.auto && Date.now()-o.t<=30*60e3 && !o.items.every(function(it){ return it.sent; })) return;   // כרטיס של פעולה שנעשתה עכשיו — לא דורסים
