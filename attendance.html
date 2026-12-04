@@ -1066,6 +1066,9 @@ label.addstep{display:block}
 .tchip.trc{color:var(--plan,var(--navy))!important;font-weight:700;white-space:nowrap}
 .hcd .ric.red{color:var(--stop)}
 .tdc .tddet .tdnm>span{display:block}
+.tdc .tddet .tdic .ab.seax svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tdc .tddet .seawa{flex-basis:100%;display:flex;flex-direction:column;gap:6px}.tdc .tddet .seawa[hidden]{display:none}.tdc .tddet .seawa a.wabtn{margin:0}
+.tdc .tddet .seanote{flex-basis:100%;color:var(--muted);font:600 var(--fs-foot,.75rem) var(--ff,'Assistant',sans-serif);text-align:center}.tdc .tddet .seawhy{flex-basis:100%}
 .tdc .tddet .tdic{flex-basis:100%;display:flex;justify-content:center;align-items:center;gap:10px}
 .tdc .tddet .tdic .ab.ico{flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:12px!important;color:var(--navy)!important;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .tdc .tddet .tdic .ab.ico .si{width:24px!important;height:24px!important;margin:0!important}.tdc .tddet .tdic .ab.gwa.ico svg{width:24px;height:24px}
@@ -1809,6 +1812,8 @@ function absBind_(main, kids, d){
 function absOf_(g, s, date){ if(!state.absOk) return null; var k=rcFold_(s.name); return (state.abs||[]).filter(function(a){ return a.date===date && a.branch===g.branch && a.day===g.day && String(a.head)===String(g.head) && rcFold_(a.name)===k; })[0] || null; }
 function absChip_(g, s, date){ var a=absOf_(g, s, date); if(!a) return ''; var n=norm(a.note); return '<span class="tchip abs"'+(n ? ' title="'+esc(n)+'"' : '')+'>הודיעו: לא מגיע'+(n ? ' · '+esc(n.length>40 ? n.slice(0,39)+"…" : n) : '')+'</span>'; }
 // (טל 4/12 11:15, 12:17) אימון אישי שהרכז אישר — בלון פעילות משלו במסך של השייט, עד שהתאריך עובר. על הבלון: יום, תאריך ושעה; לחיצה פותחת איפה, עם מי מפליגים, תחזית וביטול
+var SEA_BOATS_=["פבה","טורה","גלשן גלים"];   // (טל 4/12 13:41) במה יוצאים לאימון האישי. נשמר בתחילת ההערה: "[פבה] …"
+function seaBoat_(note){ var m=/^\[([^\]]{1,20})\]\s*([\s\S]*)$/.exec(String(note||"")); return m ? {boat:norm(m[1]), note:norm(m[2])} : {boat:"", note:norm(note)}; }
 function seaActHTML_(d){
   if(!SAILOR_MODE) return '';
   var t0=new Date(); t0.setHours(0,0,0,0); var br=((d.kids||[])[0]||{}).branch||"jaffa";
@@ -1819,7 +1824,7 @@ function seaActHTML_(d){
     if(!op) return '<div class="pmcard pmseaact">'+hd+'</div>';
     var ps=(d.safety||[]).filter(function(x){ return x.date===r.date && x.branch===br; })[0];
     return '<div class="pmcard op pmseaact">'+hd+
-      '<div class="pmrows"><div><span>איפה</span><b>'+esc(BRN[br]||br)+'</b></div>'+(r.with ? '<div><span>עם מי</span><b>'+esc(r.with)+'</b></div>' : '')+
+      '<div class="pmrows"><div><span>איפה</span><b>'+esc(BRN[br]||br)+'</b></div>'+(seaBoat_(r.note).boat ? '<div><span>במה</span><b>'+esc(seaBoat_(r.note).boat)+'</b></div>' : '')+(r.with ? '<div><span>עם מי</span><b>'+esc(r.with)+'</b></div>' : '')+
       (ps && ps.name ? '<div><span>אחראי בטיחות</span><b>'+esc(cleanInst(ps.name))+'</b></div>' : '')+(r.reply ? '<div><span>מהרכז</span><b>'+esc(r.reply)+'</b></div>' : '')+'</div>'+
       '<div class="pmwx" data-seaactwx="'+esc([r.date, r.slot||"", br].join("|"))+'"><div class="pmmsg">טוען תחזית…</div></div>'+
       '<div class="pmacts"><button type="button" class="pmbtn" data-seaactx="'+esc(r.id)+'">ביטול האימון</button></div></div>'; }).join('');
@@ -1827,14 +1832,14 @@ function seaActHTML_(d){
 function seaHTML_(d){
   if(!SAILOR_MODE || !state.seaOk) return '';
   var t0=new Date(); t0.setHours(0,0,0,0);
-  var f=state.seaForm=state.seaForm||{date:"", slot:"", note:"", mate:""}, op=!!state.seaOpen;
+  var f=state.seaForm=state.seaForm||{date:"", slot:"", note:"", mate:"", boat:""}, op=!!state.seaOpen;
   var meF=rcFold_(((d.kids||[])[0]||{}).name||"");
   var up=(state.sea||[]).filter(function(r){ return (r.status!=="בוטל" || (r.cancelBy && rcFold_(r.cancelBy)!==meF)) && toDate_(r.date)>=t0; }).sort(function(a,b){ return toDate_(a.date)-toDate_(b.date); });   // (טל 4/12 12:17) אימון משותף שהשני ביטל — נשאר עם השם שלו
   var sum = up.length ? seaLbl_(up[0].date)+' · '+(up[0].status==="בוטל" ? 'בוטל' : (SEA_ST_[up[0].status]||up[0].status))+(up.length>1?' · ועוד '+(up.length-1):'') : 'ביום שאינו יום הפעילות שלך';
   var hd='<button type="button" class="pmhd" data-seatog aria-expanded="'+op+'"><span class="pmkid"><b>אימון אישי</b><span>'+esc(sum)+'</span></span></button>';
   if(!op) return '<div class="pmcard pmsea">'+hd+'</div>';
   var rows=up.map(function(r){ var gone=r.status==="בוטל";
-    return '<div class="pmsr'+(r.status==="אושר"?' mine':'')+'"><b>'+seaLbl_(r.date)+(r.slot?' · '+esc(r.slot):'')+'</b><span>'+(gone ? 'בוטל על ידי '+esc(r.cancelBy) : esc(SEA_ST_[r.status]||r.status)+(r.with?' · עם '+esc(r.with):'')+(r.reply?' · '+(r.status==="לא אושר" ? 'סיבה: ' : '')+esc(r.reply):''))+'</span>'+
+    return '<div class="pmsr'+(r.status==="אושר"?' mine':'')+'"><b>'+seaLbl_(r.date)+(r.slot?' · '+esc(r.slot):'')+(seaBoat_(r.note).boat?' · '+esc(seaBoat_(r.note).boat):'')+'</b><span>'+(gone ? 'בוטל על ידי '+esc(r.cancelBy) : esc(SEA_ST_[r.status]||r.status)+(r.with?' · עם '+esc(r.with):'')+(r.reply?' · '+(r.status==="לא אושר" ? 'סיבה: ' : '')+esc(r.reply):''))+'</span>'+
     (gone ? '' : '<button type="button" class="pmsb" data-seax="'+esc(r.id)+'">ביטול</button>')+'</div>'; }).join('');
   var own={}, taken={}; (d.kids||[]).forEach(function(k){ var g=(state.all||[]).filter(function(x){ return x.branch===k.branch && x.day===k.day && String(x.head)===String(k.head); })[0]; ((g&&g.dateCols)||[]).forEach(function(c){ own[c.date]=1; }); });
   (state.sea||[]).forEach(function(r){ if(/^(ממתין|אושר)$/.test(r.status)) taken[r.date]=1; });
@@ -1846,6 +1851,7 @@ function seaHTML_(d){
     // (טל 4/12 11:00) תפריט נפתח במקום כפתורים — כל הימים שאפשר לבקש (30 יום קדימה), לא רק עשרה
     '<label class="pmlab" for="sea_day">בקשה חדשה · איזה יום?</label><select class="asin" id="sea_day"><option value="">בחירת יום</option>'+days.map(function(ds){ return '<option value="'+ds+'"'+(f.date===ds?' selected':'')+'>'+seaLbl_(ds)+'</option>'; }).join('')+'</select>'+
     (f.date ? '<div class="pmseawx" id="sea_wx" data-br="'+esc(((d.kids||[])[0]||{}).branch||"jaffa")+'" role="status"><b>'+gen3_("בדקו את התחזית", "בדוק את התחזית", "בדקי את התחזית")+'</b><span>'+seaLbl_(f.date)+(f.slot ? ' · '+esc(f.slot) : '')+'</span><div class="pmwx"><div class="pmmsg">טוען תחזית…</div></div></div>' : '')+   // (טל 4/12 10:08) בוחרים יום → מיד רואים אם זה יום מתאים
+    '<span class="pmlab">במה? (לא חובה)</span><div class="hchips">'+SEA_BOATS_.map(function(o){ return '<button type="button" class="hchip'+(f.boat===o?' on':'')+'" data-seab="'+esc(o)+'" aria-pressed="'+(f.boat===o)+'">'+esc(o)+'</button>'; }).join('')+'</div>'+
     '<span class="pmlab">מתי? (לא חובה)</span><div class="hchips">'+[["בוקר","בוקר ⁦10–14⁩"],["צהריים","צהריים ⁦14–18⁩"]].map(function(o){ return '<button type="button" class="hchip'+(f.slot===o[0]?' on':'')+'" data-seas="'+o[0]+'" aria-pressed="'+(f.slot===o[0])+'">'+o[1]+'</button>'; }).join('')+'</div>'+
     (state.seaMates ? '<label class="pmlab" for="sea_mate">לצרף שייט? (לא חובה)</label><input class="asin" id="sea_mate" maxlength="60" autocomplete="off" placeholder="שם מלא של השייט" value="'+esc(f.mate||"")+'"><div class="pmmsg">האימון יופיע גם אצלו, וכל אחד מכם יוכל לבטל.</div>' : '')+   // (טל 4/12 11:00) צירוף שייט
     '<input class="asin" id="sea_note" maxlength="120" placeholder="הערה לרכז (לא חובה)" value="'+esc(f.note||"")+'">'+
@@ -1866,14 +1872,16 @@ function seaBind_(main, kids){
   main.querySelectorAll("[data-seatog]").forEach(function(b){ b.onclick=function(){ keep(); state.seaOpen=!state.seaOpen; renderParentHome_(kids); }; });
   if($("sea_day")) $("sea_day").onchange=function(){ keep(); state.seaForm.date=this.value; renderParentHome_(kids); try{ $("sea_day").focus({preventScroll:true}); }catch(e){} };
   main.querySelectorAll("[data-seas]").forEach(function(b){ b.onclick=function(){ keep(); state.seaForm.slot = state.seaForm.slot===b.dataset.seas ? "" : b.dataset.seas; renderParentHome_(kids); }; });
+  main.querySelectorAll("[data-seab]").forEach(function(b){ b.onclick=function(){ keep(); state.seaForm.boat = state.seaForm.boat===b.dataset.seab ? "" : b.dataset.seab; renderParentHome_(kids); }; });
   var fail=function(j){ if(j && !j.ok && (j.error in PPHONE_ERR_)){ toast("צריך לאמת שוב את מספר הטלפון", "bad"); pPhoneSet_(pKids_()[0]||"", ""); try{ localStorage.removeItem("pk_cache"); }catch(e){} state.seaOk=false; parentBoot_(); return true; } return false; };
   if($("sea_send")) $("sea_send").onclick=function(){ keep(); var f=state.seaForm, b=this, er=$("sea_err"), say=function(m){ er.textContent=m; er.hidden=!m; };
     if(!f.date) return say("בוחרים יום.");
     var lbl=b.textContent; b.disabled=true; b.textContent="שולח…"; say("");
     var mate=norm(f.mate||""); if(mate && nameWords(mate).length<2){ b.disabled=false; b.textContent=lbl; return say(SEA_ERR_["mate name"]); }
-    seaPost_({action:"seaReqCreate", date:f.date, slot:f.slot||"", note:f.note||"", mate:(state.seaMates && mate) ? mate : undefined}).then(function(j){
+    var tag=f.boat ? "["+f.boat+"] " : "", note=(tag+norm(f.note||"")).slice(0,120).trim();
+    seaPost_({action:"seaReqCreate", date:f.date, slot:f.slot||"", note:note, mate:(state.seaMates && mate) ? mate : undefined}).then(function(j){
       if(fail(j)) return;
-      if(j && j.ok){ state.sea=j.reqs||[]; state.seaForm={date:"", slot:"", note:"", mate:""}; toast("✓ הבקשה נשלחה לרכז", "ok"); renderParentHome_(kids); return; }
+      if(j && j.ok){ state.sea=j.reqs||[]; state.seaForm={date:"", slot:"", note:"", mate:"", boat:""}; toast("✓ הבקשה נשלחה לרכז", "ok"); renderParentHome_(kids); return; }
       if(j && j.error==="age"){ state.seaOk=false; toast(SEA_ERR_.age, "bad"); renderParentHome_(kids); return; }
       b.disabled=false; b.textContent=lbl; say(SEA_ERR_[j && j.error] || "לא נשלח. נסו שוב.");
     }).catch(function(){ b.disabled=false; b.textContent=lbl; say("אין חיבור. נסו שוב."); }); };
@@ -2176,7 +2184,8 @@ function clubToday(groups, todayName){
   var seaRow=function(r){ var k="sea"+r.id, op=!!(state.tdOpen&&state.tdOpen[k]);
     return '<div class="tdc'+(op?' op':'')+'"><button class="tdname" data-tdk="'+esc(k)+'" aria-expanded="'+op+'"><b>'+esc(r.name)+(r.mate ? ' + '+esc(r.mate) : '')+' <span class="wpsub">· אימון אישי</span></b></button>'+
       '<div class="tddet"'+(op?'':' hidden')+'><div class="tdnm"><span>'+esc(BRN[r.branch]||r.branch)+(r.slot ? ' · '+esc(r.slot)+' \u2066'+(r.slot==="בוקר" ? "10:00–14:00" : "14:00–18:00")+'\u2069' : ' · בלי שעה')+(r.age ? ' · גיל '+esc(r.age) : '')+'</span>'+
-      (r.note ? '<span>הערה: '+esc(r.note)+'</span>' : '')+(r.by ? '<span>אישר: '+esc(cleanInst(r.by))+(r.reply ? ' · '+esc(r.reply) : '')+'</span>' : '')+'</div></div></div>'; };
+      (seaBoat_(r.note).boat ? '<span>במה: '+esc(seaBoat_(r.note).boat)+'</span>' : '')+(seaBoat_(r.note).note ? '<span>הערה: '+esc(seaBoat_(r.note).note)+'</span>' : '')+(r.by ? '<span>אישר: '+esc(cleanInst(r.by))+(r.reply ? ' · '+esc(r.reply) : '')+'</span>' : '')+'</div>'+
+      seaClubIcons_(r)+'</div></div>'; };
   var body=[["am","☀️ בוקר"],["pm","🌤 צהריים"],["","❓ עוד לא נקבע מתי"]].map(function(sl){
     var part=rows.filter(function(_, i){ return kinds[i]===sl[0]; }).concat(seaL.filter(function(r){ return seaKind(r)===sl[0]; }).map(seaRow));
     return part.length ? '<div class="tdsl"><div class="dws">'+(sl[0]==="" && !rows.some(function(_, i){ return kinds[i]===""; }) ? 'אימון אישי · בלי שעה' : sl[1])+'</div>'+part.join('')+'</div>' : '';
@@ -2282,6 +2291,7 @@ function renderHome(groups){
   if($("bdbar")) $("bdbar").onclick=function(){ secToggle_("bdbar", function(){ return state.bdOpen; }, function(){ state.bdOpen=!state.bdOpen; render(); }); };
   if($("evmbar")) $("evmbar").onclick=function(){ secToggle_("evmbar", function(){ return state.evMineOpen; }, function(){ state.evMineOpen=!state.evMineOpen; render(); }); };
   if($("mybar")) $("mybar").onclick=function(){ secToggle_("mybar", function(){ return state.myOpen; }, function(){ state.myOpen=!state.myOpen; render(); }); };
+  seaClubBind_();   // (טל 4/12 13:36) אימון אישי ב"היום במועדון": וואטסאפ וביטול
   document.querySelectorAll("[data-tdk]").forEach(function(b){ b.onclick=function(){ var row=b.closest(".tdc"), op=!row.classList.contains("op"), k=b.dataset.tdk;
     state.tdOpen=state.tdOpen||{}; state.tdOpen[k]=op; row.classList.toggle("op", op); b.setAttribute("aria-expanded", op); if(window.sfx) sfx(op ? "open" : "close"); row.querySelector(".tddet").hidden=!op; }; });
   bindWorkPlan();
@@ -4949,7 +4959,7 @@ function seaInbox_(){
   var all=(state.seaAll||[]).filter(function(r){ return toDate_(r.date)>=t0; }).sort(function(a,b){ return toDate_(a.date)-toDate_(b.date); });
   var pend=all.filter(function(r){ return r.status==="ממתין"; }), okd=all.filter(function(r){ return r.status==="אושר"; });
   var card=function(r, wait){ return '<div class="seacard'+(wait?'':' ok')+'"><div class="apxt"><b>'+esc(r.name)+(r.mate ? ' + '+esc(r.mate) : '')+'</b> · '+esc(BRN[r.branch]||r.branch)+' · '+(r.age ? 'גיל '+esc(r.age) : 'גיל לא ידוע')+'</div>'+
-    '<div class="apxs">'+seaLbl_(r.date)+(r.slot?' · '+esc(r.slot):'')+(wait?'':' · אושר'+(r.by?' ('+esc(cleanInst(r.by))+')':''))+'</div>'+(r.note?'<div class="apxs">הערה: <b>'+esc(r.note)+'</b></div>':'')+
+    '<div class="apxs">'+seaLbl_(r.date)+(r.slot?' · '+esc(r.slot):'')+(seaBoat_(r.note).boat?' · '+esc(seaBoat_(r.note).boat):'')+(wait?'':' · אושר'+(r.by?' ('+esc(cleanInst(r.by))+')':''))+'</div>'+(seaBoat_(r.note).note?'<div class="apxs">הערה: <b>'+esc(seaBoat_(r.note).note)+'</b></div>':'')+
     '<div class="apxic">'+(wait?'<button type="button" class="apxb" data-seaok="'+esc(r.id)+'" aria-label="לאשר אימון אישי" title="לאשר"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>':'')+
       '<button type="button" class="apxb" data-seano="'+esc(r.id)+'" aria-label="'+(wait?'לא לאשר':'לבטל את האישור')+'" title="'+(wait?'לא לאשר':'לבטל את האישור')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div></div>'; };
   var H='<div class="card" style="padding:12px;margin-bottom:12px"><div class="sumh" style="margin:0 0 8px">⛵ אימון אישי — בקשות של שייטים</div>';
@@ -4971,13 +4981,35 @@ function seaInbox_(){
 }
 // (טל 4/12 10:07) לא מאשרים (או מבטלים אישור) → הרכז בוחר סיבה: מזג אוויר / המרכז סגור / כותב אחרת. השייט רואה אותה בכרטיס שלו
 var SEA_WHY_=["מזג אוויר","המרכז סגור"];
-function seaWhy_(b, done){
-  var card=b.closest(".seacard"); if(!card) return done("");
+// (טל 4/12 13:36) בשורת האימון האישי ב"היום במועדון": תחזית · וואטסאפ לשייט (שניים — בוחרים למי) · ביטול האימון עם סיבה
+function seaKidWa_(name, branch){ var f=rcFold_(name), hit=null;
+  (state.all||[]).forEach(function(g){ (g.students||[]).forEach(function(st){ if(rcFold_(st.name)!==f || !waPhone_(st.phone)) return; if(!hit || (g.branch===branch && hit.b!==branch)) hit={n:waPhone_(st.phone), b:g.branch}; }); });
+  return hit ? hit.n : ""; }
+function seaClubIcons_(r){
+  var kids=[r.name].concat(r.mate ? [r.mate] : []), hrs=r.slot==="בוקר" ? ["10:00","14:00"] : r.slot==="צהריים" ? ["14:00","18:00"] : ["10:00","18:00"];
+  var wa=kids.map(function(n){ var p=seaKidWa_(n, r.branch); return {n:n, href:p ? "https://wa.me/"+p : ""}; }), one=wa.length===1 ? wa[0] : null;
+  var waBtn = one ? (one.href ? '<a class="ab gwa ico" href="'+esc(one.href)+'" target="_blank" rel="noopener" aria-label="וואטסאפ ל'+esc(one.n)+' (המספר שרשום בהרשמה)" title="וואטסאפ">'+WA_ICON+'</a>' : '')
+                  : '<button type="button" class="ab gwa ico" data-seawa aria-expanded="false" aria-label="וואטסאפ לשייטים: בוחרים למי" title="וואטסאפ">'+WA_ICON+'</button>';
+  return '<div class="tdic">'+wxBtn_(r.branch, r.date, hrs[0], hrs[1], false, true)+waBtn+
+    '<button type="button" class="ab ico seax" data-seaclubx="'+esc(r.id)+'" aria-label="ביטול האימון האישי" title="ביטול האימון"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></svg></button></div>'+
+    (one ? (one.href ? '' : '<span class="seanote">אין מספר רשום ל'+esc(one.n)+'</span>')
+         : '<div class="seawa" hidden>'+wa.map(function(x){ return x.href ? '<a class="asin wabtn" href="'+esc(x.href)+'" target="_blank" rel="noopener">וואטסאפ ל'+esc(x.n)+'</a>' : '<span class="seanote">אין מספר רשום ל'+esc(x.n)+'</span>'; }).join('')+'</div>');
+}
+function seaClubBind_(){
+  document.querySelectorAll("[data-seawa]").forEach(function(b){ b.onclick=function(){ var box=b.closest(".tddet").querySelector(".seawa"); if(!box) return; box.hidden=!box.hidden; b.setAttribute("aria-expanded", !box.hidden); }; });
+  document.querySelectorAll("[data-seaclubx]").forEach(function(b){ b.onclick=function(){ var id=b.dataset.seaclubx, again=function(){ var w=b.closest(".tddet"); w=w && w.querySelector("[data-whyok]"); if(w) w.disabled=false; };
+    seaWhy_(b, function(reply){ post({action:"seaReqResolve", id:id, ok:false, who:state.who, reply:reply}).then(function(j){
+        if(j && j.ok){ (state.seaAll||[]).forEach(function(r){ if(r.id===id){ r.status=j.status; r.by=state.who; r.reply=reply; } }); toast("✓ האימון בוטל. השייט יראה את זה בכרטיס", "ok"); renderSubUI(); render(); }
+        else { again(); toast("לא בוצע: "+((j&&j.error)||""), "bad"); }
+      }).catch(function(){ again(); toast("אין חיבור", "bad"); }); }, "לבטל את האימון"); }; });
+}
+function seaWhy_(b, done, okLabel){
+  var card=b.closest(".seacard")||b.closest(".tddet"); if(!card) return done("");
   var old=card.querySelector(".seawhy"); if(old){ try{ old.querySelector("input").focus(); }catch(e){} return; }
   var f=document.createElement("div"), pick="", wait=card.className.indexOf(" ok")<0; f.className="seawhy";
   f.innerHTML='<span class="apxs">סיבה (לא חובה). השייט יראה אותה:</span><div class="hchips">'+SEA_WHY_.map(function(w){ return '<button type="button" class="hchip" data-why="'+esc(w)+'" aria-pressed="false">'+esc(w)+'</button>'; }).join('')+'</div>'+
     '<input class="asin" maxlength="120" autocomplete="off" placeholder="סיבה אחרת" aria-label="סיבה אחרת">'+
-    '<div class="gnamef"><button type="button" class="asin pri" data-whyok>'+(wait ? 'לא לאשר' : 'לבטל את האישור')+'</button><button type="button" class="asin" data-whyno>ביטול</button></div>';
+    '<div class="gnamef"><button type="button" class="asin pri" data-whyok>'+(okLabel || (wait ? 'לא לאשר' : 'לבטל את האישור'))+'</button><button type="button" class="asin" data-whyno>ביטול</button></div>';
   card.appendChild(f);
   var inp=f.querySelector("input"), chips=f.querySelectorAll("[data-why]"), mark=function(){ chips.forEach(function(c){ var on=c.dataset.why===pick; c.classList.toggle("on", on); c.setAttribute("aria-pressed", on); }); };
   chips.forEach(function(c){ c.onclick=function(){ pick = pick===c.dataset.why ? "" : c.dataset.why; if(pick) inp.value=""; mark(); }; });
