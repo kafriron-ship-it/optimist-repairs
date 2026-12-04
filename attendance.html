@@ -1065,6 +1065,9 @@ label.addstep{display:block}
 .rcph button{flex:0 0 88px}.rcbox .pmbtn svg{flex:none}.rcwa{box-sizing:border-box;width:100%;flex:none}
 .tchip.trc{color:var(--plan,var(--navy))!important;font-weight:700;white-space:nowrap}
 .hcd .ric.red{color:var(--stop)}
+.wanote{margin-top:10px;font:700 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);color:var(--ink)}
+.stuck{display:flex;flex-direction:column;gap:6px;padding:12px;margin-bottom:10px;border-color:color-mix(in srgb,var(--flag) 55%,var(--line))}.stuck b{font:800 var(--fs-head,1rem) var(--ff,'Assistant',sans-serif);color:var(--ink)}.stuck span{font:600 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);color:var(--muted)}.stuck .gnamef{margin-top:4px}
+.tdrow.tdi .tdic .ab.gwa.ico svg{width:24px;height:24px}
 .seawhy{display:flex;flex-direction:column;gap:8px;margin-top:10px}.seawhy .hchips{gap:8px}
 .tdsea{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:6px 2px}.tdsea b{font:700 var(--fs-head) var(--ff);color:var(--ink)}.tdsea span{font:600 var(--fs-sub) var(--ff);color:var(--muted)}
 .wahint{color:var(--muted);font-size:.75rem;margin-top:2px}.wahint a{color:inherit;font-weight:700;text-decoration:underline;white-space:nowrap}
@@ -2009,6 +2012,7 @@ function loadReqs(){
   loadHreqs_();   // (טל 1/12) בקשות שעות
   api({action:"subReqList", pending:1}).then(function(q){
     state.reqs=(q&&q.rows)?q.rows:[];
+    pmsgOffer_();   // (טל 4/12 10:25) יש לי החלפה שנמצאה / דחייה שאושרה → ההודעה להורים
     renderSubUI();
     // לרענן צבעים/סטטוסים — אבל לא באמצע טופס החלפה/דחייה פתוח
     if(state.groups && state.groups.length && ($("stlist") || (HOURS_MODE && state.view!=="att" && !($("subpanel") && $("subpanel").innerHTML)))) render();
@@ -2183,7 +2187,7 @@ function renderHome(groups){
       if(chip && rq) chip += undoBtn_(rq);   // (טל) ✕ בטל
       // (טל 1/12 21:23) "בדיוק כמו בקבוצות שלי": נוכחות · תחזית · מצלמה — סמלים בלבד, בשורה משלהם; התחזית נפתחת מתחת (כפתור הנוכחות כבר לא "יורד" עליה)
       return '<div class="tdrow tdi'+(canAtt?'':' tdoff')+'"><div class="tdnm"><b>'+esc(groupType(g)||cleanInst(g.instructor))+'</b><span>'+esc(BRN[g.branch]||g.branch)+(t?' · \u2066'+t.start+'–'+t.end+'\u2069':'')+'</span>'+safeTodayChip_(g.branch)+(chip?'<div class="cchips">'+chip+'</div>':'')+'</div>'+
-        '<div class="tdic">'+(canAtt ? attIco_('data-hatt="'+giOf(g)+'"') : '')+(t?wxBtn_(g.branch, todayDmy(), t.start, t.end, false, true):'')+camBtn_(g.branch, true)+'</div></div>';
+        '<div class="tdic">'+(canAtt ? attIco_('data-hatt="'+giOf(g)+'"') : '')+(t?wxBtn_(g.branch, todayDmy(), t.start, t.end, false, true):'')+camBtn_(g.branch, true)+((giOf(g)>-1 || (state.gwa||{})[gwaKey_(g)]) ? gwaIco_(g, giOf(g)) : '')+'</div></div>';   // (טל 4/12 10:31) + קבוצת הוואטסאפ של הקבוצה
     }).join('')+'</div>';
   // (רון 30/11, לפי אפל) קודם מה שחשוב היום, אחר כך השעות שלי בקצרה, ואז רשימה אחת של כל השאר
   // (רון 30/11) השעות שלי בכרטיס משלהן (רון: "ביחד זה לא נוח"). מתחת רשימה אחת: הקבוצות שלי · סידור עבודה (רכז) · ימי הולדת
@@ -2560,12 +2564,12 @@ function gwaIco_(g, gi){
 }
 function gwaBox_(b){
   var g=state.groups[+b.dataset.gwa]; if(!g) return;
-  var acts=(b.closest(".arow")||document).querySelector(".wpacts"); if(!acts) return;
+  var row=b.closest(".arow"), td=row ? null : b.closest(".tdrow"), acts=row ? row.querySelector(".wpacts") : td; if(!acts) return;   // גם בכרטיס "היום" — שם הטופס נפתח מתחת לסמלים
   var old=acts.querySelector(".gwaf"); if(old){ try{ old.querySelector("input").focus(); }catch(e){} return; }
   var cur=(state.gwa||{})[gwaKey_(g)]||"", f=document.createElement("div"); f.className="gwaf";
   f.innerHTML='<div class="gnamef"><input class="asin" type="url" inputmode="url" dir="ltr" maxlength="200" autocomplete="off" placeholder="chat.whatsapp.com/…" aria-label="קישור ההזמנה לקבוצת הוואטסאפ" value="'+esc(cur)+'"><button type="button" class="asin pri">שמור</button><button type="button" class="asin">ביטול</button></div>'+
     '<span class="ashint">מדביקים כאן את קישור ההזמנה של הקבוצה. בוואטסאפ: פרטי הקבוצה, "הזמנה באמצעות קישור", "העתקת הקישור".</span><div class="rcerr" role="alert"></div>';
-  acts.insertBefore(f, acts.firstChild);
+  if(td) acts.appendChild(f); else acts.insertBefore(f, acts.firstChild);
   var inp=f.querySelector("input"), er=f.querySelector(".rcerr"), bs=f.querySelectorAll("button"); try{ inp.focus(); inp.select(); }catch(e){}
   bs[1].onclick=function(){ f.remove(); };
   bs[0].onclick=function(){ var raw=String(inp.value||"").trim(), m=GWA_RE_.exec(raw), url=m ? m[0] : "", btn=this;
@@ -4550,6 +4554,22 @@ function groupSubStatus(g){
 var SUBLBL={req:"🟠 ביקש החלפה",open:"🟡 ממתין למחליף",done:"🟢 יש מחליף",cancel:"🔴 בקשת דחייה"};
 function myOpenOffers(){ var me=norm(state.who), sk=[]; try{ sk=JSON.parse(localStorage.getItem("att_skipoff")||"[]"); }catch(e){}
   return (state.reqs||[]).filter(function(r){ return r.status==="פתוח" && r.accepted.map(norm).indexOf(me)>-1 && norm(r.requester)!==me && sk.indexOf(r.id)<0; }); }
+// (טל 4/12 10:26) בבוקר הפעילות עוד אין מחליף → בלון במסך הראשי: לדחות את הפעילות ולעדכן את ההורים? מדריך — בקשת דחייה לרכז (כמו תמיד); רכז — נדחה מיד.
+// בקשת ההחלפה נסגרת, שלא ייקחו אותה אחרי הדחייה. אחרי האישור ההודעה להורים מחכה למדריך (pmsgOffer_)
+function swapStuck_(){ var me=norm(state.who), td=todayDmy(), now=new Date(), mins=now.getHours()*60+now.getMinutes(), sk=state.stuckSkip||{};
+  return (state.reqs||[]).filter(function(r){ if(norm(r.requester)!==me || r.date!==td || !/^(ממתין|פתוח)$/.test(r.status) || sk[r.id]) return false; var e=parseT(r.end); return e==null || mins<e; }); }
+function swapStuckGo_(id, btn){
+  var r=reqById(id), coord=!!state.isCoord, reason="לא נמצא מחליף", nid="", ok=function(j){ if(!j || !j.ok) throw new Error((j&&j.error)||"שגיאה"); return j; }; if(!r) return;
+  if(!confirm(coord ? "לדחות את הפעילות של היום? השעות של היום יירדו." : "לבקש מהרכז לדחות את הפעילות של היום?")) return;
+  btn.disabled=true;
+  post({action:"subReqCancel", requester:norm(r.requester), month:r.month||monthOf(r.date), date:r.date, act:r.act, start:r.start||"", end:r.end||"", total:r.total||"", reason:reason}).then(ok).then(function(j){
+    nid=j.id; addReq({id:nid, requester:r.requester, month:r.month||monthOf(r.date), act:r.act, date:r.date, start:r.start||"", end:r.end||"", total:r.total||"", status:"ביטול ממתין", proposed:[], accepted:[], chosen:"", reason:reason});
+    return post({action:"subReqUndo", id:r.id}).then(function(u){ if(u && u.ok) state.reqs=(state.reqs||[]).filter(function(y){ return y.id!==r.id; }); });
+  }).then(function(){
+    if(!coord){ waOffer([{to:WA_COORD, text:waReqText("cancel", r.act, r.date, reason, r.start, r.end)}]); afterSub("בקשת הדחייה נשלחה לרכז ✓"); return; }
+    return post({action:"subReqCancelApprove", id:nid}).then(function(x){ if(x && x.ok) setReq(nid, {status:"בוטל"}); afterSub(x && x.ok ? "הפעילות נדחתה ✓ השעות של היום ירדו" : "הבקשה נשלחה, אבל האישור לא נשמר — אשרו אותה מרשימת הבקשות"); });
+  }).catch(function(e){ btn.disabled=false; toast("לא בוצע: "+((e && e.message && !/fetch|network|load failed/i.test(e.message)) ? e.message : "אין חיבור"), "bad"); });
+}
 function coordPending(){ return (state.reqs||[]).filter(function(r){ return r.status==="ממתין"||r.status==="ביטול ממתין"; }); }
 // אחרי פעולה על בקשה — מעדכנים מיד גם כאן (לפני שהשרת מתרענן), כדי שאי אפשר יהיה ללחוץ שוב על משהו שכבר טופל
 function setReq(id, patch){ var r=(state.reqs||[]).filter(function(x){ return x.id===id; })[0]; if(r) for(var k in patch) r[k]=patch[k]; }
@@ -4587,13 +4607,16 @@ function waOfferText(to, r){
     .concat(waLines_(r.act, r.date, r.start, r.end), ["", "מתאים לך? לוקחים באפליקציה 🙏", appLink_()]).join("\n");
 }
 function waTakeText(r){
-  return ["היי "+waFirst(r.requester)+" 👋", "לקחתי את ההחלפה שלך:"].concat(waLines_(r.act, r.date, r.start, r.end), ["", "זה כבר רשום באפליקציה ✓", appLink_()]).join("\n");
+  return ["היי "+waFirst(r.requester)+" 👋", "לקחתי את ההחלפה שלך:"].concat(waLines_(r.act, r.date, r.start, r.end), ["", "זה כבר רשום באפליקציה ✓", "ההודעה להורים מחכה לך שם", appLink_()]).join("\n");
+}
+function waPostponedText(to, act, date, start, end, reason){
+  return ["היי "+waFirst(to)+" 👋", "דחיתי את הפעילות:"].concat(waLines_(act, date, start, end), reason ? ["• סיבה: "+reason] : [], ["", "ההודעה להורים מחכה לך באפליקציה 🙏", appLink_()]).join("\n");
 }
 // (טל) אחרי שהרכז מאשר / דוחה בקשה — הודעה מוכנה למדריך שביקש
 function waDecisionText(r, ok, subs){
   var post=r.status==="ביטול ממתין"||r.status==="בוטל"||r.kind==="cancel", what=post ? "הדחייה" : "ההחלפה";
   var head = ok ? (post ? "בקשת הדחייה שלך אושרה ✓" : "בקשת ההחלפה שלך אושרה ✓") : "בקשת "+what+" שלך לא אושרה:";
-  var tail = ok ? (post ? ["", "השעות של היום הזה ירדו באפליקציה"] : (subs&&subs.length ? ["", "שלחתי הצעה ל"+subs.map(waFirst).join(", ")+" — כשמישהו לוקח, זה יופיע באפליקציה"] : []))
+  var tail = ok ? (post ? ["", "השעות של היום הזה ירדו באפליקציה", "ההודעה להורים מחכה לך שם"] : (subs&&subs.length ? ["", "שלחתי הצעה ל"+subs.map(waFirst).join(", ")+" — כשמישהו לוקח, זה יופיע באפליקציה"] : []))
                : ["", "אפשר לדבר איתי על זה 🙏"];
   return ["היי "+waFirst(r.requester)+" 👋", head].concat(waLines_(r.act, r.date, r.start, r.end), tail, [appLink_()]).join("\n");
 }
@@ -4601,19 +4624,28 @@ function waDecisionText(r, ok, subs){
 function waParentsText(act, date, start, end, reason){
   return ["שלום הורים 👋", "הפעילות נדחתה:"].concat(waLines_(act, date, start, end), reason ? ["• סיבה: "+reason] : [], ["", "נעדכן בהמשך 🙏"]).join("\n");
 }
-// (טל 4/12 09:39) החלפה אושרה → הודעה מוכנה לקבוצת ההורים: מי מגיע במקום מי. כמה מחליפים אפשריים (עוד לא ידוע מי ייקח) — בלי שם. לתאריך שעבר אין הודעה
-function waParentsSwapText(r, subs){
-  var own=waOwner(r.act, r.requester), one=(subs||[]).length===1 ? subs[0] : "";
-  return ["שלום הורים 👋", "עדכון לגבי הפעילות:"].concat(waLines_(r.act, r.date, r.start, r.end),
-    [one ? "• במקום "+own+" "+gx_("ידריך","תדריך",one)+" "+waFirst(one) : "• במקום "+own+" יגיע מדריך מחליף", "", "הפעילות מתקיימת כרגיל 🙂"]).join("\n");
-}
-function waParentsSwap_(r, subs){ var t=new Date(); t.setHours(0,0,0,0); try{ if(toDate_(r.date)<t) return []; }catch(e){ return []; } return [waGrp_(r.act, waParentsSwapText(r, subs))]; }
+// (טל 4/12 10:25) העדכון להורים על החלפה או דחייה יוצא מהמדריך של הקבוצה: כשהמחליף לקח את ההחלפה, או כשהרכז אישר דחייה, למדריך הקבוע נפתח כרטיס עם הודעה מוכנה לקבוצת ההורים.
+// הרכז כבר לא מקבל את הכפתור הזה (אלא אם הקבוצה שלו). מה שנשלח או נסגר נזכר במכשיר (att_pmsg) ולא קופץ שוב
+function pmsgSeen_(){ try{ var s=JSON.parse(localStorage.getItem("att_pmsg")||"[]"); return Array.isArray(s) ? s : []; }catch(e){ return []; } }
+function pmsgMark_(id){ try{ var s=pmsgSeen_(); if(s.indexOf(id)<0){ s.push(id); localStorage.setItem("att_pmsg", JSON.stringify(s.slice(-80))); } }catch(e){} }
+function pmsgDue_(){ var me=norm(state.who), seen=pmsgSeen_(), t=new Date(); t.setHours(0,0,0,0);
+  return (state.reqs||[]).filter(function(r){ if(norm(r.requester)!==me || seen.indexOf(r.id)>-1) return false; try{ if(toDate_(r.date)<t) return false; }catch(e){ return false; }
+    return r.status==="בוטל" || (r.status==="הושלם" && !!norm(r.chosen) && norm(r.chosen)!==me); }); }
+function waMySwapText(r){ var sub=norm(r.chosen);
+  return ["שלום הורים 👋", "עדכון לגבי הפעילות:"].concat(waLines_(r.act, r.date, r.start, r.end), ["• במקומי "+gx_("ידריך","תדריך",sub)+" "+sub, "", "הפעילות מתקיימת כרגיל 🙂"]).join("\n"); }
+function pmsgOffer_(){
+  if(PARENT_MODE) return; var due=pmsgDue_(), o=state.waOffer;
+  if(o && !o.auto && Date.now()-o.t<=30*60e3 && !o.items.every(function(it){ return it.sent; })) return;   // כרטיס של פעולה שנעשתה עכשיו — לא דורסים
+  if(!due.length){ if(o && o.auto) state.waOffer=null; return; }
+  if(o && o.auto && o.items.map(function(it){ return it.rid; }).join()===due.map(function(r){ return r.id; }).join()){ o.t=Date.now(); return; }   // אותו כרטיס — מה שסומן "נשלח" נשאר
+  state.waOffer={t:Date.now(), auto:1, items:due.map(function(r){ var sw=r.status==="הושלם", day=waLines_(r.act, r.date)[0].replace(/^• /,"");
+    return {grp:1, rid:r.id, act:r.act, text:sw ? waMySwapText(r) : waParentsText(r.act, r.date, r.start, r.end, r.reason),
+            note:sw ? "נמצאה החלפה · "+day+" · "+cleanInst(r.chosen)+" "+gx_("מחליף","מחליפה",r.chosen)+" אותך" : "הדחייה אושרה · "+day}; })}; }
 // (טל 4/12 10:05) לקבוצה שנשמר לה קישור לקבוצת הוואטסאפ ("הקבוצות שלי") — הכפתור פותח אותה ישר. קישור של קבוצה לא יכול לשאת טקסט, אז ההודעה מועתקת ומדביקים אותה בקבוצה.
 // כמה קבוצות עם אותה פעילות: רק אם לכולן אותו קישור; אחרת כמו קודם — בוחרים את הקבוצה בוואטסאפ
 function waGroupUrl_(act){ if(!state.gwaOk) return ""; var u={};
   (state.all||[]).forEach(function(g){ if(subAct(g)!==act) return; var x=(state.gwa||{})[gwaKey_(g)]; u[(x && GWA_RE_.test(x)) ? x : ""]=1; });
   var k=Object.keys(u); return k.length===1 ? k[0] : ""; }
-function waGrp_(act, text){ return {grp:1, text:text, gurl:waGroupUrl_(act)}; }
 function waCopy_(t){ var ok=false;
   try{ var x=document.createElement("textarea"); x.value=t; x.setAttribute("readonly", ""); x.style.cssText="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0"; document.body.appendChild(x); x.focus(); x.select(); x.setSelectionRange(0, t.length); ok=document.execCommand("copy"); x.remove(); }catch(e){}
   if(!ok){ try{ if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).catch(function(){}); }catch(e){} } }
@@ -4625,8 +4657,9 @@ function waOfferHTML(){
   var H='<div class="card'+(all?' wadone':'')+'" id="waoffer" style="border-color:#25D366;margin-top:10px"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1">'+(all?'✓ ההודעה נשלחה':'💬 לעדכן בוואטסאפ')+'</b><button class="wax" onclick="waDismiss()" aria-label="סגור">✕</button></div>'+
     (all?'':'<div style="color:var(--muted);font-size:.8125rem;margin:2px 0 4px">ההודעה כבר כתובה — פותחים ולוחצים שלח.</div>');
   o.items.forEach(function(it, i){
-    var pick="https://wa.me/?text="+encodeURIComponent(it.text), direct=!!(it.grp && it.gurl), cp=direct ? ' data-wacopy="1"' : '';
-    var who = it.grp ? 'לקבוצת ההורים' : 'ל'+esc(waFirst(it.to)), href = it.grp ? (direct ? it.gurl : pick) : waLink(it.to, it.text);
+    var pick="https://wa.me/?text="+encodeURIComponent(it.text), gu=(it.grp && it.act) ? waGroupUrl_(it.act) : "", direct=!!gu, cp=direct ? ' data-wacopy="1"' : '';
+    var who = it.grp ? 'לקבוצת ההורים' : 'ל'+esc(waFirst(it.to)), href = it.grp ? (direct ? gu : pick) : waLink(it.to, it.text);
+    if(it.note && !it.sent) H+='<div class="wanote">'+esc(it.note)+'</div>';
     if(it.sent){ H+='<div class="wasent">✓ נשלח '+who+' <a class="wabtn2" data-wai="'+i+'"'+cp+' href="'+esc(href)+'" target="_blank" rel="noopener">שלח שוב</a></div>'; return; }
     if(it.grp){ H+='<a class="asin wabtn" data-wai="'+i+'"'+cp+' href="'+esc(href)+'" target="_blank" rel="noopener">שלח לקבוצת ההורים</a><div class="wahint">'+
       (direct ? 'ההודעה מועתקת וקבוצת ההורים נפתחת. מדביקים בה ושולחים. <a data-wai="'+i+'" href="'+esc(pick)+'" target="_blank" rel="noopener">לקבוצה אחרת</a>' : 'וואטסאפ ייפתח — בוחרים את קבוצת ההורים של הקבוצה')+'</div>'; return; }
@@ -4637,7 +4670,7 @@ function waOfferHTML(){
 // לחיצה על "שלח" → כשחוזרים מוואטסאפ: "✓ נשלח ל…"; כשהכול נשלח — "✓ ההודעה נשלחה" והכרטיס נסגר לבד
 document.addEventListener("click", function(e){
   var a=e.target.closest && e.target.closest("#waoffer [data-wai]"); if(!a || !state.waOffer) return;
-  var it=state.waOffer.items[+a.dataset.wai]; if(!it) return; if(a.dataset.wacopy) waCopy_(it.text); it.sent=1;
+  var it=state.waOffer.items[+a.dataset.wai]; if(!it) return; if(a.dataset.wacopy) waCopy_(it.text); it.sent=1; if(it.rid) pmsgMark_(it.rid);
   var fired=false, done=function(){ if(fired) return; fired=true; document.removeEventListener("visibilitychange", vis);
     var b=$("waoffer"); if(!b || !state.waOffer) return; var all=state.waOffer.items.every(function(x){ return x.sent; });
     b.outerHTML=waOfferHTML(); toast(all ? "✓ ההודעה נשלחה" : "✓ נשלח "+(it.grp?"לקבוצת ההורים":"ל"+waFirst(it.to)), "ok");
@@ -4645,7 +4678,7 @@ document.addEventListener("click", function(e){
   var vis=function(){ if(!document.hidden) setTimeout(done, 350); };
   document.addEventListener("visibilitychange", vis); setTimeout(function(){ if(!document.hidden) done(); }, 1500);
 }, true);
-function waDismiss(){ state.waOffer=null; var b=$("waoffer"); if(b) b.remove(); }
+function waDismiss(){ ((state.waOffer||{}).items||[]).forEach(function(it){ if(it.rid) pmsgMark_(it.rid); }); state.waOffer=null; var b=$("waoffer"); if(b) b.remove(); }
 function reqErr(j){
   var e=String((j&&j.error)||"");
   if(/not pending|not open|not a pending cancel/.test(e)) return "הבקשה הזו כבר טופלה. רעננו את המסך.";
@@ -4820,6 +4853,8 @@ function renderSubUI(){
   // רק התראות (הצעות / אישורים). הכפתורים "החלפה" ו"דחייה" נמצאים ליד כל קבוצה ברשימה.
   var h='';
   if(offers.length) h += '<div class="rem tap" id="sb_offers">🔔 '+offers.length+' הצעת החלפה פתוחה עבורך — לחצו</div>';
+  swapStuck_().forEach(function(r){ h += '<div class="card stuck"><b>עוד לא נמצא מחליף להיום</b><span>'+esc(waLines_(r.act, r.date, r.start, r.end).join(" · ").replace(/• /g,""))+'</span><span>ביקשת החלפה ולא נמצא מדריך פנוי. לדחות את הפעילות ולעדכן את ההורים?</span>'+
+    '<div class="gnamef"><button type="button" class="asin pri" data-stuckgo="'+esc(r.id)+'">לדחות את הפעילות</button><button type="button" class="asin" data-stuckno="'+esc(r.id)+'">להמשיך לחכות</button></div></div>'; });
   loadSea_();
   var seaP=state.isCoord ? (state.seaAll||[]).filter(function(r){ return r.status==="ממתין"; }).length : 0;   // (רון 2/12) שייטים שמבקשים לצאת לים לבד
   if(seaP) h += '<div class="rem tap urgent" id="sb_sea">⛵ '+(seaP===1 ? 'בקשה אחת לאימון אישי מחכה' : seaP+' בקשות לאימון אישי מחכות')+' לאישור שלך — לחצו</div>';
@@ -4837,6 +4872,8 @@ function renderSubUI(){
   if($("sb_happ")) $("sb_happ").onclick=function(){ toTop(); happPanel_(); };
   if($("sb_trc")) $("sb_trc").onclick=function(){ toTop(); rcInbox_("coord"); };
   if($("sb_offers")) $("sb_offers").onclick=function(){ toTop(); attOffers(); };
+  box.querySelectorAll("[data-stuckno]").forEach(function(b){ b.onclick=function(){ (state.stuckSkip=state.stuckSkip||{})[b.dataset.stuckno]=1; renderSubUI(); }; });
+  box.querySelectorAll("[data-stuckgo]").forEach(function(b){ b.onclick=function(){ swapStuckGo_(b.dataset.stuckgo, b); }; });
   if($("sb_appr")) $("sb_appr").onclick=function(){ toTop(); attApprovals(); };
   if($("sb_hreq")) $("sb_hreq").onclick=function(){ toTop(); hreqInbox_(); };
   if($("sb_sea")) $("sb_sea").onclick=function(){ toTop(); seaInbox_(); };
@@ -5730,7 +5767,7 @@ function attReqSubmit(g){
   }).then(function(res){
     if(res&&res.ok&&past){ afterSub(res.taken ? "ההחלפה נרשמה ✓ השעות של "+date+" עברו ל"+cleanInst(proposed[0]) : "ההחלפה נפתחה, אבל הרישום לא הושלם — נסו שוב מהבקשה"); return; }
     if(res&&res.ok){ var rq={act:subAct(g), date:date, requester:owner, start:hr.start||"", end:hr.end||""};
-      waOffer(coord ? (res.approved ? proposed.map(function(n){ return {to:n, text:waOfferText(n, rq)}; }).concat(waParentsSwap_(rq, proposed)) : []) : [{to:WA_COORD, text:waReqText("sub", rq.act, date, "", rq.start, rq.end)}]);
+      waOffer(coord ? (res.approved ? proposed.map(function(n){ return {to:n, text:waOfferText(n, rq)}; }) : []) : [{to:WA_COORD, text:waReqText("sub", rq.act, date, "", rq.start, rq.end)}]);
       afterSub(coord ? (res.approved ? "ההחלפה נפתחה למחליפים ✓" : "הבקשה נשלחה, אבל האישור לא נשמר — אשרו אותה מרשימת הבקשות") : "בקשת ההחלפה נשלחה ✓ הרכז יקבל אותה לאישור."); }
     else if($("ar_send")){ btn.disabled=false; btn.textContent="שלח בקשה"; $("ar_err").textContent="לא נשלח: "+((res&&res.error)||"נסו שוב"); }
   }).catch(function(){ if($("ar_send")){ $("ar_send").disabled=false; $("ar_send").textContent="שלח בקשה"; } if($("ar_err")) $("ar_err").textContent="אין חיבור"; });
@@ -5752,7 +5789,7 @@ function attCancelSubmit(g){
     return res;
   }).then(function(res){
     if(res&&res.ok){ if(!coord) waOffer([{to:WA_COORD, text:waReqText("cancel", subAct(g), date, reason, toHHMM(hrx.start), toHHMM(hrx.end))}]);
-      else if(res.approved) waOffer([waGrp_(subAct(g), waParentsText(subAct(g), date, toHHMM(hrx.start), toHHMM(hrx.end), reason))]);   // (טל) רכז דחה → להודיע להורים
+      else if(res.approved) waOffer([{to:owner, text:waPostponedText(owner, subAct(g), date, toHHMM(hrx.start), toHHMM(hrx.end), reason)}]);   // (טל 4/12 10:25) ההודעה להורים יוצאת מהמדריך של הקבוצה; הרכז מעדכן אותו
       afterSub(coord ? (res.approved ? "הפעילות נדחתה ✓ השעות של התאריך ירדו" : "הבקשה נשלחה, אבל האישור לא נשמר — אשרו אותה מרשימת הבקשות") : "בקשת הדחייה נשלחה לרכז ✓"); }
     else if($("ar_kill")){ btn.disabled=false; btn.textContent="שלח בקשת דחייה"; toast("לא נשלח: "+((res&&res.error)||"")); }
   }).catch(function(){ if($("ar_kill")){ btn.disabled=false; btn.textContent="שלח בקשת דחייה"; } toast("אין חיבור"); });
@@ -5765,7 +5802,8 @@ function attOffers(){
   if(!mine.length) H+='<div style="color:var(--muted);font-size:.875rem">אין הצעות פתוחות כרגע.</div>';
   mine.forEach(function(r){
     H+='<div class="offr"><div><b>'+esc(cleanInst(r.requester))+'</b> '+gx_('צריך','צריכה',r.requester)+' החלפה</div><div style="color:var(--muted);font-size:.875rem">'+esc(r.date)+' · '+esc(r.act||"")+'</div>'+
-       '<div class="offb"><button class="asin ar_take" data-id="'+esc(r.id)+'">✓ '+gx_('אני לוקח את זה','אני לוקחת את זה')+'</button><button class="asin ar_skip" data-id="'+esc(r.id)+'">'+gx_('לא לוקח','לא לוקחת')+'</button></div></div>';   // (טל 1/12) לשון נקבה, "לא לוקח/ת", כפתורים כמו בכל האפליקציה
+       '<div class="apxic"><button type="button" class="apxb ar_take" data-id="'+esc(r.id)+'" aria-label="'+gx_('אני לוקח את זה','אני לוקחת את זה')+'" title="'+gx_('אני לוקח את זה','אני לוקחת את זה')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>'+
+       '<button type="button" class="apxb ar_skip" data-id="'+esc(r.id)+'" aria-label="'+gx_('לא לוקח','לא לוקחת')+'" title="'+gx_('לא לוקח','לא לוקחת')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div></div>';   // (טל 4/12 10:28) גם למדריך: רק ✓ או ✕, בלי מלל   // (טל 1/12) לשון נקבה, "לא לוקח/ת", כפתורים כמו בכל האפליקציה
   });
   H+='<button class="asin" id="ar_close">סגור</button></div>';
   p.innerHTML=H; p.scrollIntoView({behavior:"smooth",block:"center"});
@@ -5777,8 +5815,8 @@ function attOffers(){
 }
 function attTake(id, btn){
   if(!confirm("להחליף בפעילות הזו? השעות יירשמו לך.")) return;
-  btn.disabled=true; btn.textContent="נרשם…";
-  post({action:"subReqTake", id:id, inst:norm(state.who)}).then(function(j){ if(j&&j.ok){ setReq(id, {status:"הושלם", chosen:norm(state.who)}); var r=reqById(id); if(r) waOffer([{to:r.requester, text:waTakeText(r)}]); afterSub("נרשמת להחלפה ✓"); } else { btn.disabled=false; btn.textContent="✓ "+gx_("אני לוקח את זה","אני לוקחת את זה"); toast("לא בוצע: "+reqErr(j)); } }).catch(function(){ btn.disabled=false; btn.textContent="✓ "+gx_("אני לוקח את זה","אני לוקחת את זה"); toast("אין חיבור"); });
+  btn.disabled=true;
+  post({action:"subReqTake", id:id, inst:norm(state.who)}).then(function(j){ if(j&&j.ok){ setReq(id, {status:"הושלם", chosen:norm(state.who)}); var r=reqById(id); if(r) waOffer([{to:r.requester, text:waTakeText(r)}]); afterSub("נרשמת להחלפה ✓"); } else { btn.disabled=false; toast("לא בוצע: "+reqErr(j)); } }).catch(function(){ btn.disabled=false; toast("אין חיבור"); });
 }
 // רכז — בקשות ממתינות. "אשר" פותח אותן למחליפים שהוצעו.
 function attApprovals(){
@@ -5805,13 +5843,13 @@ function attApprovals(){
   document.querySelectorAll(".apx_cok").forEach(function(b){ b.onclick=function(){
     if(!confirm("לאשר את הדחייה? השעות של המדריך לתאריך הזה יירדו.")) return;
     b.disabled=true;
-    post({action:"subReqCancelApprove", id:b.dataset.id}).then(function(j){ if(j&&j.ok){ var r0=reqById(b.dataset.id); if(r0) waOffer([{to:r0.requester, text:waDecisionText(r0, true)}, waGrp_(r0.act, waParentsText(r0.act, r0.date, r0.start, r0.end, r0.reason))]); setReq(b.dataset.id, {status:"בוטל"}); afterSub("הדחייה אושרה ✓"); } else { b.disabled=false; toast("לא בוצע: "+reqErr(j)); } }).catch(function(){ b.disabled=false; toast("אין חיבור"); });
+    post({action:"subReqCancelApprove", id:b.dataset.id}).then(function(j){ if(j&&j.ok){ var r0=reqById(b.dataset.id); if(r0) waOffer([{to:r0.requester, text:waDecisionText(r0, true)}]); setReq(b.dataset.id, {status:"בוטל"}); afterSub("הדחייה אושרה ✓"); } else { b.disabled=false; toast("לא בוצע: "+reqErr(j)); } }).catch(function(){ b.disabled=false; toast("אין חיבור"); });
   }; });
 }
 function attApprove(id, approved, btn){
   if(!approved.length){ toast("בחרו לפחות מדריך אחד לאשר"); return; }
   btn.disabled=true;
-  post({action:"subReqApprove", id:id, approved:approved}).then(function(j){ if(j&&j.ok){ setReq(id, {status:"פתוח", accepted:approved}); var r=reqById(id); if(r) waOffer([{to:r.requester, text:waDecisionText(r, true, approved)}].concat(approved.map(function(n){ return {to:n, text:waOfferText(n, r)}; }), waParentsSwap_(r, approved))); afterSub("אושר ✓ ההצעה נפתחה למחליפים."); } else { btn.disabled=false; toast("לא בוצע: "+reqErr(j)); } }).catch(function(){ btn.disabled=false; toast("אין חיבור"); });
+  post({action:"subReqApprove", id:id, approved:approved}).then(function(j){ if(j&&j.ok){ setReq(id, {status:"פתוח", accepted:approved}); var r=reqById(id); if(r) waOffer([{to:r.requester, text:waDecisionText(r, true, approved)}].concat(approved.map(function(n){ return {to:n, text:waOfferText(n, r)}; }))); afterSub("אושר ✓ ההצעה נפתחה למחליפים."); } else { btn.disabled=false; toast("לא בוצע: "+reqErr(j)); } }).catch(function(){ btn.disabled=false; toast("אין חיבור"); });
 }
 document.addEventListener("change", function(e){ var c=e.target; if(c && c.closest && c.closest(".pickl")) c.closest("label").classList.toggle("on", c.checked); });
 document.addEventListener("click", function(e){
