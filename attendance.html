@@ -1065,6 +1065,10 @@ label.addstep{display:block}
 .rcph button{flex:0 0 88px}.rcbox .pmbtn svg{flex:none}.rcwa{box-sizing:border-box;width:100%;flex:none}
 .tchip.trc{color:var(--plan,var(--navy))!important;font-weight:700;white-space:nowrap}
 .hcd .ric.red{color:var(--stop)}
+.tdc .tddet .tdic{flex-basis:100%;display:flex;justify-content:center;align-items:center;gap:10px}
+.tdc .tddet .tdic .ab.ico{flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:12px!important;color:var(--navy)!important;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.tdc .tddet .tdic .ab.ico .si{width:24px!important;height:24px!important;margin:0!important}.tdc .tddet .tdic .ab.gwa.ico svg{width:24px;height:24px}
+.pmtiles i{font:600 var(--fs-foot,.75rem) var(--ff,'Assistant',sans-serif);font-style:normal;color:var(--muted);white-space:nowrap}
 .wanote{margin-top:10px;font:700 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);color:var(--ink)}
 .stuck{display:flex;flex-direction:column;gap:6px;padding:12px;margin-bottom:10px;border-color:color-mix(in srgb,var(--flag) 55%,var(--line))}.stuck b{font:800 var(--fs-head,1rem) var(--ff,'Assistant',sans-serif);color:var(--ink)}.stuck span{font:600 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);color:var(--muted)}.stuck .gnamef{margin-top:4px}
 .tdrow.tdi .tdic .ab.gwa.ico svg{width:24px;height:24px}
@@ -1698,7 +1702,9 @@ function pwxSimple_(branch, ds, t){
     if(m && m.hourly && m.hourly.wave_height) m.hourly.time.forEach(function(x,i){ var h=+x.slice(11,13), v=m.hourly.wave_height[i]; if(h>=h0 && h<h1 && v!=null) wv.push(v); });
     if(!ws.length || !tp.length) throw new Error("no hours");
     var w=Math.max.apply(null,ws), a=Math.round(Math.min.apply(null,tp)), b=Math.round(Math.max.apply(null,tp)), wave=wv.length ? Math.max.apply(null,wv) : null;
-    return { wind: w<PWIND[0] ? "חלשה" : w<=PWIND[1] ? "בינונית" : "חזקה", wave: wave==null ? "" : wave<PWAVE[0] ? "נמוכים" : wave<=PWAVE[1] ? "בינוניים" : "גבוהים", temp: a===b ? b+"°" : a+"°–"+b+"°" };
+    var k1=Math.round(Math.min.apply(null,ws)), k2=Math.round(w);
+    return { wind: w<PWIND[0] ? "חלשה" : w<=PWIND[1] ? "בינונית" : "חזקה", wave: wave==null ? "" : wave<PWAVE[0] ? "נמוכים" : wave<=PWAVE[1] ? "בינוניים" : "גבוהים", temp: a===b ? b+"°" : a+"°–"+b+"°",
+             windN: (k1===k2 ? String(k2) : "\u2066"+k1+"–"+k2+"\u2069")+" קשר", waveN: wave==null ? "" : "עד "+(Math.round(wave*10)/10)+" מ׳" };   // (טל 4/12 10:36) לשייטים גם המספרים
   });
 }
 // (טל / רון 1/12) סבב שוקו: לכל פעילות הורה אחד מתנדב להביא שוקו ונשנושים. רואים מי נרשם (שם פרטי של הילד), נרשמים ומבטלים בלחיצה
@@ -1820,7 +1826,8 @@ function seaHTML_(d){
     '<div class="pmverr" id="sea_err" hidden></div>'+
     '<button type="button" class="pmbtn pri" id="sea_send">שלח בקשה</button></div>';
 }
-function pmTiles_(x){ return '<div class="pmtiles"><div>'+PM_IC.wind+'<span>רוח</span><b>'+x.wind+'</b></div><div>'+PM_IC.wave+'<span>גלים</span><b>'+(x.wave||"—")+'</b></div><div>'+PM_IC.temp+'<span>טמפרטורה</span><b dir="ltr">'+x.temp+'</b></div></div>'; }
+function pmTiles_(x){ var n=SAILOR_MODE;   // (טל 4/12 10:36) שייט רואה גם מספרים: רוח בקשר, גלים במטרים. הורה — כמו קודם, במילים
+  return '<div class="pmtiles'+(n?' num':'')+'"><div>'+PM_IC.wind+'<span>רוח</span><b>'+x.wind+'</b>'+(n && x.windN ? '<i>'+x.windN+'</i>' : '')+'</div><div>'+PM_IC.wave+'<span>גלים</span><b>'+(x.wave||"—")+'</b>'+(n && x.waveN ? '<i>'+x.waveN+'</i>' : '')+'</div><div>'+PM_IC.temp+'<span>טמפרטורה</span><b dir="ltr">'+x.temp+'</b></div></div>'; }
 function seaBind_(main, kids){
   var keep=function(){ var n=$("sea_note"); if(n && state.seaForm) state.seaForm.note=n.value; };
   var wx=$("sea_wx"), sf=state.seaForm;
@@ -1898,7 +1905,7 @@ function renderParentHome_(kids){
     var g=(state.all||[]).filter(function(x){ return x.branch===k.branch && x.day===k.day && String(x.head)===String(k.head); })[0], nd=g&&nextDateOf(g); if(!nd) return;
     pwxSimple_(g.branch, nd.date, groupSlot(g)).then(function(x){ if(!el.isConnected) return;
       if(!x){ el.innerHTML='<div class="pmmsg">התחזית תופיע כשבועיים לפני הפעילות.</div>'; return; }
-      el.innerHTML='<div class="pmtiles"><div>'+PM_IC.wind+'<span>רוח</span><b>'+x.wind+'</b></div><div>'+PM_IC.wave+'<span>גלים</span><b>'+(x.wave||"—")+'</b></div><div>'+PM_IC.temp+'<span>טמפרטורה</span><b dir="ltr">'+x.temp+'</b></div></div>';
+      el.innerHTML=pmTiles_(x);
     }).catch(function(){ if(el.isConnected) el.innerHTML='<div class="pmmsg">אין תחזית כרגע.</div>'; });
   });
   main.querySelectorAll("[data-pmplan]").forEach(function(b){ b.onclick=function(){ var p=$("pmplan"+b.dataset.pmplan), op=p.hidden; p.hidden=!op; (state.plOpen=state.plOpen||{})[b.dataset.pmplan]=op; b.setAttribute("aria-expanded", op); b.textContent=op?"הסתרת התאריכים":"כל התאריכים"; }; });
@@ -2120,7 +2127,7 @@ function clubToday(groups, todayName){
     var k=giOf(g), op=!!(state.tdOpen&&state.tdOpen[k]);
     return '<div class="tdc'+(op?' op':'')+'"><button class="tdname" data-tdk="'+k+'" aria-expanded="'+op+'"><b>'+esc(cleanInst(g.instructor))+(rq && rq.status==="הושלם" && rq.chosen ? ' <span class="wpsub">· 🔄 '+esc(cleanInst(rq.chosen))+'</span>' : '')+'</b></button>'+
       '<div class="tddet"'+(op?'':' hidden')+'><div class="tdnm"><span>'+esc(BRN[g.branch]||g.branch)+(t?' · ⁦'+t.start+'–'+t.end+'⁩':'')+(isToday?'':' · '+esc(d))+'</span>'+(chips?'<div class="cchips">'+chips+'</div>':'')+'</div>'+
-      '<button class="tdatt sm" data-hatt="'+k+'">📋 נוכחות</button>'+(t?'<div class="wxrow">'+wxBtn_(g.branch, d||todayDmy(), t.start, t.end, true)+'</div>':'')+'</div></div>';
+      '<div class="tdic">'+attIco_('data-hatt="'+k+'"')+(t?wxBtn_(g.branch, d||todayDmy(), t.start, t.end, false, true):'')+camBtn_(g.branch, true)+gwaIco_(g, k)+'</div></div></div>';   // (טל 4/12 10:32) כמו ב"הקבוצות שלי": נוכחות · תחזית · מצלמה · וואטסאפ, סמלים בלבד
   });
   // לשונית קטנה (סגורה כברירת מחדל) — נפתחת בלחיצה, כדי שלא יעמיס על המסך
   var open=!!state.clubOpen, miss=isToday ? list.length-done : 0;
@@ -2564,7 +2571,7 @@ function gwaIco_(g, gi){
 }
 function gwaBox_(b){
   var g=state.groups[+b.dataset.gwa]; if(!g) return;
-  var row=b.closest(".arow"), td=row ? null : b.closest(".tdrow"), acts=row ? row.querySelector(".wpacts") : td; if(!acts) return;   // גם בכרטיס "היום" — שם הטופס נפתח מתחת לסמלים
+  var row=b.closest(".arow"), td=row ? null : (b.closest(".tdrow")||b.closest(".tddet")), acts=row ? row.querySelector(".wpacts") : td; if(!acts) return;   // גם בכרטיס "היום" — שם הטופס נפתח מתחת לסמלים
   var old=acts.querySelector(".gwaf"); if(old){ try{ old.querySelector("input").focus(); }catch(e){} return; }
   var cur=(state.gwa||{})[gwaKey_(g)]||"", f=document.createElement("div"); f.className="gwaf";
   f.innerHTML='<div class="gnamef"><input class="asin" type="url" inputmode="url" dir="ltr" maxlength="200" autocomplete="off" placeholder="chat.whatsapp.com/…" aria-label="קישור ההזמנה לקבוצת הוואטסאפ" value="'+esc(cur)+'"><button type="button" class="asin pri">שמור</button><button type="button" class="asin">ביטול</button></div>'+
