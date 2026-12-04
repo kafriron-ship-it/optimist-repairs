@@ -1144,6 +1144,7 @@ label.addstep{display:block}
 .seaadd svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;transition:transform .3s cubic-bezier(.22,1,.36,1)}.seaadd[aria-expanded="true"] svg{transform:rotate(45deg)}
 .seaadd:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
 .pmsea .seanewt{font:800 1.1875rem/1.2 var(--ff);color:var(--ink)}
+.pmseaact .seabin{align-self:flex-end;color:var(--muted)}.pmseaact .seabin svg{width:22px;height:22px;stroke-width:1.8}
 .pmseaact .seanote{margin:0;font:600 var(--fs-sub)/1.5 var(--ff);color:var(--muted)}.pmseaact .seanote b{font-weight:700;color:var(--ink)}
 .pmseaact .seaquit{align-self:flex-end;min-height:44px;padding:0 4px;border:0;background:none;font:700 var(--fs-sub) var(--ff);color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.pmseaact .seaquit:disabled{opacity:.5}
 .pmnext{display:flex;flex-direction:column;gap:2px}
@@ -1870,7 +1871,7 @@ function seaActHTML_(d, kid){
       (st==="ok" || st==="wait" ? '<div class="pmwx" data-seaactwx="'+esc([r.date, r.slot||"", br].join("|"))+'" hidden></div>' : '')+
       (!SAILOR_MODE ? '' : (st==="ok" || st==="wait")
         ? '<button type="button" class="seaquit" data-seaactx="'+esc(r.id)+'">'+(st==="ok" ? 'ביטול האימון' : 'ביטול הבקשה')+'</button>'
-        : '<button type="button" class="seaquit" data-seadel="'+esc(r.id)+'">הסרה</button>')+'</div>'; }).join('');
+        : '<button type="button" class="apxb seabin" data-seadel="'+esc(r.id)+'" aria-label="הסרה" title="הסרה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>')+'</div>'; }).join('');   // (טל 4/12 15:59, 16:21) לא אושר / בוטל על ידי השני → פח
 }
 // (טל 4/12 16:19) + ליד השם של השייט פותח בקשה חדשה לאימון אישי (במקום הבועה שהייתה בתחתית)
 function seaAddBtn_(){
@@ -1887,7 +1888,6 @@ function seaHTML_(d){
   if(f.date && days.indexOf(f.date)<0) f.date="";
   return '<div class="pmcard pmsea op">'+
     '<b class="seanewt">אימון אישי חדש</b>'+
-    '<div class="pmmsg">ביום שאינו יום הפעילות שלך. הרכז מאשר, והתשובה תופיע כאן.</div>'+
     // (טל 4/12 11:00) תפריט נפתח במקום כפתורים — כל הימים שאפשר לבקש (30 יום קדימה), לא רק עשרה
     '<label class="pmlab" for="sea_day">איזה יום?</label><select class="asin" id="sea_day"><option value="">בחירת יום</option>'+days.map(function(ds){ return '<option value="'+ds+'"'+(f.date===ds?' selected':'')+'>'+seaLbl_(ds)+'</option>'; }).join('')+'</select>'+
     (f.date ? '<div class="pmseawx" id="sea_wx" data-br="'+esc(((d.kids||[])[0]||{}).branch||"jaffa")+'" role="status"><b>'+gen3_("בדקו את התחזית", "בדוק את התחזית", "בדקי את התחזית")+'</b><span>'+seaLbl_(f.date)+(f.slot ? ' · '+esc(f.slot) : '')+'</span><div class="pmwx"><div class="pmmsg">טוען תחזית…</div></div></div>' : '')+   // (טל 4/12 10:08) בוחרים יום → מיד רואים אם זה יום מתאים
