@@ -71,7 +71,8 @@ button:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
 .ghostbtn{min-height:42px;font-weight:800}
 button.asin{min-height:44px;font-weight:800;text-align:center}
 button.asin.pri{background:var(--flag);color:#2b1400;border-color:var(--flag)}
-a.wabtn{display:block;box-sizing:border-box;min-height:44px;margin-top:6px;text-align:center;text-decoration:none;font-weight:800;background:#25D366;border-color:#25D366;color:#062b14}
+a.wabtn{display:flex;align-items:center;gap:10px;box-sizing:border-box;min-height:44px;margin-top:6px;text-align:start;text-decoration:none;font-weight:800;background:transparent;color:var(--ink)}
+a.wabtn svg{flex:none;width:24px;height:24px;color:var(--ok)}
 .wax{background:none;border:0;color:var(--muted);font-size:1.0625rem;cursor:pointer;padding:2px 8px}
 button.asin.dng{background:var(--stop);color:#fff;border-color:var(--stop)}
 .ov .x{min-height:36px;padding:6px 13px;font-weight:800}
@@ -1938,7 +1939,10 @@ function pmIsOpen_(ci){ var o=state.pmOpen||{}; return (ci in o) ? !!o[ci] : fal
 function renderParentHome_(kids){
   var d=state.pk||{}, main=$("main"), MON=HMON, t0=new Date(); t0.setHours(0,0,0,0);
   var named={}, usedEv={}, seaPlus=false; evSoonList_(d.events).forEach(function(x){ usedEv[x.e.id]=1; });   // (טל 3/12 22:45) אירוע שכבר מוצג למעלה לא חוזר ברשימה. (טל 2/12 07:22, 07:29) השם של הילד פעם אחת, מעל הפעילויות שלו; כל פעילות בבועה משלה, עם שם הקבוצה
-  var cards=(d.kids||[]).map(function(k, ci){
+  var kidList=d.kids||[], nmAt={}, dIdx=function(x){ for(var i=0;i<7;i++){ if(DAYS[i]===x) return i; } return 7; };
+  kidList.forEach(function(k, i){ if(!(k.name in nmAt)) nmAt[k.name]=i; });
+  var kidOrd=kidList.map(function(k, i){ return i; }).sort(function(x, y){ var p=kidList[x], q=kidList[y]; return (nmAt[p.name]-nmAt[q.name]) || (dIdx(p.day)-dIdx(q.day)) || (x-y); });   // (טל 4/12 21:19) לפי ימי השבוע
+  var cards=kidOrd.map(function(ci){ var k=kidList[ci];
     var g=(state.all||[]).filter(function(x){ return x.branch===k.branch && x.day===k.day && String(x.head)===String(k.head); })[0]; if(!g) return '';
     var nameHd='';
     if(!named[k.name]){ var plus=seaPlus ? '' : seaAddBtn_(); if(plus) seaPlus=true;   // (טל 4/12 16:19) + ליד השם: בקשה לאימון אישי
@@ -1953,8 +1957,8 @@ function renderParentHome_(kids){
     var op=pmIsOpen_(ci), plOp=!!(state.plOpen&&state.plOpen[ci]);
     var psafe=""; if(SAILOR_MODE && nd){ var nds=nd.date || dmy_(nd.dt), pr=(d.safety||[]).filter(function(x){ return x.date===nds && x.branch===g.branch; })[0]; if(pr) psafe=pr.name; }   // (טל 2/12) לשייט — לא להורה
     // הכותרת של הבועה: שם הקבוצה ("פבה מתקדמים"); קבוצה שעוד לא קיבלה שם — היום שלה. מתחת: היום (אם הוא לא בשם) או השעות, ו"היום" / "מחר"
-    var ttl = typ || 'יום '+g.day;
-    var sub=[ typ ? (typ.indexOf(g.day)>-1 ? '' : 'יום '+esc(g.day)) : (t ? '<span dir="ltr">'+esc(t.start)+'–'+esc(t.end)+'</span>' : ''), add===0 ? 'היום' : add===1 ? 'מחר' : '' ].filter(Boolean).join(' · ');
+    var ttl = 'יום '+g.day;   // (טל 4/12 21:18) היום בגדול; מתחתיו שם הקבוצה והשעות
+    var sub=[ typ && typ!==ttl ? esc(typ) : '', t ? '<span dir="ltr">'+esc(t.start)+'–'+esc(t.end)+'</span>' : '', add===0 ? 'היום' : add===1 ? 'מחר' : '' ].filter(Boolean).join(' · ');
     var hd='<button type="button" class="pmhd" data-pmtog="'+ci+'" aria-expanded="'+op+'"><span class="pmkid">'+(k.asst?'<i class="pmasst">'+asstLbl_()+'</i>':'')+'<b>'+esc(ttl)+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</span></button>';   // (טל 3/12 12:46) כותרת קטנה: "עוזר מדריך" / "עוזרת מדריך"
     if(!op) return nameHd+'<div class="pmcard">'+hd+'</div>';
     return nameHd+'<div class="pmcard op">'+hd+
@@ -4765,10 +4769,10 @@ function waOfferHTML(){
     var who = it.grp ? 'לקבוצת ההורים' : 'ל'+esc(waFirst(it.to)), href = it.grp ? (direct ? gu : pick) : waLink(it.to, it.text);
     if(it.note && !it.sent) H+='<div class="wanote">'+esc(it.note)+'</div>';
     if(it.sent){ H+='<div class="wasent">✓ נשלח '+who+' <a class="wabtn2" data-wai="'+i+'"'+cp+' href="'+esc(href)+'" target="_blank" rel="noopener">שלח שוב</a></div>'; return; }
-    if(it.grp){ H+='<a class="asin wabtn" data-wai="'+i+'"'+cp+' href="'+esc(href)+'" target="_blank" rel="noopener">שלח לקבוצת ההורים</a><div class="wahint">'+
+    if(it.grp){ H+='<a class="asin wabtn" data-wai="'+i+'"'+cp+' href="'+esc(href)+'" target="_blank" rel="noopener" aria-label="שליחה בוואטסאפ לקבוצת ההורים">'+WA_ICON+'<span>קבוצת ההורים</span></a><div class="wahint">'+
       (direct ? 'ההודעה מועתקת וקבוצת ההורים נפתחת. מדביקים בה ושולחים. <a data-wai="'+i+'" href="'+esc(pick)+'" target="_blank" rel="noopener">לקבוצה אחרת</a>' : 'וואטסאפ ייפתח — בוחרים את קבוצת ההורים של הקבוצה')+'</div>'; return; }
     var has=!!staffPhone(it.to);
-    H+='<a class="asin wabtn" data-wai="'+i+'" href="'+esc(href)+'" target="_blank" rel="noopener">שלח ל'+esc(waFirst(it.to))+'</a>'+(has?'':'<div style="color:var(--muted);font-size:.75rem;margin-top:2px">אין מספר של '+esc(waFirst(it.to))+' — בוחרים אותו בוואטסאפ</div>'); });
+    H+='<a class="asin wabtn" data-wai="'+i+'" href="'+esc(href)+'" target="_blank" rel="noopener" aria-label="שליחה בוואטסאפ ל'+esc(waFirst(it.to))+'">'+WA_ICON+'<span>'+esc(waFirst(it.to))+'</span></a>'+(has?'':'<div style="color:var(--muted);font-size:.75rem;margin-top:2px">אין מספר של '+esc(waFirst(it.to))+' — בוחרים אותו בוואטסאפ</div>'); });
   return H+'</div>';
 }
 // לחיצה על "שלח" → כשחוזרים מוואטסאפ: "✓ נשלח ל…"; כשהכול נשלח — "✓ ההודעה נשלחה" והכרטיס נסגר לבד
@@ -5006,7 +5010,7 @@ function seaInbox_(){
     var waB=one ? (one.href ? '<a class="apxb evic" href="'+esc(one.href)+'" target="_blank" rel="noopener" aria-label="וואטסאפ ל'+esc(one.n)+' (המספר שרשום בהרשמה)" title="וואטסאפ">'+WA_ICON+'</a>' : '')
                 : '<button type="button" class="apxb evic" data-seainwa aria-expanded="false" aria-label="וואטסאפ לשייטים: בוחרים למי" title="וואטסאפ">'+WA_ICON+'</button>';
     var waBox=one ? (one.href ? '' : '<div class="apxs">אין מספר רשום ל'+esc(one.n)+'</div>')
-                  : '<div class="seainwa" hidden>'+wa.map(function(x){ return x.href ? '<a class="asin wabtn" href="'+esc(x.href)+'" target="_blank" rel="noopener">וואטסאפ ל'+esc(x.n)+'</a>' : '<span class="apxs">אין מספר רשום ל'+esc(x.n)+'</span>'; }).join('')+'</div>';
+                  : '<div class="seainwa" hidden>'+wa.map(function(x){ return x.href ? '<a class="asin wabtn" href="'+esc(x.href)+'" target="_blank" rel="noopener" aria-label="וואטסאפ ל'+esc(x.n)+'">'+WA_ICON+'<span>'+esc(x.n)+'</span></a>' : '<span class="apxs">אין מספר רשום ל'+esc(x.n)+'</span>'; }).join('')+'</div>';
     return '<div class="seacard'+(wait?'':' ok')+'"><div class="apxt"><b>'+esc(r.name)+(r.mate ? ' + '+esc(r.mate) : '')+'</b> · '+esc(BRN[r.branch]||r.branch)+' · '+(r.age ? 'גיל '+esc(r.age) : 'גיל לא ידוע')+'</div>'+
     '<div class="apxs">'+seaLbl_(r.date)+(r.slot?' · '+esc(r.slot):'')+(seaBoat_(r.note).boat?' · '+esc(seaBoat_(r.note).boat):'')+(wait?'':' · אושר'+(r.by?' ('+esc(cleanInst(r.by))+')':''))+'</div>'+(seaBoat_(r.note).note?'<div class="apxs">הערה: <b>'+esc(seaBoat_(r.note).note)+'</b></div>':'')+
     '<div class="apxic">'+wxB+waB+(wait?'<button type="button" class="apxb" data-seaok="'+esc(r.id)+'" aria-label="לאשר אימון אישי" title="לאשר"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>':'')+
@@ -5043,7 +5047,7 @@ function seaClubIcons_(r){
   return '<div class="tdic">'+wxBtn_(r.branch, r.date, hrs[0], hrs[1], false, true)+waBtn+
     '<button type="button" class="ab ico seax" data-seaclubx="'+esc(r.id)+'" aria-label="ביטול האימון האישי" title="ביטול האימון"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></svg></button></div>'+
     (one ? (one.href ? '' : '<span class="seanote">אין מספר רשום ל'+esc(one.n)+'</span>')
-         : '<div class="seawa" hidden>'+wa.map(function(x){ return x.href ? '<a class="asin wabtn" href="'+esc(x.href)+'" target="_blank" rel="noopener">וואטסאפ ל'+esc(x.n)+'</a>' : '<span class="seanote">אין מספר רשום ל'+esc(x.n)+'</span>'; }).join('')+'</div>');
+         : '<div class="seawa" hidden>'+wa.map(function(x){ return x.href ? '<a class="asin wabtn" href="'+esc(x.href)+'" target="_blank" rel="noopener" aria-label="וואטסאפ ל'+esc(x.n)+'">'+WA_ICON+'<span>'+esc(x.n)+'</span></a>' : '<span class="seanote">אין מספר רשום ל'+esc(x.n)+'</span>'; }).join('')+'</div>');
 }
 function seaClubBind_(){
   document.querySelectorAll("[data-seawa]").forEach(function(b){ b.onclick=function(){ var box=b.closest(".tddet").querySelector(".seawa"); if(!box) return; box.hidden=!box.hidden; b.setAttribute("aria-expanded", !box.hidden); }; });
