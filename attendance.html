@@ -1689,6 +1689,7 @@ function parentBoot_(){
     try{ localStorage.setItem("pk_cache", JSON.stringify({k:key, t:Date.now(), d:d})); }catch(e){}
     parentApply_(d, kids);
     if(SAILOR_MODE && !ver.length && d.kids.some(function(k){ return !k.asst || k.own; })) seaLoad_(kids);   // (רון 2/12) הבקשות שלי לצאת לים
+    else if(!SAILOR_MODE && !ver.length) seaLoadKids_(kids, d);   // (טל 4/12 14:15) הורה: האימונים האישיים של הילדים
   }).catch(function(){
     if(!state.pk) main.innerHTML='<div class="msg">אין חיבור כרגע. <button type="button" class="linkbtn" id="pm_retry">נסו שוב</button></div>';
     if($("pm_retry")) $("pm_retry").onclick=parentBoot_;
@@ -1774,6 +1775,17 @@ function seaLoad_(kids){
       if(!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||"")) renderParentHome_(kids); }
   }).catch(function(){});
 }
+// (טל 4/12 14:15) הורה: לכל ילד מאומת — הבקשות שלו לאימון אישי (אותה פעולה של השייט, עם שם הילד והטלפון המאומת). רק מה שאושר מוצג
+function seaLoadKids_(kids, d){
+  if(SAILOR_MODE || state.seaOff) return; var seen={}, ph=pPhones_();
+  (d.kids||[]).forEach(function(k){ var n=kids[k.q]||k.name; if(seen[k.name] || !ph[n]) return; seen[k.name]=1;
+    fetch(API, {method:"POST", body:JSON.stringify({action:"seaReqMine", name:n, phone:ph[n]})}).then(function(r){ return r.json(); }).then(function(j){
+      if(j && !j.ok && /unknown action/i.test(j.error||"")){ state.seaOff=true; return; }
+      if(!(j && j.ok)) return;
+      var had=JSON.stringify((state.seaKids||{})[k.name]||[]); (state.seaKids=state.seaKids||{})[k.name]=j.reqs||[];
+      if(JSON.stringify(j.reqs||[])!==had && !/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||"")) renderParentHome_(kids);
+    }).catch(function(){}); });
+}
 function seaLbl_(ds){ var WD=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"], x=toDate_(ds); return WD[x.getDay()]+' '+x.getDate()+'/'+(x.getMonth()+1); }
 // ----- (טל 3/12 22:01) הורה מודיע מראש שהילד לא מגיע: בוחרים תאריך מהתאריכים הקרובים של הקבוצה, ואפשר לפרט. המדריך מקבל התראה ורואה את זה בנוכחות -----
 var ABS_ERR_={ "exists":"כבר נשלחה הודעה על התאריך הזה.", "limit":"יש כבר שמונה הודעות פתוחות. אפשר לבטל אחת ולשלוח חדשה.", "bad date":"התאריך הזה כבר לא מתאים. בחרו תאריך אחר.", "no group":"הקבוצה לא נמצאה. רעננו את העמוד ונסו שוב.", "phone":"מספר הטלפון לא תואם למה שרשום. התנתקו והיכנסו שוב.", "busy":"יש עומס כרגע. נסו שוב בעוד רגע." };
@@ -1814,10 +1826,10 @@ function absChip_(g, s, date){ var a=absOf_(g, s, date); if(!a) return ''; var n
 // (טל 4/12 11:15, 12:17) אימון אישי שהרכז אישר — בלון פעילות משלו במסך של השייט, עד שהתאריך עובר. על הבלון: יום, תאריך ושעה; לחיצה פותחת איפה, עם מי מפליגים, תחזית וביטול
 var SEA_BOATS_=["פבה","טורה","גלשן גלים"];   // (טל 4/12 13:41) במה יוצאים לאימון האישי. נשמר בתחילת ההערה: "[פבה] …"
 function seaBoat_(note){ var m=/^\[([^\]]{1,20})\]\s*([\s\S]*)$/.exec(String(note||"")); return m ? {boat:norm(m[1]), note:norm(m[2])} : {boat:"", note:norm(note)}; }
-function seaActHTML_(d){
-  if(!SAILOR_MODE) return '';
-  var t0=new Date(); t0.setHours(0,0,0,0); var br=((d.kids||[])[0]||{}).branch||"jaffa";
-  return (state.sea||[]).filter(function(r){ return r.status==="אושר" && toDate_(r.date)>=t0; }).sort(function(x,y){ return toDate_(x.date)-toDate_(y.date); }).map(function(r){
+function seaActHTML_(d, kid){   // (טל 4/12 14:15) גם אצל ההורה: האימונים המאושרים של הילד (בלי כפתור ביטול)
+  kid=kid||(d.kids||[])[0]||{};
+  var t0=new Date(); t0.setHours(0,0,0,0); var br=kid.branch||"jaffa", mine=SAILOR_MODE ? (state.sea||[]) : ((state.seaKids||{})[kid.name]||[]);
+  return mine.filter(function(r){ return r.status==="אושר" && toDate_(r.date)>=t0; }).sort(function(x,y){ return toDate_(x.date)-toDate_(y.date); }).map(function(r){
     var dt=toDate_(r.date), add=Math.round((dt-t0)/864e5), dn=DAYS[dt.getDay()], hrs=r.slot==="בוקר" ? "10:00–14:00" : r.slot==="צהריים" ? "14:00–18:00" : "", op=!!(state.seaActOpen && state.seaActOpen[r.id]);
     var sub='יום '+esc(dn)+' · '+dt.getDate()+'/'+(dt.getMonth()+1)+(hrs ? ' · <span dir="ltr">'+hrs+'</span>' : '')+(add===0 ? ' · היום' : add===1 ? ' · מחר' : '');
     var hd='<button type="button" class="pmhd" data-seaact="'+esc(r.id)+'" aria-expanded="'+op+'"><span class="pmkid"><b>אימון אישי</b><span>'+sub+'</span></span></button>';
@@ -1827,7 +1839,7 @@ function seaActHTML_(d){
       '<div class="pmrows"><div><span>איפה</span><b>'+esc(BRN[br]||br)+'</b></div>'+(seaBoat_(r.note).boat ? '<div><span>במה</span><b>'+esc(seaBoat_(r.note).boat)+'</b></div>' : '')+(r.with ? '<div><span>עם מי</span><b>'+esc(r.with)+'</b></div>' : '')+
       (ps && ps.name ? '<div><span>אחראי בטיחות</span><b>'+esc(cleanInst(ps.name))+'</b></div>' : '')+(r.reply ? '<div><span>מהרכז</span><b>'+esc(r.reply)+'</b></div>' : '')+'</div>'+
       '<div class="pmwx" data-seaactwx="'+esc([r.date, r.slot||"", br].join("|"))+'"><div class="pmmsg">טוען תחזית…</div></div>'+
-      '<div class="pmacts"><button type="button" class="pmbtn" data-seaactx="'+esc(r.id)+'">ביטול האימון</button></div></div>'; }).join('');
+      (SAILOR_MODE ? '<div class="pmacts"><button type="button" class="pmbtn" data-seaactx="'+esc(r.id)+'">ביטול האימון</button></div>' : '')+'</div>'; }).join('');
 }
 function seaHTML_(d){
   if(!SAILOR_MODE || !state.seaOk) return '';
@@ -1900,7 +1912,7 @@ function renderParentHome_(kids){
   var named={}, usedEv={}; evSoonList_(d.events).forEach(function(x){ usedEv[x.e.id]=1; });   // (טל 3/12 22:45) אירוע שכבר מוצג למעלה לא חוזר ברשימה. (טל 2/12 07:22, 07:29) השם של הילד פעם אחת, מעל הפעילויות שלו; כל פעילות בבועה משלה, עם שם הקבוצה
   var cards=(d.kids||[]).map(function(k, ci){
     var g=(state.all||[]).filter(function(x){ return x.branch===k.branch && x.day===k.day && String(x.head)===String(k.head); })[0]; if(!g) return '';
-    var nameHd = named[k.name] ? '' : '<div class="pmname" role="heading" aria-level="2">'+esc(k.name)+'</div>'; named[k.name]=1;
+    var nameHd = named[k.name] ? '' : '<div class="pmname" role="heading" aria-level="2">'+esc(k.name)+'</div>'+seaActHTML_(d, k); named[k.name]=1;   // (טל 4/12 11:15, 14:15) אימון אישי שאושר — מתחת לשם של הילד, מעל הפעילות הקבועה
     var typ=groupType(g), t=groupSlot(g), nd=nextDateOf(g), own=ownerOf(g), add=nd ? Math.round((nd.dt-t0)/864e5) : -1;
     var when = !nd ? '' : add===0 ? 'היום' : add===1 ? 'מחר' : 'יום '+esc(g.day), dm=nd ? nd.dt.getDate()+'/'+(nd.dt.getMonth()+1) : '';
     var fut=(g.dateCols||[]).map(function(x){ return toDate_(x.date); }).filter(function(x){ return x>=t0; }).sort(function(a,b){ return a-b; }), by={}, order=[];
@@ -1937,8 +1949,6 @@ function renderParentHome_(kids){
     '<div class="pmvrow"><input type="tel" inputmode="tel" class="asin" maxlength="20" dir="ltr" placeholder="מספר הטלפון" aria-label="מספר הטלפון שרשום בהרשמה" data-pvi="'+vi+'"><button type="button" class="asin pri" data-pvok="'+vi+'">אישור</button></div>'+
     '<div class="pmverr" data-pve="'+vi+'"'+(PPHONE_ERR_[v.err] && v.err!=="need phone" ? '' : ' hidden')+'>'+esc((v.err!=="need phone" && PPHONE_ERR_[v.err])||"")+'</div></div>'; }).join('');
   var none=(d.none||[]).map(function(n){ return '<div class="pmcard"><div class="pmkid"><b>'+esc(n)+'</b></div><div class="pmmsg">'+(SAILOR_MODE?'לא מצאנו את השם הזה ברשימות. בפרופיל לוחצים "התנתק" ונכנסים שוב עם השם כמו בהרשמה, או פונים למדריך.':'לא מצאנו את השם הזה ברשימות. בדקו שהוא כתוב כמו בהרשמה, או פנו לרכז.')+'</div></div>'; }).join('');
-  var seaAct=(d.kids||[]).length ? seaActHTML_(d) : '', nmAt=cards.indexOf('</div>', cards.indexOf('<div class="pmname"'));   // (טל 4/12 11:15) האימון האישי שאושר — מתחת לשם של השייט, מעל הפעילות הקבועה
-  if(seaAct) cards = (cards.indexOf('<div class="pmname"')===0 && nmAt>0) ? cards.slice(0, nmAt+6)+seaAct+cards.slice(nmAt+6) : seaAct+cards;
   main.innerHTML='<div class="pmwrap">'+evSoonHTML_(d.events, 'pmcard')+verify+cards+((d.kids||[]).length ? seaHTML_(d) : '')+none+
     (anyShoko?'<button type="button" class="pmswitch" id="pm_push" role="switch" aria-pressed="'+pushOn+'"><span><b>התראות סבב שוקו</b><small>'+(SAILOR_MODE?'כשזה התור שלך (יום לפני ובבוקר), וכשלפעילות של מחר עוד אין מתנדב':'כשזה התור שלכם (יום לפני ובבוקר), וכשלפעילות של מחר עוד אין מתנדב')+'</small></span><i aria-hidden="true"></i></button>':'')+
     '<p class="pmmsg pmfoot">התחזית היא לשעות הפעילות ומתעדכנת במהלך היום. הודעות על שינויים וביטולים נשלחות בוואטסאפ.</p>'+
