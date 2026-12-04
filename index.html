@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261204-1243">
+<meta name="build" content="20261204-1308">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=9"></script>
@@ -369,6 +369,10 @@ textarea{min-height:64px;resize:vertical}
 .iby{color:var(--muted);font-size:.75rem}
 .del{background:none;border:0;color:var(--muted);font:600 .8125rem var(--body);cursor:pointer;padding:4px}
 .del.arm{color:var(--stop)}
+.pill.buy{background:var(--flag);color:#3a2400}.pill.new{background:var(--chip);color:var(--ink);border:1px solid var(--line)}
+.buyrow{border-top:1px solid var(--line);padding:10px;display:flex;align-items:center;flex-wrap:wrap;gap:8px}.buyrow span{flex:1 1 100%;color:var(--muted);font:600 .8125rem var(--body)}
+.buyrow button{flex:1 1 0;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:700 .9375rem var(--body);cursor:pointer}.buyrow button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.buybar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:8px 0}.buybar span{flex:1 1 auto;font:700 .875rem var(--body);color:var(--ink)}.buybar .ghost{flex:none}
 .delboatrow{border-top:1px solid var(--line);padding:6px 10px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .bmore{background:none;border:0;color:var(--muted);font:700 .8125rem var(--body);cursor:pointer;padding:4px 6px}
 .btool{display:flex;gap:8px;align-items:stretch}
@@ -1245,6 +1249,7 @@ html.prole nav,html.prole #meBtn,html.prole #fbBtn{display:none!important}html.p
   </div>
   <div class="prog" id="prog" hidden><div class="prog-top"><span>תוקנו היום</span><b id="progTxt"></b></div><div class="prog-bar"><i id="progBar"></i></div></div>
   <button type="button" class="ghost" id="copyParts" hidden>העתק רשימת חלקים</button>
+  <div class="buybar" id="buyBar" hidden><span id="buyTxt"></span><button type="button" class="ghost" id="copyBuy">העתק רשימת רכש</button></div>
   <textarea id="copyFallback" hidden readonly></textarea>
   <div id="boatsList" style="display:flex;flex-direction:column;gap:10px"></div>
 </section>
@@ -2574,6 +2579,42 @@ $("view-report").addEventListener("click", e=>{   // מתחילים דיווח �
   if(!$("sentCard").hidden && !e.target.closest("#sentCard,#send") && e.target.closest("button,input,label")) $("sentCard").hidden = true;
 });
 
+/* ---------- (עידו 4/12 11:29, 12:03) רשימת רכש: רשימת החלקים מגיעה לרכז, והוא מסווג כל חלק — "יש במחסן" או "לרכש". נשמר בשרת לפי הדיווח, משותף לרכזים. שרת ישן — החלק הזה לא מופיע ---------- */
+let buyMap = {}, buyOk = false, buyT = 0;
+function attCall_(body){ body.tok = stTok(); body.who = curWho(); return fetch(attDeob(ATT_ENC), {method:"POST", body:JSON.stringify(body)}).then(r=>r.json()); }
+function buyLoad_(force){
+  if(!fleetCan() || (!force && Date.now()-buyT < 120e3)) return; buyT = Date.now();
+  attCall_({action:"buyList"}).then(j=>{ if(!(j && j.ok)) return;
+    const m = {}; (j.rows||[]).forEach(r=>{ m[r.id] = r.state; });
+    const ch = !buyOk || JSON.stringify(m)!==JSON.stringify(buyMap); buyMap = m; buyOk = true; if(ch) renderBoats(); }).catch(()=>{ buyT = 0; });
+}
+function buyOn(){ return buyOk && fleetCan(); }
+function buyOpenParts(){ return reports.filter(r=>r.status==="open" && r.kind!=="task" && (typeFilter==="all" || typeOf(r)===typeFilter)); }
+function buyStateOf(rs){ const st = [...new Set(rs.map(r=>buyMap[r.id]||""))]; return st.length===1 ? st[0] : "mixed"; }   // "" = עוד לא סווג · buy · stock · mixed
+function buySetCard(key, state, btn){
+  const rs = buyOpenParts().filter(r=>"p|"+typeOf(r)+"|"+norm(r.part)===key); if(!rs.length) return;
+  const cur = buyStateOf(rs), next = cur===state ? "" : state;   // לחיצה שנייה על אותו כפתור מבטלת את הסיווג
+  btn.disabled = true;
+  attCall_({action:"buySet", state:next, items:rs.slice(0,80).map(r=>({id:r.id, part:norm(r.part), type:typeOf(r), boat:String(bname(r))}))}).then(j=>{
+    if(!(j && j.ok)){ btn.disabled = false; toast("לא נשמר: "+((j && j.error)||"נסו שוב"), true); return; }
+    const m = {}; (j.rows||[]).forEach(r=>{ m[r.id] = r.state; }); buyMap = m; renderBoats();
+    toast(next==="buy" ? "✓ עבר לרשימת הרכש" : next==="stock" ? "✓ סומן: יש במחסן" : "✓ הסיווג בוטל");
+  }).catch(()=>{ btn.disabled = false; toast("אין חיבור. לא נשמר", true); });
+}
+function buyAgg(){   // כמו רשימת החלקים — רק מה שסומן "לרכש"
+  const m = new Map();
+  for(const r of buyOpenParts()){ if(buyMap[r.id]!=="buy") continue;
+    const t = typeOf(r), k = t+"|"+norm(r.part); if(!m.has(k)) m.set(k, {type:t, part:norm(r.part), qty:0, boats:[]});
+    const e = m.get(k), bn = bname(r); if(e.boats.indexOf(bn)>-1) continue; e.boats.push(bn); e.qty += 1; }
+  return [...m.values()].sort((a,b)=>TYPES.indexOf(a.type)-TYPES.indexOf(b.type) || b.qty-a.qty || a.part.localeCompare(b.part,"he"));
+}
+$("copyBuy").addEventListener("click", async ()=>{
+  const agg = buyAgg(); if(!agg.length){ toast("עוד לא סומן שום חלק לרכש", true); return; }
+  const txt = `רשימת רכש - ${CLUB}${viewBranch==="all"?"":" "+viewBranch}\n` + TYPES.filter(t=>agg.some(a=>a.type===t)).map(t=>`\n${t}:\n` + agg.filter(a=>a.type===t).map(a=>`• ${a.part} ×${a.qty} (${a.boats.sort((p,q)=>String(p).localeCompare(String(q),"he",{numeric:true})).join(", ")})`).join("\n")).join("\n");
+  try{ await navigator.clipboard.writeText(txt); $("copyBuy").textContent="הועתק ✓"; setTimeout(()=>$("copyBuy").textContent="העתק רשימת רכש",2000); }
+  catch(e){ const f=$("copyFallback"); f.hidden=false; f.value=txt; f.select(); }
+});
+
 /* ---------- parts view ---------- */
 function partsAgg(){
   const m = new Map();
@@ -2678,6 +2719,7 @@ async function sendComment(id){
   try{ const j = await api("comment",{id, text, by}); r.comments = j.comments || r.comments; renderBoats(); }
   catch(e){ r.comments = r.comments.slice(0,-1); renderBoats(); snack("ההערה לא נשמרה, בדקו את החיבור לאינטרנט"); }
 }
+$("boatsList").addEventListener("click", e=>{ const b = e.target.closest && e.target.closest("[data-buy]"); if(b){ e.stopPropagation(); buySetCard(b.dataset.bkey, b.dataset.buy, b); } }, true);
 $("boatsList").addEventListener("keydown", e=>{ if(e.key==="Enter" && e.target.dataset.cin){ e.preventDefault(); sendComment(e.target.dataset.cin); } });
 
 /* ---------- boats view ---------- */
@@ -2724,6 +2766,11 @@ function renderBoats(){
     list.push(r);
   }
   $("copyParts").hidden = groupBy!=="part" || !reports.some(r=>r.status==="open" && r.kind!=="task");
+  if(groupBy==="part") buyLoad_();
+  const buyShow = groupBy==="part" && buyOn() && buyOpenParts().length>0; $("buyBar").hidden = !buyShow;
+  if(buyShow){ const keys = {}; buyOpenParts().forEach(r=>{ const k = typeOf(r)+"|"+norm(r.part); (keys[k] = keys[k]||[]).push(r); });
+    const sts = Object.keys(keys).map(k=>buyStateOf(keys[k])), nNew = sts.filter(s=>s===""||s==="mixed").length, nBuy = sts.filter(s=>s==="buy").length;
+    $("buyTxt").textContent = (nNew ? (nNew===1 ? "חלק אחד מחכה לסיווג" : nNew+" חלקים מחכים לסיווג") : "כל החלקים סווגו") + (nBuy ? " · " + (nBuy===1 ? "אחד לרכש" : nBuy+" לרכש") : ""); }
   const openBoats = new Set(reports.filter(r=>r.status==="open").map(r=>typeOf(r)+"|"+bname(r)));
   $("boatsBadge").textContent = openBoats.size; try{ $("faultBadge").textContent = openBoats.size || ""; }catch(e){}
   renderProgress(); renderFilterUI();
@@ -2758,7 +2805,8 @@ function renderBoats(){
     const meta = c.open ? lead + items.slice(0,3).join(groupBy==="boat" ? " · " : ", ") + (items.length>3 ? " +"+(items.length-3) : "") : "הכול תוקן ✓";
     const days = c.open ? Math.floor((new Date().setHours(0,0,0,0) - new Date(c.oldest).setHours(0,0,0,0))/864e5) : -1;
     const age = days<0 ? "" : `<span class="age${days>=7?" old":""}">${days===0?"היום":days===1?"אתמול":days+" ימים"}</span>`;
-    const pill = groupBy==="part" ? "" : c.stop ? `<span class="pill">לא יוצאת</span>` : (!c.open ? `<span class="pill ok">מוכנה</span>` : "");
+    const bst = (groupBy==="part" && buyShow && c.openRs.some(r=>r.kind!=="task")) ? buyStateOf(c.openRs.filter(r=>r.kind!=="task")) : null;   // (עידו 4/12) סיווג הרכז: לרכש / יש במחסן / עוד לא סווג
+    const pill = groupBy==="part" ? (bst===null ? "" : bst==="buy" ? `<span class="pill buy">לרכש</span>` : bst==="stock" ? `<span class="pill ok">יש במחסן</span>` : `<span class="pill new">לסיווג</span>`) : c.stop ? `<span class="pill">לא יוצאת</span>` : (!c.open ? `<span class="pill ok">מוכנה</span>` : "");
     return head + `<div class="bc ${c.stop?"stop":""}">
       <button type="button" class="bh" data-card="${esc(c.key)}" aria-expanded="${exp}">
         <span class="bhtxt"><span class="bh1"><span class="nm2">${esc(title)}</span>${(multiType||c.t!==TYPES[0])?`<span class="ttag" title="${esc(c.t)}" aria-label="${esc(c.t)}">${boatIco(c.t)}</span>`:""}${pill}${age}</span>
@@ -2766,6 +2814,7 @@ function renderBoats(){
         <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       </button>
       ${exp?`<div class="rows">${c.rs.map(r=>itemRow(r, groupBy==="boat" ? r.part : (byName(typeOf(r)) ? bname(r) : "סירה "+bname(r)))).join("")}</div>`:""}
+      ${exp && bst!==null ? `<div class="buyrow"><span>${bst==="mixed" ? "חלק מהדיווחים כבר סווגו. הבחירה תחול על כולם." : "יש חלק כזה במחסן, או שצריך לקנות?"}</span><button type="button" data-buy="stock" data-bkey="${esc(c.key)}" aria-pressed="${bst==="stock"}">יש במחסן</button><button type="button" data-buy="buy" data-bkey="${esc(c.key)}" aria-pressed="${bst==="buy"}">לרכש</button></div>` : ""}
       ${exp && groupBy==="boat" ? `<div class="delboatrow"><button type="button" class="bmore" data-bmore="${esc(c.key)}" aria-expanded="${openBoatMore.has(c.key)}">⋯ עוד</button>${openBoatMore.has(c.key)?`<button type="button" class="delboat" data-delboat="${esc(c.key)}" data-title="${esc(title)}">🗑 הסירה הזו לא קיימת? מחיקת הסירה</button>`:""}</div>` : ""}
     </div>`;
   }).join("");
