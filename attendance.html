@@ -4588,6 +4588,13 @@ function waDecisionText(r, ok, subs){
 function waParentsText(act, date, start, end, reason){
   return ["שלום הורים 👋", "הפעילות נדחתה:"].concat(waLines_(act, date, start, end), reason ? ["• סיבה: "+reason] : [], ["", "נעדכן בהמשך 🙏"]).join("\n");
 }
+// (טל 4/12 09:39) החלפה אושרה → הודעה מוכנה לקבוצת ההורים: מי מגיע במקום מי. כמה מחליפים אפשריים (עוד לא ידוע מי ייקח) — בלי שם. לתאריך שעבר אין הודעה
+function waParentsSwapText(r, subs){
+  var own=waOwner(r.act, r.requester), one=(subs||[]).length===1 ? subs[0] : "";
+  return ["שלום הורים 👋", "עדכון לגבי הפעילות:"].concat(waLines_(r.act, r.date, r.start, r.end),
+    [one ? "• במקום "+own+" "+gx_("ידריך","תדריך",one)+" "+waFirst(one) : "• במקום "+own+" יגיע מדריך מחליף", "", "הפעילות מתקיימת כרגיל 🙂"]).join("\n");
+}
+function waParentsSwap_(r, subs){ var t=new Date(); t.setHours(0,0,0,0); try{ if(toDate_(r.date)<t) return []; }catch(e){ return []; } return [{grp:1, text:waParentsSwapText(r, subs)}]; }
 function waOffer(items){ items=(items||[]).filter(function(it){ return it && (it.grp || (it.to && norm(it.to)!==norm(state.who))); }); state.waOffer = items.length ? {t:Date.now(), items:items} : null; }
 function waLink(to, text){ return "https://wa.me/"+staffPhone(to)+"?text="+encodeURIComponent(text); }
 function waOfferHTML(){
@@ -5682,7 +5689,7 @@ function attReqSubmit(g){
   }).then(function(res){
     if(res&&res.ok&&past){ afterSub(res.taken ? "ההחלפה נרשמה ✓ השעות של "+date+" עברו ל"+cleanInst(proposed[0]) : "ההחלפה נפתחה, אבל הרישום לא הושלם — נסו שוב מהבקשה"); return; }
     if(res&&res.ok){ var rq={act:subAct(g), date:date, requester:owner, start:hr.start||"", end:hr.end||""};
-      waOffer(coord ? (res.approved ? proposed.map(function(n){ return {to:n, text:waOfferText(n, rq)}; }) : []) : [{to:WA_COORD, text:waReqText("sub", rq.act, date, "", rq.start, rq.end)}]);
+      waOffer(coord ? (res.approved ? proposed.map(function(n){ return {to:n, text:waOfferText(n, rq)}; }).concat(waParentsSwap_(rq, proposed)) : []) : [{to:WA_COORD, text:waReqText("sub", rq.act, date, "", rq.start, rq.end)}]);
       afterSub(coord ? (res.approved ? "ההחלפה נפתחה למחליפים ✓" : "הבקשה נשלחה, אבל האישור לא נשמר — אשרו אותה מרשימת הבקשות") : "בקשת ההחלפה נשלחה ✓ הרכז יקבל אותה לאישור."); }
     else if($("ar_send")){ btn.disabled=false; btn.textContent="שלח בקשה"; $("ar_err").textContent="לא נשלח: "+((res&&res.error)||"נסו שוב"); }
   }).catch(function(){ if($("ar_send")){ $("ar_send").disabled=false; $("ar_send").textContent="שלח בקשה"; } if($("ar_err")) $("ar_err").textContent="אין חיבור"; });
@@ -5763,7 +5770,7 @@ function attApprovals(){
 function attApprove(id, approved, btn){
   if(!approved.length){ toast("בחרו לפחות מדריך אחד לאשר"); return; }
   btn.disabled=true;
-  post({action:"subReqApprove", id:id, approved:approved}).then(function(j){ if(j&&j.ok){ setReq(id, {status:"פתוח", accepted:approved}); var r=reqById(id); if(r) waOffer([{to:r.requester, text:waDecisionText(r, true, approved)}].concat(approved.map(function(n){ return {to:n, text:waOfferText(n, r)}; }))); afterSub("אושר ✓ ההצעה נפתחה למחליפים."); } else { btn.disabled=false; toast("לא בוצע: "+reqErr(j)); } }).catch(function(){ btn.disabled=false; toast("אין חיבור"); });
+  post({action:"subReqApprove", id:id, approved:approved}).then(function(j){ if(j&&j.ok){ setReq(id, {status:"פתוח", accepted:approved}); var r=reqById(id); if(r) waOffer([{to:r.requester, text:waDecisionText(r, true, approved)}].concat(approved.map(function(n){ return {to:n, text:waOfferText(n, r)}; }), waParentsSwap_(r, approved))); afterSub("אושר ✓ ההצעה נפתחה למחליפים."); } else { btn.disabled=false; toast("לא בוצע: "+reqErr(j)); } }).catch(function(){ btn.disabled=false; toast("אין חיבור"); });
 }
 document.addEventListener("change", function(e){ var c=e.target; if(c && c.closest && c.closest(".pickl")) c.closest("label").classList.toggle("on", c.checked); });
 document.addEventListener("click", function(e){
