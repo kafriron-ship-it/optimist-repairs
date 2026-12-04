@@ -1134,8 +1134,16 @@ label.addstep{display:block}
 .pmrows span,.pmnext span,.pmlab{font:700 var(--fs-foot) var(--ff);color:var(--muted)}
 .pmrows b{font:700 var(--fs-head) var(--ff);color:var(--ink);text-align:end}
 .pmrows b span{font:inherit;color:inherit}
-.pmseaact .seachips{display:flex;flex-wrap:wrap;gap:8px}
-.pmseaact .seachips span{display:inline-flex;align-items:center;min-height:34px;padding:0 14px;border-radius:999px;background:color-mix(in srgb,var(--navy) 8%,transparent);color:var(--ink);font:700 var(--fs-sub) var(--ff)}
+.pmseaact .seasay{margin:0;font:700 var(--fs-head)/1.45 var(--ff);color:var(--ink)}
+.pmseaact .pmhd .pmkid{flex:1}
+.seast{flex:none;padding:4px 10px;border-radius:999px;font:700 var(--fs-foot) var(--ff);font-style:normal;white-space:nowrap;background:color-mix(in srgb,var(--muted) 14%,transparent);color:var(--muted)}
+.seast.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok-ink,var(--ok))}.seast.wait{background:color-mix(in srgb,var(--flag) 16%,transparent);color:var(--warn-ink,var(--flag))}.seast.no{background:color-mix(in srgb,var(--stop) 12%,transparent);color:var(--stop)}
+.pmname{display:flex;align-items:center;gap:10px}.pmname>span{min-width:0}
+.seaadd{position:relative;flex:none;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:color-mix(in srgb,var(--navy) 10%,transparent);color:var(--navy);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.seaadd::before{content:"";position:absolute;inset:-4px}
+.seaadd svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;transition:transform .3s cubic-bezier(.22,1,.36,1)}.seaadd[aria-expanded="true"] svg{transform:rotate(45deg)}
+.seaadd:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.pmsea .seanewt{font:800 1.1875rem/1.2 var(--ff);color:var(--ink)}
 .pmseaact .seanote{margin:0;font:600 var(--fs-sub)/1.5 var(--ff);color:var(--muted)}.pmseaact .seanote b{font-weight:700;color:var(--ink)}
 .pmseaact .seaquit{align-self:flex-end;min-height:44px;padding:0 4px;border:0;background:none;font:700 var(--fs-sub) var(--ff);color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.pmseaact .seaquit:disabled{opacity:.5}
 .pmnext{display:flex;flex-direction:column;gap:2px}
@@ -1833,45 +1841,55 @@ function absChip_(g, s, date){ var a=absOf_(g, s, date); if(!a) return ''; var n
 // (טל 4/12 11:15, 12:17) אימון אישי שהרכז אישר — בלון פעילות משלו במסך של השייט, עד שהתאריך עובר. על הבלון: יום, תאריך ושעה; לחיצה פותחת איפה, עם מי מפליגים, תחזית וביטול
 var SEA_BOATS_=["פבה","טורה","גלשן גלים"];   // (טל 4/12 13:41) במה יוצאים לאימון האישי. נשמר בתחילת ההערה: "[פבה] …"
 function seaBoat_(note){ var m=/^\[([^\]]{1,20})\]\s*([\s\S]*)$/.exec(String(note||"")); return m ? {boat:norm(m[1]), note:norm(m[2])} : {boat:"", note:norm(note)}; }
-function seaActHTML_(d, kid){   // (טל 4/12 14:15) גם אצל ההורה: האימונים המאושרים של הילד (בלי כפתור ביטול)
+// (טל 4/12 16:16) משפט קצר וברור במקום תגיות: "יוצא במרינה תל אביב, על פבה עם …"
+function seaSay_(r, br, going){
+  var bt=seaBoat_(r.note).boat, s='ב'+(RC_PLACE_[br]||BRN[br]||br)+(bt ? ', על '+bt : '')+(r.with ? ' עם '+r.with : '');
+  return (going ? (SAILOR_MODE ? gen3_("יוצאים", "יוצא", "יוצאת") : "יוצאים")+' ' : '')+s;
+}
+// (טל 4/12 16:19) אצל שייט: בועה לכל בקשה לאימון אישי, עם סטטוס (ממתין לאישור / אושר / לא אושר). אצל הורה (טל 14:15): רק מה שאושר, לקריאה בלבד
+function seaActHTML_(d, kid){
   kid=kid||(d.kids||[])[0]||{};
   var t0=new Date(); t0.setHours(0,0,0,0); var br=kid.branch||"jaffa", mine=SAILOR_MODE ? (state.sea||[]) : ((state.seaKids||{})[kid.name]||[]);
-  return mine.filter(function(r){ return r.status==="אושר" && toDate_(r.date)>=t0; }).sort(function(x,y){ return toDate_(x.date)-toDate_(y.date); }).map(function(r){
+  var hid=SAILOR_MODE ? seaHid_() : [], meF=rcFold_(kid.name||"");
+  return mine.filter(function(r){ if(toDate_(r.date)<t0) return false; if(!SAILOR_MODE) return r.status==="אושר";
+      return hid.indexOf(r.id)<0 && (r.status!=="בוטל" || (r.cancelBy && rcFold_(r.cancelBy)!==meF)); })   // (טל 4/12 12:17) אימון משותף שהשני ביטל — נשאר עם השם שלו
+    .sort(function(x,y){ return toDate_(x.date)-toDate_(y.date); }).map(function(r){
+    var st=r.status==="בוטל" ? "gone" : r.status==="אושר" ? "ok" : r.status==="לא אושר" ? "no" : "wait";
     var dt=toDate_(r.date), add=Math.round((dt-t0)/864e5), dn=DAYS[dt.getDay()], hrs=r.slot==="בוקר" ? "10:00–14:00" : r.slot==="צהריים" ? "14:00–18:00" : "", op=!!(state.seaActOpen && state.seaActOpen[r.id]);
-    var sub='יום '+esc(dn)+' · '+dt.getDate()+'/'+(dt.getMonth()+1)+(hrs ? ' · <span dir="ltr">'+hrs+'</span>' : '')+(add===0 ? ' · היום' : add===1 ? ' · מחר' : '');
-    var hd='<button type="button" class="pmhd" data-seaact="'+esc(r.id)+'" aria-expanded="'+op+'"><span class="pmkid"><b>אימון אישי</b><span>'+sub+'</span></span></button>';
+    var sub=(add===0 ? 'היום' : 'יום '+esc(dn)+' · '+dt.getDate()+'/'+(dt.getMonth()+1))+(hrs ? ' · <span dir="ltr">'+hrs+'</span>' : '')+(add===1 ? ' · מחר' : '');   // (טל 4/12 16:16) היום → רק "היום"
+    var pill=SAILOR_MODE ? '<i class="seast '+st+'">'+esc(st==="gone" ? "בוטל" : (SEA_ST_[r.status]||r.status))+'</i>' : '';
+    var hd='<button type="button" class="pmhd" data-seaact="'+esc(r.id)+'" aria-expanded="'+op+'"><span class="pmkid"><b>אימון אישי</b><span>'+sub+'</span></span>'+pill+'</button>';
     if(!op) return '<div class="pmcard pmseaact">'+hd+'</div>';
-    var ps=(d.safety||[]).filter(function(x){ return x.date===r.date && x.branch===br; })[0];
+    var ps=(d.safety||[]).filter(function(x){ return x.date===r.date && x.branch===br; })[0], notes=[];
+    if(st==="gone") notes.push('בוטל על ידי <b>'+esc(r.cancelBy)+'</b>');
+    if(st==="ok" && ps && ps.name) notes.push('אחראי בטיחות: <b>'+esc(cleanInst(ps.name))+'</b>');
+    if(r.reply && st!=="gone") notes.push((st==="no" ? 'סיבה: ' : 'מהרכז: ')+'<b>'+esc(r.reply)+'</b>');
     return '<div class="pmcard op pmseaact">'+hd+
-      '<div class="seachips"><span>'+esc(BRN[br]||br)+'</span>'+(seaBoat_(r.note).boat ? '<span>'+esc(seaBoat_(r.note).boat)+'</span>' : '')+(r.with ? '<span>עם '+esc(r.with)+'</span>' : '')+'</div>'+   // (טל 4/12 16:01) פחות שורות
-      ((ps && ps.name) || r.reply ? '<p class="seanote">'+(ps && ps.name ? 'אחראי בטיחות: <b>'+esc(cleanInst(ps.name))+'</b>' : '')+(ps && ps.name && r.reply ? ' · ' : '')+(r.reply ? 'מהרכז: <b>'+esc(r.reply)+'</b>' : '')+'</p>' : '')+
-      '<div class="pmwx" data-seaactwx="'+esc([r.date, r.slot||"", br].join("|"))+'" hidden></div>'+
-      (SAILOR_MODE ? '<button type="button" class="seaquit" data-seaactx="'+esc(r.id)+'">ביטול האימון</button>' : '')+'</div>'; }).join('');
+      '<p class="seasay">'+esc(seaSay_(r, br, st==="ok"))+'</p>'+
+      (notes.length ? '<p class="seanote">'+notes.join(' · ')+'</p>' : '')+
+      (st==="ok" || st==="wait" ? '<div class="pmwx" data-seaactwx="'+esc([r.date, r.slot||"", br].join("|"))+'" hidden></div>' : '')+
+      (!SAILOR_MODE ? '' : (st==="ok" || st==="wait")
+        ? '<button type="button" class="seaquit" data-seaactx="'+esc(r.id)+'">'+(st==="ok" ? 'ביטול האימון' : 'ביטול הבקשה')+'</button>'
+        : '<button type="button" class="seaquit" data-seadel="'+esc(r.id)+'">הסרה</button>')+'</div>'; }).join('');
+}
+// (טל 4/12 16:19) + ליד השם של השייט פותח בקשה חדשה לאימון אישי (במקום הבועה שהייתה בתחתית)
+function seaAddBtn_(){
+  if(!SAILOR_MODE || !state.seaOk) return '';
+  return '<button type="button" class="seaadd" data-seatog aria-expanded="'+(!!state.seaOpen)+'" aria-label="הוספת אימון אישי" title="הוספת אימון אישי"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>';
 }
 function seaHTML_(d){
-  if(!SAILOR_MODE || !state.seaOk) return '';
+  if(!SAILOR_MODE || !state.seaOk || !state.seaOpen) return '';
   var t0=new Date(); t0.setHours(0,0,0,0);
-  var f=state.seaForm=state.seaForm||{date:"", slot:"", note:"", mate:"", boat:""}, op=!!state.seaOpen;
-  var meF=rcFold_(((d.kids||[])[0]||{}).name||"");
-  var hid=seaHid_();
-  var up=(state.sea||[]).filter(function(r){ return hid.indexOf(r.id)<0 && (r.status!=="בוטל" || (r.cancelBy && rcFold_(r.cancelBy)!==meF)) && toDate_(r.date)>=t0; }).sort(function(a,b){ return toDate_(a.date)-toDate_(b.date); });   // (טל 4/12 12:17) אימון משותף שהשני ביטל — נשאר עם השם שלו
-  var sum = up.length ? seaLbl_(up[0].date)+' · '+(up[0].status==="בוטל" ? 'בוטל' : (SEA_ST_[up[0].status]||up[0].status))+(up.length>1?' · ועוד '+(up.length-1):'') : 'ביום שאינו יום הפעילות שלך';
-  var hd='<button type="button" class="pmhd" data-seatog aria-expanded="'+op+'"><span class="pmkid"><b>אימון אישי</b><span>'+esc(sum)+'</span></span></button>';
-  if(!op) return '<div class="pmcard pmsea">'+hd+'</div>';
-  var rows=up.map(function(r){ var gone=r.status==="בוטל";
-    return '<div class="pmsr'+(r.status==="אושר"?' mine':'')+'"><b>'+seaLbl_(r.date)+(r.slot?' · '+esc(r.slot):'')+(seaBoat_(r.note).boat?' · '+esc(seaBoat_(r.note).boat):'')+'</b><span>'+(gone ? 'בוטל על ידי '+esc(r.cancelBy) : esc(SEA_ST_[r.status]||r.status)+(r.with?' · עם '+esc(r.with):'')+(r.reply?' · '+(r.status==="לא אושר" ? 'סיבה: ' : '')+esc(r.reply):''))+'</span>'+
-    (gone ? '' : r.status==="לא אושר"
-      ? '<button type="button" class="apxb" data-seadel="'+esc(r.id)+'" aria-label="הסרה מהרשימה" title="הסרה מהרשימה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>'
-      : '<button type="button" class="apxb" data-seax="'+esc(r.id)+'" aria-label="ביטול הבקשה" title="ביטול הבקשה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>')+'</div>'; }).join('');
+  var f=state.seaForm=state.seaForm||{date:"", slot:"", note:"", mate:"", boat:""};
   var own={}, taken={}; (d.kids||[]).forEach(function(k){ var g=(state.all||[]).filter(function(x){ return x.branch===k.branch && x.day===k.day && String(x.head)===String(k.head); })[0]; ((g&&g.dateCols)||[]).forEach(function(c){ own[c.date]=1; }); });
   (state.sea||[]).forEach(function(r){ if(/^(ממתין|אושר)$/.test(r.status)) taken[r.date]=1; });
   var days=[]; for(var i=0;i<=30;i++){ var x=new Date(t0.getTime()); x.setDate(x.getDate()+i); var ds=x.getDate()+"/"+(x.getMonth()+1)+"/"+String(x.getFullYear()).slice(2); if(!own[ds] && !taken[ds]) days.push(ds); }
   if(f.date && days.indexOf(f.date)<0) f.date="";
-  return '<div class="pmcard pmsea op">'+hd+
-    '<div class="pmmsg">בקשה לאימון אישי ביום שאינו יום הפעילות שלך. הרכז מאשר, והתשובה מופיעה כאן.</div>'+
-    (rows?'<div class="pmsealist"><span class="pmlab">הבקשות שלי</span>'+rows+'</div>':'')+
+  return '<div class="pmcard pmsea op">'+
+    '<b class="seanewt">אימון אישי חדש</b>'+
+    '<div class="pmmsg">ביום שאינו יום הפעילות שלך. הרכז מאשר, והתשובה תופיע כאן.</div>'+
     // (טל 4/12 11:00) תפריט נפתח במקום כפתורים — כל הימים שאפשר לבקש (30 יום קדימה), לא רק עשרה
-    '<label class="pmlab" for="sea_day">בקשה חדשה · איזה יום?</label><select class="asin" id="sea_day"><option value="">בחירת יום</option>'+days.map(function(ds){ return '<option value="'+ds+'"'+(f.date===ds?' selected':'')+'>'+seaLbl_(ds)+'</option>'; }).join('')+'</select>'+
+    '<label class="pmlab" for="sea_day">איזה יום?</label><select class="asin" id="sea_day"><option value="">בחירת יום</option>'+days.map(function(ds){ return '<option value="'+ds+'"'+(f.date===ds?' selected':'')+'>'+seaLbl_(ds)+'</option>'; }).join('')+'</select>'+
     (f.date ? '<div class="pmseawx" id="sea_wx" data-br="'+esc(((d.kids||[])[0]||{}).branch||"jaffa")+'" role="status"><b>'+gen3_("בדקו את התחזית", "בדוק את התחזית", "בדקי את התחזית")+'</b><span>'+seaLbl_(f.date)+(f.slot ? ' · '+esc(f.slot) : '')+'</span><div class="pmwx"><div class="pmmsg">טוען תחזית…</div></div></div>' : '')+   // (טל 4/12 10:08) בוחרים יום → מיד רואים אם זה יום מתאים
     '<span class="pmlab">במה? (לא חובה)</span><div class="hchips">'+SEA_BOATS_.map(function(o){ return '<button type="button" class="hchip'+(f.boat===o?' on':'')+'" data-seab="'+esc(o)+'" aria-pressed="'+(f.boat===o)+'">'+esc(o)+'</button>'; }).join('')+'</div>'+
     '<span class="pmlab">מתי? (לא חובה)</span><div class="hchips">'+[["בוקר","בוקר ⁦10–14⁩"],["צהריים","צהריים ⁦14–18⁩"]].map(function(o){ return '<button type="button" class="hchip'+(f.slot===o[0]?' on':'')+'" data-seas="'+o[0]+'" aria-pressed="'+(f.slot===o[0])+'">'+o[1]+'</button>'; }).join('')+'</div>'+
@@ -1891,7 +1909,7 @@ function seaBind_(main, kids){
   if(wx && sf && sf.date){ var wel=wx.querySelector(".pmwx"), wsl=sf.slot==="בוקר" ? {start:"10", end:"14"} : sf.slot==="צהריים" ? {start:"14", end:"18"} : null;
     pwxSimple_(wx.dataset.br, sf.date, wsl).then(function(x){ if(!wel.isConnected) return; wel.innerHTML = x ? pmTiles_(x) : '<div class="pmmsg">עוד אין תחזית ליום הזה. היא מגיעה כשבועיים מראש.</div>'; })
       .catch(function(){ if(wel.isConnected) wel.innerHTML='<div class="pmmsg">אין תחזית כרגע.</div>'; }); }
-  main.querySelectorAll("[data-seatog]").forEach(function(b){ b.onclick=function(){ keep(); state.seaOpen=!state.seaOpen; renderParentHome_(kids); }; });
+  main.querySelectorAll("[data-seatog]").forEach(function(b){ b.onclick=function(){ keep(); state.seaOpen=!state.seaOpen; renderParentHome_(kids); var nb=main.querySelector("[data-seatog]"); if(nb){ try{ nb.focus({preventScroll:true}); }catch(e){} } }; });
   if($("sea_day")) $("sea_day").onchange=function(){ keep(); state.seaForm.date=this.value; renderParentHome_(kids); try{ $("sea_day").focus({preventScroll:true}); }catch(e){} };
   main.querySelectorAll("[data-seas]").forEach(function(b){ b.onclick=function(){ keep(); state.seaForm.slot = state.seaForm.slot===b.dataset.seas ? "" : b.dataset.seas; renderParentHome_(kids); }; });
   main.querySelectorAll("[data-seab]").forEach(function(b){ b.onclick=function(){ keep(); state.seaForm.boat = state.seaForm.boat===b.dataset.seab ? "" : b.dataset.seab; renderParentHome_(kids); }; });
@@ -1903,29 +1921,28 @@ function seaBind_(main, kids){
     var tag=f.boat ? "["+f.boat+"] " : "", note=(tag+norm(f.note||"")).slice(0,120).trim();
     seaPost_({action:"seaReqCreate", date:f.date, slot:f.slot||"", note:note, mate:(state.seaMates && mate) ? mate : undefined}).then(function(j){
       if(fail(j)) return;
-      if(j && j.ok){ state.sea=j.reqs||[]; state.seaForm={date:"", slot:"", note:"", mate:"", boat:""}; toast("✓ הבקשה נשלחה לרכז", "ok"); renderParentHome_(kids); return; }
+      if(j && j.ok){ state.sea=j.reqs||[]; state.seaForm={date:"", slot:"", note:"", mate:"", boat:""}; state.seaOpen=false; toast("✓ הבקשה נשלחה לרכז", "ok"); renderParentHome_(kids); return; }   // (טל 4/12 16:19) הטופס נסגר, והבקשה מופיעה כבועה
       if(j && j.error==="age"){ state.seaOk=false; toast(SEA_ERR_.age, "bad"); renderParentHome_(kids); return; }
       b.disabled=false; b.textContent=lbl; say(SEA_ERR_[j && j.error] || "לא נשלח. נסו שוב.");
     }).catch(function(){ b.disabled=false; b.textContent=lbl; say("אין חיבור. נסו שוב."); }); };
   main.querySelectorAll("[data-seaactx]").forEach(function(b){ b.onclick=function(){ var r=(state.sea||[]).filter(function(x){ return x.id===b.dataset.seaactx; })[0];
-    if(!confirm("לבטל את האימון האישי"+(r ? " ב"+seaLbl_(r.date) : "")+"?"+(r && r.with ? " "+r.with+" והרכז יקבלו הודעה." : ""))) return;
+    var wait=!!(r && r.status==="ממתין");
+    if(!confirm((wait ? "לבטל את הבקשה" : "לבטל את האימון האישי")+(r ? (wait ? " ליום " : " ב")+seaLbl_(r.date) : "")+"?"+(r && r.with ? " "+r.with+" והרכז יקבלו הודעה." : ""))) return;
     keep(); b.disabled=true;
-    seaPost_({action:"seaReqCancel", id:b.dataset.seaactx}).then(function(j){ if(fail(j)) return; if(j && j.ok){ state.sea=j.reqs||[]; toast("✓ האימון בוטל", "ok"); } else toast(SEA_ERR_[j && j.error] || "לא בוטל. נסו שוב", "bad"); renderParentHome_(kids); })
+    seaPost_({action:"seaReqCancel", id:b.dataset.seaactx}).then(function(j){ if(fail(j)) return; if(j && j.ok){ state.sea=j.reqs||[]; toast(wait ? "✓ הבקשה בוטלה" : "✓ האימון בוטל", "ok"); } else toast(SEA_ERR_[j && j.error] || "לא בוטל. נסו שוב", "bad"); renderParentHome_(kids); })
       .catch(function(){ toast("אין חיבור", "bad"); renderParentHome_(kids); }); }; });
-  main.querySelectorAll("[data-seadel]").forEach(function(b){ b.onclick=function(){ keep(); seaHide_(b.dataset.seadel); toast("✓ הוסר מהרשימה", "ok"); renderParentHome_(kids); }; });
-  main.querySelectorAll("[data-seax]").forEach(function(b){ b.onclick=function(){ var r=(state.sea||[]).filter(function(x){ return x.id===b.dataset.seax; })[0];
-    if(!confirm("לבטל את הבקשה"+(r ? " ליום "+seaLbl_(r.date) : "")+"?"+(r && r.with ? " "+r.with+" והרכז יקבלו הודעה." : ""))) return;
-    keep(); b.disabled=true;
-    seaPost_({action:"seaReqCancel", id:b.dataset.seax}).then(function(j){ if(fail(j)) return; if(j && j.ok){ state.sea=j.reqs||[]; toast("✓ הבקשה בוטלה", "ok"); } else toast("לא בוטל. נסו שוב", "bad"); renderParentHome_(kids); })
-      .catch(function(){ toast("אין חיבור", "bad"); renderParentHome_(kids); }); }; });
+  main.querySelectorAll("[data-seadel]").forEach(function(b){ b.onclick=function(){ keep(); seaHide_(b.dataset.seadel); toast("✓ הוסר", "ok"); renderParentHome_(kids); }; });
 }
 function pmIsOpen_(ci){ var o=state.pmOpen||{}; return (ci in o) ? !!o[ci] : false; }   // (טל 3/12 08:00) סגור כשנכנסים, גם אצל שייט; לחיצה פותחת
 function renderParentHome_(kids){
   var d=state.pk||{}, main=$("main"), MON=HMON, t0=new Date(); t0.setHours(0,0,0,0);
-  var named={}, usedEv={}; evSoonList_(d.events).forEach(function(x){ usedEv[x.e.id]=1; });   // (טל 3/12 22:45) אירוע שכבר מוצג למעלה לא חוזר ברשימה. (טל 2/12 07:22, 07:29) השם של הילד פעם אחת, מעל הפעילויות שלו; כל פעילות בבועה משלה, עם שם הקבוצה
+  var named={}, usedEv={}, seaPlus=false; evSoonList_(d.events).forEach(function(x){ usedEv[x.e.id]=1; });   // (טל 3/12 22:45) אירוע שכבר מוצג למעלה לא חוזר ברשימה. (טל 2/12 07:22, 07:29) השם של הילד פעם אחת, מעל הפעילויות שלו; כל פעילות בבועה משלה, עם שם הקבוצה
   var cards=(d.kids||[]).map(function(k, ci){
     var g=(state.all||[]).filter(function(x){ return x.branch===k.branch && x.day===k.day && String(x.head)===String(k.head); })[0]; if(!g) return '';
-    var nameHd = named[k.name] ? '' : '<div class="pmname" role="heading" aria-level="2">'+esc(k.name)+'</div>'+seaActHTML_(d, k); named[k.name]=1;   // (טל 4/12 11:15, 14:15) אימון אישי שאושר — מתחת לשם של הילד, מעל הפעילות הקבועה
+    var nameHd='';
+    if(!named[k.name]){ var plus=seaPlus ? '' : seaAddBtn_(); if(plus) seaPlus=true;   // (טל 4/12 16:19) + ליד השם: בקשה לאימון אישי
+      nameHd='<div class="pmname" role="heading" aria-level="2"><span>'+esc(k.name)+'</span>'+plus+'</div>'+(plus ? seaHTML_(d) : '')+seaActHTML_(d, k); }
+    named[k.name]=1;   // (טל 4/12 11:15, 14:15) אימון אישי שאושר — מתחת לשם של הילד, מעל הפעילות הקבועה
     var typ=groupType(g), t=groupSlot(g), nd=nextDateOf(g), own=ownerOf(g), add=nd ? Math.round((nd.dt-t0)/864e5) : -1;
     var when = !nd ? '' : add===0 ? 'היום' : add===1 ? 'מחר' : 'יום '+esc(g.day), dm=nd ? nd.dt.getDate()+'/'+(nd.dt.getMonth()+1) : '';
     var fut=(g.dateCols||[]).map(function(x){ return toDate_(x.date); }).filter(function(x){ return x>=t0; }).sort(function(a,b){ return a-b; }), by={}, order=[];
@@ -1962,7 +1979,7 @@ function renderParentHome_(kids){
     '<div class="pmvrow"><input type="tel" inputmode="tel" class="asin" maxlength="20" dir="ltr" placeholder="מספר הטלפון" aria-label="מספר הטלפון שרשום בהרשמה" data-pvi="'+vi+'"><button type="button" class="asin pri" data-pvok="'+vi+'">אישור</button></div>'+
     '<div class="pmverr" data-pve="'+vi+'"'+(PPHONE_ERR_[v.err] && v.err!=="need phone" ? '' : ' hidden')+'>'+esc((v.err!=="need phone" && PPHONE_ERR_[v.err])||"")+'</div></div>'; }).join('');
   var none=(d.none||[]).map(function(n){ return '<div class="pmcard"><div class="pmkid"><b>'+esc(n)+'</b></div><div class="pmmsg">'+(SAILOR_MODE?'לא מצאנו את השם הזה ברשימות. בפרופיל לוחצים "התנתק" ונכנסים שוב עם השם כמו בהרשמה, או פונים למדריך.':'לא מצאנו את השם הזה ברשימות. בדקו שהוא כתוב כמו בהרשמה, או פנו לרכז.')+'</div></div>'; }).join('');
-  main.innerHTML='<div class="pmwrap">'+evSoonHTML_(d.events, 'pmcard')+verify+cards+((d.kids||[]).length ? seaHTML_(d) : '')+none+
+  main.innerHTML='<div class="pmwrap">'+evSoonHTML_(d.events, 'pmcard')+verify+cards+none+
     (anyShoko?'<button type="button" class="pmswitch" id="pm_push" role="switch" aria-pressed="'+pushOn+'"><span><b>התראות סבב שוקו</b><small>'+(SAILOR_MODE?'כשזה התור שלך (יום לפני ובבוקר), וכשלפעילות של מחר עוד אין מתנדב':'כשזה התור שלכם (יום לפני ובבוקר), וכשלפעילות של מחר עוד אין מתנדב')+'</small></span><i aria-hidden="true"></i></button>':'')+
     '<p class="pmmsg pmfoot">התחזית היא לשעות הפעילות ומתעדכנת במהלך היום. הודעות על שינויים וביטולים נשלחות בוואטסאפ.</p>'+
     (SAILOR_MODE ? '</div>' : '<div class="pmlinks">'+((kids||[]).length<4?'<button type="button" class="linkbtn" id="pm_add">+ ילד נוסף</button>':'')+
