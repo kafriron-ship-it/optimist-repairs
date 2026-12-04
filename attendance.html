@@ -1065,6 +1065,10 @@ label.addstep{display:block}
 .rcph button{flex:0 0 88px}.rcbox .pmbtn svg{flex:none}.rcwa{box-sizing:border-box;width:100%;flex:none}
 .tchip.trc{color:var(--plan,var(--navy))!important;font-weight:700;white-space:nowrap}
 .hcd .ric.red{color:var(--stop)}
+.seawhy{display:flex;flex-direction:column;gap:8px;margin-top:10px}.seawhy .hchips{gap:8px}
+.tdsea{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:6px 2px}.tdsea b{font:700 var(--fs-head) var(--ff);color:var(--ink)}.tdsea span{font:600 var(--fs-sub) var(--ff);color:var(--muted)}
+.wahint{color:var(--muted);font-size:.75rem;margin-top:2px}.wahint a{color:inherit;font-weight:700;text-decoration:underline;white-space:nowrap}
+.pmseawx{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-top:12px;padding:12px;border-radius:16px;background:color-mix(in srgb,var(--flag) 10%,var(--surface))}.pmseawx>b{font:800 var(--fs-head,1rem) var(--ff,'Assistant',sans-serif);color:var(--ink)}.pmseawx>span{font:600 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);color:var(--muted)}.pmseawx .pmwx{flex-basis:100%;margin-top:6px}.pmseawx .pmmsg{margin:0}
 .seacard{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}.seacard.ok{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
 /* (טל 1/12 21:34) "החץ הזה שונה מכולם": אותו חץ בכל הכותרות הנפתחות (השעות שלי, היום במועדון) */
 .hhtog .cbc,.clubbar .cbc{font-size:0!important}
@@ -1797,7 +1801,7 @@ function seaHTML_(d){
   var sum = up.length ? seaLbl_(up[0].date)+' · '+(SEA_ST_[up[0].status]||up[0].status)+(up.length>1?' · ועוד '+(up.length-1):'') : 'ביום שאינו יום הפעילות שלך';
   var hd='<button type="button" class="pmhd" data-seatog aria-expanded="'+op+'"><span class="pmkid"><b>אימון אישי</b><span>'+esc(sum)+'</span></span></button>';
   if(!op) return '<div class="pmcard pmsea">'+hd+'</div>';
-  var rows=up.map(function(r){ return '<div class="pmsr'+(r.status==="אושר"?' mine':'')+'"><b>'+seaLbl_(r.date)+(r.slot?' · '+esc(r.slot):'')+'</b><span>'+esc(SEA_ST_[r.status]||r.status)+(r.reply?' · '+esc(r.reply):'')+'</span>'+
+  var rows=up.map(function(r){ return '<div class="pmsr'+(r.status==="אושר"?' mine':'')+'"><b>'+seaLbl_(r.date)+(r.slot?' · '+esc(r.slot):'')+'</b><span>'+esc(SEA_ST_[r.status]||r.status)+(r.reply?' · '+(r.status==="לא אושר" ? 'סיבה: ' : '')+esc(r.reply):'')+'</span>'+
     '<button type="button" class="pmsb" data-seax="'+esc(r.id)+'">ביטול</button></div>'; }).join('');
   var own={}, taken={}; (d.kids||[]).forEach(function(k){ var g=(state.all||[]).filter(function(x){ return x.branch===k.branch && x.day===k.day && String(x.head)===String(k.head); })[0]; ((g&&g.dateCols)||[]).forEach(function(c){ own[c.date]=1; }); });
   (state.sea||[]).forEach(function(r){ if(/^(ממתין|אושר)$/.test(r.status)) taken[r.date]=1; });
@@ -1807,13 +1811,19 @@ function seaHTML_(d){
     '<div class="pmmsg">בקשה לאימון אישי ביום שאינו יום הפעילות שלך. הרכז מאשר, והתשובה מופיעה כאן.</div>'+
     (rows?'<div class="pmsealist"><span class="pmlab">הבקשות שלי</span>'+rows+'</div>':'')+
     '<span class="pmlab">בקשה חדשה · איזה יום?</span><div class="hchips">'+days.map(function(ds){ return '<button type="button" class="hchip'+(f.date===ds?' on':'')+'" data-sead="'+ds+'" aria-pressed="'+(f.date===ds)+'">'+seaLbl_(ds)+'</button>'; }).join('')+'</div>'+
+    (f.date ? '<div class="pmseawx" id="sea_wx" data-br="'+esc(((d.kids||[])[0]||{}).branch||"jaffa")+'" role="status"><b>'+gen3_("בדקו את התחזית", "בדוק את התחזית", "בדקי את התחזית")+'</b><span>'+seaLbl_(f.date)+(f.slot ? ' · '+esc(f.slot) : '')+'</span><div class="pmwx"><div class="pmmsg">טוען תחזית…</div></div></div>' : '')+   // (טל 4/12 10:08) בוחרים יום → מיד רואים אם זה יום מתאים
     '<span class="pmlab">מתי? (לא חובה)</span><div class="hchips">'+[["בוקר","בוקר ⁦10–14⁩"],["צהריים","צהריים ⁦14–18⁩"]].map(function(o){ return '<button type="button" class="hchip'+(f.slot===o[0]?' on':'')+'" data-seas="'+o[0]+'" aria-pressed="'+(f.slot===o[0])+'">'+o[1]+'</button>'; }).join('')+'</div>'+
     '<input class="asin" id="sea_note" maxlength="120" placeholder="הערה לרכז (לא חובה)" value="'+esc(f.note||"")+'">'+
     '<div class="pmverr" id="sea_err" hidden></div>'+
     '<button type="button" class="pmbtn pri" id="sea_send">שלח בקשה</button></div>';
 }
+function pmTiles_(x){ return '<div class="pmtiles"><div>'+PM_IC.wind+'<span>רוח</span><b>'+x.wind+'</b></div><div>'+PM_IC.wave+'<span>גלים</span><b>'+(x.wave||"—")+'</b></div><div>'+PM_IC.temp+'<span>טמפרטורה</span><b dir="ltr">'+x.temp+'</b></div></div>'; }
 function seaBind_(main, kids){
   var keep=function(){ var n=$("sea_note"); if(n && state.seaForm) state.seaForm.note=n.value; };
+  var wx=$("sea_wx"), sf=state.seaForm;
+  if(wx && sf && sf.date){ var wel=wx.querySelector(".pmwx"), wsl=sf.slot==="בוקר" ? {start:"10", end:"14"} : sf.slot==="צהריים" ? {start:"14", end:"18"} : null;
+    pwxSimple_(wx.dataset.br, sf.date, wsl).then(function(x){ if(!wel.isConnected) return; wel.innerHTML = x ? pmTiles_(x) : '<div class="pmmsg">עוד אין תחזית ליום הזה. היא מגיעה כשבועיים מראש.</div>'; })
+      .catch(function(){ if(wel.isConnected) wel.innerHTML='<div class="pmmsg">אין תחזית כרגע.</div>'; }); }
   main.querySelectorAll("[data-seatog]").forEach(function(b){ b.onclick=function(){ keep(); state.seaOpen=!state.seaOpen; renderParentHome_(kids); }; });
   main.querySelectorAll("[data-sead]").forEach(function(b){ b.onclick=function(){ keep(); state.seaForm.date = state.seaForm.date===b.dataset.sead ? "" : b.dataset.sead; renderParentHome_(kids); }; });
   main.querySelectorAll("[data-seas]").forEach(function(b){ b.onclick=function(){ keep(); state.seaForm.slot = state.seaForm.slot===b.dataset.seas ? "" : b.dataset.seas; renderParentHome_(kids); }; });
@@ -2086,7 +2096,8 @@ function homeRow(g, k, full){
 // (רכז) "היום במועדון": כל הקבוצות של היום - נוכחות מולאה? יש החלפה/דחייה? בלי פעילות היום - היום הקרוב שיש בו
 function clubToday(groups, todayName){
   var day=todayName, list=groups.filter(function(g){ return g.day===day; }), label="היום במועדון";   // (רון 30/11) בלי שם היום — התאריך כבר כתוב למעלה
-  if(!list.length){
+  var seaAp=function(ds){ return (state.seaAll||[]).filter(function(r){ return r.status==="אושר" && r.date===ds; }); };   // (טל 4/12 10:06) אימון אישי שאושר — סעיף משלו; גם ביום בלי קבוצות
+  if(!list.length && !seaAp(todayDmy()).length){
     var i0=DORD.indexOf(todayName);
     for(var k=1;k<7 && !list.length;k++){ day=DORD[(i0+k)%7]; list=groups.filter(function(g){ return g.day===day; }); }
     if(!list.length) return '';
@@ -2116,6 +2127,8 @@ function clubToday(groups, todayName){
     var part=rows.filter(function(_, i){ return kinds[i]===sl[0]; });
     return part.length ? '<div class="tdsl"><div class="dws">'+sl[1]+'</div>'+part.join('')+'</div>' : '';
   }).join('');
+  var seaL=seaAp(isToday ? todayDmy() : (list[0] ? dateOf(list[0]) : ""));
+  if(seaL.length) body+='<div class="tdsl"><div class="dws">אימון אישי</div>'+seaL.map(function(r){ return '<div class="tdc"><div class="tdsea"><b>'+esc(r.name)+'</b><span>'+esc([r.slot, BRN[r.branch]||r.branch].filter(Boolean).join(" · "))+'</span></div></div>'; }).join('')+'</div>';
   return '<div class="clubwrap">'+bar+(open?'<div class="clubbody">'+body+'</div>':'')+'</div>';
 }
 function byDay(list){
@@ -4594,7 +4607,16 @@ function waParentsSwapText(r, subs){
   return ["שלום הורים 👋", "עדכון לגבי הפעילות:"].concat(waLines_(r.act, r.date, r.start, r.end),
     [one ? "• במקום "+own+" "+gx_("ידריך","תדריך",one)+" "+waFirst(one) : "• במקום "+own+" יגיע מדריך מחליף", "", "הפעילות מתקיימת כרגיל 🙂"]).join("\n");
 }
-function waParentsSwap_(r, subs){ var t=new Date(); t.setHours(0,0,0,0); try{ if(toDate_(r.date)<t) return []; }catch(e){ return []; } return [{grp:1, text:waParentsSwapText(r, subs)}]; }
+function waParentsSwap_(r, subs){ var t=new Date(); t.setHours(0,0,0,0); try{ if(toDate_(r.date)<t) return []; }catch(e){ return []; } return [waGrp_(r.act, waParentsSwapText(r, subs))]; }
+// (טל 4/12 10:05) לקבוצה שנשמר לה קישור לקבוצת הוואטסאפ ("הקבוצות שלי") — הכפתור פותח אותה ישר. קישור של קבוצה לא יכול לשאת טקסט, אז ההודעה מועתקת ומדביקים אותה בקבוצה.
+// כמה קבוצות עם אותה פעילות: רק אם לכולן אותו קישור; אחרת כמו קודם — בוחרים את הקבוצה בוואטסאפ
+function waGroupUrl_(act){ if(!state.gwaOk) return ""; var u={};
+  (state.all||[]).forEach(function(g){ if(subAct(g)!==act) return; var x=(state.gwa||{})[gwaKey_(g)]; u[(x && GWA_RE_.test(x)) ? x : ""]=1; });
+  var k=Object.keys(u); return k.length===1 ? k[0] : ""; }
+function waGrp_(act, text){ return {grp:1, text:text, gurl:waGroupUrl_(act)}; }
+function waCopy_(t){ var ok=false;
+  try{ var x=document.createElement("textarea"); x.value=t; x.setAttribute("readonly", ""); x.style.cssText="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0"; document.body.appendChild(x); x.focus(); x.select(); x.setSelectionRange(0, t.length); ok=document.execCommand("copy"); x.remove(); }catch(e){}
+  if(!ok){ try{ if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).catch(function(){}); }catch(e){} } }
 function waOffer(items){ items=(items||[]).filter(function(it){ return it && (it.grp || (it.to && norm(it.to)!==norm(state.who))); }); state.waOffer = items.length ? {t:Date.now(), items:items} : null; }
 function waLink(to, text){ return "https://wa.me/"+staffPhone(to)+"?text="+encodeURIComponent(text); }
 function waOfferHTML(){
@@ -4603,9 +4625,11 @@ function waOfferHTML(){
   var H='<div class="card'+(all?' wadone':'')+'" id="waoffer" style="border-color:#25D366;margin-top:10px"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1">'+(all?'✓ ההודעה נשלחה':'💬 לעדכן בוואטסאפ')+'</b><button class="wax" onclick="waDismiss()" aria-label="סגור">✕</button></div>'+
     (all?'':'<div style="color:var(--muted);font-size:.8125rem;margin:2px 0 4px">ההודעה כבר כתובה — פותחים ולוחצים שלח.</div>');
   o.items.forEach(function(it, i){
-    var who = it.grp ? 'לקבוצת ההורים' : 'ל'+esc(waFirst(it.to)), href = it.grp ? "https://wa.me/?text="+encodeURIComponent(it.text) : waLink(it.to, it.text);
-    if(it.sent){ H+='<div class="wasent">✓ נשלח '+who+' <a class="wabtn2" data-wai="'+i+'" href="'+esc(href)+'" target="_blank" rel="noopener">שלח שוב</a></div>'; return; }
-    if(it.grp){ H+='<a class="asin wabtn" data-wai="'+i+'" href="'+esc(href)+'" target="_blank" rel="noopener">שלח לקבוצת ההורים</a><div style="color:var(--muted);font-size:.75rem;margin-top:2px">וואטסאפ ייפתח — בוחרים את קבוצת ההורים של הקבוצה</div>'; return; }
+    var pick="https://wa.me/?text="+encodeURIComponent(it.text), direct=!!(it.grp && it.gurl), cp=direct ? ' data-wacopy="1"' : '';
+    var who = it.grp ? 'לקבוצת ההורים' : 'ל'+esc(waFirst(it.to)), href = it.grp ? (direct ? it.gurl : pick) : waLink(it.to, it.text);
+    if(it.sent){ H+='<div class="wasent">✓ נשלח '+who+' <a class="wabtn2" data-wai="'+i+'"'+cp+' href="'+esc(href)+'" target="_blank" rel="noopener">שלח שוב</a></div>'; return; }
+    if(it.grp){ H+='<a class="asin wabtn" data-wai="'+i+'"'+cp+' href="'+esc(href)+'" target="_blank" rel="noopener">שלח לקבוצת ההורים</a><div class="wahint">'+
+      (direct ? 'ההודעה מועתקת וקבוצת ההורים נפתחת. מדביקים בה ושולחים. <a data-wai="'+i+'" href="'+esc(pick)+'" target="_blank" rel="noopener">לקבוצה אחרת</a>' : 'וואטסאפ ייפתח — בוחרים את קבוצת ההורים של הקבוצה')+'</div>'; return; }
     var has=!!staffPhone(it.to);
     H+='<a class="asin wabtn" data-wai="'+i+'" href="'+esc(href)+'" target="_blank" rel="noopener">שלח ל'+esc(waFirst(it.to))+'</a>'+(has?'':'<div style="color:var(--muted);font-size:.75rem;margin-top:2px">אין מספר של '+esc(waFirst(it.to))+' — בוחרים אותו בוואטסאפ</div>'); });
   return H+'</div>';
@@ -4613,7 +4637,7 @@ function waOfferHTML(){
 // לחיצה על "שלח" → כשחוזרים מוואטסאפ: "✓ נשלח ל…"; כשהכול נשלח — "✓ ההודעה נשלחה" והכרטיס נסגר לבד
 document.addEventListener("click", function(e){
   var a=e.target.closest && e.target.closest("#waoffer [data-wai]"); if(!a || !state.waOffer) return;
-  var it=state.waOffer.items[+a.dataset.wai]; if(!it) return; it.sent=1;
+  var it=state.waOffer.items[+a.dataset.wai]; if(!it) return; if(a.dataset.wacopy) waCopy_(it.text); it.sent=1;
   var fired=false, done=function(){ if(fired) return; fired=true; document.removeEventListener("visibilitychange", vis);
     var b=$("waoffer"); if(!b || !state.waOffer) return; var all=state.waOffer.items.every(function(x){ return x.sent; });
     b.outerHTML=waOfferHTML(); toast(all ? "✓ ההודעה נשלחה" : "✓ נשלח "+(it.grp?"לקבוצת ההורים":"ל"+waFirst(it.to)), "ok");
@@ -4823,7 +4847,7 @@ function loadSea_(){
   state.seaT=Date.now();
   api({action:"seaReqList"}).then(function(j){
     if(j && !j.ok && /unknown action/i.test(j.error||"")){ state.seaOffS=true; return; }
-    if(j && j.ok){ var had=JSON.stringify(state.seaAll||[]); state.seaAll=j.rows||[]; if(JSON.stringify(state.seaAll)!==had) renderSubUI(); }
+    if(j && j.ok){ var had=JSON.stringify(state.seaAll||[]); state.seaAll=j.rows||[]; if(JSON.stringify(state.seaAll)!==had){ renderSubUI(); b1Refresh_(); } }
   }).catch(function(){});
 }
 function seaInbox_(){
@@ -4842,15 +4866,32 @@ function seaInbox_(){
   H+='<button class="asin" id="sea_close">סגור</button></div>';
   p.innerHTML=H; p.scrollIntoView({behavior:"smooth", block:"center"});
   $("sea_close").onclick=function(){ p.innerHTML=""; };
-  var act=function(b, ok){ var id=ok ? b.dataset.seaok : b.dataset.seano, reply="";
-    if(!ok){ reply=prompt("סיבה (לא חובה) — השייט יראה אותה:", ""); if(reply===null) return; }
+  var act=function(b, ok, reply){ var id=ok ? b.dataset.seaok : b.dataset.seano; reply=reply||"";
+    var again=function(){ var w=b.closest(".seacard"); w=w && w.querySelector("[data-whyok]"); if(w) w.disabled=false; };   // השמירה נכשלה — אפשר לנסות שוב מאותו טופס
     b.disabled=true;
     post({action:"seaReqResolve", id:id, ok:ok, who:state.who, reply:reply}).then(function(j){
       if(j && j.ok){ (state.seaAll||[]).forEach(function(r){ if(r.id===id){ r.status=j.status; r.by=state.who; r.reply=reply; } }); toast(ok ? "✓ אושר. השייט יראה את זה בכרטיס" : "✓ לא אושר", "ok"); renderSubUI(); seaInbox_(); }
-      else { b.disabled=false; toast("לא בוצע: "+((j&&j.error)||""), "bad"); }
-    }).catch(function(){ b.disabled=false; toast("אין חיבור", "bad"); }); };
+      else { b.disabled=false; again(); toast("לא בוצע: "+((j&&j.error)||""), "bad"); }
+    }).catch(function(){ b.disabled=false; again(); toast("אין חיבור", "bad"); }); };
   p.querySelectorAll("[data-seaok]").forEach(function(b){ b.onclick=function(){ act(b, true); }; });
-  p.querySelectorAll("[data-seano]").forEach(function(b){ b.onclick=function(){ act(b, false); }; });
+  p.querySelectorAll("[data-seano]").forEach(function(b){ b.onclick=function(){ seaWhy_(b, function(reply){ act(b, false, reply); }); }; });
+}
+// (טל 4/12 10:07) לא מאשרים (או מבטלים אישור) → הרכז בוחר סיבה: מזג אוויר / המרכז סגור / כותב אחרת. השייט רואה אותה בכרטיס שלו
+var SEA_WHY_=["מזג אוויר","המרכז סגור"];
+function seaWhy_(b, done){
+  var card=b.closest(".seacard"); if(!card) return done("");
+  var old=card.querySelector(".seawhy"); if(old){ try{ old.querySelector("input").focus(); }catch(e){} return; }
+  var f=document.createElement("div"), pick="", wait=card.className.indexOf(" ok")<0; f.className="seawhy";
+  f.innerHTML='<span class="apxs">סיבה (לא חובה). השייט יראה אותה:</span><div class="hchips">'+SEA_WHY_.map(function(w){ return '<button type="button" class="hchip" data-why="'+esc(w)+'" aria-pressed="false">'+esc(w)+'</button>'; }).join('')+'</div>'+
+    '<input class="asin" maxlength="120" autocomplete="off" placeholder="סיבה אחרת" aria-label="סיבה אחרת">'+
+    '<div class="gnamef"><button type="button" class="asin pri" data-whyok>'+(wait ? 'לא לאשר' : 'לבטל את האישור')+'</button><button type="button" class="asin" data-whyno>ביטול</button></div>';
+  card.appendChild(f);
+  var inp=f.querySelector("input"), chips=f.querySelectorAll("[data-why]"), mark=function(){ chips.forEach(function(c){ var on=c.dataset.why===pick; c.classList.toggle("on", on); c.setAttribute("aria-pressed", on); }); };
+  chips.forEach(function(c){ c.onclick=function(){ pick = pick===c.dataset.why ? "" : c.dataset.why; if(pick) inp.value=""; mark(); }; });
+  inp.oninput=function(){ if(norm(inp.value)){ pick=""; mark(); } };
+  f.querySelector("[data-whyno]").onclick=function(){ f.remove(); };
+  f.querySelector("[data-whyok]").onclick=function(){ this.disabled=true; done(norm(inp.value).slice(0,120) || pick); };
+  try{ f.scrollIntoView({behavior:"smooth", block:"nearest"}); }catch(e){}
 }
 // ===================== (טל 2/12, הצעות מהאפליקציה) רישום למרכז · אחראי בטיחות · קישורים למדריכים · טלפון ומייל של מדריך =====================
 // שלוש רשימות קטנות מהשרת, נטענות עם המסך ושוב אחרי שתי דקות. שרת שעוד לא מכיר אותן → כל החלקים האלה לא מופיעים.
@@ -5711,7 +5752,7 @@ function attCancelSubmit(g){
     return res;
   }).then(function(res){
     if(res&&res.ok){ if(!coord) waOffer([{to:WA_COORD, text:waReqText("cancel", subAct(g), date, reason, toHHMM(hrx.start), toHHMM(hrx.end))}]);
-      else if(res.approved) waOffer([{grp:1, text:waParentsText(subAct(g), date, toHHMM(hrx.start), toHHMM(hrx.end), reason)}]);   // (טל) רכז דחה → להודיע להורים
+      else if(res.approved) waOffer([waGrp_(subAct(g), waParentsText(subAct(g), date, toHHMM(hrx.start), toHHMM(hrx.end), reason))]);   // (טל) רכז דחה → להודיע להורים
       afterSub(coord ? (res.approved ? "הפעילות נדחתה ✓ השעות של התאריך ירדו" : "הבקשה נשלחה, אבל האישור לא נשמר — אשרו אותה מרשימת הבקשות") : "בקשת הדחייה נשלחה לרכז ✓"); }
     else if($("ar_kill")){ btn.disabled=false; btn.textContent="שלח בקשת דחייה"; toast("לא נשלח: "+((res&&res.error)||"")); }
   }).catch(function(){ if($("ar_kill")){ btn.disabled=false; btn.textContent="שלח בקשת דחייה"; } toast("אין חיבור"); });
@@ -5764,7 +5805,7 @@ function attApprovals(){
   document.querySelectorAll(".apx_cok").forEach(function(b){ b.onclick=function(){
     if(!confirm("לאשר את הדחייה? השעות של המדריך לתאריך הזה יירדו.")) return;
     b.disabled=true;
-    post({action:"subReqCancelApprove", id:b.dataset.id}).then(function(j){ if(j&&j.ok){ var r0=reqById(b.dataset.id); if(r0) waOffer([{to:r0.requester, text:waDecisionText(r0, true)}, {grp:1, text:waParentsText(r0.act, r0.date, r0.start, r0.end, r0.reason)}]); setReq(b.dataset.id, {status:"בוטל"}); afterSub("הדחייה אושרה ✓"); } else { b.disabled=false; toast("לא בוצע: "+reqErr(j)); } }).catch(function(){ b.disabled=false; toast("אין חיבור"); });
+    post({action:"subReqCancelApprove", id:b.dataset.id}).then(function(j){ if(j&&j.ok){ var r0=reqById(b.dataset.id); if(r0) waOffer([{to:r0.requester, text:waDecisionText(r0, true)}, waGrp_(r0.act, waParentsText(r0.act, r0.date, r0.start, r0.end, r0.reason))]); setReq(b.dataset.id, {status:"בוטל"}); afterSub("הדחייה אושרה ✓"); } else { b.disabled=false; toast("לא בוצע: "+reqErr(j)); } }).catch(function(){ b.disabled=false; toast("אין חיבור"); });
   }; });
 }
 function attApprove(id, approved, btn){
