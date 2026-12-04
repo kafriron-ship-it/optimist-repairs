@@ -2273,7 +2273,9 @@ function loadHomeHours(){
     if(!$("hov").hidden) return;   // בינתיים נפתח הפירוט — לא לדרוס אותו
     hstate.rows = (res[0]&&res[0].ok&&res[0].rows) ? res[0].rows : [];
     if(res[0]&&res[0].ok) hstate.hhLoaded = true;
+    var hadSched=JSON.stringify(hstate.sched||[]);
     hstate.sched = (res[1]&&res[1].rows) ? res[1].rows : []; if(res[1]&&res[1].rows) hstate.schedOk=true;
+    if(JSON.stringify(hstate.sched)!==hadSched) b1Refresh_();   // (טל 4/12 11:08) שעות הקבוצות הגיעו → "היום במועדון" והפעילות של היום מקבלות שעות, בוקר / צהריים ותחזית לפי שעת הפעילות (עד עכשיו רק אחרי ציור נוסף)
     try{ var me=hstate.inst, own=function(r){ return norm(r.inst)===me; };
       localStorage.setItem("att_hcache", JSON.stringify({m:hstate.month, who:me, rows:hstate.rows.filter(own), sched:hstate.sched.filter(own)})); }catch(e){}
     renderHomeHours();
