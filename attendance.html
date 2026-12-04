@@ -1786,6 +1786,9 @@ function seaLoadKids_(kids, d){
       if(JSON.stringify(j.reqs||[])!==had && !/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||"")) renderParentHome_(kids);
     }).catch(function(){}); });
 }
+// (טל 4/12 15:59) בקשה שלא אושרה: השייט מסיר אותה מהרשימה שלו. נזכר במכשיר (att_seahide), בלי שינוי בשרת
+function seaHid_(){ try{ var s=JSON.parse(localStorage.getItem("att_seahide")||"[]"); return Array.isArray(s) ? s : []; }catch(e){ return []; } }
+function seaHide_(id){ try{ var s=seaHid_(); if(s.indexOf(id)<0){ s.push(id); localStorage.setItem("att_seahide", JSON.stringify(s.slice(-80))); } }catch(e){} }
 function seaLbl_(ds){ var WD=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"], x=toDate_(ds); return WD[x.getDay()]+' '+x.getDate()+'/'+(x.getMonth()+1); }
 // ----- (טל 3/12 22:01) הורה מודיע מראש שהילד לא מגיע: בוחרים תאריך מהתאריכים הקרובים של הקבוצה, ואפשר לפרט. המדריך מקבל התראה ורואה את זה בנוכחות -----
 var ABS_ERR_={ "exists":"כבר נשלחה הודעה על התאריך הזה.", "limit":"יש כבר שמונה הודעות פתוחות. אפשר לבטל אחת ולשלוח חדשה.", "bad date":"התאריך הזה כבר לא מתאים. בחרו תאריך אחר.", "no group":"הקבוצה לא נמצאה. רעננו את העמוד ונסו שוב.", "phone":"מספר הטלפון לא תואם למה שרשום. התנתקו והיכנסו שוב.", "busy":"יש עומס כרגע. נסו שוב בעוד רגע." };
@@ -1846,13 +1849,16 @@ function seaHTML_(d){
   var t0=new Date(); t0.setHours(0,0,0,0);
   var f=state.seaForm=state.seaForm||{date:"", slot:"", note:"", mate:"", boat:""}, op=!!state.seaOpen;
   var meF=rcFold_(((d.kids||[])[0]||{}).name||"");
-  var up=(state.sea||[]).filter(function(r){ return (r.status!=="בוטל" || (r.cancelBy && rcFold_(r.cancelBy)!==meF)) && toDate_(r.date)>=t0; }).sort(function(a,b){ return toDate_(a.date)-toDate_(b.date); });   // (טל 4/12 12:17) אימון משותף שהשני ביטל — נשאר עם השם שלו
+  var hid=seaHid_();
+  var up=(state.sea||[]).filter(function(r){ return hid.indexOf(r.id)<0 && (r.status!=="בוטל" || (r.cancelBy && rcFold_(r.cancelBy)!==meF)) && toDate_(r.date)>=t0; }).sort(function(a,b){ return toDate_(a.date)-toDate_(b.date); });   // (טל 4/12 12:17) אימון משותף שהשני ביטל — נשאר עם השם שלו
   var sum = up.length ? seaLbl_(up[0].date)+' · '+(up[0].status==="בוטל" ? 'בוטל' : (SEA_ST_[up[0].status]||up[0].status))+(up.length>1?' · ועוד '+(up.length-1):'') : 'ביום שאינו יום הפעילות שלך';
   var hd='<button type="button" class="pmhd" data-seatog aria-expanded="'+op+'"><span class="pmkid"><b>אימון אישי</b><span>'+esc(sum)+'</span></span></button>';
   if(!op) return '<div class="pmcard pmsea">'+hd+'</div>';
   var rows=up.map(function(r){ var gone=r.status==="בוטל";
     return '<div class="pmsr'+(r.status==="אושר"?' mine':'')+'"><b>'+seaLbl_(r.date)+(r.slot?' · '+esc(r.slot):'')+(seaBoat_(r.note).boat?' · '+esc(seaBoat_(r.note).boat):'')+'</b><span>'+(gone ? 'בוטל על ידי '+esc(r.cancelBy) : esc(SEA_ST_[r.status]||r.status)+(r.with?' · עם '+esc(r.with):'')+(r.reply?' · '+(r.status==="לא אושר" ? 'סיבה: ' : '')+esc(r.reply):''))+'</span>'+
-    (gone ? '' : '<button type="button" class="pmsb" data-seax="'+esc(r.id)+'">ביטול</button>')+'</div>'; }).join('');
+    (gone ? '' : r.status==="לא אושר"
+      ? '<button type="button" class="apxb" data-seadel="'+esc(r.id)+'" aria-label="הסרה מהרשימה" title="הסרה מהרשימה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>'
+      : '<button type="button" class="apxb" data-seax="'+esc(r.id)+'" aria-label="ביטול הבקשה" title="ביטול הבקשה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>')+'</div>'; }).join('');
   var own={}, taken={}; (d.kids||[]).forEach(function(k){ var g=(state.all||[]).filter(function(x){ return x.branch===k.branch && x.day===k.day && String(x.head)===String(k.head); })[0]; ((g&&g.dateCols)||[]).forEach(function(c){ own[c.date]=1; }); });
   (state.sea||[]).forEach(function(r){ if(/^(ממתין|אושר)$/.test(r.status)) taken[r.date]=1; });
   var days=[]; for(var i=0;i<=30;i++){ var x=new Date(t0.getTime()); x.setDate(x.getDate()+i); var ds=x.getDate()+"/"+(x.getMonth()+1)+"/"+String(x.getFullYear()).slice(2); if(!own[ds] && !taken[ds]) days.push(ds); }
@@ -1902,7 +1908,10 @@ function seaBind_(main, kids){
     keep(); b.disabled=true;
     seaPost_({action:"seaReqCancel", id:b.dataset.seaactx}).then(function(j){ if(fail(j)) return; if(j && j.ok){ state.sea=j.reqs||[]; toast("✓ האימון בוטל", "ok"); } else toast(SEA_ERR_[j && j.error] || "לא בוטל. נסו שוב", "bad"); renderParentHome_(kids); })
       .catch(function(){ toast("אין חיבור", "bad"); renderParentHome_(kids); }); }; });
-  main.querySelectorAll("[data-seax]").forEach(function(b){ b.onclick=function(){ keep(); b.disabled=true;
+  main.querySelectorAll("[data-seadel]").forEach(function(b){ b.onclick=function(){ keep(); seaHide_(b.dataset.seadel); toast("✓ הוסר מהרשימה", "ok"); renderParentHome_(kids); }; });
+  main.querySelectorAll("[data-seax]").forEach(function(b){ b.onclick=function(){ var r=(state.sea||[]).filter(function(x){ return x.id===b.dataset.seax; })[0];
+    if(!confirm("לבטל את הבקשה"+(r ? " ליום "+seaLbl_(r.date) : "")+"?"+(r && r.with ? " "+r.with+" והרכז יקבלו הודעה." : ""))) return;
+    keep(); b.disabled=true;
     seaPost_({action:"seaReqCancel", id:b.dataset.seax}).then(function(j){ if(fail(j)) return; if(j && j.ok){ state.sea=j.reqs||[]; toast("✓ הבקשה בוטלה", "ok"); } else toast("לא בוטל. נסו שוב", "bad"); renderParentHome_(kids); })
       .catch(function(){ toast("אין חיבור", "bad"); renderParentHome_(kids); }); }; });
 }
