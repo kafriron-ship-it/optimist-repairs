@@ -1070,6 +1070,9 @@ label.addstep{display:block}
 .tdc .tddet .tdic .ab.ico{flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:12px!important;color:var(--navy)!important;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .tdc .tddet .tdic .ab.ico .si{width:24px!important;height:24px!important;margin:0!important}.tdc .tddet .tdic .ab.gwa.ico svg{width:24px;height:24px}
 .pmtiles i{font:600 var(--fs-foot,.75rem) var(--ff,'Assistant',sans-serif);font-style:normal;color:var(--muted);white-space:nowrap}
+.gwarow{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}.gwarow:last-child{border-bottom:0}
+.gwal{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px}.gwal b{font:700 var(--fs-head,1rem) var(--ff,'Assistant',sans-serif);color:var(--ink)}.gwal span{font:600 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);color:var(--muted)}
+.gwarow .gnamef{margin:0}.gwarow .gnamef input{flex:1 1 auto;min-width:0}.gwarow .gnamef .asin.pri{flex:none;width:auto;padding-inline:18px}.gwabody .rchint{padding:8px 0}
 .wanote{margin-top:10px;font:700 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);color:var(--ink)}
 .stuck{display:flex;flex-direction:column;gap:6px;padding:12px;margin-bottom:10px;border-color:color-mix(in srgb,var(--flag) 55%,var(--line))}.stuck b{font:800 var(--fs-head,1rem) var(--ff,'Assistant',sans-serif);color:var(--ink)}.stuck span{font:600 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);color:var(--muted)}.stuck .gnamef{margin-top:4px}
 .tdrow.tdi .tdic .ab.gwa.ico svg{width:24px;height:24px}
@@ -2140,7 +2143,7 @@ function clubToday(groups, todayName){
     var rq=(state.reqs||[]).filter(function(r){ return r.act===act && r.date===d && /^(ממתין|פתוח|אושר|הושלם|ביטול ממתין|בוטל)$/.test(r.status); })[0];
     var chips='';
     if(rq) chips+= reqChip_(rq, true);
-    if(isToday && !(rq&&rq.status==="בוטל")){ if(marked){ done++; chips+='<span class="cchip ok">✓ נוכחות '+marked+'/'+tot+'</span>'; } else chips+='<span class="cchip warn">⏰ נוכחות לא מולאה</span>'; }
+    if(isToday && !(rq&&rq.status==="בוטל")){ if(marked){ done++; chips+='<span class="cchip ok">✓ נוכחות '+marked+'/'+tot+'</span>'; } }   // (טל 4/12 12:19) בלי השורה "נוכחות לא מולאה"
     // (רון 30/11) לרכז: רק השמות של מי שעובד; לחיצה על שם פותחת את הפרטים והכפתורים
     var k=giOf(g), op=!!(state.tdOpen&&state.tdOpen[k]);
     return '<div class="tdc'+(op?' op':'')+'"><button class="tdname" data-tdk="'+k+'" aria-expanded="'+op+'"><b>'+esc(cleanInst(g.instructor))+(rq && rq.status==="הושלם" && rq.chosen ? ' <span class="wpsub">· 🔄 '+esc(cleanInst(rq.chosen))+'</span>' : '')+'</b></button>'+
@@ -2241,6 +2244,7 @@ function renderHome(groups){
   if(state.isCoord) h += '<div id="wpinline">'+workPlanHTML()+'</div>';   // (טל) 🗓 סידור עבודה — רק לרכזים
   h += rcBarHTML_();   // (טל 2/12) גיוס חדש — רק לרכזים
   h += lkBarHTML_();   // (טל 2/12) חומרים למדריכים: קישורים שהרכז מוסיף
+  h += gwaAllHTML_();   // (טל 4/12 12:07) רכז: הקבוצות שעוד אין להן קישור לקבוצת הוואטסאפ
   h += happBarHTML_();   // (טל 2/12) סטטוס הגשת שעות — לרכזים, בסוף החודש
   h += bdayWeekHTML(groups);   // (רכז) 🎂 ימי הולדת השבוע
   h += evMineHTML_();   // (טל 3/12 12:47, 21:21) אירועים שהמדריך שויך אליהם — בלון מצומצם בתחתית הרשימה
@@ -2273,7 +2277,7 @@ function renderHome(groups){
   document.querySelectorAll("[data-cpost]").forEach(function(b){ b.onclick=function(){ underRow(b); attPostOpen(state.groups[+b.dataset.cpost], true); }; });
   renderSubUI();
   rcBind_(); loadTrials_();   // (טל 2/12) גיוס חדש
-  lkBind_(); detBind_(); loadB1_();   // (טל 2/12) קישורים · פרטי מדריך · רישום ובטיחות
+  lkBind_(); gwaAllBind_(); detBind_(); loadB1_();   // (טל 2/12) קישורים · פרטי מדריך · רישום ובטיחות
   happBind_(); loadHapp_();   // (טל 2/12) אישור דוח השעות בסוף החודש
   if(state.hh && Date.now()-state.hh < 60000) renderHomeHours(); else loadHomeHours();
 }
@@ -5291,6 +5295,32 @@ function safeTodayAll_(list){   // לרכז, בשורת הכותרת של "הי�
 
 // ----- קישורים למדריכים (תיק חפיפה, מאגר פעילויות…): רכז מוסיף ומוחק; כל מי שנכנס עם קוד המדריכים רואה -----
 var LK_ERR_={ "bad url":"הכתובת צריכה להתחיל ב-https://", "limit":"אפשר עד 12 קישורים.", "empty title":"צריך כותרת.", "not found":"הקישור כבר לא קיים." };
+// (טל 4/12 12:07) רכז: כל הקבוצות שעוד אין להן קישור לקבוצת הוואטסאפ במקום אחד — מדביקים ברצף, בלי לפתוח קבוצה-קבוצה. קישור קיים מחליפים מהעיפרון של הקבוצה
+function gwaAllHTML_(){
+  if(!state.isCoord || !state.gwaOk) return '';
+  var all=realGroups_(state.all||[]).filter(function(g){ return (g.students||[]).length; });
+  var miss=all.filter(function(g){ var u=(state.gwa||{})[gwaKey_(g)]; return !(u && GWA_RE_.test(u)); }), op=!!state.gwaAllOpen;
+  var bar='<button class="clubbar" id="gwabar" aria-expanded="'+op+'"><span class="cbl">קבוצות וואטסאפ</span><span class="cbs">'+(miss.length ? (miss.length===1 ? 'קבוצה אחת בלי קישור' : miss.length+' קבוצות בלי קישור') : 'לכל הקבוצות יש קישור')+'</span><span class="cbc">'+(op?'▴':'▾')+'</span></button>';
+  if(!op) return '<div class="clubwrap" id="gwawrap">'+bar+'</div>';
+  var rows=byDay(miss).map(function(d){ return '<div class="aday">'+esc(d.day)+'</div>'+d.groups.map(function(g){ var k=gwaKey_(g), typ=groupType(g), nm=cleanInst(g.instructor);
+    return '<div class="gwarow"><span class="gwal"><b>'+esc(nm)+'</b><span>'+esc(BRN[g.branch]||g.branch)+(typ ? ' · '+esc(typ) : '')+'</span></span>'+
+      '<div class="gnamef"><input class="asin" type="url" inputmode="url" dir="ltr" maxlength="200" autocomplete="off" placeholder="chat.whatsapp.com/…" aria-label="קישור ההזמנה לקבוצת הוואטסאפ של '+esc(nm)+', יום '+esc(d.day)+'"><button type="button" class="asin pri" data-gwasave="'+esc(k)+'">שמור</button></div><div class="rcerr" role="alert"></div></div>'; }).join(''); }).join('');
+  return '<div class="clubwrap" id="gwawrap">'+bar+'<div class="clubbody gwabody"><div class="rchint">'+(miss.length ? 'מדביקים לכל קבוצה את קישור ההזמנה שלה. בוואטסאפ: פרטי הקבוצה, "הזמנה באמצעות קישור", "העתקת הקישור".' : 'לכל הקבוצות כבר יש קישור. קישור קיים מחליפים מהעיפרון של הקבוצה.')+'</div>'+rows+'</div></div>';
+}
+function gwaAllBind_(){
+  if($("gwabar")) $("gwabar").onclick=function(){ state.gwaAllOpen=!state.gwaAllOpen; if(window.sfx) sfx(state.gwaAllOpen ? "open" : "close"); render(); };
+  document.querySelectorAll("[data-gwasave]").forEach(function(b){ var row=b.closest(".gwarow"), inp=row.querySelector("input"), er=row.querySelector(".rcerr"), k=b.dataset.gwasave, p=k.split("|");
+    b.onclick=function(){ var raw=String(inp.value||"").trim(), m=GWA_RE_.exec(raw), url=m ? m[0] : "";
+      if(!url){ er.textContent = raw ? "זה לא קישור של קבוצת וואטסאפ. הוא צריך להתחיל ב-chat.whatsapp.com" : "מדביקים כאן את הקישור של הקבוצה."; return; }
+      b.disabled=true; er.textContent="";
+      post({action:"gwaSet", branch:p[0], day:p[1], head:p[2], url:url, who:state.who}).then(function(j){
+        if(!(j && j.ok)){ b.disabled=false; er.textContent=j && j.error==="bad url" ? "הקישור לא התקבל. העתיקו אותו שוב מוואטסאפ." : "לא נשמר. נסו שוב."; return; }
+        state.gwa=state.gwa||{}; state.gwa[k]=url; toast("✓ קבוצת הוואטסאפ חוברה", "ok"); render();
+        var nx=document.querySelector(".gwabody input"); if(nx){ try{ nx.focus({preventScroll:true}); }catch(e){} }   // ממשיכים לקבוצה הבאה
+      }).catch(function(){ b.disabled=false; er.textContent="אין חיבור. נסו שוב."; }); };
+    inp.addEventListener("keydown", function(ev){ if(ev.key==="Enter"){ ev.preventDefault(); b.click(); } });
+    inp.addEventListener("input", function(){ er.textContent=""; }); });
+}
 function lkBarHTML_(){
   var n=(state.links||[]).length;
   if(!state.linksOk) return '';   // (טל 3/12 11:56) הכפתור מופיע גם למדריך, וגם כשעוד אין חומר
