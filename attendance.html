@@ -1074,6 +1074,14 @@ label.addstep{display:block}
 .tdc .tddet .tdic .ab.ico{flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:12px!important;color:var(--navy)!important;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .tdc .tddet .tdic .ab.ico .si{width:24px!important;height:24px!important;margin:0!important}.tdc .tddet .tdic .ab.gwa.ico svg{width:24px;height:24px}
 .pmtiles i{font:600 var(--fs-foot,.75rem) var(--ff,'Assistant',sans-serif);font-style:normal;color:var(--muted);white-space:nowrap}
+.mbline{display:flex;align-items:center;gap:6px;margin-top:4px;font:700 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);color:var(--navy)}.mbline.off{color:var(--stop)}
+.mbline svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.tddet .mbline{flex-basis:100%}
+.mbrow{display:flex;flex-direction:column;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
+.mbhd{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;min-height:44px;padding:4px 0;border:0;background:none;color:var(--ink);text-align:start;cursor:pointer;font:inherit}.mbhd:focus-visible{outline:2px solid var(--navy);outline-offset:2px;border-radius:10px}
+.mblinks{display:flex;flex-wrap:wrap;gap:4px 14px}
+.mbform{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;padding:8px 0 4px}.mbform .mbf{display:flex;flex-direction:column;gap:4px;min-width:0}.mbform .mbf.wide,.mbform .rcerr,.mbform .rcrow,.mbform #mb_off{grid-column:1/-1}.mbform #mb_off{justify-self:start}
+.mbform .mbf span{font:700 var(--fs-foot,.75rem) var(--ff,'Assistant',sans-serif);color:var(--muted)}.mbform .asin{width:100%;box-sizing:border-box;margin:0}.mbbody select.asin{width:100%}
+.mbsec{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;margin-top:4px;padding:0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:800 var(--fs-head,1rem) var(--ff,'Assistant',sans-serif);cursor:pointer;text-align:start}
 .gwarow{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}.gwarow:last-child{border-bottom:0}
 .gwal{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px}.gwal b{font:700 var(--fs-head,1rem) var(--ff,'Assistant',sans-serif);color:var(--ink)}.gwal span{font:600 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);color:var(--muted)}
 .gwarow .gnamef{margin:0}.gwarow .gnamef input{flex:1 1 auto;min-width:0}.gwarow .gnamef .asin.pri{flex:none;width:auto;padding-inline:18px}.gwabody .rchint{padding:8px 0}
@@ -1360,7 +1368,7 @@ if(DEV && DEV.kind==="staff") state.who = DEV.name || "טל הררי";   // מצ
 // מצב בדיקה (רון 4/12): קריאות עוברות לשרת כרגיל. שמירות לא יוצאות מהמכשיר: הן נרשמות כאן (dev_sim) ומוצגות מעל הנתונים האמיתיים,
 // עד שמנקים אותן בפס העליון. התשובות מחקות את השרת (אותם שדות והשגיאות העיקריות). התראות והגיליונות עצמם לא מושפעים.
 if(DEV){ (function(){ var F=window.fetch, last=0, SK="dev_sim", OK={ok:true}, RAW={},
-  READ={all:1,rosterAll:1,roster:1,hoursRead:1,schedRead:1,subReqList:1,groupInfoRead:1,staffRead:1,hreqList:1,trialList:1,regList:1,safetyList:1,linksList:1,asstList:1,eventList:1,absList:1,gwaList:1,hoursApproveList:1,seaReqList:1,seaReqMine:1,seaMateFind:1,kidFind:1,kidCheck:1,shokoList:1,pushKey:1,chk:1},
+  READ={all:1,rosterAll:1,roster:1,hoursRead:1,schedRead:1,subReqList:1,groupInfoRead:1,staffRead:1,hreqList:1,trialList:1,regList:1,safetyList:1,linksList:1,asstList:1,eventList:1,absList:1,gwaList:1,hoursApproveList:1,seaReqList:1,seaReqMine:1,seaMateFind:1,mbList:1,kidFind:1,kidCheck:1,shokoList:1,pushKey:1,chk:1},
   QUIET={parentReg:1,pushSub:1,pushSubP:1,pushUnsub:1,pushUnsubP:1,pushChk:1},
   ADM=["טל הררי","ירדן סדן","עידו חן","רון כפרי"];
   function n(s){ return String(s==null?"":s).trim().replace(/\s+/g," "); }
@@ -2201,6 +2209,7 @@ function homeRow(g, k, full){
         var nm=(bds.length?'<span class="bdline">🎂 '+bds.map(function(x){ return esc(norm(x.name).split(" ")[0])+(x.b.age?' ('+x.b.age+')':'')+' '+esc(bdayWhen(x.b)); }).join(' · ')+'</span>':'')+
           (cs?(function(){ var nx=nextReqOf_(g); return nx ? '<span>'+undoBtn_(nx)+'</span>' : ''; })():'');
         return nm ? '<div class="tdnm">'+nm+'</div>' : ''; })()+
+      mbLineHTML_(g)+   // (עידו 4/12 12:03) הסירה ששובצה לקבוצה, ובסוגריים כמה מפליגים מותר
       (!typ && state.ginfoOk ? '<button type="button" class="gask" data-gname="'+gi+'">מה שם הקבוצה?</button>' : '')+   // (טל 1/12 21:13) שואלים את המדריך; אחרי שנתן שם — נשאר רק העט
       '<div class="wpacts icx">'+   // (טל 30/11 23:54) בקבוצות שלי: נוכחות + תחזית. החלפה / דחייה — רק בשעות שלי
       icoPair_(nd&&t?wxBtn_(g.branch, nd.date, t.start, t.end, false, true):'', camBtn_(g.branch, true), attIco_('data-hatt="'+gi+'"'), gwaIco_(g, gi))+   // (טל 3/12 23:23) + קבוצת הוואטסאפ של הקבוצה   // (טל 1/12 14:23) גם נוכחות — רק סימן, בלי כיתוב   // (טל 1/12) נוכחות · תחזית · מצלמה; (10:48) תחזית ומצלמה — רק אייקונים
@@ -2243,7 +2252,7 @@ function clubToday(groups, todayName){
     var k=giOf(g), op=!!(state.tdOpen&&state.tdOpen[k]);
     return '<div class="tdc'+(op?' op':'')+'"><button class="tdname" data-tdk="'+k+'" aria-expanded="'+op+'"><b>'+esc(cleanInst(g.instructor))+(rq && rq.status==="הושלם" && rq.chosen ? ' <span class="wpsub">· 🔄 '+esc(cleanInst(rq.chosen))+'</span>' : '')+'</b></button>'+
       '<div class="tddet"'+(op?'':' hidden')+'><div class="tdnm"><span>'+esc(BRN[g.branch]||g.branch)+(t?' · ⁦'+t.start+'–'+t.end+'⁩':'')+(isToday?'':' · '+esc(d))+'</span>'+(chips?'<div class="cchips">'+chips+'</div>':'')+'</div>'+
-      '<div class="tdic">'+attIco_('data-hatt="'+k+'"')+(t?wxBtn_(g.branch, d||todayDmy(), t.start, t.end, false, true):'')+camBtn_(g.branch, true)+gwaIco_(g, k)+'</div></div></div>';   // (טל 4/12 10:32) כמו ב"הקבוצות שלי": נוכחות · תחזית · מצלמה · וואטסאפ, סמלים בלבד
+      mbLineHTML_(g)+'<div class="tdic">'+attIco_('data-hatt="'+k+'"')+(t?wxBtn_(g.branch, d||todayDmy(), t.start, t.end, false, true):'')+camBtn_(g.branch, true)+gwaIco_(g, k)+'</div></div></div>';   // (טל 4/12 10:32) כמו ב"הקבוצות שלי": נוכחות · תחזית · מצלמה · וואטסאפ, סמלים בלבד
   });
   // לשונית קטנה (סגורה כברירת מחדל) — נפתחת בלחיצה, כדי שלא יעמיס על המסך
   var open=!!state.clubOpen, miss=isToday ? list.length-done : 0;
@@ -2314,7 +2323,7 @@ function renderHome(groups){
       else if(rq && rq.status==="ביטול ממתין") chip='<span class="cchip warn">📆 בקשת דחייה ממתינה</span>';
       if(chip && rq) chip += undoBtn_(rq);   // (טל) ✕ בטל
       // (טל 1/12 21:23) "בדיוק כמו בקבוצות שלי": נוכחות · תחזית · מצלמה — סמלים בלבד, בשורה משלהם; התחזית נפתחת מתחת (כפתור הנוכחות כבר לא "יורד" עליה)
-      return '<div class="tdrow tdi'+(canAtt?'':' tdoff')+'"><div class="tdnm"><b>'+esc(groupType(g)||cleanInst(g.instructor))+'</b><span>'+esc(BRN[g.branch]||g.branch)+(t?' · \u2066'+t.start+'–'+t.end+'\u2069':'')+'</span>'+safeTodayChip_(g.branch)+(chip?'<div class="cchips">'+chip+'</div>':'')+'</div>'+
+      return '<div class="tdrow tdi'+(canAtt?'':' tdoff')+'"><div class="tdnm"><b>'+esc(groupType(g)||cleanInst(g.instructor))+'</b><span>'+esc(BRN[g.branch]||g.branch)+(t?' · \u2066'+t.start+'–'+t.end+'\u2069':'')+'</span>'+safeTodayChip_(g.branch)+mbLineHTML_(g)+(chip?'<div class="cchips">'+chip+'</div>':'')+'</div>'+
         '<div class="tdic">'+(canAtt ? attIco_('data-hatt="'+giOf(g)+'"') : '')+(t?wxBtn_(g.branch, todayDmy(), t.start, t.end, false, true):'')+camBtn_(g.branch, true)+((giOf(g)>-1 || (state.gwa||{})[gwaKey_(g)]) ? gwaIco_(g, giOf(g)) : '')+'</div></div>';   // (טל 4/12 10:31) + קבוצת הוואטסאפ של הקבוצה
     }).join('')+'</div>';
   // (רון 30/11, לפי אפל) קודם מה שחשוב היום, אחר כך השעות שלי בקצרה, ואז רשימה אחת של כל השאר
@@ -2340,7 +2349,8 @@ function renderHome(groups){
   if(state.isCoord) h += '<div id="wpinline">'+workPlanHTML()+'</div>';   // (טל) 🗓 סידור עבודה — רק לרכזים
   h += rcBarHTML_();   // (טל 2/12) גיוס חדש — רק לרכזים
   h += lkBarHTML_();   // (טל 2/12) חומרים למדריכים: קישורים שהרכז מוסיף
-  h += gwaAllHTML_();   // (טל 4/12 12:07) רכז: הקבוצות שעוד אין להן קישור לקבוצת הוואטסאפ
+  h += gwaAllHTML_();
+  h += mbAllHTML_();   // (טל 3/12, עידו 4/12) רכז: סירות מנוע   // (טל 4/12 12:07) רכז: הקבוצות שעוד אין להן קישור לקבוצת הוואטסאפ
   h += happBarHTML_();   // (טל 2/12) סטטוס הגשת שעות — לרכזים, בסוף החודש
   h += bdayWeekHTML(groups);   // (רכז) 🎂 ימי הולדת השבוע
   h += evMineHTML_();   // (טל 3/12 12:47, 21:21) אירועים שהמדריך שויך אליהם — בלון מצומצם בתחתית הרשימה
@@ -2374,7 +2384,7 @@ function renderHome(groups){
   document.querySelectorAll("[data-cpost]").forEach(function(b){ b.onclick=function(){ underRow(b); attPostOpen(state.groups[+b.dataset.cpost], true); }; });
   renderSubUI();
   rcBind_(); loadTrials_();   // (טל 2/12) גיוס חדש
-  lkBind_(); gwaAllBind_(); detBind_(); loadB1_();   // (טל 2/12) קישורים · פרטי מדריך · רישום ובטיחות
+  lkBind_(); gwaAllBind_(); mbAllBind_(); detBind_(); loadB1_();   // (טל 2/12) קישורים · פרטי מדריך · רישום ובטיחות
   happBind_(); loadHapp_();   // (טל 2/12) אישור דוח השעות בסוף החודש
   if(state.hh && Date.now()-state.hh < 60000) renderHomeHours(); else loadHomeHours();
 }
@@ -5108,6 +5118,7 @@ function b1Refresh_(){
 function loadB1_(){
   if(state.b1Off || PARENT_MODE || !Array.isArray(state.all) || (state.b1T && Date.now()-state.b1T<120e3)) return;
   state.b1T=Date.now();
+  post({action:"mbList", who:state.who}).then(function(j){ if(!(j && j.ok)) return; var had=JSON.stringify(state.mb||null); state.mb={boats:j.boats||[], assign:j.assign||[], edit:!!j.edit}; state.mbOk=true; if(JSON.stringify(state.mb)!==had) b1Refresh_(); }).catch(function(){});   // (עידו 4/12) סירות מנוע; שרת ישן — לא מופיע
   var old=function(j){ return j && !j.ok && /unknown action/i.test(j.error||""); };
   Promise.all([api({action:"regList"}), api({action:"safetyList"}), api({action:"linksList"}), post({action:"asstList", who:state.who}).catch(function(){ return null; }), post({action:"eventList", who:state.who}).catch(function(){ return null; }), api({action:"absList"}).catch(function(){ return null; }), api({action:"gwaList"}).catch(function(){ return null; })]).then(function(r){
     if(old(r[0]) && old(r[1]) && old(r[2])){ state.b1Off=true; b1Refresh_(); return; }
@@ -5428,6 +5439,85 @@ function safeTodayAll_(list){   // לרכז, בשורת הכותרת של "הי�
 // ----- קישורים למדריכים (תיק חפיפה, מאגר פעילויות…): רכז מוסיף ומוחק; כל מי שנכנס עם קוד המדריכים רואה -----
 var LK_ERR_={ "bad url":"הכתובת צריכה להתחיל ב-https://", "limit":"אפשר עד 12 קישורים.", "empty title":"צריך כותרת.", "not found":"הקישור כבר לא קיים." };
 // (טל 4/12 12:07) רכז: כל הקבוצות שעוד אין להן קישור לקבוצת הוואטסאפ במקום אחד — מדביקים ברצף, בלי לפתוח קבוצה-קבוצה. קישור קיים מחליפים מהעיפרון של הקבוצה
+// ===================== (טל 3/12 12:53, 22:13 · עידו 4/12 · רון אישר 5/12) סירות מנוע =====================
+// רכז: בועה עם כל הסירות (תוקפים, כמה מפליגים, סיווג, תקלות, מושבתת), עריכה, ושיבוץ סירה לכל קבוצה. מדריך: רואה ליד הקבוצה שלו את הסירה ששובצה לה, ובסוגריים כמה מפליגים מותר.
+// הכול מהשרת (mbList / mbSet / mbAssign); שרת שעוד לא מכיר — לא מופיע כלום.
+var MB_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16h18l-2.500 4h-13zM6 16v-5h8l4 5M10 11V7h3"/></svg>';
+var MB_RANKS_=["מרכז","בית ספר","רכז"], MB_RANKL_={"מרכז":"סירות המרכז","בית ספר":"סירות בית ספר","רכז":"סירת רכז"}, MB_F_=[["ins","ביטוח"],["fit","כושר שייט"],["pyro","פירוטכניקה"]];
+var MB_ERR_={ "need name":"כותבים את שם הסירה.", "bad cap":"מספר המפליגים: בין 1 ל-30.", "bad date":"תאריך לא תקין.", "bad url":"קישור צריך להתחיל ב-https://", "exists":"כבר יש סירה בשם הזה.", "not found":"הסירה כבר לא ברשימה. רעננו את המסך.", "limit":"הגענו למספר הסירות המרבי.", "unknown boat":"הסירה כבר לא ברשימה.", "unknown group":"הקבוצה לא נמצאה." };
+function mbBoat_(id){ return ((state.mb||{}).boats||[]).filter(function(b){ return b.id===id; })[0]||null; }
+function mbOf_(g){ var k=gwaKey_(g), a=((state.mb||{}).assign||[]).filter(function(x){ return x.key===k; })[0]; return a ? mbBoat_(a.boat) : null; }
+function mbLineHTML_(g){
+  if(!state.mbOk || !g) return ''; var b=mbOf_(g); if(!b) return '';
+  return '<div class="mbline'+(b.off?' off':'')+'" role="note" aria-label="סירת מנוע: '+esc(b.name)+(b.cap ? ', עד '+esc(b.cap)+' מפליגים' : '')+(b.off ? '. מושבתת' : '')+'">'+MB_IC+'<span>'+esc(b.name)+(b.cap ? ' <span dir="ltr">('+esc(b.cap)+')</span>' : '')+(b.off ? ' · מושבתת, פנו לרכז' : '')+'</span></div>';
+}
+function mbDays_(s){ var m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s||""); if(!m) return null; var t0=new Date(); t0.setHours(0,0,0,0); return Math.round((new Date(+m[3], m[2]-1, +m[1])-t0)/864e5); }
+function mbIso_(s){ var m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s||""); return m ? m[3]+"-"+("0"+m[2]).slice(-2)+"-"+("0"+m[1]).slice(-2) : ""; }
+function mbDmy_(s){ var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||""); return m ? (+m[3])+"/"+(+m[2])+"/"+m[1] : ""; }
+function mbChips_(b){
+  var out=b.off ? '<span class="cchip bad">מושבתת</span>' : '';
+  MB_F_.forEach(function(f){ var d=mbDays_(b[f[0]]); if(d==null) return; if(d<0) out+='<span class="cchip bad">'+f[1]+' פג</span>'; else if(d<=90) out+='<span class="cchip warn">'+f[1]+' עד <span dir="ltr">'+esc(b[f[0]].replace(/\/\d{4}$/,""))+'</span></span>'; });
+  return out;
+}
+function mbFormHTML_(b){   // b = סירה קיימת, או null לסירה חדשה
+  var f=state.mbForm, v=function(k){ return esc(f[k]==null ? "" : f[k]); };
+  var dt=function(k, lbl){ return '<label class="mbf"><span>'+lbl+'</span><input class="asin" type="date" data-mbk="'+k+'" value="'+esc(mbIso_(f[k]))+'"></label>'; };
+  var ln=function(k, lbl){ return '<label class="mbf wide"><span>'+lbl+'</span><input class="asin" type="url" inputmode="url" dir="ltr" maxlength="300" autocomplete="off" placeholder="https://…" data-mbk="'+k+'" value="'+v(k)+'"></label>'; };
+  return '<div class="mbform" id="mbform">'+
+    '<label class="mbf wide"><span>שם הסירה</span><input class="asin" maxlength="40" autocomplete="off" data-mbk="name" value="'+v("name")+'"></label>'+
+    '<label class="mbf"><span>מספר סירה</span><input class="asin" maxlength="20" autocomplete="off" inputmode="numeric" dir="ltr" data-mbk="num" value="'+v("num")+'"></label>'+
+    '<label class="mbf"><span>כמה מפליגים מותר</span><input class="asin" type="number" min="1" max="30" inputmode="numeric" data-mbk="cap" value="'+v("cap")+'"></label>'+
+    '<label class="mbf wide"><span>סיווג</span><select class="asin" data-mbk="rank">'+MB_RANKS_.map(function(r){ return '<option value="'+r+'"'+((f.rank||"מרכז")===r?' selected':'')+'>'+MB_RANKL_[r]+'</option>'; }).join('')+'</select></label>'+
+    dt("ins","ביטוח עד")+dt("fit","כושר שייט עד")+dt("pyro","פירוטכניקה עד")+dt("service","טיפול אחרון")+
+    '<label class="mbf wide"><span>תקלות ידועות</span><input class="asin" maxlength="200" autocomplete="off" data-mbk="faults" value="'+v("faults")+'"></label>'+
+    ln("lIns","קישור לביטוח")+ln("lFit","קישור לכושר שייט")+ln("lBook","קישור לספר סירה")+
+    '<button type="button" class="hchip'+(f.off?' on':'')+'" id="mb_off" aria-pressed="'+(!!f.off)+'">מושבתת</button>'+
+    '<div class="rcerr" id="mb_err" role="alert"></div>'+
+    '<div class="rcrow"><button type="button" class="asin pri" id="mb_save">שמור</button><button type="button" class="asin" id="mb_x">ביטול</button>'+(b ? '<button type="button" class="asin" id="mb_del">מחיקה</button>' : '')+'</div></div>';
+}
+function mbAllHTML_(){
+  if(!state.isCoord || !state.mbOk || !(state.mb||{}).edit) return '';
+  var L=(state.mb.boats||[]).slice().sort(function(a,b){ return (MB_RANKS_.indexOf(a.rank)-MB_RANKS_.indexOf(b.rank)) || String(a.name).localeCompare(String(b.name), "he"); }), op=!!state.mbOpen;
+  var warn=0, off=0; L.forEach(function(b){ if(b.off) off++; MB_F_.forEach(function(f){ var d=mbDays_(b[f[0]]); if(d!=null && d<=90) warn++; }); });
+  var sub=(L.length===1 ? 'סירה אחת' : L.length+' סירות')+(off ? ' · '+(off===1 ? 'אחת מושבתת' : off+' מושבתות') : '')+(warn ? ' · '+(warn===1 ? 'תוקף אחד קרוב או פג' : warn+' תוקפים קרובים או שפגו') : '');
+  var bar='<button class="clubbar" id="mbbar" aria-expanded="'+op+'"><span class="cbl">סירות מנוע</span><span class="cbs">'+sub+'</span><span class="cbc">'+(op?'▴':'▾')+'</span></button>';
+  if(!op) return '<div class="clubwrap" id="mbwrap">'+bar+'</div>';
+  var ed=state.mbEdit, rank=null;
+  var rows=L.map(function(b){ var hd=b.rank!==rank ? '<div class="aday">'+esc(MB_RANKL_[b.rank]||b.rank||"סירות")+'</div>' : ''; rank=b.rank; var o=ed===b.id, chips=mbChips_(b);
+    var links=[["lIns","ביטוח"],["lFit","כושר שייט"],["lBook","ספר סירה"]].filter(function(x){ return /^https:\/\//.test(b[x[0]]||""); }).map(function(x){ return '<a class="linkbtn" href="'+esc(b[x[0]])+'" target="_blank" rel="noopener">'+x[1]+'</a>'; }).join('');
+    return hd+'<div class="mbrow"><button type="button" class="mbhd" data-mbed="'+esc(b.id)+'" aria-expanded="'+o+'"><span class="gwal"><b>'+esc(b.name)+(b.cap ? ' <span dir="ltr">('+esc(b.cap)+')</span>' : '')+'</b>'+(b.num ? '<span dir="ltr">'+esc(b.num)+'</span>' : '')+'</span>'+(chips ? '<span class="cchips">'+chips+'</span>' : '')+'</button>'+
+      (b.faults && !o ? '<div class="apxs">תקלות ידועות: '+esc(b.faults)+'</div>' : '')+(links && !o ? '<div class="mblinks">'+links+'</div>' : '')+(o ? mbFormHTML_(b) : '')+'</div>'; }).join('');
+  var as=!!state.mbAsOpen, amap={}; (state.mb.assign||[]).forEach(function(a){ amap[a.key]=a.boat; });
+  var opts=function(cur){ return '<option value="">בלי סירה</option>'+L.map(function(b){ return '<option value="'+esc(b.id)+'"'+(cur===b.id?' selected':'')+'>'+esc(b.name)+(b.cap ? ' ('+esc(b.cap)+')' : '')+(b.off ? ' · מושבתת' : '')+'</option>'; }).join(''); };
+  var asg=!as ? '' : byDay(realGroups_(state.all||[]).filter(function(g){ return (g.students||[]).length; })).map(function(d){ return '<div class="aday">'+esc(d.day)+'</div>'+d.groups.map(function(g){ var k=gwaKey_(g), typ=groupType(g), nm=cleanInst(g.instructor);
+      return '<div class="gwarow"><span class="gwal"><b>'+esc(nm)+'</b><span>'+esc(BRN[g.branch]||g.branch)+(typ ? ' · '+esc(typ) : '')+'</span></span><select class="asin" data-mbas="'+esc(k)+'" aria-label="סירת מנוע לקבוצה של '+esc(nm)+', יום '+esc(d.day)+'">'+opts(amap[k]||"")+'</select></div>'; }).join(''); }).join('');
+  return '<div class="clubwrap" id="mbwrap">'+bar+'<div class="clubbody mbbody">'+
+    (L.length ? '' : '<div class="rchint">עוד אין סירות ברשימה.</div>')+rows+
+    (ed==="new" ? '<div class="mbrow">'+mbFormHTML_(null)+'</div>' : '<button type="button" class="ghostbtn" id="mb_add">+ סירה חדשה</button>')+
+    '<button type="button" class="mbsec" id="mb_as" aria-expanded="'+as+'">שיבוץ סירות לקבוצות <span aria-hidden="true">'+(as?'▴':'▾')+'</span></button>'+asg+'</div></div>';
+}
+function mbAllBind_(){
+  if($("mbbar")) $("mbbar").onclick=function(){ state.mbOpen=!state.mbOpen; if(window.sfx) sfx(state.mbOpen ? "open" : "close"); render(); };
+  if(!$("mbwrap") || !state.mbOpen) return;
+  var keep=function(){ var f=state.mbForm; if(!f || !$("mbform")) return; $("mbform").querySelectorAll("[data-mbk]").forEach(function(i){ f[i.dataset.mbk] = i.type==="date" ? mbDmy_(i.value) : i.value; }); };
+  var take=function(j){ state.mb={boats:j.boats||[], assign:j.assign||[], edit:!!j.edit}; };
+  var open=function(id){ var b=id==="new" ? null : mbBoat_(id); state.mbEdit=id; state.mbForm=b ? JSON.parse(JSON.stringify(b)) : {name:"", num:"", rank:"מרכז", cap:"", ins:"", fit:"", pyro:"", service:"", faults:"", off:0, lIns:"", lFit:"", lBook:""}; render(); var el=$("mbform"); if(el){ try{ el.scrollIntoView({behavior:"smooth", block:"nearest"}); }catch(e){} } };
+  document.querySelectorAll("[data-mbed]").forEach(function(b){ b.onclick=function(){ if(state.mbEdit===b.dataset.mbed){ state.mbEdit=null; state.mbForm=null; render(); } else open(b.dataset.mbed); }; });
+  if($("mb_add")) $("mb_add").onclick=function(){ open("new"); };
+  if($("mb_as")) $("mb_as").onclick=function(){ keep(); state.mbAsOpen=!state.mbAsOpen; render(); };
+  document.querySelectorAll("[data-mbas]").forEach(function(s){ s.onchange=function(){ var p=s.dataset.mbas.split("|"); s.disabled=true;
+    post({action:"mbAssign", who:state.who, branch:p[0], day:p[1], head:p[2], boat:s.value}).then(function(j){ if(j && j.ok){ take(j); toast(s.value ? "✓ הסירה שובצה" : "✓ השיבוץ הוסר", "ok"); } else toast(MB_ERR_[j&&j.error] || "לא נשמר. נסו שוב", "bad"); render(); }).catch(function(){ toast("אין חיבור", "bad"); render(); }); }; });
+  if(!$("mbform")) return;
+  $("mbform").oninput=function(){ keep(); $("mb_err").textContent=""; };
+  $("mb_off").onclick=function(){ keep(); state.mbForm.off=state.mbForm.off ? 0 : 1; render(); };
+  $("mb_x").onclick=function(){ state.mbEdit=null; state.mbForm=null; render(); };
+  var send=function(body, okMsg, btn){ btn.disabled=true; $("mb_err").textContent="";
+    post(body).then(function(j){ if(j && j.ok){ take(j); state.mbEdit=null; state.mbForm=null; toast(okMsg, "ok"); render(); } else { btn.disabled=false; $("mb_err").textContent=MB_ERR_[j&&j.error] || ("לא נשמר: "+((j&&j.error)||"נסו שוב")); } }).catch(function(){ btn.disabled=false; $("mb_err").textContent="אין חיבור. נסו שוב."; }); };
+  $("mb_save").onclick=function(){ keep(); var f=state.mbForm, id=state.mbEdit==="new" ? "" : state.mbEdit;
+    if(!norm(f.name)){ $("mb_err").textContent=MB_ERR_["need name"]; return; }
+    send({action:"mbSet", who:state.who, id:id, name:norm(f.name), num:norm(String(f.num||"")), rank:f.rank||"מרכז", cap:String(f.cap==null ? "" : f.cap).trim(), ins:f.ins||"", fit:f.fit||"", pyro:f.pyro||"", service:f.service||"", faults:norm(f.faults||""), off:f.off ? 1 : 0, lIns:norm(f.lIns||""), lFit:norm(f.lFit||""), lBook:norm(f.lBook||"")}, "✓ נשמר", this); };
+  if($("mb_del")) $("mb_del").onclick=function(){ var b=mbBoat_(state.mbEdit); if(!b || !confirm("למחוק את "+b.name+" מרשימת סירות המנוע? גם השיבוצים שלה יוסרו.")) return; send({action:"mbSet", who:state.who, id:b.id, del:1}, "✓ נמחק", this); };
+}
 function gwaAllHTML_(){
   if(!state.isCoord || !state.gwaOk) return '';
   var all=realGroups_(state.all||[]).filter(function(g){ return (g.students||[]).length; });
