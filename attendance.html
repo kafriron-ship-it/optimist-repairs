@@ -1081,6 +1081,8 @@ label.addstep{display:block}
 .mblinks{display:flex;flex-wrap:wrap;gap:4px 14px}
 .mbform{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;padding:8px 0 4px}.mbform .mbf{display:flex;flex-direction:column;gap:4px;min-width:0}.mbform .mbf.wide,.mbform .rcerr,.mbform .rcrow,.mbform #mb_off{grid-column:1/-1}.mbform #mb_off{justify-self:start}
 .mbform .mbf span{font:700 var(--fs-foot,.75rem) var(--ff,'Assistant',sans-serif);color:var(--muted)}.mbform .asin{width:100%;box-sizing:border-box;margin:0}.mbbody select.asin{width:100%}
+.mbpick{display:flex;align-items:center;gap:8px;flex-basis:100%;width:100%;margin-top:8px;color:var(--navy)}.mbpick svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.mbpick .mbpl{flex:none;font:700 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);color:var(--muted)}.mbpick select.asin{flex:1;min-width:0;margin:0;min-height:44px}.mbpick .mbph{font:600 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);color:var(--muted)}
 .mbsec{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;margin-top:4px;padding:0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:800 var(--fs-head,1rem) var(--ff,'Assistant',sans-serif);cursor:pointer;text-align:start}
 .gwarow{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}.gwarow:last-child{border-bottom:0}
 .gwal{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px}.gwal b{font:700 var(--fs-head,1rem) var(--ff,'Assistant',sans-serif);color:var(--ink)}.gwal span{font:600 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);color:var(--muted)}
@@ -2892,7 +2894,7 @@ function calDayRow_(g, ds, past, canReq){
     '<div class="tddet"'+(wop?'':' hidden')+'><div class="tdnm"><span>'+esc(sub.join(" · "))+'</span>'+(chips?'<div class="cchips">'+chips+'</div>':'')+'</div>'+
     '<div class="wpacts icx">'+
       icoPair_(t&&toDate_(ds)>=new Date(new Date().setHours(0,0,0,0))?wxBtn_(g.branch, ds, t.start, t.end, false, true):'', g.__act?'':camBtn_(g.branch, true), gi>-1?attIco_('data-datt="'+gi+'"'):'', canReq&&gi>-1?subIco_('data-dsub="'+gi+'"')+postIco_('data-dpost="'+gi+'"'):'')+   // (טל 1/12 14:23) נוכחות · תחזית · מצלמה — שלושתם סימנים · (19:49) גם החלפה ודחייה
-      '</div></div></div>';   // (טל 30/11) תחזית גם בסידור העבודה (היום והלאה) · (טל 1/12) + מצלמה, שתיהן כאייקונים
+      '</div>'+(g.__act ? '' : mbPickHTML_(g))+'</div></div>';   // (טל 5/12 15:49) סירת המנוע של הקבוצה   // (טל 30/11) תחזית גם בסידור העבודה (היום והלאה) · (טל 1/12) + מצלמה, שתיהן כאייקונים
 }
 // טופס החלפה/דחייה/✏️ נפתח מתחת לשורה ביומן; כשהיומן מצטייר מחדש — הטופס חוזר למקומו (ריק) כדי שלא יימחק
 function rescueSub_(container){ var sp=$("subpanel"); if(sp && container && container.contains(sp)){ sp.innerHTML=""; var su=$("subui"); if(su && su.parentNode) su.parentNode.insertBefore(sp, su.nextSibling); } }
@@ -3558,7 +3560,7 @@ function workPlanHTML(){
     if(g){ var rq=wpReq_(g, sel.ds), canReq=state.isCoord || x>=today0;
       A='<div class="arow wpact"><div class="nm"><b>'+esc(instLabel(g))+(g.branch==="jaffa"?' <span class="wpbr">יפו</span>':'')+'</b><span>יום '+esc(HDAY[x.getDay()])+' '+x.getDate()+'/'+(x.getMonth()+1)+' · '+esc(groupInfoLine(g))+'</span>'+(rq?'<div class="cchips">'+reqChip_(rq, true)+'</div>':'')+'</div>'+
         '<button class="wax" id="wp_x" aria-label="סגור">✕</button>'+
-        '<div class="dacts"><button class="ab att" data-watt="'+sel.gi+'">📋 נוכחות</button>'+(canReq?'<button class="ab sub" data-wsub="'+sel.gi+'">🔄 החלפה</button><button class="ab post" data-wpost="'+sel.gi+'">📆 דחייה</button>':'')+'<button class="ab inf" data-winst="'+sel.gi+'">✏️ פרטים</button></div></div>';
+        '<div class="dacts"><button class="ab att" data-watt="'+sel.gi+'">📋 נוכחות</button>'+(canReq?'<button class="ab sub" data-wsub="'+sel.gi+'">🔄 החלפה</button><button class="ab post" data-wpost="'+sel.gi+'">📆 דחייה</button>':'')+'<button class="ab inf" data-winst="'+sel.gi+'">✏️ פרטים</button></div>'+mbPickHTML_(g)+'</div>';   // (טל 5/12 15:49) סירת המנוע של הקבוצה
     }
   }
   return '<div class="clubwrap wgbox">'+bar+'<div class="wgbody">'+nav+T+(A||'<div class="wglg">לחיצה על קבוצה — נוכחות / החלפה / דחייה לאותו תאריך · בטלפון גוללים הצידה</div>')+'</div></div>';
@@ -5451,6 +5453,21 @@ function mbLineHTML_(g){
   if(!state.mbOk || !g) return ''; var b=mbOf_(g); if(!b) return '';
   return '<div class="mbline'+(b.off?' off':'')+'" role="note" aria-label="סירת מנוע: '+esc(b.name)+(b.cap ? ', עד '+esc(b.cap)+' מפליגים' : '')+(b.off ? '. מושבתת' : '')+'">'+MB_IC+'<span>'+esc(b.name)+(b.cap ? ' <span dir="ltr">('+esc(b.cap)+')</span>' : '')+(b.off ? ' · מושבתת, פנו לרכז' : '')+'</span></div>';
 }
+// (טל 5/12 15:49) בסידור העבודה של הרכז: בחירת סירת המנוע של הקבוצה, ליד הנוכחות / ההחלפה / הדחייה. המדריך רואה אותה ב"הקבוצות שלי"
+function mbPickHTML_(g){
+  if(!g || !state.isCoord || !state.mbOk || !(state.mb||{}).edit) return '';
+  var k=gwaKey_(g), cur=(((state.mb.assign||[]).filter(function(x){ return x.key===k; })[0])||{}).boat||"", L=state.mb.boats||[];
+  if(!L.length) return '<div class="mbpick">'+MB_IC+'<span class="mbph">סירת מנוע: עוד אין סירות ברשימה (בועת "סירות מנוע")</span></div>';
+  return '<label class="mbpick">'+MB_IC+'<span class="mbpl">סירה</span><select class="asin" data-mbpick="'+esc(k)+'" aria-label="סירת מנוע לקבוצה של '+esc(cleanInst(g.instructor))+', יום '+esc(g.day)+'">'+
+    '<option value="">בלי סירה</option>'+L.map(function(b){ return '<option value="'+esc(b.id)+'"'+(cur===b.id?' selected':'')+'>'+esc(b.name)+(b.cap ? ' ('+esc(b.cap)+')' : '')+(b.off ? ' · מושבתת' : '')+'</option>'; }).join('')+'</select></label>';
+}
+document.addEventListener("change", function(e){ var s=e.target.closest && e.target.closest("[data-mbpick]"); if(!s) return;
+  var p=s.dataset.mbpick.split("|"); s.disabled=true;
+  post({action:"mbAssign", who:state.who, branch:p[0], day:p[1], head:p[2], boat:s.value}).then(function(j){
+    if(j && j.ok){ state.mb={boats:j.boats||[], assign:j.assign||[], edit:!!j.edit}; toast(s.value ? "✓ הסירה שובצה. המדריך יראה אותה בקבוצות שלו" : "✓ השיבוץ הוסר", "ok"); }
+    else toast(MB_ERR_[j&&j.error] || "לא נשמר. נסו שוב", "bad");
+    s.disabled=false; if($("wpinline")) renderWorkPlanInline(); else render();
+  }).catch(function(){ s.disabled=false; toast("אין חיבור", "bad"); }); });
 function mbDays_(s){ var m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s||""); if(!m) return null; var t0=new Date(); t0.setHours(0,0,0,0); return Math.round((new Date(+m[3], m[2]-1, +m[1])-t0)/864e5); }
 function mbIso_(s){ var m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s||""); return m ? m[3]+"-"+("0"+m[2]).slice(-2)+"-"+("0"+m[1]).slice(-2) : ""; }
 function mbDmy_(s){ var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||""); return m ? (+m[3])+"/"+(+m[2])+"/"+m[1] : ""; }
