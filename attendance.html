@@ -1083,6 +1083,15 @@ label.addstep{display:block}
 .mbform .mbf span{font:700 var(--fs-foot,.75rem) var(--ff,'Assistant',sans-serif);color:var(--muted)}.mbform .asin{width:100%;box-sizing:border-box;margin:0}.mbbody select.asin{width:100%}
 .mbpick{display:flex;align-items:center;gap:8px;flex-basis:100%;width:100%;margin-top:8px;color:var(--navy)}.mbpick svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .mbpick .mbpl{flex:none;font:700 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);color:var(--muted)}.mbpick select.asin{flex:1;min-width:0;margin:0;min-height:44px}.mbpick .mbph{font:600 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);color:var(--muted)}
+.sbv{margin-inline-start:auto;flex:none;font:700 var(--fs-sub,.8125rem) var(--ff,'Assistant',sans-serif);padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+#sbbar .cbc{margin-inline-start:8px!important}
+.sbv.sbcan{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 50%,var(--line))}.sbv.sbno{color:var(--stop);border-color:color-mix(in srgb,var(--stop) 50%,var(--line))}
+.sbch{flex-wrap:nowrap!important}.sbch .hchip{flex:1 1 0;min-width:0;padding-inline:8px;white-space:nowrap}
+.sbtx{font:600 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);color:var(--muted);line-height:1.45}
+.sbteam{font:600 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);color:var(--muted);border-top:1px solid var(--line);padding-top:8px;line-height:1.5}.sbteam b{color:var(--ink)}
+.sbdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);vertical-align:middle}
+.pickl label.sbok{border-color:color-mix(in srgb,var(--ok) 60%,var(--line))}
+.pickl label.sbok::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
 .mbsec{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;margin-top:4px;padding:0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:800 var(--fs-head,1rem) var(--ff,'Assistant',sans-serif);cursor:pointer;text-align:start}
 .gwarow{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}.gwarow:last-child{border-bottom:0}
 .gwal{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px}.gwal b{font:700 var(--fs-head,1rem) var(--ff,'Assistant',sans-serif);color:var(--ink)}.gwal span{font:600 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);color:var(--muted)}
@@ -1529,6 +1538,9 @@ if(DEV){ (function(){ var F=window.fetch, last=0, SK="dev_sim", OK={ok:true}, RA
     if((ph || em) && !(isAdm(b.who) || n(b.who)===inst)) return bad("רק רכז או המדריך עצמו");
     if((!ph && !em) || b.dob!=null) v.dob=n(b.dob); if(ph) v.phone=String(b.phone).replace(/\D/g,""); if(em){ v.email=n(b.email); v.hasEmail=!!v.email; }
     log([{t:"staff", op:"up", k:inst, v:v, base:{inst:inst, dob:"", phone:""}}]); return OK; };
+  W.staffSubSet=function(b){ var inst=n(b.inst), st=String(b.sub||""); if(!inst) return bad("need inst"); if(!/^(can|ask|no)$/.test(st)) return bad("bad sub");
+    if(!(isAdm(b.who) || n(b.who)===inst)) return bad("רק רכז או המדריך עצמו");
+    log([{t:"staff", op:"up", k:inst, v:{sub: st==="ask" ? "" : st}, base:{inst:inst, dob:"", phone:""}}]); return {ok:true, sub:st}; };
   W.groupInfoSet=function(b){ var b0=n(b.branch), day=n(b.day), head=Number(b.head), type=n(b.type).slice(0,80), key=b0+"|"+day+"|"+head; if(!b0 || !day || !head) return bad("need branch+day+head");
     log([type ? {t:"ginfo", op:"put", k:key, v:{key:key, branch:b0, day:day, head:String(head), inst:n(b.inst), type:type}} : {t:"ginfo", op:"del", k:key}]); return OK; };
   W.hoursSet=function(b){ if(!n(b.inst) || !n(b.date)) return bad("need inst+date");
@@ -2347,6 +2359,7 @@ function renderHome(groups){
     }
     h += '</div>';
   }
+  h += subAvHTML_();   // (רון 7/12) זמינות להחלפות
   // "הוספת עבודה" רק מתוך יום ביומן (לוחצים על יום → "➕ הוסף עבודה ביום הזה")
   if(state.isCoord) h += '<div id="wpinline">'+workPlanHTML()+'</div>';   // (טל) 🗓 סידור עבודה — רק לרכזים
   h += rcBarHTML_();   // (טל 2/12) גיוס חדש — רק לרכזים
@@ -2386,7 +2399,7 @@ function renderHome(groups){
   document.querySelectorAll("[data-cpost]").forEach(function(b){ b.onclick=function(){ underRow(b); attPostOpen(state.groups[+b.dataset.cpost], true); }; });
   renderSubUI();
   rcBind_(); loadTrials_();   // (טל 2/12) גיוס חדש
-  lkBind_(); gwaAllBind_(); mbAllBind_(); detBind_(); loadB1_();   // (טל 2/12) קישורים · פרטי מדריך · רישום ובטיחות
+  lkBind_(); gwaAllBind_(); mbAllBind_(); detBind_(); subAvBind_(); loadB1_();   // (טל 2/12) קישורים · פרטי מדריך · רישום ובטיחות
   happBind_(); loadHapp_();   // (טל 2/12) אישור דוח השעות בסוף החודש
   if(state.hh && Date.now()-state.hh < 60000) renderHomeHours(); else loadHomeHours();
 }
@@ -4179,7 +4192,7 @@ function openReqForm(){
      '<select id="rq_date" class="asin" style="margin-bottom:10px">'+days.map(function(r,i){ return '<option value="'+i+'">'+esc(r.date)+' · '+esc(r.act||"")+' \u2066'+esc(r.start||"")+(r.end?'–'+esc(r.end):'')+'\u2069</option>'; }).join('')+'</select>';
   H+='<label style="font-size:.8125rem;color:var(--muted)">למי להציע את ההחלפה? (אפשר כמה)</label>'+
      '<div class="pickl" style="margin-bottom:10px">'+
-       allInstOpts().filter(function(n){ return norm(n)!==me; }).map(function(n){ return '<label><input type="checkbox" class="rq_p" value="'+esc(n)+'">'+esc(cleanInst(n))+'</label>'; }).join('')+'</div>';
+       subStSort_(allInstOpts().filter(function(n){ return norm(n)!==me && subStOf_(n)!=="no"; })).map(function(n){ var ok=subStOf_(n)==="can"; return '<label'+(ok ? ' class="sbok" title="יכול/ה להחליף"' : '')+'><input type="checkbox" class="rq_p" value="'+esc(n)+'">'+esc(cleanInst(n))+'</label>'; }).join('')+'</div>';
   H+='<div id="rq_err" style="color:var(--stop);font-size:.8125rem;font-weight:700;min-height:1em"></div>';
   H+='<div style="display:flex;gap:8px"><button id="rq_send" class="asin pri">שלח בקשה</button><button id="rq_cancel" class="asin" style="flex:0 0 76px">ביטול</button></div>';
   box.innerHTML=H;
@@ -5596,6 +5609,42 @@ function lkForm_(){
 
 // ----- (טל 2/12 18:59) המדריך ממלא פעם אחת טלפון ומייל (יום ההולדת נשאל בכרטיס שלו). נשמר בגיליון הצוות -----
 function myStaffRow_(){ var me=norm(state.who); return (state.staff||[]).filter(function(x){ return norm(x.inst)===me; })[0] || null; }
+// (רון 7/12) זמינות להחלפות: "can" = יכול להחליף (ראשון ברשימה, מסומן בירוק), "ask" = לשאול אותי (כמו עד היום), "no" = לא יכול (לא מוצע).
+// נשמר בגיליון "צוות" (עמודה "החלפות"). את הסיבה לא שואלים.
+function subStRow_(name){ var k=norm(name), L=state.staff||[], r=L.filter(function(x){ return norm(x.inst)===k; })[0];
+  if(!r){ var f=nameWords(name).map(sFold_).join(" "); if(f) r=L.filter(function(x){ return nameWords(x.inst).map(sFold_).join(" ")===f; })[0]; }
+  return r || null; }
+function subStOf_(name){ var r=subStRow_(name); return r && (r.sub==="can" || r.sub==="no") ? r.sub : "ask"; }
+function subStSort_(L){ var rk=function(n){ var x=subStOf_(n); return x==="can" ? 0 : x==="no" ? 2 : 1; }; return L.slice().sort(function(a,b){ return (rk(a)-rk(b)) || a.localeCompare(b,"he"); }); }
+function subStL_(k){ return k==="can" ? gen3_("יכול/ה להחליף","יכול להחליף","יכולה להחליף") : k==="no" ? gen3_("לא יכול/ה","לא יכול","לא יכולה") : "לשאול אותי"; }
+function subAvHTML_(){
+  if(!Array.isArray(state.staff) || !staffLike_(state.who)) return '';
+  var cur=subStOf_(state.who), op=!!state.sbOpen;
+  var bar='<button class="clubbar" id="sbbar" aria-expanded="'+op+'"><span class="cbl">זמינות להחלפות</span><span class="sbv sb'+cur+'">'+esc(subStL_(cur))+'</span><span class="cbc">'+(op?'▴':'▾')+'</span></button>';
+  if(!op) return '<div class="clubwrap" id="sbwrap">'+bar+'</div>';
+  var tx = cur==="can" ? 'כשמישהו מבקש החלפה, השם שלך מופיע ראשון ברשימה, עם סימון ירוק.'
+         : cur==="no" ? 'השם שלך לא מופיע ברשימה כשמישהו מבקש החלפה. לא צריך לכתוב למה. אפשר לשנות כאן בכל רגע.'
+         : 'השם שלך מופיע ברשימה כשמישהו מבקש החלפה, ואפשר להציע לך.';
+  var team='';
+  if(state.isCoord){ var can=[], no=[]; subInstList().forEach(function(n){ var x=subStOf_(n); if(x==="can") can.push(cleanInst(n)); else if(x==="no") no.push(cleanInst(n)); });
+    team='<div class="sbteam">'+(can.length ? '<b>יכולים להחליף:</b> '+esc(can.join(", ")) : 'עוד אף אחד לא סימן שהוא יכול להחליף.')+(no.length ? '<br><b>לא יכולים כרגע:</b> '+esc(no.join(", ")) : '')+'</div>'; }
+  return '<div class="clubwrap" id="sbwrap">'+bar+'<div class="clubbody"><div class="hchips sbch" role="radiogroup" aria-label="זמינות להחלפות">'+
+    ["can","ask","no"].map(function(k){ return '<button type="button" class="hchip'+(k===cur?' on':'')+'" data-sbset="'+k+'" role="radio" aria-checked="'+(k===cur)+'">'+esc(subStL_(k))+'</button>'; }).join('')+
+    '</div><div class="sbtx">'+tx+'</div>'+team+'</div></div>';
+}
+function subAvBind_(){
+  if($("sbbar")) $("sbbar").onclick=function(){ secToggle_("sbbar", function(){ return state.sbOpen; }, function(){ state.sbOpen=!state.sbOpen; render(); }); };
+  document.querySelectorAll("[data-sbset]").forEach(function(b){ b.onclick=function(){ subAvSet_(b.dataset.sbset); }; });
+}
+function subAvSet_(k){
+  var prev=subStOf_(state.who); if(k===prev || !Array.isArray(state.staff)) return;
+  var me=norm(state.who), r=subStRow_(state.who); if(!r){ r={inst:me, dob:"", phone:""}; state.staff.push(r); }
+  var back=function(){ r.sub = prev==="ask" ? "" : prev; render(); };
+  r.sub = k==="ask" ? "" : k; if(window.sfx) sfx("tap"); render();
+  post({action:"staffSubSet", inst:me, who:state.who, sub:k}).then(function(j){
+    if(j&&j.ok) toast("✓ נשמר", "ok"); else { back(); toast("לא נשמר: "+((j&&j.error)||"נסו שוב"), "bad"); }
+  }).catch(function(){ back(); toast("אין חיבור", "bad"); });
+}
 function detAskHTML_(){
   if(!state.linksOk || !Array.isArray(state.staff) || !staffLike_(state.who)) return '';   // linksOk = השרת כבר מכיר את השמירה של מייל
   var r=myStaffRow_(), hasPh=!!(r && String(r.phone||"").replace(/\D/g,"").length>=9), hasEm=!!(r && (r.email || r.hasEmail));
@@ -5968,7 +6017,8 @@ function attReqOpen(g, forOther){
   var H='<div class="card" style="padding:12px"><div class="sumh" style="margin:0 0 8px">🔄 '+(forOther?'החלפה':gx_('אני צריך החלפה','אני צריכה החלפה'))+' — '+esc(subAct(g))+'</div>'+top.html;
   H+='<label id="ar_plbl" style="font-size:.8125rem;color:var(--muted)">למי להציע? (אפשר כמה)</label>'+
      '<div id="ar_plist" class="pickl">'+   // (רון) צ׳יפים בסגנון האפליקציה במקום רשימת תיבות
-       subInstList().map(function(n){ return '<label><input type="checkbox" class="ar_p" value="'+esc(n)+'">'+esc(cleanInst(n))+'</label>'; }).join('')+'</div>'+
+       subStSort_(subInstList()).map(function(n){ var st=subStOf_(n); return '<label data-sbst="'+st+'"'+(st==="can" ? ' class="sbok" title="יכול/ה להחליף"' : '')+'><input type="checkbox" class="ar_p" value="'+esc(n)+'">'+esc(cleanInst(n))+'</label>'; }).join('')+'</div>'+   // (רון 7/12) מי שיכול — ראשון
+     '<div id="ar_snote" class="sbtx" style="margin-bottom:4px"></div>'+
      '<div id="ar_busy" style="color:var(--muted);font-size:.75rem;min-height:1em;margin-bottom:8px"></div>';
   if(state.isCoord) H+='<div id="ar_cnote" style="color:var(--muted);font-size:.75rem;margin-bottom:6px">'+gen3_('את/ה רכז/ת','אתה רכז','את רכזת')+' — הבקשה נפתחת מיד למחליפים שסימנת.</div>';
   H+='<div id="ar_err" style="color:var(--stop);font-size:.8125rem;font-weight:700;min-height:1em"></div>';
@@ -6025,8 +6075,10 @@ document.addEventListener("change", function(e){   // בדיעבד — רק מח
 function arRefresh(g, forOther){
   arMode_();
   var own=norm(forOther ? ($("ar_owner") ? $("ar_owner").value : ownerOf(g)) : state.who), date=$("ar_date") && $("ar_date").value;
-  var boxes=[].slice.call(document.querySelectorAll(".ar_p"));
-  boxes.forEach(function(c){ var me=norm(c.value)===own; c.closest("label").style.display = me ? "none" : ""; if(me) c.checked=false; });
+  var boxes=[].slice.call(document.querySelectorAll(".ar_p")), past=arPast_();
+  var off=function(c){ return norm(c.value)===own || (!past && c.closest("label").dataset.sbst==="no"); };   // (רון 7/12) מי שסימן "לא יכול" לא מוצע (בעדכון בדיעבד כן)
+  boxes.forEach(function(c){ var h=off(c), l=c.closest("label"); l.style.display = h ? "none" : ""; if(h){ c.checked=false; l.classList.remove("on"); } });
+  arSubNote_(own, past);
   var note=$("ar_busy"); if(!note || !date) return;
   note.textContent="בודק מי פנוי באותן שעות…";
   var tok=arRefresh.tok=(arRefresh.tok||0)+1, month=monthOf(date), t=new Date(), cur=t.getFullYear()+"-"+pad2s(t.getMonth()+1);
@@ -6040,9 +6092,17 @@ function arRefresh(g, forOther){
   ]).then(function(res){
     if(tok!==arRefresh.tok || !$("ar_busy")) return;
     var busy=busyInsts(g, date, own, res[0], res[1], res[2]), hid=[];
-    if(busy) boxes.forEach(function(c){ var k=norm(c.value); if(k===own) return; var b=!!busy[k]; c.closest("label").style.display = b ? "none" : ""; if(b){ c.checked=false; c.closest("label").classList.remove("on"); hid.push(cleanInst(c.value).split(" ")[0]); } });
+    if(busy) boxes.forEach(function(c){ var k=norm(c.value); if(off(c)) return; var b=!!busy[k]; c.closest("label").style.display = b ? "none" : ""; if(b){ c.checked=false; c.closest("label").classList.remove("on"); hid.push(cleanInst(c.value).split(" ")[0]); } });
     $("ar_busy").textContent = hid.length ? "לא מוצגים כי הם מדריכים באותן שעות: "+hid.join(", ") : "";
+    arSubNote_(own, past);
   }).catch(function(){ if(tok===arRefresh.tok && $("ar_busy")) $("ar_busy").textContent=""; });
+}
+function arSubNote_(own, past){
+  var el=$("ar_snote"); if(!el) return; var no=[], can=0;
+  [].slice.call(document.querySelectorAll(".ar_p")).forEach(function(c){ var l=c.closest("label"); if(norm(c.value)===own) return;
+    if(l.dataset.sbst==="no" && !past) no.push(cleanInst(c.value).split(" ")[0]); else if(l.dataset.sbst==="can" && l.style.display!=="none") can++; });
+  el.innerHTML=(can ? '<span class="sbdot"></span> סימנו שהם יכולים להחליף' : '')+
+    (no.length ? (can ? '<br>' : '')+'לא מוצגים כי סימנו שהם לא יכולים כרגע: '+esc(no.join(", ")) : '');
 }
 function attReqSubmit(g){
   var date=$("ar_date").value;
@@ -6130,7 +6190,7 @@ function attApprovals(){
       H+='<div style="border:1px solid color-mix(in srgb,var(--stop) 38%,var(--line));background:color-mix(in srgb,var(--stop) 7%,transparent);border-radius:12px;padding:10px;margin-bottom:8px"><div class="apxt">📆 <b>'+esc(cleanInst(r.requester))+'</b> '+gx_('מבקש','מבקשת',r.requester)+' לדחות פעילות</div><div class="apxs">'+esc(r.date)+' · '+esc(r.act||"")+'</div>'+(r.reason?'<div class="apxs">סיבה: <b>'+esc(r.reason)+'</b></div>':'')+'<div class="apxic"><button type="button" class="apxb apx_cok" data-id="'+esc(r.id)+'" aria-label="אישור הדחייה" title="אישור הדחייה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button><button type="button" class="apxb apx_no" data-id="'+esc(r.id)+'" aria-label="לא לאשר" title="לא לאשר"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div></div>';   // (טל 1/12 21:28) כמו כל הכפתורים: בלי מסגרת, רק ✓ או ✕
       return;
     }
-    var opts=r.proposed.map(function(n){ return '<label style="display:flex;gap:8px;align-items:center;padding:4px 2px"><input type="checkbox" class="apx_p" data-id="'+esc(r.id)+'" value="'+esc(n)+'" checked>'+esc(cleanInst(n))+'</label>'; }).join('');
+    var opts=r.proposed.map(function(n){ var no=subStOf_(n)==="no"; return '<label style="display:flex;gap:8px;align-items:center;padding:4px 2px"><input type="checkbox" class="apx_p" data-id="'+esc(r.id)+'" value="'+esc(n)+'"'+(no ? '' : ' checked')+'>'+esc(cleanInst(n))+(no ? ' <span class="sbtx">('+gx_('לא יכול כרגע','לא יכולה כרגע',n)+')</span>' : '')+'</label>'; }).join('');
     H+='<div style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px"><div class="apxt"><b>'+esc(cleanInst(r.requester))+'</b> '+gx_('ביקש','ביקשה',r.requester)+' החלפה</div><div class="apxs">'+esc(r.date)+' · '+esc(r.act||"")+'</div><div class="apxs" style="margin-top:6px">אשרו אילו מהמוצעים יכולים להחליף:</div><div style="margin:4px 0 6px">'+opts+'</div><div class="apxic"><button type="button" class="apxb apx_ok" data-id="'+esc(r.id)+'" aria-label="אישור ופתיחה למחליפים" title="אישור ופתיחה למחליפים"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button><button type="button" class="apxb apx_no" data-id="'+esc(r.id)+'" aria-label="לא לאשר" title="לא לאשר"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div></div>';
   });
   H+='<button class="asin" id="ar_close2">סגור</button></div>';
