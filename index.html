@@ -1532,7 +1532,7 @@ let hiddenAt_=0;
 function checkUpdate_(onResume){
   if(!BUILD || navigator.onLine===false) return;
   fetch(location.pathname+"?u="+Date.now(), {cache:"no-store"}).then(r=>r.ok ? r.text() : "").then(t=>{
-    const m=/<meta name="build" content="20261207-2155"]+)"/.exec(t||""); if(!m || m[1]===BUILD) return;
+    const m=/<meta name="build" content="([^"]+)"/.exec(t||""); if(!m || m[1]===BUILD) return;
     if(onResume && ($("boat") && $("boat").value)) return;   // באמצע דיווח — לא מרעננים
     try{ if(sessionStorage.getItem("upd_to")===m[1]) return; sessionStorage.setItem("upd_to", m[1]); sessionStorage.setItem("splSkip", String(Date.now())); }catch(e){}
     const go=()=>location.replace(location.pathname+"?v="+encodeURIComponent(m[1])+location.hash), sp=document.getElementById("splash");
