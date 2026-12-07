@@ -1086,9 +1086,11 @@ label.addstep{display:block}
 .sbtx{font:600 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);color:var(--muted);line-height:1.45}
 .avday{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
 .avh{font:700 var(--fs-head,1rem) var(--ff,'Assistant',sans-serif);color:var(--ink)}
-.avrow{display:flex;flex-direction:column;align-items:stretch;gap:6px}
-.avgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.avgrid .hchip{min-width:0;padding-inline:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.8125rem}
-.avl{display:flex;align-items:baseline;gap:8px;line-height:1.2;min-width:0}.avl b{font:700 var(--fs-sub,.9375rem) var(--ff,'Assistant',sans-serif);color:var(--ink)}.avl span{font:600 .8125rem var(--ff,'Assistant',sans-serif);color:var(--muted)}
+.avrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.avgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:0 0 58%}.avgrid .hchip{min-width:0;padding-inline:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.8125rem}
+.avq{font:600 .875rem var(--ff,'Assistant',sans-serif);color:var(--muted)}
+.avsc{display:grid;grid-template-columns:1fr 1fr;gap:6px}.avsc .hchip{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.avl{display:flex;flex-direction:column;line-height:1.25;min-width:0}.avl i{font:600 .75rem var(--ff,'Assistant',sans-serif);font-style:normal;color:var(--muted)}.avl b{font:700 var(--fs-sub,.9375rem) var(--ff,'Assistant',sans-serif);color:var(--ink)}.avl span{font:600 .8125rem var(--ff,'Assistant',sans-serif);color:var(--muted)}
 .avrow .hchip{white-space:nowrap}
 .avrow .hchip.on{background:color-mix(in srgb,var(--ok) 20%,transparent)!important;border-color:var(--ok)!important;color:var(--ink)!important}.avrow .hchip.on::before{content:"✓ ";color:var(--ok);font-weight:800}
 .avrow .hchip.avn.on{background:color-mix(in srgb,var(--stop) 18%,transparent)!important;border-color:var(--stop)!important}.avrow .hchip.avn.on::before{color:var(--stop)}
@@ -5645,18 +5647,34 @@ function avBusy_(ds, sl){
   (state.reqs||[]).forEach(function(q){ if(q.date===ds && q.status==="הושלם" && q.chosen && matchName(q.chosen, state.who)) hit(toHHMM(q.start), toHHMM(q.end)); });
   return out;
 }
+var avScopeSel_={ds:"", s:""};
+// מה מסומן כרגע בבחירה "רק היום הזה / כל יום X": מה שהמשתמש לחץ, אחרת לפי מה שכבר שמור (קודם היום, אחר כך הקבוע), אחרת כלום
+function avScope_(ds, c){ if(avScopeSel_.ds===ds && avScopeSel_.s) return avScopeSel_.s; var dw=String(toDate_(ds).getDay());
+  if(["d","x"].some(function(t){ return c.indexOf(t+ds+"am")>-1 || c.indexOf(t+ds+"pm")>-1; })) return "d";
+  if(c.some(function(y){ return /^[wv]/.test(y) && y.charAt(1)===dw; })) return "w";
+  return ""; }
 function avDayHTML_(ds, sl){
   if(!Array.isArray(state.staff) || !staffLike_(state.who)) return '';
   var dt=toDate_(ds), t0=new Date(); t0.setHours(0,0,0,0); if(dt<t0 || dt.getDay()===6) return '';   // לא בשבת
-  var busy=avBusy_(ds, sl), c=avCodes_(state.who), dw=dt.getDay(), dn=HDAY[dw], fr=gen3_('פנוי/ה','פנוי','פנויה');
-  var rows=["am","pm"].filter(function(k){ return !busy[k]; }).map(function(k){   // (רון) רק בשעות שבהן אני לא עובד
-    var ch=function(kind, cls, txt){ var code=(kind==="d" || kind==="x") ? kind+ds+k : kind+dw+k, on=c.indexOf(code)>-1;
-      return '<button type="button" class="hchip '+cls+(on?' on':'')+'" data-avt="'+kind+'|'+esc(ds)+'|'+k+'" aria-pressed="'+on+'" title="'+esc(txt)+'">'+esc(txt)+'</button>'; };
-    return '<div class="avrow"><span class="avl"><b>'+AV_SL_[k].l+'</b><span dir="ltr">'+AV_SL_[k].t+'</span></span><div class="avgrid">'+
-      ch("d", "avy", fr+' ביום הזה')+ch("w", "avy", fr+' כל '+dn)+ch("x", "avn", 'לא '+fr+' ביום הזה')+ch("v", "avn", 'לא '+fr+' כל '+dn)+'</div></div>'; });
-  if(!rows.length) return '';
-  return '<div class="avday"><div class="avh">זמינות להחלפות</div>'+rows.join('')+'<div class="sbtx">פנוי: השם שלך ראשון ברשימה כשמבקשים החלפה. לא פנוי: לא מציעים לך. בלי סימון: כמו עד היום.</div></div>';
+  var busy=avBusy_(ds, sl), ks=["am","pm"].filter(function(k){ return !busy[k]; });   // (רון) רק בשעות שבהן אני לא עובד
+  if(!ks.length) return '';
+  var c=avCodes_(state.who), dw=dt.getDay(), dn=HDAY[dw], fr=gen3_('פנוי/ה','פנוי','פנויה'), sc=avScope_(ds, c);
+  // (טל 7/12 21:30) קודם: "רק יום שני הזה" או "כל יום שני", ואז השעות
+  var sch=function(v, txt){ var on=sc===v; return '<button type="button" class="hchip'+(on?' on':'')+'" data-avs="'+v+'|'+esc(ds)+'" aria-pressed="'+on+'">'+esc(txt)+'</button>'; };
+  var h='<div class="avday"><div class="avh">זמינות להחלפות</div><div class="avq">רק ביום '+esc(dn)+' הזה, או קבוע בכל יום '+esc(dn)+'?</div><div class="avsc">'+
+    sch("d", 'רק יום '+dn+' הזה')+sch("w", 'כל יום '+dn)+'</div>';
+  if(!sc) return h+'</div>';
+  var fk=sc==="d" ? "d" : "w", nk=sc==="d" ? "x" : "v";
+  h+=ks.map(function(k){
+    var cd=function(kind){ return (kind==="d" || kind==="x") ? kind+ds+k : kind+dw+k; };
+    var ch=function(kind, cls, txt){ var on=c.indexOf(cd(kind))>-1; return '<button type="button" class="hchip '+cls+(on?' on':'')+'" data-avt="'+kind+'|'+esc(ds)+'|'+k+'" aria-pressed="'+on+'">'+esc(txt)+'</button>'; };
+    var hint='';   // ביום הזה בלי סימון משלו: מה הקבוע אומר
+    if(sc==="d" && c.indexOf(cd("d"))<0 && c.indexOf(cd("x"))<0){ var wk=c.indexOf("w"+dw+k)>-1 ? fr : c.indexOf("v"+dw+k)>-1 ? 'לא '+fr : ''; if(wk) hint='<i>בקבוע: '+esc(wk)+'</i>'; }
+    return '<div class="avrow"><span class="avl"><b>'+AV_SL_[k].l+' <span dir="ltr">'+AV_SL_[k].t+'</span></b>'+hint+'</span><div class="avgrid">'+ch(fk, "avy", fr)+ch(nk, "avn", 'לא '+fr)+'</div></div>';
+  }).join('');
+  return h+'<div class="sbtx">פנוי: השם שלך ראשון ברשימה כשמבקשים החלפה. לא פנוי: לא מציעים לך. בלי סימון: כמו עד היום.</div></div>';
 }
+document.addEventListener("click", function(e){ var b=e.target.closest && e.target.closest("[data-avs]"); if(!b) return; var q=b.dataset.avs.split("|"); avScopeSel_={ds:q[1], s:q[0]}; renderHoursCal(); });
 function avToggle_(kind, ds, k){
   if(!Array.isArray(state.staff)) return;
   var me=norm(state.who), r=subStRow_(state.who); if(!r){ r={inst:me, dob:"", phone:""}; state.staff.push(r); }
