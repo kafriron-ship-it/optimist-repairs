@@ -1083,12 +1083,15 @@ label.addstep{display:block}
 .mbform .mbf span{font:700 var(--fs-foot,.75rem) var(--ff,'Assistant',sans-serif);color:var(--muted)}.mbform .asin{width:100%;box-sizing:border-box;margin:0}.mbbody select.asin{width:100%}
 .mbpick{display:flex;align-items:center;gap:8px;flex-basis:100%;width:100%;margin-top:8px;color:var(--navy)}.mbpick svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .mbpick .mbpl{flex:none;font:700 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);color:var(--muted)}.mbpick select.asin{flex:1;min-width:0;margin:0;min-height:44px}.mbpick .mbph{font:600 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);color:var(--muted)}
-.sbv{margin-inline-start:auto;flex:none;font:700 var(--fs-sub,.8125rem) var(--ff,'Assistant',sans-serif);padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
-#sbbar .cbc{margin-inline-start:8px!important}
-.sbv.sbcan{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 50%,var(--line))}.sbv.sbno{color:var(--stop);border-color:color-mix(in srgb,var(--stop) 50%,var(--line))}
-.sbch{flex-wrap:nowrap!important}.sbch .hchip{flex:1 1 0;min-width:0;padding-inline:8px;white-space:nowrap}
 .sbtx{font:600 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);color:var(--muted);line-height:1.45}
-.sbteam{font:600 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);color:var(--muted);border-top:1px solid var(--line);padding-top:8px;line-height:1.5}.sbteam b{color:var(--ink)}
+.avday{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.avh{font:700 var(--fs-head,1rem) var(--ff,'Assistant',sans-serif);color:var(--ink)}
+.avrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.avl{display:flex;flex-direction:column;line-height:1.2;min-width:0}.avl b{font:700 var(--fs-sub,.9375rem) var(--ff,'Assistant',sans-serif);color:var(--ink)}.avl span{font:600 .8125rem var(--ff,'Assistant',sans-serif);color:var(--muted)}
+.avchips{display:flex;gap:6px;flex-wrap:nowrap;justify-content:flex-end}.avrow .hchip{white-space:nowrap}
+.avrow .hchip.on{background:color-mix(in srgb,var(--ok) 20%,transparent)!important;border-color:var(--ok)!important;color:var(--ink)!important}.avrow .hchip.on::before{content:"✓ ";color:var(--ok);font-weight:800}
+.hcd .avd{position:absolute;bottom:4px;inset-inline-start:4px;width:7px;height:7px;border-radius:50%;background:var(--ok);z-index:2}
+.hclg i.avk{background:var(--ok);border-radius:50%;width:8px;height:8px}
 .sbdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);vertical-align:middle}
 .pickl label.sbok{border-color:color-mix(in srgb,var(--ok) 60%,var(--line))}
 .pickl label.sbok::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
@@ -1538,9 +1541,11 @@ if(DEV){ (function(){ var F=window.fetch, last=0, SK="dev_sim", OK={ok:true}, RA
     if((ph || em) && !(isAdm(b.who) || n(b.who)===inst)) return bad("רק רכז או המדריך עצמו");
     if((!ph && !em) || b.dob!=null) v.dob=n(b.dob); if(ph) v.phone=String(b.phone).replace(/\D/g,""); if(em){ v.email=n(b.email); v.hasEmail=!!v.email; }
     log([{t:"staff", op:"up", k:inst, v:v, base:{inst:inst, dob:"", phone:""}}]); return OK; };
-  W.staffSubSet=function(b){ var inst=n(b.inst), st=String(b.sub||""); if(!inst) return bad("need inst"); if(!/^(can|ask|no)$/.test(st)) return bad("bad sub");
+  W.staffAvSet=function(b){ var inst=n(b.inst), L=Array.isArray(b.av) ? b.av : [], ok=true; if(!inst) return bad("need inst");
     if(!(isAdm(b.who) || n(b.who)===inst)) return bad("רק רכז או המדריך עצמו");
-    log([{t:"staff", op:"up", k:inst, v:{sub: st==="ask" ? "" : st}, base:{inst:inst, dob:"", phone:""}}]); return {ok:true, sub:st}; };
+    L.forEach(function(c){ if(!/^(w[0-6]|[dx]\d{1,2}\/\d{1,2}\/\d{2})(am|pm)$/.test(String(c))) ok=false; }); if(!ok) return bad("bad av");
+    var av=L.filter(function(c, i){ return L.indexOf(c)===i; });
+    log([{t:"staff", op:"up", k:inst, v:{av:av}, base:{inst:inst, dob:"", phone:""}}]); return {ok:true, av:av}; };
   W.groupInfoSet=function(b){ var b0=n(b.branch), day=n(b.day), head=Number(b.head), type=n(b.type).slice(0,80), key=b0+"|"+day+"|"+head; if(!b0 || !day || !head) return bad("need branch+day+head");
     log([type ? {t:"ginfo", op:"put", k:key, v:{key:key, branch:b0, day:day, head:String(head), inst:n(b.inst), type:type}} : {t:"ginfo", op:"del", k:key}]); return OK; };
   W.hoursSet=function(b){ if(!n(b.inst) || !n(b.date)) return bad("need inst+date");
@@ -2359,7 +2364,6 @@ function renderHome(groups){
     }
     h += '</div>';
   }
-  h += subAvHTML_();   // (רון 7/12) זמינות להחלפות
   // "הוספת עבודה" רק מתוך יום ביומן (לוחצים על יום → "➕ הוסף עבודה ביום הזה")
   if(state.isCoord) h += '<div id="wpinline">'+workPlanHTML()+'</div>';   // (טל) 🗓 סידור עבודה — רק לרכזים
   h += rcBarHTML_();   // (טל 2/12) גיוס חדש — רק לרכזים
@@ -2399,7 +2403,7 @@ function renderHome(groups){
   document.querySelectorAll("[data-cpost]").forEach(function(b){ b.onclick=function(){ underRow(b); attPostOpen(state.groups[+b.dataset.cpost], true); }; });
   renderSubUI();
   rcBind_(); loadTrials_();   // (טל 2/12) גיוס חדש
-  lkBind_(); gwaAllBind_(); mbAllBind_(); detBind_(); subAvBind_(); loadB1_();   // (טל 2/12) קישורים · פרטי מדריך · רישום ובטיחות
+  lkBind_(); gwaAllBind_(); mbAllBind_(); detBind_(); loadB1_();   // (טל 2/12) קישורים · פרטי מדריך · רישום ובטיחות
   happBind_(); loadHapp_();   // (טל 2/12) אישור דוח השעות בסוף החודש
   if(state.hh && Date.now()-state.hh < 60000) renderHomeHours(); else loadHomeHours();
 }
@@ -2508,7 +2512,7 @@ function renderHoursCal(){
   var hn=function(r){ var n=parseFloat(r.total); return isNaN(n)?0:n; }, r2=function(n){ return Math.round(n*100)/100; };
   var by={}; rows.forEach(function(r){ if(norm(r.inst)===me && r.date) (by[r.date]=by[r.date]||[]).push(r); });
   var today0=new Date(); today0.setHours(0,0,0,0); var tdy=todayDmy();
-  var first=view==="month" ? toDate_(days[0]).getDay() : 0, hDone=0, nDone=0, hPlan=0, nPlan=0, ric=calReqIcons_(), gone=calGone_();
+  var first=view==="month" ? toDate_(days[0]).getDay() : 0, hDone=0, nDone=0, hPlan=0, nPlan=0, ric=calReqIcons_(), gone=calGone_(), myAv=avCodes_(state.who), anyAv=false;
   var G='<div class="hcalgrid">'+["א","ב","ג","ד","ה","ו","ש"].map(function(x){ return '<div class="hcw">'+x+'</div>'; }).join('');
   for(var i=0;i<first;i++) G+='<div></div>';
   days.forEach(function(ds){
@@ -2520,19 +2524,20 @@ function renderHoursCal(){
     G+='<button class="'+cls+'" data-cd="'+ds+'"'+(gn?' aria-label="'+dt.getDate()+' — '+(gn.post?'הפעילות נדחתה':'הוחלפה')+'" title="'+(gn.post?'הפעילות נדחתה':'הוחלפה')+'"':'')+'><span class="n">'+dt.getDate()+'</span>'+
        (gn ? '<span class="fill" style="height:'+Math.max(12, Math.min(100, Math.round((gh||4)/8*100)))+'%"></span><span class="h">'+(gh||"")+'</span><span class="gx" aria-hidden="true"></span>' : '')+
        (list.length>1 ? '<span class="plus" title="כמה עבודות ביום">+</span>' : '')+
+       ((myAv.length && dt>=today0 && (avFree_(myAv, ds, "am") || avFree_(myAv, ds, "pm"))) ? (anyAv=true, '<span class="avd" title="פנוי להחלפה"></span>') : '')+   // (רון 7/12)
        (ic && !gn ? '<span class="ric" title="'+(ic.sub?'החלפה':'')+(ic.sub&&ic.post?' + ':'')+(ic.post?'דחייה':'')+'">'+(ic.sub?'🔄':'')+(ic.post?'📆':'')+'</span>' : '')+   // (טל 1/12 21:33) יום עם איקס — בלי הסמל הקטן בצד ("לא צריך פעמיים")
        (lvo ? '<span class="h lvh">'+esc(norm(list[0].act))+'</span>' : list.length ? '<span class="fill" style="height:'+Math.max(12, Math.min(100, Math.round(hrs/8*100)))+'%"></span><span class="h">'+(hrs||"✓")+'</span>' : '')+'</button>';
   });
   G+='</div>';
   // (טל) סיכום קטן: שורה אחת במקום הריבועים
   if(view!=="day") H += '<div class="hcaltot"><span class="pd">עבדתי <b>'+r2(hDone)+'</b> שע׳ · '+nDone+' ימים</span>'+(nPlan?'<span class="pp">מתוכנן <b>'+r2(hPlan)+'</b> שע׳ · '+nPlan+' ימים</span>':'')+'</div>'+G;
-  if(view!=="day") H += '<div class="hclg"><span><i class="done"></i>עבדתי</span><span><i class="plan"></i>מתוכנן</span><span>המספר = שעות</span><span>🔄 החלפה</span><span>📆 דחייה</span></div>';
+  if(view!=="day") H += '<div class="hclg"><span><i class="done"></i>עבדתי</span><span><i class="plan"></i>מתוכנן</span><span>המספר = שעות</span><span>🔄 החלפה</span><span>📆 דחייה</span>'+(anyAv ? '<span><i class="avk"></i>פנוי להחלפה</span>' : '')+'</div>';
   var sel=hstate.calSel, D='';
   if(sel && days.indexOf(sel)>-1){
     var sl=by[sel]||[];
     // (טל 30/11) רק התאריך + ＋ קטן להוספת עבודה, ומתחת שורה מינימליסטית לכל עבודה (בלי כפילות שעות, בלי "הקבוצות שלי ביום הזה")
     var dd=toDate_(sel);
-    D = '<div class="hcdet"><div class="hcdh"><b class="hcdt">יום '+esc(HDAY[dd.getDay()])+' '+dd.getDate()+'/'+(dd.getMonth()+1)+'</b><button type="button" class="hcplus" id="hc_add" aria-label="הוספת עבודה ביום הזה">+</button></div>'+calDayList_(sel, sl)+'</div>';
+    D = '<div class="hcdet"><div class="hcdh"><b class="hcdt">יום '+esc(HDAY[dd.getDay()])+' '+dd.getDate()+'/'+(dd.getMonth()+1)+'</b><button type="button" class="hcplus" id="hc_add" aria-label="הוספת עבודה ביום הזה">+</button></div>'+calDayList_(sel, sl)+avDayHTML_(sel, sl)+'</div>';
   }
   el.innerHTML='<div class="hcal2'+(D?' two':'')+'">'+H+'</div>'+(D?'<div class="hcalR">'+D+'</div>':'')+'</div>';   // (מחשב) היומן משמאל, היום שנבחר מימין
   calBind_(el, mk, by);
@@ -4192,7 +4197,7 @@ function openReqForm(){
      '<select id="rq_date" class="asin" style="margin-bottom:10px">'+days.map(function(r,i){ return '<option value="'+i+'">'+esc(r.date)+' · '+esc(r.act||"")+' \u2066'+esc(r.start||"")+(r.end?'–'+esc(r.end):'')+'\u2069</option>'; }).join('')+'</select>';
   H+='<label style="font-size:.8125rem;color:var(--muted)">למי להציע את ההחלפה? (אפשר כמה)</label>'+
      '<div class="pickl" style="margin-bottom:10px">'+
-       subStSort_(allInstOpts().filter(function(n){ return norm(n)!==me && subStOf_(n)!=="no"; })).map(function(n){ var ok=subStOf_(n)==="can"; return '<label'+(ok ? ' class="sbok" title="יכול/ה להחליף"' : '')+'><input type="checkbox" class="rq_p" value="'+esc(n)+'">'+esc(cleanInst(n))+'</label>'; }).join('')+'</div>';
+       allInstOpts().filter(function(n){ return norm(n)!==me; }).map(function(n){ return '<label><input type="checkbox" class="rq_p" value="'+esc(n)+'">'+esc(cleanInst(n))+'</label>'; }).join('')+'</div>';
   H+='<div id="rq_err" style="color:var(--stop);font-size:.8125rem;font-weight:700;min-height:1em"></div>';
   H+='<div style="display:flex;gap:8px"><button id="rq_send" class="asin pri">שלח בקשה</button><button id="rq_cancel" class="asin" style="flex:0 0 76px">ביטול</button></div>';
   box.innerHTML=H;
@@ -5609,42 +5614,58 @@ function lkForm_(){
 
 // ----- (טל 2/12 18:59) המדריך ממלא פעם אחת טלפון ומייל (יום ההולדת נשאל בכרטיס שלו). נשמר בגיליון הצוות -----
 function myStaffRow_(){ var me=norm(state.who); return (state.staff||[]).filter(function(x){ return norm(x.inst)===me; })[0] || null; }
-// (רון 7/12) זמינות להחלפות: "can" = יכול להחליף (ראשון ברשימה, מסומן בירוק), "ask" = לשאול אותי (כמו עד היום), "no" = לא יכול (לא מוצע).
-// נשמר בגיליון "צוות" (עמודה "החלפות"). את הסיבה לא שואלים.
+// (רון 7/12, אחרי טל 20:28) פנוי להחלפות — מסמנים ביומן של "השעות שלי". קודים מהשרת (state.staff[].av):
+// w1pm = קבוע בכל יום שני בצהריים, d9/12/26am = ביום הזה בבוקר, x14/12/26pm = לא ביום הזה (למרות הקבוע). בוקר = עד 14:00, צהריים = מ-14:00.
 function subStRow_(name){ var k=norm(name), L=state.staff||[], r=L.filter(function(x){ return norm(x.inst)===k; })[0];
   if(!r){ var f=nameWords(name).map(sFold_).join(" "); if(f) r=L.filter(function(x){ return nameWords(x.inst).map(sFold_).join(" ")===f; })[0]; }
   return r || null; }
-function subStOf_(name){ var r=subStRow_(name); return r && (r.sub==="can" || r.sub==="no") ? r.sub : "ask"; }
-function subStSort_(L){ var rk=function(n){ var x=subStOf_(n); return x==="can" ? 0 : x==="no" ? 2 : 1; }; return L.slice().sort(function(a,b){ return (rk(a)-rk(b)) || a.localeCompare(b,"he"); }); }
-function subStL_(k){ return k==="can" ? gen3_("יכול/ה להחליף","יכול להחליף","יכולה להחליף") : k==="no" ? gen3_("לא יכול/ה","לא יכול","לא יכולה") : "לשאול אותי"; }
-function subAvHTML_(){
+var AV_SL_={am:{l:"בוקר", t:"10–14"}, pm:{l:"צהריים", t:"14–18"}};
+function avCodes_(name){ var r=subStRow_(name); return (r && Array.isArray(r.av)) ? r.av : []; }
+function avFree_(c, ds, k){ if(c.indexOf("x"+ds+k)>-1) return false; return c.indexOf("d"+ds+k)>-1 || c.indexOf("w"+toDate_(ds).getDay()+k)>-1; }
+function avNeed_(hr){ if(!hr) return null; var a=hm_(hr.start), b=hm_(hr.end); if(a==null || b==null) return null; var L=[]; if(a<840) L.push("am"); if(b>840) L.push("pm"); return L.length ? L : null; }
+function avFits_(name, ds, hr){ var c=avCodes_(name); if(!c.length) return false; var need=avNeed_(hr);
+  return need ? need.every(function(k){ return avFree_(c, ds, k); }) : (avFree_(c, ds, "am") || avFree_(c, ds, "pm")); }
+// השעות שבהן אני כבר עובד ביום הזה: שעות רשומות, הקבוצות שלי (אם לא נדחו או הוחלפו), החלפות שלקחתי. שעה לא ידועה = כל היום
+function avBusy_(ds, sl){
+  var out={am:false, pm:false}, dn=DAYS[toDate_(ds).getDay()];
+  function hit(s0, e0){ var a=hm_(s0), b=hm_(e0); if(a==null || b==null){ out.am=out.pm=true; return; } if(a<840) out.am=true; if(b>840) out.pm=true; }
+  (sl||[]).forEach(function(r){ hit(toHHMM(r.start), toHHMM(r.end)); });
+  groupsOfInst(state.who).forEach(function(g){ if(g.day!==dn || giOf(g)<0) return; var act=subAct(g);
+    if((state.reqs||[]).some(function(q){ return q.act===act && q.date===ds && (q.status==="בוטל" || (q.status==="הושלם" && q.chosen && !matchName(q.chosen, state.who))); })) return;
+    var t=groupSlot(g); if(t) hit(t.start, t.end); else { out.am=out.pm=true; } });
+  (state.reqs||[]).forEach(function(q){ if(q.date===ds && q.status==="הושלם" && q.chosen && matchName(q.chosen, state.who)) hit(toHHMM(q.start), toHHMM(q.end)); });
+  return out;
+}
+function avDayHTML_(ds, sl){
   if(!Array.isArray(state.staff) || !staffLike_(state.who)) return '';
-  var cur=subStOf_(state.who), op=!!state.sbOpen;
-  var bar='<button class="clubbar" id="sbbar" aria-expanded="'+op+'"><span class="cbl">זמינות להחלפות</span><span class="sbv sb'+cur+'">'+esc(subStL_(cur))+'</span><span class="cbc">'+(op?'▴':'▾')+'</span></button>';
-  if(!op) return '<div class="clubwrap" id="sbwrap">'+bar+'</div>';
-  var tx = cur==="can" ? 'כשמישהו מבקש החלפה, השם שלך מופיע ראשון ברשימה, עם סימון ירוק.'
-         : cur==="no" ? 'השם שלך לא מופיע ברשימה כשמישהו מבקש החלפה. לא צריך לכתוב למה. אפשר לשנות כאן בכל רגע.'
-         : 'השם שלך מופיע ברשימה כשמישהו מבקש החלפה, ואפשר להציע לך.';
-  var team='';
-  if(state.isCoord){ var can=[], no=[]; subInstList().forEach(function(n){ var x=subStOf_(n); if(x==="can") can.push(cleanInst(n)); else if(x==="no") no.push(cleanInst(n)); });
-    team='<div class="sbteam">'+(can.length ? '<b>יכולים להחליף:</b> '+esc(can.join(", ")) : 'עוד אף אחד לא סימן שהוא יכול להחליף.')+(no.length ? '<br><b>לא יכולים כרגע:</b> '+esc(no.join(", ")) : '')+'</div>'; }
-  return '<div class="clubwrap" id="sbwrap">'+bar+'<div class="clubbody"><div class="hchips sbch" role="radiogroup" aria-label="זמינות להחלפות">'+
-    ["can","ask","no"].map(function(k){ return '<button type="button" class="hchip'+(k===cur?' on':'')+'" data-sbset="'+k+'" role="radio" aria-checked="'+(k===cur)+'">'+esc(subStL_(k))+'</button>'; }).join('')+
-    '</div><div class="sbtx">'+tx+'</div>'+team+'</div></div>';
+  var dt=toDate_(ds), t0=new Date(); t0.setHours(0,0,0,0); if(dt<t0 || dt.getDay()===6) return '';   // לא בשבת
+  var busy=avBusy_(ds, sl), c=avCodes_(state.who), dw=dt.getDay();
+  var rows=["am","pm"].filter(function(k){ return !busy[k]; }).map(function(k){   // (רון) רק בשעות שבהן אני לא עובד
+    var w=c.indexOf("w"+dw+k)>-1, d=avFree_(c, ds, k);
+    return '<div class="avrow"><span class="avl"><b>'+AV_SL_[k].l+'</b><span dir="ltr">'+AV_SL_[k].t+'</span></span><span class="avchips">'+   // לא hchips — שם יש פס בחירה אחד לקבוצה, וכאן שתיהן יכולות להיות מסומנות
+      '<button type="button" class="hchip'+(d?' on':'')+'" data-avt="d|'+esc(ds)+'|'+k+'" aria-pressed="'+d+'">ביום הזה</button>'+
+      '<button type="button" class="hchip'+(w?' on':'')+'" data-avt="w|'+esc(ds)+'|'+k+'" aria-pressed="'+w+'">כל יום '+esc(HDAY[dw])+'</button></span></div>'; });
+  if(!rows.length) return '';
+  return '<div class="avday"><div class="avh">'+gen3_('פנוי/ה','פנוי','פנויה')+' להחלפה?</div>'+rows.join('')+'<div class="sbtx">מי שמבקש החלפה בשעות האלה יראה אותך ראשון ברשימה.</div></div>';
 }
-function subAvBind_(){
-  if($("sbbar")) $("sbbar").onclick=function(){ secToggle_("sbbar", function(){ return state.sbOpen; }, function(){ state.sbOpen=!state.sbOpen; render(); }); };
-  document.querySelectorAll("[data-sbset]").forEach(function(b){ b.onclick=function(){ subAvSet_(b.dataset.sbset); }; });
-}
-function subAvSet_(k){
-  var prev=subStOf_(state.who); if(k===prev || !Array.isArray(state.staff)) return;
+function avToggle_(kind, ds, k){
+  if(!Array.isArray(state.staff)) return;
   var me=norm(state.who), r=subStRow_(state.who); if(!r){ r={inst:me, dob:"", phone:""}; state.staff.push(r); }
-  var back=function(){ r.sub = prev==="ask" ? "" : prev; render(); };
-  r.sub = k==="ask" ? "" : k; if(window.sfx) sfx("tap"); render();
-  post({action:"staffSubSet", inst:me, who:state.who, sub:k}).then(function(j){
-    if(j&&j.ok) toast("✓ נשמר", "ok"); else { back(); toast("לא נשמר: "+((j&&j.error)||"נסו שוב"), "bad"); }
-  }).catch(function(){ back(); toast("אין חיבור", "bad"); });
+  var prev=(r.av||[]).slice(), cur=prev.slice(), w="w"+toDate_(ds).getDay()+k, d="d"+ds+k, x="x"+ds+k;
+  var has=function(c){ return cur.indexOf(c)>-1; }, del=function(c){ cur=cur.filter(function(y){ return y!==c; }); }, add=function(c){ if(!has(c)) cur.push(c); };
+  if(kind==="w"){ if(has(w)) del(w); else { add(w); del(d); del(x); } }
+  else if(has(d) || (has(w) && !has(x))){ del(d); if(has(w)) add(x); }   // קבוע, אבל לא ביום הזה
+  else { if(has(x)) del(x); else add(d); }
+  var t0=new Date(); t0.setHours(0,0,0,0); cur=cur.filter(function(c){ var m=/^[dx](.+)(am|pm)$/.exec(c); return !m || toDate_(m[1])>=t0; });
+  var tk=avToggle_.n=(avToggle_.n||0)+1;
+  r.av=cur; renderHoursCal();
+  post({action:"staffAvSet", inst:me, who:state.who, av:cur}).then(function(j){
+    if(tk!==avToggle_.n) return;
+    if(j&&j.ok){ r.av=j.av||cur; toast("✓ נשמר", "ok"); }
+    else { r.av=prev; renderHoursCal(); toast("לא נשמר: "+((j&&j.error)||"נסו שוב"), "bad"); }
+  }).catch(function(){ if(tk!==avToggle_.n) return; r.av=prev; renderHoursCal(); toast("אין חיבור", "bad"); });
 }
+document.addEventListener("click", function(e){ var b=e.target.closest && e.target.closest("[data-avt]"); if(!b) return; var q=b.dataset.avt.split("|"); avToggle_(q[0], q[1], q[2]); });
 function detAskHTML_(){
   if(!state.linksOk || !Array.isArray(state.staff) || !staffLike_(state.who)) return '';   // linksOk = השרת כבר מכיר את השמירה של מייל
   var r=myStaffRow_(), hasPh=!!(r && String(r.phone||"").replace(/\D/g,"").length>=9), hasEm=!!(r && (r.email || r.hasEmail));
@@ -6017,7 +6038,7 @@ function attReqOpen(g, forOther){
   var H='<div class="card" style="padding:12px"><div class="sumh" style="margin:0 0 8px">🔄 '+(forOther?'החלפה':gx_('אני צריך החלפה','אני צריכה החלפה'))+' — '+esc(subAct(g))+'</div>'+top.html;
   H+='<label id="ar_plbl" style="font-size:.8125rem;color:var(--muted)">למי להציע? (אפשר כמה)</label>'+
      '<div id="ar_plist" class="pickl">'+   // (רון) צ׳יפים בסגנון האפליקציה במקום רשימת תיבות
-       subStSort_(subInstList()).map(function(n){ var st=subStOf_(n); return '<label data-sbst="'+st+'"'+(st==="can" ? ' class="sbok" title="יכול/ה להחליף"' : '')+'><input type="checkbox" class="ar_p" value="'+esc(n)+'">'+esc(cleanInst(n))+'</label>'; }).join('')+'</div>'+   // (רון 7/12) מי שיכול — ראשון
+       subInstList().map(function(n, i){ return '<label data-i="'+i+'"><input type="checkbox" class="ar_p" value="'+esc(n)+'">'+esc(cleanInst(n))+'</label>'; }).join('')+'</div>'+
      '<div id="ar_snote" class="sbtx" style="margin-bottom:4px"></div>'+
      '<div id="ar_busy" style="color:var(--muted);font-size:.75rem;min-height:1em;margin-bottom:8px"></div>';
   if(state.isCoord) H+='<div id="ar_cnote" style="color:var(--muted);font-size:.75rem;margin-bottom:6px">'+gen3_('את/ה רכז/ת','אתה רכז','את רכזת')+' — הבקשה נפתחת מיד למחליפים שסימנת.</div>';
@@ -6045,6 +6066,7 @@ function busyInsts(g, date, own, rows, sched, ref){
   function ofDay(list){ return list.length ? (list.filter(function(r){ return String(r.act||"").indexOf(g.day)===0; })[0] || list[0]) : null; }
   var onDate=rows.filter(function(r){ return norm(r.inst)===o && r.date===date && teach(r.act); });
   var hr=pickJob_(rows, date, subAct(g), own) || ofDay(onDate) || ofDay(sameDow(ref, o)) || defaultTimes(g);
+  busyInsts.hr=hr||null;   // (רון 7/12) לסימון מי שפנוי בשעות האלה
   if(!hr || !hr.start || !hr.end) return null;   // לא ידוע מתי הפעילות — לא מסננים
   rows.forEach(function(r){ hasMonth[norm(r.inst)]=1; });
   subInstList().forEach(function(n){ var k=norm(n), why="";
@@ -6076,9 +6098,8 @@ function arRefresh(g, forOther){
   arMode_();
   var own=norm(forOther ? ($("ar_owner") ? $("ar_owner").value : ownerOf(g)) : state.who), date=$("ar_date") && $("ar_date").value;
   var boxes=[].slice.call(document.querySelectorAll(".ar_p")), past=arPast_();
-  var off=function(c){ return norm(c.value)===own || (!past && c.closest("label").dataset.sbst==="no"); };   // (רון 7/12) מי שסימן "לא יכול" לא מוצע (בעדכון בדיעבד כן)
-  boxes.forEach(function(c){ var h=off(c), l=c.closest("label"); l.style.display = h ? "none" : ""; if(h){ c.checked=false; l.classList.remove("on"); } });
-  arSubNote_(own, past);
+  boxes.forEach(function(c){ var me=norm(c.value)===own; c.closest("label").style.display = me ? "none" : ""; if(me) c.checked=false; });
+  avMark_(own, "", null, past);
   var note=$("ar_busy"); if(!note || !date) return;
   note.textContent="בודק מי פנוי באותן שעות…";
   var tok=arRefresh.tok=(arRefresh.tok||0)+1, month=monthOf(date), t=new Date(), cur=t.getFullYear()+"-"+pad2s(t.getMonth()+1);
@@ -6091,18 +6112,22 @@ function arRefresh(g, forOther){
     month===cur ? Promise.resolve([]) : hoursOf(cur)
   ]).then(function(res){
     if(tok!==arRefresh.tok || !$("ar_busy")) return;
+    busyInsts.hr=null;
     var busy=busyInsts(g, date, own, res[0], res[1], res[2]), hid=[];
-    if(busy) boxes.forEach(function(c){ var k=norm(c.value); if(off(c)) return; var b=!!busy[k]; c.closest("label").style.display = b ? "none" : ""; if(b){ c.checked=false; c.closest("label").classList.remove("on"); hid.push(cleanInst(c.value).split(" ")[0]); } });
+    if(busy) boxes.forEach(function(c){ var k=norm(c.value); if(k===own) return; var b=!!busy[k]; c.closest("label").style.display = b ? "none" : ""; if(b){ c.checked=false; c.closest("label").classList.remove("on"); hid.push(cleanInst(c.value).split(" ")[0]); } });
     $("ar_busy").textContent = hid.length ? "לא מוצגים כי הם מדריכים באותן שעות: "+hid.join(", ") : "";
-    arSubNote_(own, past);
-  }).catch(function(){ if(tok===arRefresh.tok && $("ar_busy")) $("ar_busy").textContent=""; });
+    avMark_(own, date, busyInsts.hr, past);
+  }).catch(function(){ if(tok===arRefresh.tok && $("ar_busy")){ $("ar_busy").textContent=""; avMark_(own, date, null, past); } });
 }
-function arSubNote_(own, past){
-  var el=$("ar_snote"); if(!el) return; var no=[], can=0;
-  [].slice.call(document.querySelectorAll(".ar_p")).forEach(function(c){ var l=c.closest("label"); if(norm(c.value)===own) return;
-    if(l.dataset.sbst==="no" && !past) no.push(cleanInst(c.value).split(" ")[0]); else if(l.dataset.sbst==="can" && l.style.display!=="none") can++; });
-  el.innerHTML=(can ? '<span class="sbdot"></span> סימנו שהם יכולים להחליף' : '')+
-    (no.length ? (can ? '<br>' : '')+'לא מוצגים כי סימנו שהם לא יכולים כרגע: '+esc(no.join(", ")) : '');
+// (רון 7/12) מי שסימן ביומן שהוא פנוי בשעות של הפעילות — ראשון ברשימה, עם נקודה ירוקה (לא בעדכון בדיעבד)
+function avMark_(own, date, hr, past){
+  var list=$("ar_plist"); if(!list) return;
+  var L=[].slice.call(list.querySelectorAll("label")).sort(function(a,b){ return (+a.dataset.i)-(+b.dataset.i); }), free=[], rest=[], n=0;
+  L.forEach(function(l){ var c=l.querySelector("input"), f=!past && !!date && norm(c.value)!==own && avFits_(c.value, date, hr);
+    l.classList.toggle("sbok", f); if(f) l.title="פנוי להחלפה בשעות האלה"; else l.removeAttribute("title");
+    (f ? free : rest).push(l); if(f && l.style.display!=="none") n++; });
+  free.concat(rest).forEach(function(l){ list.appendChild(l); });
+  var el=$("ar_snote"); if(el) el.innerHTML = n ? '<span class="sbdot"></span> סימנו ביומן שהם פנויים בשעות האלה' : '';
 }
 function attReqSubmit(g){
   var date=$("ar_date").value;
@@ -6190,7 +6215,7 @@ function attApprovals(){
       H+='<div style="border:1px solid color-mix(in srgb,var(--stop) 38%,var(--line));background:color-mix(in srgb,var(--stop) 7%,transparent);border-radius:12px;padding:10px;margin-bottom:8px"><div class="apxt">📆 <b>'+esc(cleanInst(r.requester))+'</b> '+gx_('מבקש','מבקשת',r.requester)+' לדחות פעילות</div><div class="apxs">'+esc(r.date)+' · '+esc(r.act||"")+'</div>'+(r.reason?'<div class="apxs">סיבה: <b>'+esc(r.reason)+'</b></div>':'')+'<div class="apxic"><button type="button" class="apxb apx_cok" data-id="'+esc(r.id)+'" aria-label="אישור הדחייה" title="אישור הדחייה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button><button type="button" class="apxb apx_no" data-id="'+esc(r.id)+'" aria-label="לא לאשר" title="לא לאשר"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div></div>';   // (טל 1/12 21:28) כמו כל הכפתורים: בלי מסגרת, רק ✓ או ✕
       return;
     }
-    var opts=r.proposed.map(function(n){ var no=subStOf_(n)==="no"; return '<label style="display:flex;gap:8px;align-items:center;padding:4px 2px"><input type="checkbox" class="apx_p" data-id="'+esc(r.id)+'" value="'+esc(n)+'"'+(no ? '' : ' checked')+'>'+esc(cleanInst(n))+(no ? ' <span class="sbtx">('+gx_('לא יכול כרגע','לא יכולה כרגע',n)+')</span>' : '')+'</label>'; }).join('');
+    var opts=r.proposed.map(function(n){ return '<label style="display:flex;gap:8px;align-items:center;padding:4px 2px"><input type="checkbox" class="apx_p" data-id="'+esc(r.id)+'" value="'+esc(n)+'" checked>'+esc(cleanInst(n))+'</label>'; }).join('');
     H+='<div style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px"><div class="apxt"><b>'+esc(cleanInst(r.requester))+'</b> '+gx_('ביקש','ביקשה',r.requester)+' החלפה</div><div class="apxs">'+esc(r.date)+' · '+esc(r.act||"")+'</div><div class="apxs" style="margin-top:6px">אשרו אילו מהמוצעים יכולים להחליף:</div><div style="margin:4px 0 6px">'+opts+'</div><div class="apxic"><button type="button" class="apxb apx_ok" data-id="'+esc(r.id)+'" aria-label="אישור ופתיחה למחליפים" title="אישור ופתיחה למחליפים"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button><button type="button" class="apxb apx_no" data-id="'+esc(r.id)+'" aria-label="לא לאשר" title="לא לאשר"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div></div>';
   });
   H+='<button class="asin" id="ar_close2">סגור</button></div>';
