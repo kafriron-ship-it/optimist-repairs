@@ -1043,7 +1043,9 @@ a.ab.cam{text-decoration:none;align-items:center;gap:0;min-height:44px;font:inhe
 .evtags{display:flex;flex-wrap:wrap;gap:6px}.evtags:empty{display:none}
 .evpk{display:flex;flex-direction:column;gap:6px}
 .evdd{display:flex;flex-direction:column;max-height:232px;overflow:auto;border-radius:12px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh)}.evdd[hidden]{display:none}
-.actsr{position:relative;margin:0 0 12px}.actsr .asin{margin:0}.actsr .evdd{position:absolute;inset-inline:0;top:calc(100% + 4px);z-index:30}
+.actsr{position:relative;margin:0 0 12px;display:flex;gap:8px;align-items:center}.actsr .asin{margin:0;flex:1 1 auto;min-width:0}
+.actmic{flex:none;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer}.actmic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.actmic.on{background:var(--stop);border-color:var(--stop);color:#fff;animation:micp_ 1.2s ease-in-out infinite}@keyframes micp_{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--stop) 22%,transparent)}}@media(prefers-reduced-motion:reduce){.actmic.on{animation:none}}.actsr .evdd{position:absolute;inset-inline:0;top:calc(100% + 4px);z-index:30}
 .evo{flex:none;min-height:44px;padding:8px 12px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:600 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);text-align:start;cursor:pointer}.evo:last-child{border-bottom:0}
 .evnone{padding:10px 12px;color:var(--muted);font:600 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif)}
 .wpchoose{display:flex;justify-content:center;gap:12px;margin:2px 0 12px}
@@ -5789,7 +5791,25 @@ function tmForm_(kind, who, wrap){
   };
 }
 // (טל 6/12) חיפוש פעולה מתחת לתאריך: "נוכחות", "השעות שלי", "החלפה"… — מוצא את מה שיש למשתמש הזה במסך, פותח וגולל אליו
-function actSrHTML_(){ return '<div class="actsr"><input id="act_q" class="asin" type="search" enterkeyhint="search" maxlength="30" autocomplete="off" placeholder="מה לעשות? למשל: נוכחות, השעות שלי, החלפה" aria-label="חיפוש פעולה" aria-controls="act_res" aria-expanded="false" value="'+esc(state.actQ||"")+'"><div class="evdd" id="act_res" hidden></div></div>'; }
+function actSrHTML_(){ return '<div class="actsr"><input id="act_q" class="asin" type="search" enterkeyhint="search" maxlength="30" autocomplete="off" placeholder="מה לעשות? למשל: נוכחות, השעות שלי, החלפה" aria-label="חיפוש פעולה" aria-controls="act_res" aria-expanded="false" value="'+esc(state.actQ||"")+'">'+(SR_ ? '<button type="button" class="actmic" id="act_mic" aria-pressed="false" aria-label="אמירה בקול" title="אמירה בקול"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg></button>' : '')+'<div class="evdd" id="act_res" hidden></div></div>'; }
+// (טל 4/12 14:13, רון 5/12 "כן, על הכל") פקודות בקול: דיבור → טקסט (בדפדפן, בלי עלות) → הפעולה שמתאימה לו
+var SR_=window.SpeechRecognition || window.webkitSpeechRecognition || null;
+function actMatch_(text){ var f=rcFold_(text), A=actList_(); if(!f) return [];
+  var direct=A.filter(function(a){ return a.k.indexOf(f)>-1 || f.split(" ").every(function(w){ return a.k.indexOf(w)>-1; }); });
+  if(direct.length) return direct;
+  var W=f.split(" ").filter(function(w){ return w.length>=3; }).map(function(w){ return w.replace(/^(ו|ה|ב|ל|מ|ש)(?=.{3,})/, ""); });
+  return A.map(function(a){ var K=a.k.split(" "); a.sc=W.filter(function(w){ return K.some(function(kw){ return kw===w || (w.length>=4 && kw.indexOf(w)>-1); }); }).length; return a; }).filter(function(a){ return a.sc>0; }).sort(function(x, y){ return y.sc-x.sc; }); }
+function actMic_(){ var b=$("act_mic"), q=$("act_q"); if(!SR_ || !b || !q) return;
+  if(actMic_.r){ try{ actMic_.r.stop(); }catch(e){} return; }
+  var r; try{ r=new SR_(); }catch(e){ toast("הדפדפן הזה לא תומך בדיבור", "bad"); return; }
+  actMic_.r=r; r.lang="he-IL"; r.interimResults=true; r.maxAlternatives=1;
+  b.classList.add("on"); b.setAttribute("aria-pressed", "true"); q.placeholder="מקשיב…";
+  r.onresult=function(e){ var t="", fin=false; for(var i=0;i<e.results.length;i++){ t+=e.results[i][0].transcript; fin=e.results[i].isFinal; }
+    q.value=t; state.actQ=t; q.dispatchEvent(new Event("input", {bubbles:true}));
+    if(fin){ var L=actMatch_(t); if(L.length && (L.length===1 || (L[0].sc||0)>(L[1].sc||0))){ var a=L[0]; setTimeout(function(){ state.actQ=""; var qq=$("act_q"); if(qq){ qq.value=""; qq.blur(); } var dd=$("act_res"); if(dd) dd.hidden=true; toast("פותח: "+a.l, "ok"); a.go(); }, 350); } } };
+  r.onerror=function(e){ var k=e && e.error; if(k==="not-allowed" || k==="service-not-allowed") toast("צריך לאשר גישה למיקרופון", "bad"); else if(k!=="no-speech" && k!=="aborted") toast("לא הצלחתי לשמוע. נסו שוב", "bad"); };
+  r.onend=function(){ actMic_.r=null; var x=$("act_mic"), qq=$("act_q"); if(x){ x.classList.remove("on"); x.setAttribute("aria-pressed", "false"); } if(qq) qq.placeholder="מה לעשות? למשל: נוכחות, השעות שלי, החלפה"; };
+  try{ r.start(); }catch(e){ actMic_.r=null; b.classList.remove("on"); } }
 function actGo_(sel, hint){ var b=document.querySelector(sel); if(!b) return false; if(b.getAttribute("aria-expanded")==="false") b.click();
   setTimeout(function(){ var x=document.querySelector(sel); if(x) x.scrollIntoView({behavior:"smooth", block:"start"}); if(hint) toast(hint, "ok"); }, 120); return true; }
 function actList_(){
@@ -5808,10 +5828,11 @@ function actList_(){
 function actSrBind_(){ var q=$("act_q"), dd=$("act_res"); if(!q || !dd) return;
   var shut=function(){ dd.hidden=true; q.setAttribute("aria-expanded", "false"); };
   var list=function(){ var f=rcFold_(q.value); state.actQ=q.value; if(!f){ shut(); return; }
-    var L=actList_().filter(function(a){ return a.k.indexOf(f)>-1 || f.split(" ").every(function(w){ return a.k.indexOf(w)>-1; }); }).slice(0, 8);
+    var L=actMatch_(q.value).slice(0, 8);
     dd.innerHTML = L.length ? L.map(function(a, i){ return '<button type="button" class="evo" data-act="'+i+'">'+esc(a.l)+'</button>'; }).join('') : '<span class="evnone">לא נמצא</span>';
     dd.hidden=false; q.setAttribute("aria-expanded", "true");
     dd.querySelectorAll("[data-act]").forEach(function(b){ b.onmousedown=function(e){ e.preventDefault(); }; b.onclick=function(){ var a=L[+b.dataset.act]; state.actQ=""; state.actFocus=false; q.value=""; shut(); try{ q.blur(); }catch(e){} if(a) a.go(); }; }); };
+  if($("act_mic")) $("act_mic").onclick=actMic_;
   q.oninput=list; q.onfocus=function(){ state.actFocus=true; if(q.value) list(); };
   q.onkeydown=function(e){ if(e.key==="Escape"){ q.value=""; state.actQ=""; shut(); } if(e.key==="Enter"){ var b=dd.querySelector("[data-act]"); if(b && !dd.hidden){ e.preventDefault(); b.click(); } } };
   q.onblur=function(){ setTimeout(function(){ if(document.activeElement!==q){ state.actFocus=false; shut(); } }, 180); };
