@@ -40,6 +40,8 @@ self.addEventListener("notificationclick", e => {
   e.notification.close();
   const go = e.notification.data && e.notification.data.url;
   if(go){   // הודעה מהאפליקציה — פותחים את האפליקציה (חלון קיים אם יש)
+    let u = null; try{ u = new URL(go, self.registration.scope); }catch(_){}
+    if(u && u.origin !== self.location.origin && u.protocol === "https:"){ e.waitUntil(self.clients.openWindow(u.href)); return; }   // (טל 8/12) הודעה להורים עם קישור חיצוני — נפתח בדפדפן, לא בתוך האפליקציה
     e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(cs => {
       const c = cs.find(x => x.url.indexOf(self.registration.scope) === 0);
       if(c){ c.navigate(new URL(go, self.registration.scope).href).catch(() => {}); return c.focus(); }
