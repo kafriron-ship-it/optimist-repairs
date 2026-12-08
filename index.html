@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261207-2155">
+<meta name="build" content="20261208-2051">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=9"></script>
@@ -1054,6 +1054,22 @@ html.prole nav,html.prole #meBtn,html.prole #fbBtn{display:none!important}html.p
 #namePick .seg2 button:not([aria-pressed="true"]),#namePick .seg button:not([aria-pressed="true"]){background:transparent!important;box-shadow:none!important;border-color:transparent!important}
 /* חלון בלי "קרן אור" באמצע (שכבת השפה המוארת נראתה דרך הזכוכית) */
 :where([data-glass]) .pick>div{background:var(--gl);border:1.5px solid var(--gb)}
+/* (רון 8/12) כפתור בזמן שמירה: גלגל במקום הטקסט; אחרי הצלחה: ירוק עם ✓. שדה שגוי: רועד */
+button.isbusy,button.isdone{-webkit-text-fill-color:transparent!important;opacity:1!important}
+button.isbusy > *,button.isdone > *{visibility:hidden}
+button.isrel{position:relative}
+button.isbusy::after{content:""!important;position:absolute;inset:0;margin:auto;width:20px;height:20px;box-sizing:border-box;border-radius:50%;border:2.5px solid currentColor;border-inline-end-color:transparent;background:none;animation:bspin_ .7s linear infinite}
+button.isdone{background:var(--ok)!important;border-color:var(--ok)!important;color:#fff!important}
+button.isdone::after{content:""!important;position:absolute;inset:0;margin:auto;width:8px;height:15px;box-sizing:border-box;border:solid #fff;border-width:0 3px 3px 0;background:none;transform:translateY(-2px) rotate(45deg);animation:bchk_ .25s ease both}
+@keyframes bspin_{to{transform:rotate(360deg)}}
+.bdone{position:fixed;z-index:2147483000;pointer-events:none;background:var(--ok);box-shadow:0 0 0 1px var(--ok);display:flex;align-items:center;justify-content:center;animation:bdin_ .16s ease both;transition:opacity .3s ease}
+.bdone::after{content:"";width:8px;height:15px;box-sizing:border-box;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg);animation:bchk_ .25s ease both}
+.bdone.out{opacity:0}
+@keyframes bdin_{from{opacity:0;transform:scale(.96)}}
+@keyframes bchk_{from{opacity:0;transform:translateY(-2px) rotate(45deg) scale(.3)}}
+.shake{animation:shake_ .36s ease}
+@keyframes shake_{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+@media(prefers-reduced-motion:reduce){button.isbusy::after{animation-duration:1.6s}.shake{animation:none}}
 </style>
 </head>
 <body>
@@ -1824,9 +1840,12 @@ function ensureRoster(){
     if(attWords(who).length<2 || attIsCoord(who) || attRosterMatch(who) || !staffOK()) return;
     var c=JSON.parse(localStorage.getItem("att_roster")||"null"); if(c&&c.t&&(Date.now()-c.t)<432e5) return;  // קאש 12 שעות
     var api=localStorage.getItem("att_api"); if(!api) return;
-    fetch(api+"?action=rosterAll&tok="+encodeURIComponent(stTok())).then(function(r){return r.json();}).then(function(j){
-      if(j&&j.ok&&j.groups){ try{ localStorage.setItem("att_roster",JSON.stringify({t:Date.now(),names:j.groups.map(function(g){return g.instructor;})})); }catch(e){} updateAttTab(); }
-    }).catch(function(){});
+    var pr=fetch(api+"?action=rosterAll&tok="+encodeURIComponent(stTok())).then(function(r){return r.json();}).catch(function(){ return null; });
+    // (טל 8/12) מדריך חדש שרכז הוסיף במסך "צוות" ועוד אין לו קבוצה — גם הוא נכנס למרכז המדריכים (רק השמות נשמרים כאן)
+    var ps=stPost({action:"staffRead", who:who, tok:stTok()}).catch(function(){ return null; });
+    Promise.all([pr, ps]).then(function(a){ var j=a[0], s=a[1]; if(!(j&&j.ok&&j.groups)) return;
+      var names=j.groups.map(function(g){return g.instructor;}); if(s&&s.ok&&s.rows) s.rows.forEach(function(r){ if(r&&r.inst) names.push(r.inst); });
+      try{ localStorage.setItem("att_roster",JSON.stringify({t:Date.now(),names:names})); }catch(e){} updateAttTab(); }).catch(function(){});
   }catch(e){}
 }
 // תאב "נוכחות" מופיע רק למדריכים/רכזים — לפי שם, מול רשימת הרכזים או רשימת המדריכים מהטבלה
@@ -2250,7 +2269,7 @@ $("reqSend").addEventListener("click", ()=>{
 $("pinGo").addEventListener("click", async ()=>{
   const p = $("pinIn").value.trim(); if(!p) return;
   try{ await api("checkPin",{pin:p}); pin = p; store.set("pin", p); $("pinIn").value=""; $("reqPanel").hidden = true; renderAdmin(); toast("מצב עריכה פעיל"); }
-  catch(e){ toast(e.message==="pin_locked" ? "יותר מדי ניסיונות. נסו שוב בעוד 15 דקות" : "קוד לא נכון",true); }
+  catch(e){ shakeEl_($("pinIn")); toast(e.message==="pin_locked" ? "יותר מדי ניסיונות. נסו שוב בעוד 15 דקות" : "קוד לא נכון",true); }
 });
 $("pinOut").addEventListener("click", ()=>{ pin=""; store.set("pin",""); $("editPanel").hidden=true; renderAdmin(); });
 $("reqList").addEventListener("click", async e=>{
@@ -2325,18 +2344,19 @@ function codeFieldUpd(){ const n=$("nameFirst").value.trim()+" "+$("nameLast").v
   $("kidStaff").hidden = !(entryKind==="kid" && st);
   try{ document.querySelector("#namePick .genrow").hidden = true; }catch(e){} }   // (טל 3/12 13:41) גם בכניסת שייטים והורים: "איך לפנות אליך?" לא בחלון הכניסה — נשאל פעם אחת אחרי ההזדהות הראשונה   // (טל 3/12 08:43) צוות: "איך לפנות אליך?" לא בחלון הכניסה — נשאל פעם אחת במסך המדריך, יחד עם הטלפון והמייל
 ["nameFirst","nameLast"].forEach(id=>$(id).addEventListener("input", codeFieldUpd));
+$("staffCode").addEventListener("input", ()=>$("staffCode").classList.remove("need"));
 function saveName(){ const n=($("nameFirst").value+" "+$("nameLast").value).trim().replace(/\s+/g," ");
   if(!pNameOk_(n)){ $("nameFirst").classList.add("need"); $("needName").textContent=NEED_NAME_; $("needName").hidden=false; try{ $("nameFirst").focus(); }catch(e){} return; }
   $("nameFirst").classList.remove("need"); $("needName").hidden=true;
   const code=$("staffCode").value.trim(), btn=$("nameSave");
   if(entryKind==="staff" && !$("codeWrap").hidden && !code){ $("codeErr").textContent="צריך להזין את קוד המדריכים (מקבלים מהרכז)"; $("codeErr").hidden=false; $("staffCode").focus(); return; }   // כניסת מדריכים — רק עם הקוד
   if(entryKind==="kid"){   // (רון 2/12) נכנסים רק עם שם שרשום במרכז. (טל 2/12 19:11) + מספר הטלפון שרשום בהרשמה, באותו מסך — כרטיס השייט נפתח כבר מאומת
-    var lb=btn.textContent, bad=function(m, el){ btn.disabled=false; btn.textContent=lb; $("needName").textContent=m; $("needName").hidden=false; if(el){ try{ $(el).focus(); $(el).select(); }catch(e){} } };
+    var lb=btn.textContent, bad=function(m, el){ btn.disabled=false; btn.textContent=lb; $("needName").textContent=m; $("needName").hidden=false; if(el){ shakeEl_($(el)); try{ $(el).focus(); $(el).select(); }catch(e){} } };
     var NOLIST="השם לא נמצא ברשימות של המרכז. כתבו אותו כמו בהרשמה, או פנו למדריך", NEEDPH="צריך את מספר הטלפון של אמא או אבא, זה שרשום בהרשמה", TRY="לא הצלחנו לבדוק כרגע. נסו שוב", BUSY="יותר מדי ניסיונות כרגע. נסו שוב בעוד כמה דקות";
     var raw=$("kidPhone").value.trim(), ph=pPhoneClean_(raw), hasPh=ph.replace(/\D/g,"").length>=9;
     if(raw && !hasPh){ $("needName").textContent=NEEDPH; $("needName").hidden=false; try{ $("kidPhone").focus(); }catch(e){} return; }
     var enter=function(nm){ btn.disabled=false; btn.textContent=lb; $("needName").textContent=NEED_NAME_; finishName(nm, false); };
-    btn.disabled=true; btn.textContent="בודק…"; $("needName").hidden=true;
+    btn.disabled=true; busyOn_(btn, "בודק…"); $("needName").hidden=true;
     var slowK=setTimeout(function(){ if(btn.disabled) btn.textContent="עוד רגע, מחפש ברשימות…"; }, 4000);
     if(!hasPh){   // בלי מספר נכנסים רק אם לשייט לא רשום אצלנו טלפון (אחרת אין לו איך להיכנס ולדווח על תקלה)
       stPost({action:"kidCheck", name:n}).then(function(j){ clearTimeout(slowK);
@@ -2361,10 +2381,11 @@ function saveName(){ const n=($("nameFirst").value+" "+$("nameLast").value).trim
     return;
   }
   if($("codeWrap").hidden || !code){ finishName(n, false); return; }   // בלי קוד — נשמר רק השם (בלי נוכחות / מרכז מדריכים)
-  btn.disabled=true; btn.textContent="בודק…"; $("codeErr").hidden=true;
+  btn.disabled=true; busyOn_(btn, "בודק…"); $("codeErr").hidden=true;
   stPost({action:"auth", code:code}).then(j=>{
     btn.disabled=false; btn.textContent=nameLbl_();
     if(j && j.ok){ try{ if(j.tok){ localStorage.setItem("att_tok", j.tok); localStorage.setItem("att_open","0"); } else if(j.open) localStorage.setItem("att_open","1"); }catch(e){} finishName(n, true); return; }
+    if(j && j.error==="badcode"){ shakeEl_($("staffCode")); $("staffCode").classList.add("need"); try{ $("staffCode").select(); }catch(e){} }
     $("codeErr").textContent = (j && j.error==="badcode") ? "הקוד לא נכון" : (j && j.error==="locked") ? "יותר מדי ניסיונות שגויים. נסו שוב בעוד 15 דקות" : "לא הצלחנו לבדוק את הקוד. נסו שוב"; $("codeErr").hidden=false; $("staffCode").select();
   }).catch(()=>{ btn.disabled=false; btn.textContent=nameLbl_(); $("codeErr").textContent="אין חיבור. נסו שוב"; $("codeErr").hidden=false; });
 }
@@ -2520,7 +2541,29 @@ $("photo").addEventListener("change", async e=>{
 });
 $("pvX").addEventListener("click", clearPhoto);
 
-function toast(msg, err){ if(err && window.sfx) sfx("err"); const t=$("toast"); t.textContent=msg; t.classList.toggle("err",!!err); clearTimeout(toast._t); toast._t=setTimeout(()=>t.textContent="",4000); }
+// (רון 8/12, מהסרטון "11 כפתורים") שמירה / שליחה: גלגל בתוך הכפתור; כשמגיע "✓ נשמר" — הכפתור ירוק עם ✓ לרגע. שגיאה — חוזר כמו שהיה
+var BUSY_=[];
+function busyOn_(b, txt){ if(!b) return; if(txt) b.textContent=txt;
+  b.classList.remove("isdone"); b.classList.add("isbusy"); try{ if(getComputedStyle(b).position==="static") b.classList.add("isrel"); }catch(e){}
+  b._r=busyRect_(b); if(BUSY_.indexOf(b)<0) BUSY_.push(b);
+  var fin=function(){ if(b._mo){ b._mo.disconnect(); b._mo=null; } clearTimeout(b._bt); clearTimeout(b._ft); BUSY_=BUSY_.filter(function(x){ return x!==b; });
+    b.classList.remove("isbusy", "isrel"); };   // שגיאה / סיום בלי הצלחה — הכפתור חוזר כמו שהיה
+  if(b._mo) b._mo.disconnect();
+  try{ b._mo=new MutationObserver(function(){ if(!b.disabled){ clearTimeout(b._ft); b._ft=setTimeout(fin, 80); } }); b._mo.observe(b, {attributes:true, attributeFilter:["disabled"]}); }catch(e){}
+  clearTimeout(b._bt); b._bt=setTimeout(fin, 20000);
+}
+function busyRect_(b){ var r=b.getBoundingClientRect(), br="12px"; try{ br=getComputedStyle(b).borderRadius; }catch(e){} return {x:r.left, y:r.top, w:r.width, h:r.height, br:br, sy:window.scrollY||0}; }
+// הצלחה: ✓ ירוק בדיוק במקום של הכפתור, לשנייה — גם אם הטופס כבר נסגר
+function busyOk_(){ BUSY_.slice().forEach(function(b){ var on=document.contains(b), R=on ? busyRect_(b) : b._r;
+    if(b._mo){ b._mo.disconnect(); b._mo=null; } clearTimeout(b._bt); clearTimeout(b._ft); b.classList.remove("isbusy", "isrel");
+    if(R && R.w>0 && R.h>0){ var o=document.createElement("div"), dy=on ? 0 : (window.scrollY||0)-R.sy; o.className="bdone"; o.setAttribute("aria-hidden", "true");
+      o.style.cssText="left:"+R.x+"px;top:"+(R.y-dy)+"px;width:"+R.w+"px;height:"+R.h+"px;border-radius:"+R.br;
+      document.body.appendChild(o); setTimeout(function(){ o.classList.add("out"); }, 850); setTimeout(function(){ o.remove(); }, 1200); } });
+  BUSY_=[]; }
+// שדה שגוי (קוד, שם): רועד, עם רטט קצר
+function shakeEl_(el){ if(!el) return; el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); setTimeout(function(){ el.classList.remove("shake"); }, 450);
+  try{ var ua=navigator.userActivation; if(navigator.vibrate && (!ua || ua.hasBeenActive)) navigator.vibrate(40); }catch(e){} }
+function toast(msg, err){ if(!err) busyOk_(); if(err && window.sfx) sfx("err"); const t=$("toast"); t.textContent=msg; t.classList.toggle("err",!!err); clearTimeout(toast._t); toast._t=setTimeout(()=>t.textContent="",4000); }
 
 $("send").addEventListener("click", async ()=>{
   if(!db) return;
