@@ -25,10 +25,10 @@ async function onPush(){
       clearTimeout(t);
       const j = await r.json(), msgs = (j && j.msgs) || [];
       if(msgs.length){
-        const m = msgs[msgs.length - 1], more = msgs.length > 1 ? " (+" + (msgs.length - 1) + ")" : "";
+        const m = msgs[msgs.length - 1], more = msgs.length > 1 ? " (+" + (msgs.length - 1) + ")" : "", sn = /[?&]sinel=1/.test(m.u || "");   // (טל 2/12) סוף העבודה: "להחתים יציאה" — לחיצה פותחת את סינל
         return self.registration.showNotification(m.t || "מרכז דניאל", {
           body: (m.b || "") + more, icon: "icon-v3-192.png", badge: "icon-v3-192.png",
-          tag: "hreq", renotify: true, lang: "he", dir: "rtl", data: { url: m.u || "./#hours" }
+          tag: sn ? "sinel" : "hreq", renotify: true, lang: "he", dir: "rtl", data: sn ? {} : { url: m.u || "./#hours" }
         });
       }
     }
