@@ -1771,6 +1771,7 @@ function pmName_(){ if(DEV) return ""; try{ var w=norm(localStorage.getItem("who
 // (טל / רון 1/12 ערב) אימות הורה: המספר שאומת לכל ילד שמור בטלפון (pphones) ונשלח עם כל בקשה (ב-POST, לא בכתובת)
 function pPhones_(){ if(DEV && DEV.kind!=="staff"){ var dp={}; dp[DEV.name]=DEV.phone; return dp; } try{ var o=JSON.parse(localStorage.getItem("pphones")||"{}"); return (o && typeof o==="object") ? o : {}; }catch(e){ return {}; } }
 function pPhoneSet_(kid, ph){ try{ var o=pPhones_(); if(ph) o[kid]=ph; else delete o[kid]; localStorage.setItem("pphones", JSON.stringify(o)); }catch(e){} }
+var ASST_PH_BAD_="המספר לא מתאים לטלפון שהמדריך רשם לך. רשמו את הטלפון שלך, או פנו למדריך.";   // (רון 8/12) עוזר מדריך שהוא לא שייט
 var PPHONE_ERR_={ "phone":"המספר לא מתאים למה שרשום אצלנו. נסו את המספר של ההורה השני, אם יש, או פנו לרכז.", "nophone":"לילד הזה עוד לא רשום אצלנו מספר טלפון. פנו למדריך או לרכז כדי להוסיף.", "locked":"יותר מדי ניסיונות. נסו שוב בעוד שעה, או פנו לרכז.", "need phone":"" };
 function pKidFind_(name, phone){ return fetch(API, {method:"POST", body:JSON.stringify({action:"kidFind", name:name, phone:phone||"", sailor:SAILOR_MODE ? 1 : undefined})}).then(function(r){ return r.json(); }); }   // sailor: כרטיס השייט מקבל גם את אחראי הבטיחות (הורה לא)
 function pSay_(act, i){ try{ if(window.parent!==window) window.parent.postMessage({type:"parentAct", act:act, i:i}, location.origin); }catch(e){} }
@@ -1792,7 +1793,7 @@ function parentBoot_(){
   var phs=pPhones_();
   Promise.all(kids.map(function(n){ return pKidFind_(n, phs[n]); })).then(function(res){
     // ילד שהטלפון שלו עוד לא אומת (נכנסו לפני האימות / המספר בגיליון השתנה) — כרטיס אימות במקום הפרטים
-    var ver=[]; res=res.map(function(j, qi){ if(j && !j.ok && (j.error in PPHONE_ERR_)){ ver.push({name:kids[qi], err:j.error}); return {ok:true, kids:[], skip:1}; } return j; });
+    var ver=[]; res=res.map(function(j, qi){ if(j && !j.ok && (j.error in PPHONE_ERR_)){ ver.push({name:kids[qi], err:j.error, asst:j.asst?1:0}); return {ok:true, kids:[], skip:1}; } return j; });
     if(res.some(function(j){ return !j || !j.ok; })) throw new Error("srv");
     var d={kids:[], groups:[], sched:[], ginfo:[], shoko:[], safety:[], events:[], abs:[], verify:ver}, seen={};
     res.forEach(function(j, qi){
@@ -2146,9 +2147,9 @@ function renderParentHome_(kids){
     return html+evPmHTML_((d.events||[]).filter(function(e){ return !usedEv[e.id] && e.day && e.branch===k.branch && e.day===k.day && String(e.head)===String(k.head) && (usedEv[e.id]=1); }));
   }).join('')+evPmHTML_((d.events||[]).filter(function(e){ return !usedEv[e.id]; }));
   var anyShoko=!SAILOR_MODE && (d.kids||[]).length>0, pushOn=false; try{ pushOn=localStorage.getItem("pk_push")==="1"; }catch(e){}
-  var verify=(d.verify||[]).map(function(v, vi){ return '<div class="pmcard pmver"><div class="pmkid"><b>'+esc(v.name)+'</b></div><div class="pmmsg">'+(SAILOR_MODE?'כדי לפתוח את הכרטיס שלך, כותבים פעם אחת את מספר הטלפון של אמא או אבא (זה שרשום בהרשמה).':'כדי לראות את הפרטים, כותבים פעם אחת את מספר הטלפון שרשום בהרשמה (של אחד ההורים).')+'</div>'+
-    '<div class="pmvrow"><input type="tel" inputmode="tel" class="asin" maxlength="20" dir="ltr" placeholder="מספר הטלפון" aria-label="מספר הטלפון שרשום בהרשמה" data-pvi="'+vi+'"><button type="button" class="asin pri" data-pvok="'+vi+'">אישור</button></div>'+
-    '<div class="pmverr" data-pve="'+vi+'"'+(PPHONE_ERR_[v.err] && v.err!=="need phone" ? '' : ' hidden')+'>'+esc((v.err!=="need phone" && PPHONE_ERR_[v.err])||"")+'</div></div>'; }).join('');
+  var verify=(d.verify||[]).map(function(v, vi){ return '<div class="pmcard pmver"><div class="pmkid"><b>'+esc(v.name)+'</b></div><div class="pmmsg">'+(SAILOR_MODE ? (v.asst ? 'כדי לפתוח את הכרטיס שלך, רושמים פעם אחת את הטלפון שלך (זה שהמדריך רשם).' : 'כדי לפתוח את הכרטיס שלך, כותבים פעם אחת את מספר הטלפון של אמא או אבא (זה שרשום בהרשמה).') :'כדי לראות את הפרטים, כותבים פעם אחת את מספר הטלפון שרשום בהרשמה (של אחד ההורים).')+'</div>'+
+    '<div class="pmvrow"><input type="tel" inputmode="tel" class="asin" maxlength="20" dir="ltr" placeholder="'+(v.asst ? 'הטלפון שלך' : 'מספר הטלפון')+'" aria-label="'+(v.asst ? 'הטלפון שלך, זה שהמדריך רשם' : 'מספר הטלפון שרשום בהרשמה')+'" data-pvi="'+vi+'"><button type="button" class="asin pri" data-pvok="'+vi+'">אישור</button></div>'+
+    '<div class="pmverr" data-pve="'+vi+'"'+(PPHONE_ERR_[v.err] && v.err!=="need phone" ? '' : ' hidden')+'>'+esc((v.err!=="need phone" && (v.asst && v.err==="phone" ? ASST_PH_BAD_ : PPHONE_ERR_[v.err]))||"")+'</div></div>'; }).join('');
   var none=(d.none||[]).map(function(n){ return '<div class="pmcard"><div class="pmkid"><b>'+esc(n)+'</b></div><div class="pmmsg">'+(SAILOR_MODE?'לא מצאנו את השם הזה ברשימות. בפרופיל לוחצים "התנתק" ונכנסים שוב עם השם כמו בהרשמה, או פונים למדריך.':'לא מצאנו את השם הזה ברשימות. בדקו שהוא כתוב כמו בהרשמה, או פנו לרכז.')+'</div></div>'; }).join('');
   var kiH=kiHTML_();
   main.innerHTML='<div class="pmwrap">'+evSoonHTML_(d.events, 'pmcard')+verify+kiH+cards+none+
@@ -2182,7 +2183,7 @@ function renderParentHome_(kids){
       pKidFind_(v.name, ph).then(function(j){
         if(j && j.ok && (j.kids||[]).length){ pPhoneSet_(v.name, ph); try{ localStorage.removeItem("pk_cache"); if(SAILOR_MODE) localStorage.setItem("pkids", JSON.stringify([v.name])); }catch(e){} toast("✓ אומת", "ok"); parentBoot_(); return; }
         b.disabled=false; b.textContent="אישור";
-        say(j && !j.ok && PPHONE_ERR_[j.error] ? PPHONE_ERR_[j.error] : j && j.ok ? "לא מצאנו את השם הזה ברשימות. פנו לרכז." : j && j.error==="busy" ? "יותר מדי ניסיונות כרגע. נסו שוב בעוד כמה דקות." : "לא הצלחנו לבדוק כרגע. נסו שוב.");
+        say(j && !j.ok && j.asst && j.error==="phone" ? ASST_PH_BAD_ : j && !j.ok && PPHONE_ERR_[j.error] ? PPHONE_ERR_[j.error] : j && j.ok ? "לא מצאנו את השם הזה ברשימות. פנו לרכז." : j && j.error==="busy" ? "יותר מדי ניסיונות כרגע. נסו שוב בעוד כמה דקות." : "לא הצלחנו לבדוק כרגע. נסו שוב.");
         if(j && j.error==="phone"){ try{ inp.select(); }catch(e){} }
       }).catch(function(){ b.disabled=false; b.textContent="אישור"; say("אין חיבור. נסו שוב."); }); };
     b.onclick=go; inp.addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); go(); } }); });
