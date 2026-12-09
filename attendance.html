@@ -1027,6 +1027,12 @@ a.ab.cam{text-decoration:none;align-items:center;gap:0;min-height:44px;font:inhe
 .asadd:active,.asx:active{background:color-mix(in srgb,var(--navy) 12%,transparent)}.asadd:focus-visible,.asx:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
 .asbox{display:flex;flex-direction:column;gap:8px;margin:0 2px 12px;padding:12px;border:1px solid var(--line);border-radius:12px}.asbox #as_more{display:flex;flex-direction:column;gap:8px}.asbox #as_sug:empty{display:none}
 .ashint{color:var(--muted);font:600 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif)}
+/* (טל 9/12 08:45) הודעה להורים: תצוגה מקדימה של ההתראה לפני השליחה */
+.pmpv{display:flex;flex-direction:column;gap:8px;padding-top:4px}.pmpvl{font:700 var(--fs-foot,.75rem) var(--ff,'Assistant',sans-serif);color:var(--muted)}
+.pmnt{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:18px;background:rgba(255,255,255,.09);border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.pmnt img{width:38px;height:38px;border-radius:10px;flex:none}.pmntx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.pmnth{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font:600 var(--fs-foot,.75rem) var(--ff,'Assistant',sans-serif)}
+.pmntx b{font:700 var(--fs-body,1rem) var(--ff,'Assistant',sans-serif);overflow-wrap:anywhere}.pmntx>span:last-child{font:500 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);overflow-wrap:anywhere;white-space:pre-line}
 .evstrip{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}.evstrip .evhd{margin:0}.evstrip .asbox{margin:0}
 .evcard{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .evrow{display:flex;align-items:center;gap:8px}.evtx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}.evtx b{font:800 var(--fs-head,1rem) var(--ff,'Assistant',sans-serif);color:var(--ink)}.evtx span{color:var(--muted);font:600 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif)}
@@ -6103,28 +6109,45 @@ function pmBarHTML_(){
     (f.all ? '' : '<div class="evtags" id="pm_gl"></div><div class="evpk"><input id="pm_gq" class="asin" maxlength="40" autocomplete="off" placeholder="חיפוש קבוצה" aria-label="חיפוש קבוצה" aria-controls="pm_gdd" aria-expanded="false"><div class="evdd" id="pm_gdd" hidden></div></div>')+
     '<span class="ashint">ההודעה מגיעה כהתראה להורים ולשייטים שהפעילו התראות באפליקציה. לחיצה על ההתראה פותחת את הקישור.</span>'+
     '<div class="rcerr" id="pm_err" role="alert"></div>'+
-    '<div class="rcrow"><button type="button" class="asin pri" id="pm_send">שליחה</button><button type="button" class="asin" id="pm_x">ביטול</button></div></div></div></div>';
+    (f.pv ? pmPreview_(f) : '<div class="rcrow"><button type="button" class="asin pri" id="pm_pv">תצוגה מקדימה</button><button type="button" class="asin" id="pm_x">ביטול</button></div>')+'</div></div></div>';
+}
+// (טל 9/12 08:45) "במקום שליחה — תצוגה מקדימה, ומתחת למה שהוא מציג אני לוחץ שלח": ההתראה כמו שתופיע בטלפון, למי היא תישלח, ואז שליחה / עריכה
+function pmTo_(f){ var G=Object.keys(f.groups||{}), gl=pmGroups_().gl;
+  return f.all ? 'כל ההורים והשייטים שהפעילו התראות' : 'ההורים והשייטים של '+(G.length===1 ? 'הקבוצה ' : G.length+' קבוצות: ')+G.map(function(k){ return gl[k] || k.split("|").slice(1).join(" · "); }).join(", "); }
+function pmPreview_(f){ var t=norm(f.title), b=norm(f.body), u=String(f.url||"").trim(), host=""; try{ host=u ? new URL(u).hostname.replace(/^www\./,"") : ""; }catch(e){}
+  return '<div class="pmpv" id="pm_pvbox"><span class="pmpvl">כך זה ייראה בטלפון</span>'+
+    '<div class="pmnt"><img src="icon-v3-192.png" alt=""><div class="pmntx"><div class="pmnth"><span>מרכז דניאל</span><span>עכשיו</span></div><b>'+esc(t)+'</b><span>'+esc(b || t)+'</span></div></div>'+
+    '<span class="ashint">'+(host ? 'לחיצה על ההתראה פותחת את הקישור ('+esc(host)+').' : 'לחיצה על ההתראה פותחת את האפליקציה.')+'</span>'+
+    '<span class="ashint">יישלח ל: '+esc(pmTo_(f))+'</span>'+
+    '<div class="rcrow"><button type="button" class="asin pri" id="pm_send">שליחה</button><button type="button" class="asin" id="pm_ed">עריכה</button></div></div>';
 }
 function pmBind_(){
   if($("pmbar")) $("pmbar").onclick=function(){ state.pmOpen=!state.pmOpen; if(window.sfx) sfx(state.pmOpen ? "open" : "close"); render(); };
   if(!$("pmbox")) return; var f=state.pm;
   var keep=function(){ f.title=$("pm_t").value; f.body=$("pm_b").value; f.url=$("pm_u").value; };
-  $("pmbox").oninput=function(){ keep(); $("pm_err").textContent=""; };
-  document.querySelectorAll("[data-pmall]").forEach(function(b){ b.onclick=function(){ keep(); f.all=b.dataset.pmall==="1"; render(); if(!f.all && $("pm_gq")){ try{ $("pm_gq").focus(); }catch(e){} } }; });
+  $("pmbox").oninput=function(){ keep(); $("pm_err").textContent=""; if(f.pv){ f.pv=false; var pb=$("pm_pvbox"); if(pb) pb.outerHTML='<div class="rcrow"><button type="button" class="asin pri" id="pm_pv">תצוגה מקדימה</button><button type="button" class="asin" id="pm_x">ביטול</button></div>'; pmBtns_(); } };
+  document.querySelectorAll("[data-pmall]").forEach(function(b){ b.onclick=function(){ keep(); f.all=b.dataset.pmall==="1"; f.pv=false; render(); if(!f.all && $("pm_gq")){ try{ $("pm_gq").focus(); }catch(e){} } }; });
   if($("pm_gq")){ var G=pmGroups_();
-    evPick_({ q:"pm_gq", dd:"pm_gdd", tags:"pm_gl", opts:function(){ return G.gk.map(function(k){ return {k:k, l:G.gl[k]}; }); }, has:function(k){ return !!f.groups[k]; }, add:function(k){ f.groups[k]=1; $("pm_err").textContent=""; }, del:function(k){ delete f.groups[k]; }, sel:function(){ return Object.keys(f.groups).map(function(k){ return {k:k, l:G.gl[k] || k.split("|").slice(1).join(" · ")}; }); } }); }
-  $("pm_x").onclick=function(){ state.pmOpen=false; state.pm=null; render(); };
-  $("pm_send").onclick=function(){ keep(); var b=this, er=$("pm_err"), t=norm(f.title), u=String(f.url||"").trim(), G=Object.keys(f.groups);
-    if(!t){ er.textContent=PM_ERR_["empty title"]; shakeEl_($("pm_t")); return; }
-    if(u && !/^https:\/\/[^\s<>"'`\\]{4,300}$/.test(u)){ er.textContent=PM_ERR_["bad url"]; shakeEl_($("pm_u")); return; }
-    if(!f.all && !G.length){ er.textContent="בוחרים לפחות קבוצה אחת."; return; }
-    if(!confirm("לשלוח את \""+t+"\" "+(f.all ? "לכל ההורים" : G.length===1 ? "להורים של קבוצה אחת" : "להורים של "+G.length+" קבוצות")+"?")) return;
+    evPick_({ q:"pm_gq", dd:"pm_gdd", tags:"pm_gl", opts:function(){ return G.gk.map(function(k){ return {k:k, l:G.gl[k]}; }); }, has:function(k){ return !!f.groups[k]; }, add:function(k){ f.groups[k]=1; $("pm_err").textContent=""; pmPvOff_(); }, del:function(k){ delete f.groups[k]; pmPvOff_(); }, sel:function(){ return Object.keys(f.groups).map(function(k){ return {k:k, l:G.gl[k] || k.split("|").slice(1).join(" · ")}; }); } }); }
+  var check=function(){ keep(); var er=$("pm_err"), t=norm(f.title), u=String(f.url||"").trim(), G=Object.keys(f.groups);
+    if(!t){ er.textContent=PM_ERR_["empty title"]; shakeEl_($("pm_t")); return false; }
+    if(u && !/^https:\/\/[^\s<>"'`\\]{4,300}$/.test(u)){ er.textContent=PM_ERR_["bad url"]; shakeEl_($("pm_u")); return false; }
+    if(!f.all && !G.length){ er.textContent="בוחרים לפחות קבוצה אחת."; return false; }
+    return true; };
+  pmBtns_=function(){
+  if($("pm_x")) $("pm_x").onclick=function(){ state.pmOpen=false; state.pm=null; render(); };
+  if($("pm_pv")) $("pm_pv").onclick=function(){ if(!check()) return; f.pv=true; render(); var pb=$("pm_pvbox"); if(pb){ try{ pb.scrollIntoView({behavior:"smooth", block:"nearest"}); }catch(e){} } };
+  if($("pm_ed")) $("pm_ed").onclick=function(){ f.pv=false; render(); try{ $("pm_t").focus(); }catch(e){} };
+  if($("pm_send")) $("pm_send").onclick=function(){ if(!check()){ f.pv=false; return; } var b=this, er=$("pm_err"), t=norm(f.title), u=String(f.url||"").trim(), G=Object.keys(f.groups);
     b.disabled=true; busyOn_(b, "שולח…"); er.textContent="";
     post({action:"parentMsg", who:state.who, title:t, body:norm(f.body), url:u, groups:f.all ? [] : G}).then(function(j){
       if(!(j && j.ok)){ b.disabled=false; b.textContent="שליחה"; er.textContent=PM_ERR_[j&&j.error] || ("לא נשלח: "+((j&&j.error)||"נסו שוב")); return; }
       state.pmOpen=false; state.pm=null; toast(j.pushed ? "✓ נשלח ל-"+j.pushed+(j.pushed===1 ? " מכשיר" : " מכשירים") : "✓ נשלח, אבל עוד אין הורים עם התראות פעילות", "ok"); render();
     }).catch(function(){ b.disabled=false; b.textContent="שליחה"; er.textContent="אין חיבור. נסו שוב."; }); };
+  }; pmBtns_();
 }
+var pmBtns_=function(){};
+function pmPvOff_(){ var f=state.pm; if(f && f.pv){ f.pv=false; render(); } }
 // ----- (טל 8/12) מחיקת קבוצה (רכז): הקבוצה מוסתרת בשרת ואפשר לשחזר; השייטים עוברים למאגר "ללא קבוצה" או יוצאים -----
 var GD_ERR_={ "changed":"הקבוצה השתנתה בגיליון בינתיים. רעננו ונסו שוב.", "already deleted":"הקבוצה כבר נמחקה.", "need group":"הקבוצה לא נמצאה. רעננו את המסך.", "רק רכז יכול למחוק קבוצה":"רק רכז יכול למחוק קבוצה." };
 function gdOpenBtn_(g){ var w=$("gdel"); if(!w) return; w.innerHTML='<button type="button" class="linkbtn evdel" id="gd_open">מחיקת הקבוצה</button>'; $("gd_open").onclick=function(){ gdForm_(g); }; }
