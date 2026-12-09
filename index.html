@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261209-1133">
+<meta name="build" content="20261209-1140">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=9"></script>
@@ -2083,7 +2083,7 @@ function parentPush_(on){
       if(sb && pushSameKey_(sb, j.key)) return sb;
       return (sb ? sb.unsubscribe() : Promise.resolve()).then(function(){ return sub(reg, j.key); });
     });
-  }).then(function(sb){ return stPost({action:"pushSubP", kids:pKids(), phones:pPhonesFor_(pKids()), endpoint:sb.endpoint, ua:(pushDev_()+" · "+pName()).slice(0,40)}); })
+  }).then(function(sb){ return stPost({action:"pushSubP", kids:pKids(), phones:pPhonesFor_(pKids()), endpoint:sb.endpoint, ua:(pushDev_()+" · "+pName()).slice(0,40), sailor:(function(){ try{ return localStorage.getItem("role")==="kid" ? 1 : 0; }catch(e){ return 0; } })()}); })   // (טל 9/12) sailor: הרכז יכול לשלוח רק לשייטים / רק להורים
     .then(function(j){ if(!(j && j.ok)) throw { msg:"לא נשמר בשרת. נסו שוב." }; try{ localStorage.setItem("pk_push","1"); }catch(e){} return {ok:true, on:true}; })
     .catch(function(e){ return {ok:false, on:false, msg:(e && e.msg) || "לא הצלחנו להפעיל התראות. נסו שוב."}; });
 }
