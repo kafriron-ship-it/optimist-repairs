@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261209-1900">
+<meta name="build" content="20261210-0056">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=9"></script>
@@ -1698,6 +1698,8 @@ $("mnBio").addEventListener("click", async function(){ if(bioBusy_) return; bioB
   finally{ bioBusy_=false; bioPaint(); } });
 // לחיצה על הלשונית כשהיא נעולה — מבקשים טביעת אצבע מיד (יש לחיצה של המשתמש)
 document.querySelectorAll('nav button[data-tab="hours"],nav button[data-tab="att"]').forEach(function(b){ b.addEventListener("click", function(){ if(bioLocked()){ clearTimeout(bioAutoT_); setTimeout(function(){ bioUnlock(false); }, 60); } }); });
+// (טל 9/12) כפתור הבית: לחיצה מחזירה מיד למסך הראשי של מרכז המדריכים — גם מתוך נוכחות של קבוצה, וגם כשגללו למטה
+$("tab-hours").addEventListener("click", function(){ try{ var f=$("hoursFrame"); if(f && f.getAttribute("src") && f.contentWindow) f.contentWindow.postMessage({type:"home"}, location.origin); }catch(e){} });
 document.addEventListener("visibilitychange", function(){ if(document.hidden){ bioHid_=Date.now(); return; }
   if(bioOK_ && bioHid_ && Date.now()-bioHid_ > BIO_IDLE){ bioOK_=0; bioGuard(showTab.cur); }
   else if(bioLocked() && !$("bioLock").hidden && !bioBusy_) bioAutoSoon_(); });   // חזרה לאפליקציה כשהיא עדיין נעולה — שוב מבקשים מיד
@@ -1876,7 +1878,8 @@ function sailorHome_(){ try{ return PARENTS_ON && localStorage.getItem("role")==
 function hoursUrl_(){ if(isDev_()){ var dv=devView_(); return "attendance.html?embed=1"+(dv.kind==="staff" ? "&hours=1" : dv.kind==="sailor" ? "&parent=1&sailor=1" : "&parent=1")+"&dev=1"; }   // בלי שמות בכתובת: המסך המוטמע קורא את הבחירה מהמכשיר
   var sl=sailorHome_(); if(sl) sailorShokoOff_(); return (sl ? "attendance.html?embed=1&parent=1&sailor=1" : "attendance.html?embed=1&hours=1"); }
 // (טל 2/12 07:22) סבב השוקו ירד מכרטיס השייט (הוא של ההורים) — שייט שהפעיל תזכורות שוקו מפסיק לקבל אותן: פעם אחת, בשקט
-function sailorShokoOff_(){ try{ if(localStorage.getItem("pk_push")==="1") parentPush_(false); }catch(e){} }
+// (טל 9/12 21:53) שייט שהפעיל בעצמו "התראות מהמרכז" (pk_push_s) נשאר רשום — אחרת הודעות הרכזים לא היו מגיעות לאף שייט או מתנדב
+function sailorShokoOff_(){ try{ if(localStorage.getItem("pk_push")==="1" && localStorage.getItem("pk_push_s")!=="1") parentPush_(false); }catch(e){} }
 // ---------- (טל 3/12 21:34, רון) משתמש הבדיקה "בדיקה בדיקה": נכנס עם קוד המדריכים, ובפס העליון בוחר בתור מי לראות את האפליקציה — רכז / מדריך / שייט / הורה. הנתונים אמיתיים; המסך המוטמע חוסם כל שמירה. ----------
 var DEV_NAME="בדיקה בדיקה";
 function isDev_(who){ try{ return attWords(who===undefined ? curWho() : who).join(" ")===DEV_NAME && !!stTok(); }catch(e){ return false; } }
@@ -2066,7 +2069,7 @@ $("pgCancel").addEventListener("click", function(){ if(pgStep===2){ pgStep=1; pg
   $("namePick").hidden=true; if(!pNameOk_(curWho()) || roleAsk_()) landShow_(); });   // "חזרה" בכניסת הורה — חוזרים לדף הכניסה
 // (טל / רון 1/12) תזכורות סבב שוקו להורה: מנוי להתראות על הטלפון הזה, רשום על שמות הילדים (pushSubP). מחזיר {ok, on, msg}
 function parentPush_(on){
-  var off=function(){ try{ localStorage.removeItem("pk_push"); }catch(e){} };
+  var off=function(){ try{ localStorage.removeItem("pk_push"); localStorage.removeItem("pk_push_s"); }catch(e){} };
   if(!on){
     if(!pushCan_()){ off(); return Promise.resolve({ok:true, on:false}); }
     return pushReg_().then(function(reg){ return reg.pushManager.getSubscription(); }).then(function(sb){ return sb ? stPost({action:"pushUnsubP", endpoint:sb.endpoint}).catch(function(){}) : null; })
@@ -2084,7 +2087,7 @@ function parentPush_(on){
       return (sb ? sb.unsubscribe() : Promise.resolve()).then(function(){ return sub(reg, j.key); });
     });
   }).then(function(sb){ return stPost({action:"pushSubP", kids:pKids(), phones:pPhonesFor_(pKids()), endpoint:sb.endpoint, ua:(pushDev_()+" · "+pName()).slice(0,40), sailor:(function(){ try{ return localStorage.getItem("role")==="kid" ? 1 : 0; }catch(e){ return 0; } })()}); })   // (טל 9/12) sailor: הרכז יכול לשלוח רק לשייטים / רק להורים
-    .then(function(j){ if(!(j && j.ok)) throw { msg:"לא נשמר בשרת. נסו שוב." }; try{ localStorage.setItem("pk_push","1"); }catch(e){} return {ok:true, on:true}; })
+    .then(function(j){ if(!(j && j.ok)) throw { msg:"לא נשמר בשרת. נסו שוב." }; try{ localStorage.setItem("pk_push","1"); if(localStorage.getItem("role")==="kid") localStorage.setItem("pk_push_s","1"); else localStorage.removeItem("pk_push_s"); }catch(e){} return {ok:true, on:true}; })
     .catch(function(e){ return {ok:false, on:false, msg:(e && e.msg) || "לא הצלחנו להפעיל התראות. נסו שוב."}; });
 }
 // המסך של ההורה (בתוך המסגרת) מבקש: ילד נוסף / הסרה / חזרה לכניסת חניכים וצוות
