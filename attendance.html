@@ -6092,12 +6092,14 @@ function actSrBind_(){ var q=$("act_q"), dd=$("act_res"); if(!q || !dd) return;
   if(state.actFocus){ try{ q.focus(); q.setSelectionRange(q.value.length, q.value.length); }catch(e){} list(); }   // ציור מחדש באמצע הקלדה — ממשיכים מאותו מקום
 }
 // ----- (טל 8/12) הודעה להורים: התראה לטלפון של כל מי שהפעיל התראות על ילד (או רק לקבוצות שנבחרו), עם קישור. רק בשרת החדש -----
-var PM_ERR_={ "unknown kid":"אחד השייטים לא נמצא ברשימות. רעננו את המסך.", "empty title":"צריך כותרת.", "bad url":"הקישור צריך להתחיל ב-https://", "limit":"אפשר לשלוח עד 15 הודעות ביום.", "unknown group":"אחת הקבוצות לא נמצאה. רעננו את המסך.", "רק רכז":"רק רכז יכול לשלוח הודעה להורים." };
+var PM_ERR_={ "unknown kid":"אחד השמות לא נמצא ברשימות. רעננו את המסך.", "empty title":"צריך כותרת.", "bad url":"הקישור צריך להתחיל ב-https://", "limit":"אפשר לשלוח עד 15 הודעות ביום.", "unknown group":"אחת הקבוצות לא נמצאה. רעננו את המסך.", "רק רכז":"רק רכז יכול לשלוח הודעה להורים." };
 function pmGroups_(){ var gl={}, gk=[];
   (state.all||[]).slice().sort(function(a,b){ return DORD.indexOf(a.day)-DORD.indexOf(b.day) || (a.branch<b.branch ? -1 : a.branch>b.branch ? 1 : 0); }).forEach(function(g){ if(!(g.students||[]).length) return; var k=g.branch+"|"+g.day+"|"+g.head; if(!gl[k]){ gl[k]=rcTitle_(g)+" · "+g.day+" · "+(BRN[g.branch]||g.branch); gk.push(k); } });
   return {gl:gl, gk:gk}; }
 // (טל 9/12 08:47) "למי שולחים" — תפריט: הכל / הורים / שייטים / קבוצות / הורים של שייטים מסוימים / שייטים מסוימים. רק מול שרת שמכיר את זה (state.v69); בשרת ישן — שני הכפתורים כמו קודם
-var PM_TO_=[["all","כל ההורים והשייטים"],["parents","כל ההורים"],["sailors","כל השייטים"],["groups","קבוצות מסוימות"],["pnames","הורים של שייטים מסוימים"],["snames","שייטים מסוימים"]];
+var PM_TO_=[["all","כל ההורים והשייטים"],["parents","כל ההורים"],["sailors","כל השייטים"],["groups","קבוצות מסוימות"],["pnames","הורים של שייטים מסוימים"],["snames","שייטים מסוימים"],["vols","כל המתנדבים (עוזרי מדריך)"],["vnames","מתנדבים מסוימים"]];   // (טל 9/12 11:36) מתנדבים = עוזרי המדריך
+function pmVols_(){ var m={}, L=[]; (state.asst||[]).forEach(function(r){ var n=norm(r.name); if(n && !m[n]){ m[n]=1; L.push({k:n, l:n+(r.day ? " · "+r.day : "")}); } }); return L; }
+function pmFam_(md){ return md==="vnames" ? "v" : (md==="pnames" || md==="snames") ? "k" : ""; }
 function pmKids_(){ var m={}, L=[]; (state.all||[]).forEach(function(g){ (g.students||[]).forEach(function(st){ var n=norm(st.name); if(n && !m[n]){ m[n]=1; L.push({k:n, l:n+" · "+g.day}); } }); }); return L; }
 function pmMode_(f){ return state.v69 ? (f.to||"all") : (f.all ? "all" : "groups"); }
 function pmBarHTML_(){
@@ -6112,15 +6114,15 @@ function pmBarHTML_(){
     (state.v69 ? '<label class="pmlab" for="pm_to">למי שולחים?</label><select class="asin" id="pm_to">'+PM_TO_.map(function(o){ return '<option value="'+o[0]+'"'+(md===o[0] ? ' selected' : '')+'>'+o[1]+'</option>'; }).join('')+'</select>'
       : '<div class="tmseg" role="group" aria-label="למי שולחים"><button type="button" class="hchip'+(f.all?' on':'')+'" data-pmall="1" aria-pressed="'+f.all+'">כל ההורים</button><button type="button" class="hchip'+(!f.all?' on':'')+'" data-pmall="0" aria-pressed="'+!f.all+'">קבוצות מסוימות</button></div>')+
     (md!=="groups" ? '' : '<div class="evtags" id="pm_gl"></div><div class="evpk"><input id="pm_gq" class="asin" maxlength="40" autocomplete="off" placeholder="חיפוש קבוצה" aria-label="חיפוש קבוצה" aria-controls="pm_gdd" aria-expanded="false"><div class="evdd" id="pm_gdd" hidden></div></div>')+
-    (md!=="pnames" && md!=="snames" ? '' : '<div class="evtags" id="pm_nl"></div><div class="evpk"><input id="pm_nq" class="asin" maxlength="40" autocomplete="off" placeholder="חיפוש שייט (לפחות 2 אותיות)" aria-label="חיפוש שייט" aria-controls="pm_ndd" aria-expanded="false"><div class="evdd" id="pm_ndd" hidden></div></div>')+
-    '<span class="ashint">ההודעה מגיעה כהתראה להורים ולשייטים שהפעילו התראות באפליקציה. לחיצה על ההתראה פותחת את הקישור.</span>'+
+    (!pmFam_(md) ? '' : '<div class="evtags" id="pm_nl"></div><div class="evpk"><input id="pm_nq" class="asin" maxlength="40" autocomplete="off" placeholder="'+(md==="vnames" ? 'חיפוש מתנדב (לפחות 2 אותיות)" aria-label="חיפוש מתנדב" ' : 'חיפוש שייט (לפחות 2 אותיות)" aria-label="חיפוש שייט" ')+'aria-controls="pm_ndd" aria-expanded="false"><div class="evdd" id="pm_ndd" hidden></div></div>')+
+    '<span class="ashint">'+(state.v69 ? 'ההודעה מגיעה כהתראה למי שהפעיל התראות באפליקציה.' : 'ההודעה מגיעה כהתראה להורים ולשייטים שהפעילו התראות באפליקציה.')+' לחיצה על ההתראה פותחת את הקישור.</span>'+
     '<div class="rcerr" id="pm_err" role="alert"></div>'+
     (f.pv ? pmPreview_(f) : '<div class="rcrow"><button type="button" class="asin pri" id="pm_pv">תצוגה מקדימה</button><button type="button" class="asin" id="pm_x">ביטול</button></div>')+'</div></div></div>';
 }
 // (טל 9/12 08:45) "במקום שליחה — תצוגה מקדימה, ומתחת למה שהוא מציג אני לוחץ שלח": ההתראה כמו שתופיע בטלפון, למי היא תישלח, ואז שליחה / עריכה
 function pmTo_(f){ var G=Object.keys(f.groups||{}), gl=pmGroups_().gl, md=pmMode_(f), N=Object.keys(f.names||{});
   if(md==="parents") return 'כל ההורים שהפעילו התראות'; if(md==="sailors") return 'כל השייטים שהפעילו התראות';
-  if(md==="pnames") return 'ההורים של '+N.join(", ")+' (מי שהפעיל התראות)'; if(md==="snames") return N.join(", ")+' (מי שהפעיל התראות)';
+  if(md==="pnames") return 'ההורים של '+N.join(", ")+' (מי שהפעיל התראות)'; if(md==="snames" || md==="vnames") return N.join(", ")+' (מי שהפעיל התראות)'; if(md==="vols") return 'כל המתנדבים (עוזרי המדריך) שהפעילו התראות';
   return md==="all" ? 'כל ההורים והשייטים שהפעילו התראות' : 'ההורים והשייטים של '+(G.length===1 ? 'הקבוצה ' : G.length+' קבוצות: ')+G.map(function(k){ return gl[k] || k.split("|").slice(1).join(" · "); }).join(", "); }
 function pmPreview_(f){ var t=norm(f.title), b=norm(f.body), u=String(f.url||"").trim(), host=""; try{ host=u ? new URL(u).hostname.replace(/^www\./,"") : ""; }catch(e){}
   return '<div class="pmpv" id="pm_pvbox"><span class="pmpvl">כך זה ייראה בטלפון</span>'+
@@ -6135,8 +6137,8 @@ function pmBind_(){
   var keep=function(){ f.title=$("pm_t").value; f.body=$("pm_b").value; f.url=$("pm_u").value; };
   $("pmbox").oninput=function(){ keep(); $("pm_err").textContent=""; if(f.pv){ f.pv=false; var pb=$("pm_pvbox"); if(pb) pb.outerHTML='<div class="rcrow"><button type="button" class="asin pri" id="pm_pv">תצוגה מקדימה</button><button type="button" class="asin" id="pm_x">ביטול</button></div>'; pmBtns_(); } };
   document.querySelectorAll("[data-pmall]").forEach(function(b){ b.onclick=function(){ keep(); f.all=b.dataset.pmall==="1"; f.pv=false; render(); if(!f.all && $("pm_gq")){ try{ $("pm_gq").focus(); }catch(e){} } }; });
-  if($("pm_to")) $("pm_to").onchange=function(){ keep(); f.to=this.value; f.all=f.to==="all"; f.pv=false; render(); var q=$(f.to==="groups" ? "pm_gq" : "pm_nq"); if(q){ try{ q.focus(); }catch(e){} } };
-  if($("pm_nq")){ var K=pmKids_();
+  if($("pm_to")) $("pm_to").onchange=function(){ keep(); if(pmFam_(f.to||"all")!==pmFam_(this.value)) f.names={}; f.to=this.value; f.all=f.to==="all"; f.pv=false; render(); var q=$(f.to==="groups" ? "pm_gq" : "pm_nq"); if(q){ try{ q.focus(); }catch(e){} } };
+  if($("pm_nq")){ var K=pmMode_(f)==="vnames" ? pmVols_() : pmKids_();
     evPick_({ q:"pm_nq", dd:"pm_ndd", tags:"pm_nl", min:2, max:30, opts:function(){ return K; }, has:function(k){ return !!f.names[k]; }, add:function(k){ f.names[k]=1; $("pm_err").textContent=""; pmPvOff_(); }, del:function(k){ delete f.names[k]; pmPvOff_(); }, sel:function(){ return Object.keys(f.names).map(function(k){ return {k:k, l:k}; }); } }); }
   if($("pm_gq")){ var G=pmGroups_();
     evPick_({ q:"pm_gq", dd:"pm_gdd", tags:"pm_gl", opts:function(){ return G.gk.map(function(k){ return {k:k, l:G.gl[k]}; }); }, has:function(k){ return !!f.groups[k]; }, add:function(k){ f.groups[k]=1; $("pm_err").textContent=""; pmPvOff_(); }, del:function(k){ delete f.groups[k]; pmPvOff_(); }, sel:function(){ return Object.keys(f.groups).map(function(k){ return {k:k, l:G.gl[k] || k.split("|").slice(1).join(" · ")}; }); } }); }
@@ -6144,7 +6146,7 @@ function pmBind_(){
     if(!t){ er.textContent=PM_ERR_["empty title"]; shakeEl_($("pm_t")); return false; }
     if(u && !/^https:\/\/[^\s<>"'`\\]{4,300}$/.test(u)){ er.textContent=PM_ERR_["bad url"]; shakeEl_($("pm_u")); return false; }
     var md=pmMode_(f); if(md==="groups" && !G.length){ er.textContent="בוחרים לפחות קבוצה אחת."; return false; }
-    if((md==="pnames" || md==="snames") && !Object.keys(f.names||{}).length){ er.textContent="בוחרים לפחות שייט אחד."; return false; }
+    if(pmFam_(md) && !Object.keys(f.names||{}).length){ er.textContent=md==="vnames" ? "בוחרים לפחות מתנדב אחד." : "בוחרים לפחות שייט אחד."; return false; }
     return true; };
   pmBtns_=function(){
   if($("pm_x")) $("pm_x").onclick=function(){ state.pmOpen=false; state.pm=null; render(); };
@@ -6152,8 +6154,8 @@ function pmBind_(){
   if($("pm_ed")) $("pm_ed").onclick=function(){ f.pv=false; render(); try{ $("pm_t").focus(); }catch(e){} };
   if($("pm_send")) $("pm_send").onclick=function(){ if(!check()){ f.pv=false; return; } var b=this, er=$("pm_err"), t=norm(f.title), u=String(f.url||"").trim(), G=Object.keys(f.groups);
     b.disabled=true; busyOn_(b, "שולח…"); er.textContent="";
-    var md=pmMode_(f), to = md==="parents" || md==="pnames" ? "parents" : md==="sailors" || md==="snames" ? "sailors" : "";
-    post(Object.assign({action:"parentMsg", who:state.who, title:t, body:norm(f.body), url:u, groups:md==="groups" ? G : []}, state.v69 ? {to:to, names:md==="pnames" || md==="snames" ? Object.keys(f.names) : []} : {})).then(function(j){
+    var md=pmMode_(f), to = md==="parents" || md==="pnames" ? "parents" : md==="sailors" || md==="snames" ? "sailors" : md==="vols" || md==="vnames" ? "volunteers" : "";
+    post(Object.assign({action:"parentMsg", who:state.who, title:t, body:norm(f.body), url:u, groups:md==="groups" ? G : []}, state.v69 ? {to:to, names:pmFam_(md) ? Object.keys(f.names) : []} : {})).then(function(j){
       if(!(j && j.ok)){ b.disabled=false; b.textContent="שליחה"; er.textContent=PM_ERR_[j&&j.error] || ("לא נשלח: "+((j&&j.error)||"נסו שוב")); return; }
       state.pmOpen=false; state.pm=null; toast(j.pushed ? "✓ נשלח ל-"+j.pushed+(j.pushed===1 ? " מכשיר" : " מכשירים") : "✓ נשלח, אבל עוד אין אצלם התראות פעילות", "ok"); render();
     }).catch(function(){ b.disabled=false; b.textContent="שליחה"; er.textContent="אין חיבור. נסו שוב."; }); };
