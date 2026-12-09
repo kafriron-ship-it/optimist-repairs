@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261210-0056">
+<meta name="build" content="20261210-0142">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=9"></script>
@@ -165,7 +165,7 @@ section{display:flex;flex-direction:column;gap:18px;padding-top:20px}
 #boat::placeholder{font:600 1.0625rem var(--body);color:var(--muted)}
 .boatx{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:var(--chip);color:var(--muted);font-size:1rem;cursor:pointer}
 .label.step{font-size:1rem;letter-spacing:0;color:var(--ink);font-weight:800}
-.linkish{background:none;border:0;color:var(--navy);font:700 .875rem var(--body);cursor:pointer;padding:10px 2px 0;align-self:flex-start}
+.linkish{color:var(--navy);font:700 .875rem var(--body);cursor:pointer;padding:0 14px!important;margin-top:8px;align-self:flex-start;border:1px solid color-mix(in srgb,var(--navy) 36%,transparent)!important;border-radius:999px!important;background:color-mix(in srgb,var(--navy) 10%,transparent)!important;text-decoration:none!important}
 .morebtn{width:100%;margin-top:2px}
 .reqwrap{display:flex;flex-direction:column;margin-top:6px}
 .reqwrap #reqOpen{background:none;border:0;color:var(--muted);font:600 .875rem var(--body);text-decoration:underline;padding:6px}
@@ -420,12 +420,14 @@ textarea{min-height:64px;resize:vertical}
 .fleetp .fpr b{font:700 1rem var(--body);color:var(--ink)}.fleetp .fpr small{color:var(--muted);font:600 .8125rem var(--body);margin-inline-start:10px;unicode-bidi:isolate;display:inline-block}
 .fleetp .fprm{flex:none;min-height:40px;padding:6px 12px;background:none;border:1px solid var(--line);border-radius:10px;color:var(--muted);font:700 .8125rem var(--body);cursor:pointer}
 .fleetp .fprm.arm{color:#fff;background:var(--stop);border-color:var(--stop)}
-#fleetEdit{margin-top:10px;min-height:44px;padding:4px 0}
+#fleetEdit{margin-top:10px;min-height:44px;padding:0 14px}
 .devbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;padding:6px 12px;background:color-mix(in srgb,var(--flag) 16%,var(--surface));border-bottom:1px solid var(--line);font:600 .8125rem var(--body);color:var(--ink)}
 .devbar b{font-weight:800;white-space:nowrap}.devbar select,.devbar input{flex:1 1 120px;min-width:0;min-height:40px;padding:4px 8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:600 .875rem var(--body)}
 .devbar .ghost{flex:none;min-height:40px;padding:4px 12px}.devbar small{flex:1 1 100%;color:var(--muted);font:600 .75rem var(--body)}
 .devon #view-hours:not([hidden]){display:flex;flex-direction:column;height:calc(100dvh - 118px)}.devon #hoursFrame{flex:1 1 auto;min-height:0;height:auto!important}
-.linkbtn{display:block;background:none;border:0;padding:4px 0 0;color:var(--navy);font:600 .8125rem var(--body);text-decoration:underline;cursor:pointer}
+/* (רון 10/12) כללי אפל: כפתור אינו רק טקסט — קפסולה עם מסגרת ורקע עדין, אזור לחיצה 44 */
+.linkbtn{display:flex;width:fit-content;align-items:center;min-height:44px;margin-top:6px;padding:0 14px;color:var(--navy);font:700 .8125rem var(--body);cursor:pointer;border:1px solid color-mix(in srgb,var(--navy) 36%,transparent)!important;border-radius:999px!important;background:color-mix(in srgb,var(--navy) 10%,transparent)!important;text-decoration:none!important}
+.linkbtn:active,.linkish:active{background:color-mix(in srgb,var(--navy) 22%,transparent)!important}
 .empty{background:var(--surface);border:1.5px dashed var(--line);border-radius:12px;padding:28px 18px;text-align:center;color:var(--muted)}
 .empty strong{display:block;color:var(--ink);font-size:1.0625rem;margin-bottom:4px}
 .filters{display:flex;gap:8px;flex-wrap:wrap}
@@ -433,7 +435,7 @@ textarea{min-height:64px;resize:vertical}
 /* dark mode: light green / coral backgrounds need dark text to stay readable */
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(.pill,.fixbtn,.bn.stop,.recent button i){color:#0b1422}}
 :root[data-theme="dark"] :is(.pill,.fixbtn,.bn.stop,.recent button i){color:#0b1422}
-.legal{margin:28px 0 0}.legal a,.pick a{color:var(--muted)}
+.legal{margin:28px 0 0}.legal a,.pick a{color:var(--muted)}.legal a,.inote a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px}   /* (רון 10/12) אזור לחיצה 44 */
 @media (prefers-reduced-motion:no-preference){.chip,.primary,nav button{transition:background .15s,opacity .15s,border-color .15s}}
 /* polish: one corner radius for every control, a press response, splash, skeleton, empty state */
 .ghost,.fixbtn,.undo,.recent button,.irow,.req,#boat,.pv,.thumb{border-radius:12px}
@@ -1035,8 +1037,8 @@ html.prole nav,html.prole #meBtn,html.prole #fbBtn{display:none!important}html.p
 .landing .llogo .lo{fill:var(--navy,#2161ad)}.landing .llogo .lh{fill:#ee8f33}
 .landing .lhead h2{position:absolute!important;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .landing .lhead{margin-bottom:30px}
-.landing .lopts{display:flex;flex-direction:column;align-items:center;gap:6px}
-.pick.landing .lopts .lopt{display:block;width:auto;min-width:220px;min-height:60px;padding:12px 28px!important;border:0!important;border-radius:18px!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+.landing .lopts{display:flex;flex-direction:column;align-items:center;gap:12px}
+.pick.landing .lopts .lopt{display:block;width:auto;min-width:248px;min-height:60px;padding:12px 28px!important;border:1px solid color-mix(in srgb,var(--ink) 20%,transparent)!important;border-radius:18px!important;background:color-mix(in srgb,var(--ink) 7%,transparent)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
   font:800 1.5rem/1.2 var(--body)!important;font-size:1.5rem!important;font-weight:800!important;color:var(--ink)!important;text-align:center;cursor:pointer;transition:transform .15s ease,background-color .15s ease}
 .pick.landing .lopts .lopt:active{transform:scale(.97);background:color-mix(in srgb,var(--navy) 9%,transparent)!important}
 .pick.landing .lopts .lopt:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
@@ -1047,7 +1049,7 @@ html.prole nav,html.prole #meBtn,html.prole #fbBtn{display:none!important}html.p
 /* (טל 1/12 21:00) "הבלון של הגדרות מתנתק מהתפריט": כרטיס אחד — כותרת "הגדרות", קו עדין, והרשימה */
 .mesheet .mefb.meset[aria-expanded="true"]{border-radius:18px 18px 0 0!important;border-bottom:1px solid var(--line)!important}
 .mesheet .meset[aria-expanded="true"]+#meSlot .navx{border-radius:0 0 18px 18px}
-.mesheet .mehead .meout{display:inline-flex!important;align-items:center;gap:6px;color:var(--navy)!important;font-weight:700!important}
+.mesheet .mehead .meout{display:inline-flex!important;align-items:center;gap:6px;color:color-mix(in srgb,var(--navy) 62%,var(--ink))!important;font-weight:700!important;margin-top:6px;min-height:32px;padding:0 12px;border:1px solid color-mix(in srgb,var(--navy) 36%,transparent);border-radius:999px;background:color-mix(in srgb,var(--navy) 10%,transparent)}   /* (רון 10/12) נראה כמו כפתור */
 .mesheet .mehead .meout svg{width:16px;height:16px;flex:none}
 #outPick #outYes{background:var(--navy);color:var(--bg);border:0;box-shadow:0 6px 16px color-mix(in srgb,var(--navy) 26%,transparent)}
 /* הבחירה בולטת: רק האפשרות שנבחרה היא "גלולה" */

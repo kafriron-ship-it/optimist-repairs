@@ -1154,9 +1154,23 @@ label.addstep{display:block}
 .hhtog[aria-expanded="true"] .cbc::after,.clubbar[aria-expanded="true"] .cbc::after{transform:rotate(-90deg)}
 /* (טל / רון 1/12 ערב) כרטיס אימות טלפון במסך ההורים */
 .pmver .pmvrow{display:flex;gap:8px;margin-top:10px}
+/* (רון 10/12) כללי אפל: כפתור אינו רק טקסט — לכפתורי הטקסט יש מסגרת ורקע עדין (קפסולה), ואזור הלחיצה 44 לפחות */
+.linkbtn,#shk_all{min-height:44px;padding:0 14px!important;border:1px solid color-mix(in srgb,var(--navy) 36%,transparent)!important;border-radius:999px!important;background:color-mix(in srgb,var(--navy) 10%,transparent)!important;text-decoration:none!important;line-height:1.2;cursor:pointer}
+#shk_all{flex:none;color:var(--navy);font:700 var(--fs-foot,.8125rem) var(--ff,'Assistant',sans-serif)}
+.linkbtn:active,#shk_all:active{background:color-mix(in srgb,var(--navy) 22%,transparent)!important}
+.linkbtn.hhmore,.hcalnav .wpwkt .linkbtn{border:0!important;background:none!important;border-radius:12px!important}.linkbtn.hhmore{padding:0!important}.hcalnav .wpwkt .linkbtn{padding:0 4px!important}
+.pmlinks{flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:8px!important;margin-top:4px}.pmlinks .linkbtn{justify-content:center!important}
+.tmav{flex:0 0 44px!important;height:44px!important}.tmac .ab{min-width:44px!important;min-height:44px!important}.wpvw button{min-height:44px!important}.wa{width:44px!important;height:44px!important;border-radius:12px!important}
+.missln button{min-height:44px;padding:0 12px!important;border:1px solid color-mix(in srgb,var(--flag) 42%,transparent)!important;border-radius:999px;background:color-mix(in srgb,var(--flag) 10%,transparent)!important;text-decoration:none!important}
+.naddrow button{color:var(--bg)!important}   /* ניגודיות: טקסט כהה על כחול בהיר (היה לבן, 2.5:1) */
+/* (רון 10/12) ניגודיות במצב בהיר: כתום / ורוד / אדום כטקסט על רקע לבן היו מתחת ל-4.5:1 — גוון כהה יותר רק לטקסט, רק במצב בהיר */
+:root{--flag-ink:var(--flag);--stop-ink:var(--stop);--bd-ink:#f472b6}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--flag-ink:#a2560c;--stop-ink:#b03020;--bd-ink:#b8246f}}
+:root[data-theme="light"]{--flag-ink:#a2560c;--stop-ink:#b03020;--bd-ink:#b8246f}
+.tmac .tmph,.missln button{color:var(--flag-ink)!important}.bdi em{color:var(--bd-ink)!important}.rmst:not(.mvst){color:var(--stop-ink)!important}
 .pmask .pmvrow{display:flex;gap:8px}.pmask .pmvrow .asin{flex:1 1 0;width:auto;min-height:44px}   /* (טל 9/12) "להפעיל התראות מהמרכז?" */
 .rmf .rmopt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:52px;padding:9px 14px;text-align:start}.rmf .rmopt b{font:700 .9375rem var(--ff,'Assistant',sans-serif);color:var(--ink)}.rmf .rmopt small{color:var(--muted);font-size:.78rem;font-weight:400}   /* (טל 9/12) למה מסירים: פרש / עובר קבוצה */
-.qhead{margin-top:10px;padding-top:12px!important;border-top:1px solid var(--line)}.lkrow .linkbtn{flex:none}
+.qhead{margin-top:6px;padding-top:12px!important}.lkrow .linkbtn{flex:none}
 .pmver .pmvrow input{flex:1 1 0;width:auto!important;min-width:0;text-align:right;min-height:46px;margin:0!important;box-sizing:border-box}
 .pmver .pmvrow button{flex:0 0 auto;width:auto!important;min-height:46px;margin:0!important;padding-inline:18px;white-space:nowrap}
 .pmver .pmverr{margin-top:8px;color:var(--stop);font:700 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif)}
