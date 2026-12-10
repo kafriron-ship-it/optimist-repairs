@@ -1,14 +1,15 @@
 // (רון 10/12) כפתור שנפתח במגע, בסגנון אפל.
-// כפתור שמציג רק סמל נפתח לקפסולה עם הכיתוב שלו כשמניחים עליו אצבע (או מרחפים מעליו עם עכבר, או מגיעים אליו במקלדת).
-// שכבת תצוגה בלבד: הכפתור עצמו לא משתנה, הלחיצה עובדת כרגיל, והחלקה של האצבע החוצה מבטלת אותה כמו תמיד.
+// כפתור שמציג רק סמל נפתח לקפסולה עם הכיתוב שלו בלחיצה ארוכה (או כשמרחפים מעליו עם עכבר, או מגיעים אליו במקלדת).
+// לחיצה רגילה מפעילה את הכפתור מיד, בלי קפסולה. לחיצה ארוכה רק מציגה: מרימים את האצבע, הכיתוב נשאר פתוח שתי שניות (האצבע כבר לא מסתירה),
+// והכפתור לא מופעל. לחיצה על הקפסולה הפתוחה מפעילה אותו. שכבת תצוגה בלבד: הכפתור עצמו לא משתנה.
 // הכיתוב נלקח מ-data-xl, ואם אין — מ-aria-label / title / הטקסט המוסתר של הכפתור. כפתור שכבר מציג טקסט לא מקבל קפסולה.
 // כיבוי לאזור שלם: data-xl-off על אב. כיבוי לכפתור: data-xl="-".
 (function(){
   if(window.__xbtn) return; window.__xbtn = 1;
   var D = document, R = D.documentElement;
-  var HOLD = 170, HOVER = 320, MINSHOW = 420, PAD = 16, EDGE = 8;
+  var HOLD = 400, STAY = 2000, HOVER = 320, MINSHOW = 420, PAD = 16, EDGE = 8;
   var pill = null, ic = null, tx = null, cur = null, pend = null, st0 = null;
-  var openT = 0, closeT = 0, hideT = 0, maxT = 0, shownAt = 0, sx = 0, sy = 0, lastTouch = 0;
+  var openT = 0, closeT = 0, hideT = 0, maxT = 0, eatT = 0, shownAt = 0, sx = 0, sy = 0, lastTouch = 0, peek = false, linger = false, eat = null, mine = false;
   var calm = false; try{ calm = matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
 
   var css = D.createElement("style");
@@ -106,13 +107,14 @@
     b.classList.add("xl-hold"); b.classList.add("xl-src");
     void pill.offsetWidth;
     pill.classList.add("xl-on"); s.width = (W + need) + "px";
-    clearTimeout(maxT); maxT = setTimeout(function(){ shut(false); }, 4000);
+    clearTimeout(maxT); maxT = setTimeout(function(){ shut(false); }, 8000);
   }
   function restore(b){ if(!b) return; b.classList.remove("xl-src"); requestAnimationFrame(function(){ b.classList.remove("xl-hold"); }); }
   function moved(b){ if(!b.isConnected || !b.getClientRects().length) return true; var r = b.getBoundingClientRect(), o = st0.r; return Math.abs(r.left - o.left) > 2 || Math.abs(r.top - o.top) > 2 || Math.abs(r.width - o.width) > 2; }
   // סגירה: הקפסולה מתכווצת חזרה לכפתור. אם הכפתור זז או נעלם (נפתח חלון, התחלף מסך) — נעלמת מיד
   function shut(now){
-    clearTimeout(openT); clearTimeout(closeT); clearTimeout(maxT); pend = null;
+    clearTimeout(openT); clearTimeout(closeT); clearTimeout(maxT); pend = null; peek = false; linger = false;
+    if(pill){ pill.style.pointerEvents = ""; pill.style.cursor = ""; }
     if(!cur) return; var b = cur; cur = null; clearTimeout(hideT);
     if(now || calm || moved(b)){ pill.style.display = "none"; pill.classList.remove("xl-on", "xl-out"); restore(b); return; }
     pill.classList.add("xl-out"); pill.classList.remove("xl-on"); pill.style.width = st0.w + "px";
@@ -120,22 +122,37 @@
     requestAnimationFrame(tick);
     hideT = setTimeout(function(){ if(cur) return; pill.style.display = "none"; pill.classList.remove("xl-out"); restore(b); }, 230);
   }
-  // שחרור: כיתוב שרק התחיל להיפתח נשאר עוד רגע, כדי שיספיקו לקרוא אותו
+  // עכבר: כיתוב שרק התחיל להיפתח נשאר עוד רגע, כדי שיספיקו לקרוא אותו
   function release(){ if(pend){ clearTimeout(openT); pend = null; } if(!cur) return; var left = MINSHOW - (Date.now() - shownAt); clearTimeout(closeT);
     if(left > 0) closeT = setTimeout(function(){ shut(false); }, left); else shut(false); }
+  // (רון 10/12) האצבע הורמה אחרי לחיצה ארוכה: הכיתוב נשאר פתוח עוד שתי שניות, והכפתור לא מופעל. לחיצה על הקפסולה מפעילה אותו
+  function stay(){ if(!cur) return; var b = cur; peek = false; linger = true; eat = b; clearTimeout(eatT); eatT = setTimeout(function(){ eat = null; }, 320);
+    pill.style.pointerEvents = "auto"; pill.style.cursor = "pointer";
+    clearTimeout(maxT); clearTimeout(closeT); closeT = setTimeout(function(){ shut(false); }, STAY); }
 
   D.addEventListener("pointerdown", function(e){
+    if(pill && e.target && pill.contains(e.target)){ if(linger){ clearTimeout(closeT); closeT = setTimeout(function(){ shut(false); }, STAY); } return; }   // נגיעה בקפסולה הפתוחה: הלחיצה עליה תפעיל את הכפתור
     if(e.pointerType === "mouse"){ if(cur) release(); return; }                    // עכבר: נפתח בריחוף, נסגר בלחיצה
-    lastTouch = Date.now(); var b = find(e); clearTimeout(openT); pend = null; if(cur && cur !== b) shut(true); if(!b) return;
+    lastTouch = Date.now(); var b = find(e); clearTimeout(openT); pend = null; if(cur) shut(false); if(!b) return;
     sx = e.clientX; sy = e.clientY; pend = b;
-    openT = setTimeout(function(){ if(pend !== b) return; pend = null; var t = label(b); if(t) open(b, t); }, HOLD);
+    openT = setTimeout(function(){ if(pend !== b) return; pend = null; var t = label(b); if(!t) return; open(b, t);
+      if(cur === b) peek = true; }, HOLD);
   }, { capture:true, passive:true });
   D.addEventListener("pointermove", function(e){ if(e.pointerType === "mouse") return;
     if(pend && (Math.abs(e.clientX - sx) > 9 || Math.abs(e.clientY - sy) > 9)){ clearTimeout(openT); pend = null; }      // התחילו לגלול
-    if(cur){ var r = st0.r; if(e.clientX < r.left - 24 || e.clientX > r.right + 24 || e.clientY < r.top - 24 || e.clientY > r.bottom + 24) shut(false); }   // החליקו החוצה
   }, { capture:true, passive:true });
-  ["pointerup", "pointercancel"].forEach(function(n){ D.addEventListener(n, function(e){ if(e.pointerType === "mouse") return; lastTouch = Date.now(); if(n === "pointercancel"){ clearTimeout(openT); pend = null; shut(false); } else release(); }, { capture:true, passive:true }); });
-  D.addEventListener("click", function(e){ clearTimeout(openT); pend = null; if(cur && e.target && (e.target === cur || cur.contains(e.target))){ clearTimeout(closeT); shut(false); } }, true);   // הפעולה קודמת: הקפסולה מפנה את המקום מיד
+  D.addEventListener("pointerup", function(e){ if(e.pointerType === "mouse" || (pill && e.target && pill.contains(e.target))) return; lastTouch = Date.now();
+    if(pend){ clearTimeout(openT); pend = null; } if(cur && peek) stay(); }, { capture:true, passive:true });
+  D.addEventListener("pointercancel", function(e){ if(e.pointerType === "mouse") return; lastTouch = Date.now(); clearTimeout(openT); pend = null; if(cur && peek) stay(); }, { capture:true, passive:true });
+  D.addEventListener("contextmenu", function(e){ if(cur && (peek || linger) && e.target && (cur.contains(e.target) || pill.contains(e.target))) e.preventDefault(); }, true);
+  D.addEventListener("click", function(e){
+    if(mine) return; var t = e.target;
+    if(eat && t && (t === eat || eat.contains(t) || (pill && pill.contains(t)))){ e.preventDefault(); e.stopImmediatePropagation(); eat = null; return; }   // הרמת האצבע אחרי לחיצה ארוכה איננה לחיצה
+    if(pill && t && pill.contains(t)){ e.preventDefault(); e.stopImmediatePropagation(); var b = cur; if(!b) return; shut(false);       // לחיצה על הקפסולה הפתוחה = לחיצה על הכפתור
+      mine = true; try{ b.click(); } finally { mine = false; } return; }
+    clearTimeout(openT); pend = null;
+    if(cur && t && (linger || t === cur || cur.contains(t))){ clearTimeout(closeT); shut(false); }                                               // הפעולה קודמת: הקפסולה מפנה את המקום מיד
+  }, true);
   // עכבר: ריחוף
   D.addEventListener("pointerover", function(e){ if(e.pointerType !== "mouse" || Date.now() - lastTouch < 800) return; var b = find(e); if(!b || b === cur) return;
     clearTimeout(openT); pend = b; openT = setTimeout(function(){ if(pend !== b) return; pend = null; var t = label(b); if(t && b.matches(":hover")) open(b, t); }, HOVER); }, true);
