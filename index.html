@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261210-1105">
+<meta name="build" content="20261210-1310">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=9"></script>
@@ -1059,6 +1059,9 @@ html.prole nav,html.prole #meBtn,html.prole #fbBtn{display:none!important}html.p
 .landing #gBtn>*{transform:scale(1.1);transform-origin:center}   /* הכפתור של גוגל בגובה 40; מוגדל ביחס שווה ל-44 */
 .landing .gnote{margin:0;max-width:300px;text-align:center;color:var(--muted);font:500 .875rem/1.45 var(--body)}
 .landing .gnote b{color:var(--ink);font-weight:700;direction:ltr;unicode-bidi:isolate}
+#gPick .gpbtn{display:flex;justify-content:center;align-items:center;min-height:44px;color-scheme:light}   /* (רון 10/12) מי שכבר בפנים: לחבר חשבון Google */
+#gPick .gpbtn>*{transform:scale(1.1);transform-origin:center}   /* כמו בדף הכניסה: הכפתור של גוגל בגובה 40, מוגדל ל-44 */
+#gPick #gPickSt{margin:0;text-align:center}
 .pick.landing .lopts .lopt{display:block;width:auto;min-width:248px;min-height:60px;padding:12px 28px!important;border:1px solid color-mix(in srgb,var(--ink) 20%,transparent)!important;border-radius:18px!important;background:color-mix(in srgb,var(--ink) 7%,transparent)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
   font:800 1.5rem/1.2 var(--body)!important;font-size:1.5rem!important;font-weight:800!important;color:var(--ink)!important;text-align:center;cursor:pointer;transition:transform .15s ease,background-color .15s ease}
 .pick.landing .lopts .lopt:active{transform:scale(.97);background:color-mix(in srgb,var(--navy) 9%,transparent)!important}
@@ -1118,6 +1121,7 @@ button.isdone::after{content:""!important;position:absolute;inset:0;margin:auto;
       <button type="button" id="mnShare"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span>שליחת האפליקציה</span></button>
       <button type="button" id="mnCode" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4"/><path d="m10.4 12.6 9.1-9.1M16.5 6.5l2.5 2.5M14.3 8.7l1.8 1.8"/></svg><span>קוד מדריכים</span></button>
       <button type="button" id="mnPass" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>סיסמה</span></button>
+      <button type="button" id="mnG" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg><span>חיבור חשבון Google</span></button>
       <button type="button" id="mnAcc" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v4.5H8"/><rect x="9" y="11.5" width="6" height="4.5" rx="1"/><path d="M10.5 11.5v-1a1.5 1.5 0 0 1 3 0v1"/></svg><span>איפוס סיסמה</span></button>
       <button type="button" id="mnPush" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg><span>התראה לפני עבודה</span><span class="msw" aria-hidden="true"><span class="segopt on">כבוי</span><span class="segopt">פועל</span></span></button>
       <button type="button" id="mnBio" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 4.6A9 9 0 0 1 20.5 11"/><path d="M3.8 8.5A9 9 0 0 0 3 12.3"/><path d="M6.3 19.6c.9-1.9 1.4-4.1 1.4-6.4a4.3 4.3 0 0 1 8.6 0c0 .9 0 1.8-.1 2.6"/><path d="M12 13.2c0 3-.7 5.8-2 8.1"/><path d="M15.7 18.7c-.3 1-.7 2-1.2 2.9"/><path d="M20.6 15.2c-.2 1.5-.5 2.9-1 4.2"/><path d="M9.8 8.2A4.3 4.3 0 0 1 16 9"/></svg><span>נעילה בטביעת אצבע</span><span class="msw" aria-hidden="true"><span class="segopt on">כבוי</span><span class="segopt">פועל</span></span></button>
@@ -1390,6 +1394,14 @@ button.isdone::after{content:""!important;position:absolute;inset:0;margin:auto;
     <div id="gBtn"></div>
     <p class="gnote" id="gNote" role="status" hidden></p>
   </div>
+</div></div>
+<div class="pick" id="gPick" hidden role="dialog" aria-modal="true" aria-labelledby="gPickTitle"><div>   <!-- (רון 10/12) מי שכבר בפנים: מחברים פעם אחת את חשבון Google. מופיע לבד פעם אחת, ואחר כך מהתפריט -->
+  <h2 id="gPickTitle">כניסה מהירה עם Google</h2>
+  <p class="inote" style="margin:0">מחברים פעם אחת את חשבון Google. מהפעם הבאה נכנסים לאפליקציה בלחיצה אחת, גם בטלפון חדש.</p>
+  <div class="gpbtn" id="gPickBtn"></div>
+  <p class="inote" id="gPickSt" role="status" hidden></p>
+  <div class="needmsg" id="gPickErr" role="alert" hidden></div>
+  <button type="button" class="ghost" id="gPickLater">לא עכשיו</button>
 </div></div>
 <div class="pick" id="pwPick" hidden role="dialog" aria-modal="true" aria-labelledby="pwTitle"><div>   <!-- (רון 10/12) סיסמה אישית: בחירה ראשונה למי שכבר בפנים · כניסה חוזרת · החלפה -->
   <h2 id="pwTitle">בחרו סיסמה</h2>
@@ -1859,7 +1871,7 @@ function curWho(){ return ($("who").value||stGet("who")).replace(/\s+/g," ").tri
 function stDrop(){ try{ ["att_tok","att_ok","att_cache","att_hcache","att_roster"].forEach(function(k){ localStorage.removeItem(k); }); localStorage.setItem("att_open","0"); }catch(e){} }   // טוקן לא בתוקף — גם המידע השמור על החניכים נמחק מהטלפון
 function stRefresh(){ updateAttTab(); updateStatsTab(); updateHoursTab(); updCodeMenu(); ["attFrame","hoursFrame"].forEach(function(id){ var f=$(id); if(f) f.dataset.who=""; }); }   // המסכים המוטמעים ייטענו מחדש
 function updCodeMenu(){ try{ $("mnCode").hidden = !(staffOK() && isCodeAdmin(curWho())); }catch(e){}
-  try{ $("mnPass").hidden = !(pwOn_() && (pwNeed_() || accTokMine_())); $("mnAcc").hidden = !(pwOn_() && !!stTok() && isCodeAdmin(curWho())); }catch(e){} try{ bioPaint(); }catch(e){} try{ $("mnPush").hidden = !pushWho_(); pushPaint_(); }catch(e){} }
+  try{ $("mnPass").hidden = !(pwOn_() && (pwNeed_() || accTokMine_())); $("mnAcc").hidden = !(pwOn_() && !!stTok() && isCodeAdmin(curWho())); }catch(e){} try{ $("mnG").hidden = !gCan_(); }catch(e){} try{ bioPaint(); }catch(e){} try{ $("mnPush").hidden = !pushWho_(); pushPaint_(); }catch(e){} }
 // בכל פתיחה (רק למי שנראה כמו איש צוות): האם הטוקן עדיין בתוקף
 function stCheck(){
   var who=curWho(), had=stTok(), was=stGet("att_open"), api=stGet("att_api");
@@ -2011,11 +2023,11 @@ function landShow_(){ entryKind=""; entMode="new"; $("namePick").hidden=true;
 // ===== (רון 10/12) מייל בכניסה + "המשך עם Google" =====
 // השרת (chk, בלי קוד) אומר מה הוא יודע: v>=71 → שדה מייל בטופסי הכניסה; gcid → הכפתור של גוגל בדף הכניסה.
 // גוגל מאמת מי האדם. אצלנו חשבון מקושר רק אחרי הזדהות רגילה אחת (קוד מדריכים / שם + הטלפון הרשום), ומאז נכנסים בלחיצה.
-var MAIL_RE_=/^[A-Za-z0-9._%][A-Za-z0-9._%+\-]*@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/, gPend=null, gLoad_=0, GNOWAY_="לא הצלחנו להיכנס עם Google. אפשר להיכנס כרגיל.";
+var MAIL_RE_=/^[A-Za-z0-9._%][A-Za-z0-9._%+\-]*@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/, gPend=null, gLoad_=0, gWait_=[], gInitCid_="", gPickBusy_=0, GNOWAY_="לא הצלחנו להיכנס עם Google. אפשר להיכנס כרגיל.";
 function mailOn_(){ return (+stGet("srv_v")||0)>=71; }
 function srvAsk_(){ var api=stGet("att_api"); if(!api) return;
   fetch(api+"?action=chk&_="+Date.now()).then(function(r){ return r.json(); }).then(function(j){ if(!j || !j.ok) return;
-    srvKeep_(j); mailFieldUpd_(); gShow_(); try{ updCodeMenu(); }catch(e){} setTimeout(pwMaybe_, 1200); }).catch(function(){}); }
+    srvKeep_(j); mailFieldUpd_(); gShow_(); try{ updCodeMenu(); }catch(e){} setTimeout(pwMaybe_, 1200); setTimeout(gAskMaybe_, 2200); }).catch(function(){}); }
 function srvKeep_(j){ try{ localStorage.setItem("srv_v", String(+j.v||0)); localStorage.setItem("g_cid", String(j.gcid||"")); localStorage.setItem("srv_pw", j.pw ? "1" : "0"); }catch(e){} }   // גם כשהשרת חזר לגרסה קודמת — מה שהוא לא מכיר נעלם מהמסך
 // ===== (רון 10/12 03:00) סיסמה אישית: "שכל אחד היה לו סיסמה, גם ככה לא יוכלו לגשת לדברים של אחרים" =====
 // נרשמים פעם אחת עם ההזדהות הרגילה (קוד מדריכים / שם + הטלפון הרשום) ובוחרים סיסמה. מאז השם תפוס: בלי הסיסמה לא נכנסים בו.
@@ -2174,21 +2186,59 @@ function gShow_(){ try{
   var cid=stGet("g_cid"), box=$("gSign"); if(!cid){ box.hidden=true; return; }
   if($("rolePick").hidden) return;
   box.hidden=false;
-  if(window.google && google.accounts && google.accounts.id) return gRender_(cid);
-  if(gLoad_) return; gLoad_=1;
-  var sc=document.createElement("script"); sc.src="https://accounts.google.com/gsi/client?hl=he"; sc.async=true;
-  sc.onload=function(){ gRender_(stGet("g_cid")); }; sc.onerror=function(){ gLoad_=0; box.hidden=true; };
-  document.head.appendChild(sc);
+  gReady_(function(){ gRender_(stGet("g_cid")); }, function(){ box.hidden=true; });
 }catch(e){} }
-function gRender_(cid){ try{
-  var el=$("gBtn"); if(!cid || el.dataset.cid===cid) return;
-  google.accounts.id.initialize({ client_id:cid, callback:gCred_, auto_select:false, cancel_on_tap_outside:true });
+// הסקריפט של Google נטען פעם אחת; מי שמחכה לו (דף הכניסה, החלון "לחבר חשבון") מקבל קריאה כשהוא מוכן או כשנכשל
+function gReady_(ok, bad){ try{
+  if(window.google && google.accounts && google.accounts.id) return ok();
+  gWait_.push([ok, bad]); if(gLoad_) return; gLoad_=1;
+  var sc=document.createElement("script"), fin=function(i){ return function(){ if(i) gLoad_=0; var a=gWait_; gWait_=[]; a.forEach(function(p){ try{ if(p[i]) p[i](); }catch(e){} }); }; };
+  sc.src="https://accounts.google.com/gsi/client?hl=he"; sc.async=true; sc.onload=fin(0); sc.onerror=fin(1); document.head.appendChild(sc);
+}catch(e){} }
+function gDraw_(el, cid){
+  if(!cid || el.dataset.cid===cid) return;
+  if(gInitCid_!==cid){ google.accounts.id.initialize({ client_id:cid, callback:gCred_, auto_select:false, cancel_on_tap_outside:true }); gInitCid_=cid; }
   var t=document.documentElement.getAttribute("data-theme"), dark = t ? t==="dark" : !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
   el.textContent=""; google.accounts.id.renderButton(el, { type:"standard", theme:dark ? "filled_black" : "outline", size:"large", text:"continue_with", shape:"pill", logo_alignment:"center", width:226, locale:"he" });
   el.dataset.cid=cid;
-}catch(e){ try{ $("gSign").hidden=true; }catch(x){} } }
+}
+function gRender_(cid){ try{ gDraw_($("gBtn"), cid); }catch(e){ try{ $("gSign").hidden=true; }catch(x){} } }
+// (רון 10/12) מי שכבר בפנים: מחברים את חשבון Google עם מה שכבר שמור בטלפון מהכניסה הרגילה (אותה הוכחה שהשרת בודק בכניסה)
+function gMine_(){ try{
+  var r=pwRole_(), w=curWho();
+  if(r==="staff"){ var t=stTok(); return (t && pNameOk_(w)) ? {role:"staff", name:w, tok:t} : null; }
+  if(r==="kid"){ var ph=pPhones()[w]||""; return (ph && pNameOk_(w)) ? {role:"kid", name:w, phone:ph} : null; }
+  var ks=pKids().slice(0,4), ps=pPhonesFor_(ks), pn=pName(); return (ks.length && ps.some(Boolean) && pNameOk_(pn)) ? {role:"parent", name:pn, kids:ks, phones:ps} : null;
+}catch(e){ return null; } }
+function gCan_(){ try{ return mailOn_() && !!stGet("g_cid") && stGet("g_linked")!=="1" && $("rolePick").hidden && $("namePick").hidden && !!gMine_(); }catch(e){ return false; } }
+// פעם אחת בלבד, לבד; אחר כך רק מהתפריט ("חיבור חשבון Google")
+function gAskMaybe_(){ try{ if(stGet("g_ask")==="1" || !gCan_() || pwAnyOpen_() || pwNeed_() || bioLocked()) return; gAskOpen_(true); }catch(e){} }
+function gAskOpen_(auto){
+  $("gPickErr").hidden=true; $("gPickSt").hidden=true;
+  gReady_(function(){ try{
+    if(auto && (stGet("g_ask")==="1" || pwAnyOpen_())) return;   // בינתיים נפתח חלון אחר — ננסה בפתיחה הבאה
+    $("gPick").hidden=false;   // קודם פותחים: הכפתור של Google מצויר לתוך מקום שכבר נראה
+    try{ gDraw_($("gPickBtn"), stGet("g_cid")); }catch(e){ $("gPick").hidden=true; if(!auto) toast("אין חיבור ל-Google. נסו שוב", true); return; }
+    if(auto){ try{ localStorage.setItem("g_ask","1"); }catch(e){} }
+  }catch(e){} }, function(){ if(!auto) toast("אין חיבור ל-Google. נסו שוב", true); });
+}
+function gLinkErr_(j){ var e=String((j && j.error)||"");
+  return e==="exists" ? "השם הזה כבר מחובר לחשבון אחר. לשינוי פונים לרכז."
+    : e==="too many" ? "חשבון Google הזה כבר מחובר לכמה שמות. בחרו חשבון אחר."
+    : e==="busy" ? "יותר מדי ניסיונות כרגע. נסו שוב בעוד כמה דקות."
+    : "לא הצלחנו לחבר את החשבון. אפשר לנסות שוב אחר כך."; }
+function gPickCred_(cred){
+  var o=gMine_(), err=$("gPickErr"), stt=$("gPickSt"); if(!o){ $("gPick").hidden=true; return; }
+  if(gPickBusy_) return; gPickBusy_=1;
+  o.action="gLink"; o.cred=cred; err.hidden=true; stt.textContent="מחבר…"; stt.hidden=false;
+  stPost(o).then(function(j){ gPickBusy_=0; stt.hidden=true;
+    if(j && j.ok){ try{ localStorage.setItem("g_linked","1"); localStorage.setItem("g_ask","1"); }catch(e){} $("gPick").hidden=true; try{ updCodeMenu(); }catch(e){} toast("חשבון Google חובר"); return; }
+    err.textContent=gLinkErr_(j); err.hidden=false;
+  }).catch(function(){ gPickBusy_=0; stt.hidden=true; err.textContent="אין חיבור. נסו שוב"; err.hidden=false; });
+}
 function gCred_(resp){
   var cred=resp && resp.credential; if(!cred) return;
+  if(!$("gPick").hidden) return gPickCred_(cred);
   gPend={ cred:cred, email:"" }; gNote_("בודק…");
   stPost({action:"gIn", cred:cred}).then(function(j){
     if(j && j.ok && j.linked){ gPend=null; gNote_(""); return gApply_(j); }
@@ -2198,7 +2248,7 @@ function gCred_(resp){
 }
 // חשבון מקושר: הטלפון מקבל בדיוק את מה שהיה נשמר בו אחרי כניסה רגילה
 function gApply_(j){
-  try{ if("pw" in j) localStorage.setItem("acc_pw", j.pw ? "1" : "0"); }catch(e){}
+  try{ if("pw" in j) localStorage.setItem("acc_pw", j.pw ? "1" : "0"); localStorage.setItem("g_linked","1"); localStorage.setItem("g_ask","1"); }catch(e){}
   if(j.role==="staff" && j.tok){ $("rolePick").hidden=true; try{ localStorage.setItem("att_tok", j.tok); localStorage.setItem("att_open","0"); }catch(e){} entryKind="staff"; return finishName(j.name, true); }
   if(j.role==="kid" && j.name){ $("rolePick").hidden=true; pPhoneSet_(j.name, j.phone); try{ localStorage.removeItem("pk_cache"); }catch(e){} entryKind="kid"; return finishName(j.name, false); }
   if(j.role==="parent" && j.name && (j.kids||[]).length){ var pn=j.name, ks=j.kids.slice(0,4);
@@ -2209,7 +2259,8 @@ function gApply_(j){
   gNote_(GNOWAY_);
 }
 // אחרי כניסה רגילה שהצליחה: אם לפני כן נלחץ "המשך עם Google" — מקשרים את החשבון, עם אותה הוכחה
-function gLinkTry_(o){ try{ if(!gPend || !gPend.cred) return; o.action="gLink"; o.cred=gPend.cred; gPend=null; stPost(o).catch(function(){}); }catch(e){} }
+function gLinkTry_(o){ try{ if(stGet("g_cid")) localStorage.setItem("g_ask","1"); }catch(e){}
+  try{ if(!gPend || !gPend.cred) return; o.action="gLink"; o.cred=gPend.cred; gPend=null; stPost(o).then(function(j){ if(j && j.ok){ try{ localStorage.setItem("g_linked","1"); }catch(e){} try{ updCodeMenu(); }catch(e){} } }).catch(function(){}); }catch(e){} }
 $("rolePick").addEventListener("click", function(e){
   var b=e.target.closest("[data-rp]"); if(!b) return;
   var k=b.dataset.rp;
@@ -2227,7 +2278,7 @@ function logoutAsk_(){
 function logoutDo_(){
   var done=false, btn=$("outYes"); btn.disabled=true;
   var fin=function(){ if(done) return; done=true;
-    try{ ["who","att_who","role","pkids","pphones","pname","pmail","acc_pw","pw_later","preg","pk_cache","pk_push","att_tok","att_ok","att_cache","att_hcache","att_roster","att_gender","att_fem","gen_ask","push_on","push_ep","push_chk","bioOn","bioId","sinel_work","sinel_day","dev_view","dev_sim"].forEach(function(k){ localStorage.removeItem(k); }); store.set("who",""); store.set("pin",""); localStorage.setItem("att_open","0"); }catch(e){}   // att_open="0": בלי קוד מדריכים — אין מסכי צוות (טל 1/12 20:32)
+    try{ ["who","att_who","role","pkids","pphones","pname","pmail","acc_pw","pw_later","g_ask","g_linked","preg","pk_cache","pk_push","att_tok","att_ok","att_cache","att_hcache","att_roster","att_gender","att_fem","gen_ask","push_on","push_ep","push_chk","bioOn","bioId","sinel_work","sinel_day","dev_view","dev_sim"].forEach(function(k){ localStorage.removeItem(k); }); store.set("who",""); store.set("pin",""); localStorage.setItem("att_open","0"); }catch(e){}   // att_open="0": בלי קוד מדריכים — אין מסכי צוות (טל 1/12 20:32)
     try{ history.replaceState(null, "", location.pathname+location.search); }catch(e){}
     location.reload();
   };
@@ -2362,6 +2413,8 @@ $("nameHave").addEventListener("click", entHave_); $("pgHave").addEventListener(
 $("pwSave").addEventListener("click", pwSave_); $("pwLater").addEventListener("click", pwLater_);
 $("mnPass").addEventListener("click", function(){ document.documentElement.classList.remove("sideopen"); pwOpen_(pwNeed_() ? "set" : "change"); });
 $("mnAcc").addEventListener("click", function(){ document.documentElement.classList.remove("sideopen"); accOpen_(); });
+$("mnG").addEventListener("click", function(){ document.documentElement.classList.remove("sideopen"); gAskOpen_(false); });
+$("gPickLater").addEventListener("click", function(){ $("gPick").hidden=true; });
 $("accClose").addEventListener("click", function(){ $("accPick").hidden=true; });
 $("accQ").addEventListener("input", accPaint_);
 $("accList").addEventListener("click", function(e){ var b=e.target.closest("button[data-acc]"); if(b) accTap_(b); });
@@ -2373,7 +2426,7 @@ window.addEventListener("message", function(e){
   pwOpen_(pwNeed_() ? "set" : "in", pwNeed_() ? "" : "צריך להיכנס שוב עם הסיסמה. אם רכז איפס אותה, לוחצים \"התנתקות\" ונכנסים מחדש.");
 });
 setTimeout(function(){ try{ if(!($("rolePick").hidden && $("namePick").hidden)) return;
-  var now=Date.now(); if(now-(+stGet("srv_at")||0) < 6e5) return pwMaybe_();   // לא יותר מפעם בעשר דקות — לא להעמיס על השרת
+  var now=Date.now(); if(now-(+stGet("srv_at")||0) < 6e5){ pwMaybe_(); setTimeout(gAskMaybe_, 1000); return; }   // לא יותר מפעם בעשר דקות — לא להעמיס על השרת
   localStorage.setItem("srv_at", String(now)); srvAsk_(); }catch(e){} }, 2500);   // מי שכבר בפנים: בודקים מה השרת יודע, ואם צריך — מבקשים לבחור סיסמה
 $("ppName").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); $("pkFirst").focus(); } });
 $("pgCancel").addEventListener("click", function(){ if(pgStep===2){ pgStep=1; pgStepShow_(); return; }   // משלב הטלפון — חזרה לשם הילד
