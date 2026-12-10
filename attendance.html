@@ -1795,8 +1795,8 @@ function pmName_(){ if(DEV) return ""; try{ var w=norm(localStorage.getItem("who
 function pPhones_(){ if(DEV && DEV.kind!=="staff"){ var dp={}; dp[DEV.name]=DEV.phone; return dp; } try{ var o=JSON.parse(localStorage.getItem("pphones")||"{}"); return (o && typeof o==="object") ? o : {}; }catch(e){ return {}; } }
 function pPhoneSet_(kid, ph){ try{ var o=pPhones_(); if(ph) o[kid]=ph; else delete o[kid]; localStorage.setItem("pphones", JSON.stringify(o)); }catch(e){} }
 var ASST_PH_BAD_="המספר לא מתאים לטלפון שהמדריך רשם לך. רשמו את הטלפון שלך, או פנו למדריך.";   // (רון 8/12) עוזר מדריך שהוא לא שייט
-var PPHONE_ERR_={ "phone":"המספר לא מתאים למה שרשום אצלנו. נסו את המספר של ההורה השני, אם יש, או פנו לרכז.", "nophone":"לילד הזה עוד לא רשום אצלנו מספר טלפון. פנו למדריך או לרכז כדי להוסיף.", "locked":"יותר מדי ניסיונות. נסו שוב בעוד שעה, או פנו לרכז.", "need phone":"" };
-function pKidFind_(name, phone){ return fetch(API, {method:"POST", body:JSON.stringify({action:"kidFind", name:name, phone:phone||"", sailor:SAILOR_MODE ? 1 : undefined})}).then(function(r){ return r.json(); }); }   // sailor: כרטיס השייט מקבל גם את אחראי הבטיחות (הורה לא)
+var PPHONE_ERR_={ "pass":"לשם הזה כבר נבחרה סיסמה. נכנסים איתה כדי לראות את הפרטים.", "phone":"המספר לא מתאים למה שרשום אצלנו. נסו את המספר של ההורה השני, אם יש, או פנו לרכז.", "nophone":"לילד הזה עוד לא רשום אצלנו מספר טלפון. פנו למדריך או לרכז כדי להוסיף.", "locked":"יותר מדי ניסיונות. נסו שוב בעוד שעה, או פנו לרכז.", "need phone":"" };
+function pKidFind_(name, phone){ return fetch(API, {method:"POST", body:JSON.stringify({action:"kidFind", name:name, phone:phone||"", sailor:SAILOR_MODE ? 1 : undefined})}).then(function(r){ return r.json(); }).then(pwSee_); }   // sailor: כרטיס השייט מקבל גם את אחראי הבטיחות (הורה לא)
 function pSay_(act, i){ try{ if(window.parent!==window) window.parent.postMessage({type:"parentAct", act:act, i:i}, location.origin); }catch(e){} }
 function parentBoot_(){
   if(DEV && DEV.kind!=="staff"){   // מצב בדיקה: הטלפון הרשום של השייט נלקח מהרשימות (למשתמש הבדיקה יש קוד מדריכים), כדי שהכרטיס ייפתח בדיוק כמו אצל המשפחה
@@ -1887,7 +1887,8 @@ function shokoAct_(b, kids){
   var take=b.dataset.shk!=null, p=(take?b.dataset.shk:b.dataset.shx).split("|"), d=state.pk||{}, k=(d.kids||[])[+p[0]]; if(!k) return;
   var lbl=b.textContent; b.disabled=true; b.textContent=take?"רושם…":"מבטל…";
   var kq=(kids||[])[k.q]||k.name;   // השם כמו שנשמר בכניסה — לפיו שמור הטלפון שאומת
-  fetch(API, {method:"POST", body:JSON.stringify({action:take?"shokoTake":"shokoCancel", name:k.name, phone:pPhones_()[kq]||"", branch:k.branch, day:k.day, head:k.head, date:p[1], parent:pmName_()})}).then(function(r){ return r.json(); }).then(function(j){
+  fetch(API, {method:"POST", body:JSON.stringify({action:take?"shokoTake":"shokoCancel", name:k.name, phone:pPhones_()[kq]||"", branch:k.branch, day:k.day, head:k.head, date:p[1], parent:pmName_()})}).then(function(r){ return r.json(); }).then(pwSee_).then(function(j){
+    if(j && !j.ok && j.error==="pass"){ toast("צריך להיכנס עם הסיסמה", "bad"); renderParentHome_(kids); return; }
     if(j && !j.ok && (j.error in PPHONE_ERR_)){ toast("צריך לאמת שוב את מספר הטלפון", "bad"); pPhoneSet_(kq, ""); try{ localStorage.removeItem("pk_cache"); }catch(e){} parentBoot_(); return; }
     if(j && j.shoko){   // התמונה המעודכנת של הקבוצה הזו
       d.shoko=(d.shoko||[]).filter(function(q){ return !(q.branch===k.branch && q.day===k.day && String(q.head)===String(k.head)); })
@@ -1913,7 +1914,7 @@ var PM_IC={ wind:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h10.5
 // השייט בוחר תאריך (ואם רוצה — בוקר / צהריים והערה); הבקשה עוברת לרכז, והתשובה מופיעה כאן. בלי שיבוץ לקבוצה.
 var SEA_ERR_={ "own day":"זה יום הפעילות שלך, לא צריך בקשה.", "exists":"כבר יש בקשה לתאריך הזה.", "limit":"יש כבר 3 בקשות שמחכות לתשובה.", "bad date":"אפשר לבקש עד חודש קדימה.", "age":"אימון אישי הוא מגיל 11.", "mate name":"כותבים שם מלא של השייט שמצרפים: פרטי ומשפחה.", "no mate":"לא מצאנו שייט בשם הזה. כותבים את השם כמו בהרשמה.", "mate self":"אי אפשר לצרף את עצמך.", "mate limit":"אפשר לצרף עד חמישה שייטים.", "mate age":"השייט שצירפת עוד לא בגיל לאימון אישי (מגיל 11).", "not yours":"הבקשה הזו כבר לא ברשימה שלך. רעננו את המסך.", "busy":"יותר מדי ניסיונות כרגע. נסו שוב בעוד כמה דקות." };
 var SEA_ST_={ "ממתין":"ממתין לאישור", "אושר":"אושר", "לא אושר":"לא אושר" };
-function seaPost_(body){ var n=pKids_()[0]||""; body.name=n; body.phone=pPhones_()[n]||""; return fetch(API, {method:"POST", body:JSON.stringify(body)}).then(function(r){ return r.json(); }); }
+function seaPost_(body){ var n=pKids_()[0]||""; body.name=n; body.phone=pPhones_()[n]||""; return fetch(API, {method:"POST", body:JSON.stringify(body)}).then(function(r){ return r.json(); }).then(pwSee_); }
 // (טל 4/12 13:36) שייט שנכנס: טלפון ומייל משלו, תאריך לידה, מידת חולצה. פעם אחת (אפשר "אחר כך" — חוזר אחרי שבועיים); "הפרטים שלי" למטה לעדכון. רק הרכזים רואים
 var KI_ERR_={ "bad phone":"מספר הטלפון לא תקין. נייד, 10 ספרות.", "bad email":"כתובת המייל לא תקינה.", "bad date":"תאריך הלידה לא תקין.", "bad size":"בוחרים מידה מהרשימה.", "need phone":"צריך להיכנס שוב עם הטלפון של ההורים." };
 function kiLoad_(kids){
@@ -1960,7 +1961,7 @@ function seaLoad_(kids){
 function seaLoadKids_(kids, d){
   if(SAILOR_MODE || state.seaOff) return; var seen={}, ph=pPhones_();
   (d.kids||[]).forEach(function(k){ var n=kids[k.q]||k.name; if(seen[k.name] || !ph[n]) return; seen[k.name]=1;
-    fetch(API, {method:"POST", body:JSON.stringify({action:"seaReqMine", name:n, phone:ph[n]})}).then(function(r){ return r.json(); }).then(function(j){
+    fetch(API, {method:"POST", body:JSON.stringify({action:"seaReqMine", name:n, phone:ph[n]})}).then(function(r){ return r.json(); }).then(pwSee_).then(function(j){
       if(j && !j.ok && /unknown action/i.test(j.error||"")){ state.seaOff=true; return; }
       if(!(j && j.ok)) return;
       var had=JSON.stringify((state.seaKids||{})[k.name]||[]); (state.seaKids=state.seaKids||{})[k.name]=j.reqs||[];
@@ -1989,7 +1990,7 @@ function absHTML_(d, k, g, ci, fut){
 function absBind_(main, kids, d){
   var F=function(ci){ return (state.absF=state.absF||{})[ci]; }, K=function(ci){ return (d.kids||[])[+ci]; };
   var keep=function(ci){ var f=F(ci), inp=main.querySelector('[data-absn="'+ci+'"]'); if(f && inp) f.note=inp.value; };
-  var send=function(k, body){ var n=kids[k.q]||k.name; body.action="absSet"; body.name=n; body.phone=pPhones_()[n]||""; return fetch(API, {method:"POST", body:JSON.stringify(body)}).then(function(r){ return r.json(); }); };
+  var send=function(k, body){ var n=kids[k.q]||k.name; body.action="absSet"; body.name=n; body.phone=pPhones_()[n]||""; return fetch(API, {method:"POST", body:JSON.stringify(body)}).then(function(r){ return r.json(); }).then(pwSee_); };
   var apply=function(k, j){ d.abs=(d.abs||[]).filter(function(a){ return a.name!==k.name; }).concat(j.abs||[]); try{ var c=JSON.parse(localStorage.getItem("pk_cache")||"null"); if(c && c.d){ c.d.abs=d.abs; localStorage.setItem("pk_cache", JSON.stringify(c)); } }catch(e){} };
   main.querySelectorAll("[data-absopen]").forEach(function(b){ b.onclick=function(){ (state.absF=state.absF||{})[b.dataset.absopen]={date:"", note:""}; renderParentHome_(kids); }; });
   main.querySelectorAll("[data-absno]").forEach(function(b){ b.onclick=function(){ delete state.absF[b.dataset.absno]; renderParentHome_(kids); }; });
@@ -2102,7 +2103,8 @@ function seaBind_(main, kids){
       state.seaFindT=setTimeout(function(){ seaPost_({action:"seaMateFind", q:q}).then(function(j){ if(!sm.isConnected || norm(sm.value)!==q) return; drawSug(j && j.ok ? j.names : []); }).catch(function(){}); }, 300); };
   }
   main.querySelectorAll("[data-seamx]").forEach(function(b){ b.onclick=function(){ keep(); var f=state.seaForm; f.mates=(f.mates||[]).filter(function(x, i){ return i!==+b.dataset.seamx; }); renderParentHome_(kids); }; });
-  var fail=function(j){ if(j && !j.ok && (j.error in PPHONE_ERR_)){ toast("צריך לאמת שוב את מספר הטלפון", "bad"); pPhoneSet_(pKids_()[0]||"", ""); try{ localStorage.removeItem("pk_cache"); }catch(e){} state.seaOk=false; parentBoot_(); return true; } return false; };
+  var fail=function(j){ if(j && !j.ok && j.error==="pass"){ toast("צריך להיכנס עם הסיסמה", "bad"); renderParentHome_(kids); return true; }
+    if(j && !j.ok && (j.error in PPHONE_ERR_)){ toast("צריך לאמת שוב את מספר הטלפון", "bad"); pPhoneSet_(pKids_()[0]||"", ""); try{ localStorage.removeItem("pk_cache"); }catch(e){} state.seaOk=false; parentBoot_(); return true; } return false; };
   if($("sea_send")) $("sea_send").onclick=function(){ keep(); var f=state.seaForm, b=this, er=$("sea_err"), say=function(m){ er.textContent=m; er.hidden=!m; };
     if(!f.date) return say("בוחרים יום.");
     var lbl=b.textContent; b.disabled=true; busyOn_(b, "שולח…"); say("");
@@ -2175,7 +2177,8 @@ function renderParentHome_(kids){
   var anyShoko=(d.kids||[]).length>0 && (!SAILOR_MODE || (+d.pv||0)>=70), pushOn=false; try{ pushOn=localStorage.getItem("pk_push")==="1"; }catch(e){}
   var askPush=false; try{ askPush=anyShoko && !pushOn && !(d.verify||[]).length && Date.now()-(+localStorage.getItem("pk_push_ask")||0) > 14*864e5; }catch(e){}
   var askH=askPush ? '<div class="pmcard pmask"><div class="pmkid"><b>התראות מהמרכז</b></div><div class="pmmsg">'+(SAILOR_MODE ? 'הודעות מהרכזים ותזכורות לאירועים יגיעו ישר לטלפון שלך.' : 'הודעות מהרכזים, תזכורות לאירועים וסבב השוקו יגיעו ישר לטלפון.')+'</div><div class="pmvrow"><button type="button" class="asin pri" id="pm_ask_on">הפעלה</button><button type="button" class="asin" id="pm_ask_no">לא עכשיו</button></div></div>' : '';
-  var verify=(d.verify||[]).map(function(v, vi){ return '<div class="pmcard pmver"><div class="pmkid"><b>'+esc(v.name)+'</b></div><div class="pmmsg">'+(SAILOR_MODE ? (v.asst ? 'כדי לפתוח את הכרטיס שלך, רושמים פעם אחת את הטלפון שלך (זה שהמדריך רשם).' : 'כדי לפתוח את הכרטיס שלך, כותבים פעם אחת את מספר הטלפון של אמא או אבא (זה שרשום בהרשמה).') :'כדי לראות את הפרטים, כותבים פעם אחת את מספר הטלפון שרשום בהרשמה (של אחד ההורים).')+'</div>'+
+  var verify=(d.verify||[]).map(function(v, vi){ if(v.err==="pass") return '<div class="pmcard pmver"><div class="pmkid"><b>'+esc(v.name)+'</b></div><div class="pmmsg">'+esc(PPHONE_ERR_.pass)+'</div><div class="pmvrow"><button type="button" class="asin pri" data-pvpw="1">כניסה עם סיסמה</button></div></div>';
+    return '<div class="pmcard pmver"><div class="pmkid"><b>'+esc(v.name)+'</b></div><div class="pmmsg">'+(SAILOR_MODE ? (v.asst ? 'כדי לפתוח את הכרטיס שלך, רושמים פעם אחת את הטלפון שלך (זה שהמדריך רשם).' : 'כדי לפתוח את הכרטיס שלך, כותבים פעם אחת את מספר הטלפון של אמא או אבא (זה שרשום בהרשמה).') :'כדי לראות את הפרטים, כותבים פעם אחת את מספר הטלפון שרשום בהרשמה (של אחד ההורים).')+'</div>'+
     '<div class="pmvrow"><input type="tel" inputmode="tel" class="asin" maxlength="20" dir="ltr" placeholder="'+(v.asst ? 'הטלפון שלך' : 'מספר הטלפון')+'" aria-label="'+(v.asst ? 'הטלפון שלך, זה שהמדריך רשם' : 'מספר הטלפון שרשום בהרשמה')+'" data-pvi="'+vi+'"><button type="button" class="asin pri" data-pvok="'+vi+'">אישור</button></div>'+
     '<div class="pmverr" data-pve="'+vi+'"'+(PPHONE_ERR_[v.err] && v.err!=="need phone" ? '' : ' hidden')+'>'+esc((v.err!=="need phone" && (v.asst && v.err==="phone" ? ASST_PH_BAD_ : PPHONE_ERR_[v.err]))||"")+'</div></div>'; }).join('');
   var none=(d.none||[]).map(function(n){ return '<div class="pmcard"><div class="pmkid"><b>'+esc(n)+'</b></div><div class="pmmsg">'+(SAILOR_MODE?'לא מצאנו את השם הזה ברשימות. בפרופיל לוחצים "התנתק" ונכנסים שוב עם השם כמו בהרשמה, או פונים למדריך.':'לא מצאנו את השם הזה ברשימות. בדקו שהוא כתוב כמו בהרשמה, או פנו לרכז.')+'</div></div>'; }).join('');
@@ -2187,6 +2190,7 @@ function renderParentHome_(kids){
       (kids||[]).map(function(n,i){ return (kids.length>1?'<button type="button" class="linkbtn" data-pmrm="'+i+'">הסרת '+esc(n)+'</button>':''); }).join('')+
       (pmName_()?'<button type="button" class="linkbtn" id="pm_name">השם שלך: '+esc(pmName_())+' (שינוי)</button>':'')+
       '<button type="button" class="linkbtn" id="pm_out">התנתק</button></div></div>');   // (טל 1/12 19:55) חוזרים לדף הכניסה: מדריך / שייט / הורה
+  main.querySelectorAll("[data-pvpw]").forEach(function(b){ b.onclick=function(){ needPassT_=0; needPass_(); }; });   // (רון 10/12) החלון של הסיסמה נפתח באפליקציה
   if(SAILOR_MODE) kiBind_(kids);
   (d.kids||[]).forEach(function(k, ci){ var el=main.querySelector('[data-pmwx="'+ci+'"]'); if(!el) return;
     var g=(state.all||[]).filter(function(x){ return x.branch===k.branch && x.day===k.day && String(x.head)===String(k.head); })[0], nd=g&&nextDateOf(g); if(!nd) return;
@@ -2244,11 +2248,17 @@ function saveName(){
 
 // (רון) קוד מדריכים: כל בקשה נשלחת עם הטוקן. "auth" מהשרת = הקוד הוחלף / לא הוזן → מוחקים את המידע השמור ומבקשים קוד
 function stTok_(){ try{ return localStorage.getItem("att_tok")||""; }catch(e){ return ""; } }
+var needPassT_=0;
+function needPass_(){ var t=Date.now(); if(t-needPassT_<4000) return; needPassT_=t;
+  try{ if(window.parent!==window) window.parent.postMessage({type:"needPass"}, location.origin); }catch(e){} }
+function pwSee_(j){ if(j && j.ok===false && j.error==="pass") needPass_(); return j; }   // (רון 10/12) סיסמה אישית: השרת ביקש אותה — החלון נפתח באפליקציה
 function needCode_(j){
+  pwSee_(j);
   if(!(j && j.ok===false && j.error==="auth")) return j;
+  var mine=false; try{ mine=/^u1\./.test(localStorage.getItem("att_tok")||""); }catch(e){}   // (רון 10/12) האסימון שנדחה היה אישי (סיסמה) — האפליקציה תבקש את הסיסמה, לא את קוד המדריכים
   try{ ["att_tok","att_ok","att_cache","att_hcache","att_roster"].forEach(function(k){ localStorage.removeItem(k); }); localStorage.setItem("att_open","0"); }catch(e){}
   var emb = window.parent!==window;
-  try{ if(emb) window.parent.postMessage({type:"needCode"}, location.origin); }catch(e){}
+  try{ if(emb) window.parent.postMessage({type:"needCode", pass:j.need==="pass", mine:mine}, location.origin); }catch(e){}
   setTimeout(function(){ $("main").innerHTML = '<div class="msg">צריך להזין את קוד המדריכים'+(emb?'.':' — נכנסים דרך האפליקציה.')+'</div>'; }, 0);
   return j;
 }

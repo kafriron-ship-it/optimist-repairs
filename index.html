@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261210-0310">
+<meta name="build" content="20261210-0445">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=9"></script>
@@ -71,7 +71,7 @@ body{margin:0}[hidden]{display:none!important}*{-webkit-tap-highlight-color:tran
 /* Layout: one narrow column, sticky sail-number header + three tabs (report / parts to bring / by boat) */
 :root{
   --bg:#f4f7fb; --surface:#ffffff; --ink:#132640; --muted:#56677d; --line:#d8e1ec;
-  --navy:#2161ad; --flag:#ec8f33; --flag-ink:#2b1400; --ok:#1d7f62; --stop:#c63a28; --chip:#e7eef8;
+  --navy:#2161ad; --flag:#ec8f33; --flag-ink:#2b1400; --ok:#1d7f62; --stop:#c63a28; --stop-ink:#a32d1e; --chip:#e7eef8;
   --head:#2161ad; --head-ink:#ffffff;
   --display:"Assistant",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
   --body:"Assistant",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
@@ -79,10 +79,10 @@ body{margin:0}[hidden]{display:none!important}*{-webkit-tap-highlight-color:tran
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0b1422; --surface:#132134; --ink:#e7eef8; --muted:#94a6bd; --line:#24374f;
-  --navy:#6ea6e8; --flag:#f19a45; --flag-ink:#2b1400; --ok:#4cc39a; --stop:#ff6b55; --chip:#1b2c44; --head:#163a66; --head-ink:#ffffff; color-scheme:dark}}
+  --navy:#6ea6e8; --flag:#f19a45; --flag-ink:#2b1400; --ok:#4cc39a; --stop:#ff6b55; --stop-ink:#ff6b55; --chip:#1b2c44; --head:#163a66; --head-ink:#ffffff; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0b1422; --surface:#132134; --ink:#e7eef8; --muted:#94a6bd; --line:#24374f;
-  --navy:#6ea6e8; --flag:#f19a45; --flag-ink:#2b1400; --ok:#4cc39a; --stop:#ff6b55; --chip:#1b2c44; --head:#163a66; --head-ink:#ffffff; color-scheme:dark}
+  --navy:#6ea6e8; --flag:#f19a45; --flag-ink:#2b1400; --ok:#4cc39a; --stop:#ff6b55; --stop-ink:#ff6b55; --chip:#1b2c44; --head:#163a66; --head-ink:#ffffff; color-scheme:dark}
 html,body{background:var(--bg);color:var(--ink)}
 body{font-family:var(--body);font-size:16px;line-height:1.45;direction:rtl}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--head)}
@@ -185,7 +185,7 @@ section{display:flex;flex-direction:column;gap:18px;padding-top:20px}
 input.need{border-color:var(--stop)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--stop) 30%,transparent)}
 .pick #nameSave,.pick #newCodeSave,.pick #sinelYes,.pick #pushOn{background:var(--flag);color:var(--flag-ink);border:0}
 .namebtn{background:rgba(255,255,255,.16);color:inherit;border:0;border-radius:999px;font:600 .8125rem var(--body);padding:2px 10px;margin-inline-start:8px;cursor:pointer}
-.needmsg{color:var(--stop);font-weight:700;font-size:.875rem;margin-top:6px}
+.needmsg{color:var(--stop-ink);font-weight:700;font-size:.875rem;margin-top:6px}
 .bfilter{margin:0}
 .pick{position:fixed;inset:0;z-index:60;background:rgba(10,20,40,.55);display:flex;align-items:center;justify-content:center;padding:16px}
 .pick>div{background:var(--bg);border-radius:16px;padding:20px;max-width:380px;width:100%;display:flex;flex-direction:column;gap:12px}
@@ -1038,6 +1038,18 @@ html.prole nav,html.prole #meBtn,html.prole #fbBtn{display:none!important}html.p
 .landing .lhead h2{position:absolute!important;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .landing .lhead{margin-bottom:30px}
 .landing .lopts{display:flex;flex-direction:column;align-items:center;gap:12px}
+/* (רון 10/12) רכז: רשימת החשבונות לאיפוס סיסמה */
+.acclist{display:flex;flex-direction:column;gap:8px;max-height:42vh;overflow:auto;-webkit-overflow-scrolling:touch}
+.acclist:empty{display:none}
+.accrow{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.accrow>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:start}
+.accrow b{font:700 1rem var(--body);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.accrow span{font:500 .8125rem var(--body);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.accrow button{flex:none;min-height:44px;min-width:76px;padding:0 14px;border:1px solid color-mix(in srgb,var(--ink) 22%,transparent);border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink);font:700 .9375rem var(--body);cursor:pointer}
+.accrow button.sure{border-color:var(--stop);color:var(--stop-ink);background:var(--surface)}
+.accrow button:disabled{opacity:.5}
+.accnone{margin:0;color:var(--muted);font:500 .9375rem var(--body);text-align:center}
+#namePass{margin-top:8px}
 /* (רון 10/12) "המשך עם Google" בדף הכניסה */
 .landing .gsign{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:6px}
 .landing .gsign[hidden]{display:none}
@@ -1060,7 +1072,7 @@ html.prole nav,html.prole #meBtn,html.prole #fbBtn{display:none!important}html.p
 .mesheet .meset[aria-expanded="true"]+#meSlot .navx{border-radius:0 0 18px 18px}
 .mesheet .mehead .meout{display:inline-flex!important;align-items:center;gap:6px;color:color-mix(in srgb,var(--navy) 62%,var(--ink))!important;font-weight:700!important;margin-top:6px;min-height:32px;padding:0 12px;border:1px solid color-mix(in srgb,var(--navy) 36%,transparent);border-radius:999px;background:color-mix(in srgb,var(--navy) 10%,transparent)}   /* (רון 10/12) נראה כמו כפתור */
 .mesheet .mehead .meout svg{width:16px;height:16px;flex:none}
-#outPick #outYes{background:var(--navy);color:var(--bg);border:0;box-shadow:0 6px 16px color-mix(in srgb,var(--navy) 26%,transparent)}
+#outPick #outYes,#pwPick #pwSave{background:var(--navy);color:var(--bg);border:0;box-shadow:0 6px 16px color-mix(in srgb,var(--navy) 26%,transparent)}
 /* הבחירה בולטת: רק האפשרות שנבחרה היא "גלולה" */
 #namePick .seg2 button:not([aria-pressed="true"]),#namePick .seg button:not([aria-pressed="true"]){background:transparent!important;box-shadow:none!important;border-color:transparent!important}
 /* חלון בלי "קרן אור" באמצע (שכבת השפה המוארת נראתה דרך הזכוכית) */
@@ -1105,6 +1117,8 @@ button.isdone::after{content:""!important;position:absolute;inset:0;margin:auto;
       <button type="button" id="mnName" hidden title="התנתקות"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span id="mnNameT"></span><span aria-hidden="true" style="opacity:.6">✎</span></button>
       <button type="button" id="mnShare"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span>שליחת האפליקציה</span></button>
       <button type="button" id="mnCode" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4"/><path d="m10.4 12.6 9.1-9.1M16.5 6.5l2.5 2.5M14.3 8.7l1.8 1.8"/></svg><span>קוד מדריכים</span></button>
+      <button type="button" id="mnPass" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>סיסמה</span></button>
+      <button type="button" id="mnAcc" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v4.5H8"/><rect x="9" y="11.5" width="6" height="4.5" rx="1"/><path d="M10.5 11.5v-1a1.5 1.5 0 0 1 3 0v1"/></svg><span>איפוס סיסמה</span></button>
       <button type="button" id="mnPush" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg><span>התראה לפני עבודה</span><span class="msw" aria-hidden="true"><span class="segopt on">כבוי</span><span class="segopt">פועל</span></span></button>
       <button type="button" id="mnBio" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 4.6A9 9 0 0 1 20.5 11"/><path d="M3.8 8.5A9 9 0 0 0 3 12.3"/><path d="M6.3 19.6c.9-1.9 1.4-4.1 1.4-6.4a4.3 4.3 0 0 1 8.6 0c0 .9 0 1.8-.1 2.6"/><path d="M12 13.2c0 3-.7 5.8-2 8.1"/><path d="M15.7 18.7c-.3 1-.7 2-1.2 2.9"/><path d="M20.6 15.2c-.2 1.5-.5 2.9-1 4.2"/><path d="M9.8 8.2A4.3 4.3 0 0 1 16 9"/></svg><span>נעילה בטביעת אצבע</span><span class="msw" aria-hidden="true"><span class="segopt on">כבוי</span><span class="segopt">פועל</span></span></button>
       <button type="button" id="mnSfx" aria-pressed="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>צלילים · פועלים</span></button>
@@ -1297,8 +1311,10 @@ button.isdone::after{content:""!important;position:absolute;inset:0;margin:auto;
     <div class="pkfound" id="pkFound" hidden></div>
     <input id="pkPhone" type="text" inputmode="tel" maxlength="20" placeholder="מספר הטלפון שרשום בהרשמה" autocomplete="tel" enterkeyhint="done" dir="ltr" style="text-align:right">
     <input id="pkMail" type="text" inputmode="email" maxlength="80" placeholder="המייל שלך" autocomplete="email" autocapitalize="off" spellcheck="false" enterkeyhint="done" dir="ltr" style="text-align:right" hidden>   <!-- (רון 10/12) מייל בכניסה: חובה להורים ולצוות, לא חובה לשייטים. מופיע רק כשהשרת יודע לשמור אותו -->   <!-- (טל / רון 1/12 ערב) אימות: שם הילד + הטלפון שרשום לו -->
+    <input id="pkPass" type="password" maxlength="64" placeholder="בחרו סיסמה (6 תווים לפחות)" autocomplete="new-password" enterkeyhint="done" hidden>   <!-- (רון 10/12) סיסמה אישית -->
     <div class="needmsg" id="pgNeed" hidden></div>
     <button type="button" class="primary pgo" id="pgSave" style="padding:14px">כניסה</button>
+    <button type="button" class="ghost" id="pgHave" hidden>כבר יש לי סיסמה</button>
     <button type="button" class="ghost" id="pgCancel" hidden>ביטול</button>
   </div>
   <div class="pane" id="kidPane">
@@ -1312,8 +1328,11 @@ button.isdone::after{content:""!important;position:absolute;inset:0;margin:auto;
   <div id="codeWrap" hidden><input id="staffCode" type="password" maxlength="20" placeholder="קוד מדריכים (מקבלים מהרכז)" autocomplete="off" enterkeyhint="done"><div class="needmsg" id="codeErr" hidden></div></div>
   <input id="nameMail" type="text" inputmode="email" maxlength="80" placeholder="המייל שלך" autocomplete="email" autocapitalize="off" spellcheck="false" enterkeyhint="done" dir="ltr" style="text-align:right;margin-top:8px" hidden>   <!-- (רון 10/12) -->
   <div class="needmsg" id="mailErr" hidden></div>
+  <input id="namePass" type="password" maxlength="64" placeholder="בחרו סיסמה (6 תווים לפחות)" autocomplete="new-password" enterkeyhint="done" hidden>   <!-- (רון 10/12) סיסמה אישית -->
+  <div class="needmsg" id="passErr" hidden></div>
   <div class="genrow"><span class="genlab" id="genLab">איך לפנות אליך?</span><div class="seg2 genseg" role="group" aria-labelledby="genLab"><button type="button" data-gen="m" aria-pressed="false">זכר</button><button type="button" data-gen="f" aria-pressed="false">נקבה</button></div></div>   <!-- (טל 1/12 15:43) פנייה הולמת; נשמר רק בטלפון -->
   <button type="button" class="primary" id="nameSave" style="padding:14px">שמור</button>
+  <button type="button" class="ghost" id="nameHave" hidden>כבר יש לי סיסמה</button>
   <button type="button" class="ghost" id="nameBack" hidden>חזרה</button>
   </div>
 </div></div>
@@ -1371,6 +1390,24 @@ button.isdone::after{content:""!important;position:absolute;inset:0;margin:auto;
     <div id="gBtn"></div>
     <p class="gnote" id="gNote" role="status" hidden></p>
   </div>
+</div></div>
+<div class="pick" id="pwPick" hidden role="dialog" aria-modal="true" aria-labelledby="pwTitle"><div>   <!-- (רון 10/12) סיסמה אישית: בחירה ראשונה למי שכבר בפנים · כניסה חוזרת · החלפה -->
+  <h2 id="pwTitle">בחרו סיסמה</h2>
+  <p class="inote" style="margin:0" id="pwNote"></p>
+  <input id="pwMail" type="text" inputmode="email" maxlength="80" placeholder="המייל שלך" autocomplete="email" autocapitalize="off" spellcheck="false" enterkeyhint="next" dir="ltr" style="text-align:right" hidden>
+  <input id="pwOld" type="password" maxlength="64" placeholder="הסיסמה הנוכחית" autocomplete="current-password" enterkeyhint="next" hidden>
+  <input id="pwNew" type="password" maxlength="64" placeholder="בחרו סיסמה (6 תווים לפחות)" autocomplete="new-password" enterkeyhint="done">
+  <div class="needmsg" id="pwErr" hidden></div>
+  <button type="button" class="primary" id="pwSave" style="padding:14px">שמירה</button>
+  <button type="button" class="ghost" id="pwLater">לא עכשיו</button>
+</div></div>
+<div class="pick" id="accPick" hidden role="dialog" aria-modal="true" aria-labelledby="accTitle"><div>   <!-- (רון 10/12) רכז מאפס סיסמה למי ששכח -->
+  <h2 id="accTitle">איפוס סיסמה</h2>
+  <p class="inote" style="margin:0">למי ששכח את הסיסמה. אחרי איפוס נכנסים שוב כמו בפעם הראשונה ובוחרים סיסמה חדשה.</p>
+  <input id="accQ" type="text" maxlength="40" placeholder="חיפוש לפי שם או מייל" autocomplete="off" enterkeyhint="search">
+  <div class="acclist" id="accList" role="list"></div>
+  <div class="needmsg" id="accErr" hidden></div>
+  <button type="button" class="ghost" id="accClose">סגירה</button>
 </div></div>
 <div class="pick" id="outPick" hidden role="dialog" aria-modal="true" aria-labelledby="outTitle"><div>   <!-- (טל 1/12 19:55) התנתקות — חוזרים לדף הכניסה -->
   <h2 id="outTitle">להתנתק?</h2>
@@ -1821,16 +1858,18 @@ function stPost(body){ var api=stGet("att_api"); if(!api) return Promise.reject(
 function curWho(){ return ($("who").value||stGet("who")).replace(/\s+/g," ").trim(); }
 function stDrop(){ try{ ["att_tok","att_ok","att_cache","att_hcache","att_roster"].forEach(function(k){ localStorage.removeItem(k); }); localStorage.setItem("att_open","0"); }catch(e){} }   // טוקן לא בתוקף — גם המידע השמור על החניכים נמחק מהטלפון
 function stRefresh(){ updateAttTab(); updateStatsTab(); updateHoursTab(); updCodeMenu(); ["attFrame","hoursFrame"].forEach(function(id){ var f=$(id); if(f) f.dataset.who=""; }); }   // המסכים המוטמעים ייטענו מחדש
-function updCodeMenu(){ try{ $("mnCode").hidden = !(staffOK() && isCodeAdmin(curWho())); }catch(e){} try{ bioPaint(); }catch(e){} try{ $("mnPush").hidden = !pushWho_(); pushPaint_(); }catch(e){} }
+function updCodeMenu(){ try{ $("mnCode").hidden = !(staffOK() && isCodeAdmin(curWho())); }catch(e){}
+  try{ $("mnPass").hidden = !(pwOn_() && (pwNeed_() || accTokMine_())); $("mnAcc").hidden = !(pwOn_() && !!stTok() && isCodeAdmin(curWho())); }catch(e){} try{ bioPaint(); }catch(e){} try{ $("mnPush").hidden = !pushWho_(); pushPaint_(); }catch(e){} }
 // בכל פתיחה (רק למי שנראה כמו איש צוות): האם הטוקן עדיין בתוקף
 function stCheck(){
   var who=curWho(), had=stTok(), was=stGet("att_open"), api=stGet("att_api");
   if(!api || !(had || looksStaff(who) || attIsCoord(who))) return;
   fetch(api+"?action=chk&tok="+encodeURIComponent(had)+"&_="+Date.now()).then(function(r){ return r.json(); }).then(function(j){
     if(!j || !j.ok) return;
+    srvKeep_(j);
     if(j.open){ try{ localStorage.setItem("att_open","1"); }catch(e){} stRefresh(); return; }
     try{ localStorage.setItem("att_open","0"); }catch(e){}
-    if(!j.valid){ stDrop(); stRefresh(); if((had || was!=="0") && looksStaff(who) && $("namePick").hidden) askName(true); }
+    if(!j.valid){ var mine=/^u1\./.test(had); if(mine) pwSeen_(); stDrop(); stRefresh(); if(mine && $("namePick").hidden) pwAgain_(true); else if((had || was!=="0") && looksStaff(who) && $("namePick").hidden) askName(true); }
     else stRefresh();
   }).catch(function(){});
 }
@@ -1851,8 +1890,9 @@ window.addEventListener("message", function(e){
 // המסך המוטמע קיבל "אין הרשאה" מהשרת (הקוד הוחלף)
 window.addEventListener("message", function(e){
   if(e.origin!==location.origin || !e.data || e.data.type!=="needCode") return;
-  var had=!!stTok(); stDrop(); stRefresh();
-  if(had && $("namePick").hidden) askName(true);
+  var had=!!stTok(), wasMine=/^u1\./.test(stTok()) || !!e.data.mine, claimed=!!e.data.pass; stDrop(); stRefresh();   // המסך המוטמע כבר מחק את האסימון — הוא מספר איזה סוג היה
+  if(wasMine || claimed) pwSeen_();
+  if((had || wasMine || claimed) && $("namePick").hidden) pwAgain_(wasMine, claimed);
 });
 // מושך את רשימת המדריכים פעם ב-12 שעות כדי להחליט אם להציג את התאב למדריך רגיל (רכז לא צריך)
 function ensureRoster(){
@@ -1965,7 +2005,7 @@ $("genPick").addEventListener("click", function(e){
 });
 // (טל 1/12 19:55) דף הכניסה: מדריך / שייט / הורה — כל אחד עם כניסה משלו. entryKind = מה נבחר (עד שהכניסה נגמרת)
 var entryKind="";
-function landShow_(){ entryKind=""; $("namePick").hidden=true;
+function landShow_(){ entryKind=""; entMode="new"; $("namePick").hidden=true;
   try{ var pb=document.querySelector('#rolePick [data-rp="parent"]'); if(pb) pb.hidden=!PARENTS_ON; }catch(e){}
   $("rolePick").hidden=false; try{ gShow_(); srvAsk_(); }catch(e){} }
 // ===== (רון 10/12) מייל בכניסה + "המשך עם Google" =====
@@ -1975,8 +2015,132 @@ var MAIL_RE_=/^[A-Za-z0-9._%][A-Za-z0-9._%+\-]*@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/,
 function mailOn_(){ return (+stGet("srv_v")||0)>=71; }
 function srvAsk_(){ var api=stGet("att_api"); if(!api) return;
   fetch(api+"?action=chk&_="+Date.now()).then(function(r){ return r.json(); }).then(function(j){ if(!j || !j.ok) return;
-    try{ localStorage.setItem("srv_v", String(+j.v||0)); localStorage.setItem("g_cid", String(j.gcid||"")); }catch(e){}
-    mailFieldUpd_(); gShow_(); }).catch(function(){}); }
+    srvKeep_(j); mailFieldUpd_(); gShow_(); try{ updCodeMenu(); }catch(e){} setTimeout(pwMaybe_, 1200); }).catch(function(){}); }
+function srvKeep_(j){ try{ localStorage.setItem("srv_v", String(+j.v||0)); localStorage.setItem("g_cid", String(j.gcid||"")); localStorage.setItem("srv_pw", j.pw ? "1" : "0"); }catch(e){} }   // גם כשהשרת חזר לגרסה קודמת — מה שהוא לא מכיר נעלם מהמסך
+// ===== (רון 10/12 03:00) סיסמה אישית: "שכל אחד היה לו סיסמה, גם ככה לא יוכלו לגשת לדברים של אחרים" =====
+// נרשמים פעם אחת עם ההזדהות הרגילה (קוד מדריכים / שם + הטלפון הרשום) ובוחרים סיסמה. מאז השם תפוס: בלי הסיסמה לא נכנסים בו.
+// הטלפון מקבל מהשרת אסימון אישי במקום הקוד המשותף (att_tok) / מספר הטלפון (pphones) — כל שאר הבקשות לא משתנות.
+// entMode: "new" = פעם ראשונה (הזדהות + סיסמה חדשה) · "in" = כבר יש סיסמה (שם / מייל + סיסמה)
+var entMode="new", pwMode="set";
+function pwOn_(){ return mailOn_() && stGet("srv_pw")==="1"; }
+function pwSeen_(){ try{ if(stGet("srv_pw")!=="1") localStorage.setItem("srv_pw","1"); if(!(+stGet("srv_v")>=71)) localStorage.setItem("srv_v","71"); }catch(e){} }   // השרת עצמו ביקש סיסמה — סימן שהן פועלות, גם אם עוד לא שאלנו אותו
+var ACC_ERR_={ badpass:"השם או הסיסמה לא נכונים. שכחת? רכז יכול לאפס את הסיסמה.", locked:"יותר מדי ניסיונות. נסו שוב בעוד רבע שעה.", weak:"צריך סיסמה של 6 תווים לפחות", gone:"לא מצאנו אותך ברשימות של המרכז. פנו לרכז.", busy:"יותר מדי ניסיונות כרגע. נסו שוב בעוד כמה דקות.",
+  badcode:"הקוד לא נכון", auth:"צריך את קוד המדריכים (מקבלים מהרכז)", "need email":"צריך גם כתובת מייל", "bad email":"כתובת המייל לא נראית תקינה. בדקו אותה", "no kid":"השם לא נמצא ברשימות של המרכז. כתבו אותו כמו בהרשמה, או פנו לרכז.", "need full name":"צריך שם מלא: שם פרטי ושם משפחה", "need phone":"צריך את מספר הטלפון שרשום בהרשמה" };
+function accErr_(j, role){ var e=j && j.error; if(e==="badpass" && role==="parent") return "המייל או הסיסמה לא נכונים. שכחת? רכז יכול לאפס את הסיסמה."; return ACC_ERR_[e] || PPHONE_ERR_[e] || "לא הצלחנו לבדוק כרגע. נסו שוב"; }
+function pwCheck_(id, show){ var el=$(id), v=String(el.value||""); if(v.length>=6 && v.length<=64){ el.classList.remove("need"); return v; }
+  el.classList.add("need"); show(v ? "צריך סיסמה של 6 תווים לפחות" : (entMode==="in" || pwMode==="in") ? "צריך את הסיסמה" : "צריך לבחור סיסמה (6 תווים לפחות)"); try{ el.focus(); }catch(e){} return null; }
+function accTokMine_(){ var t=stTok(); if(/^u1\./.test(t)) return t; var o=pPhones(), ks=Object.keys(o); for(var i=0;i<ks.length;i++){ if(/^k1\./.test(o[ks[i]])) return o[ks[i]]; } return ""; }
+// מה שחזר מהשרת נשמר בטלפון, בלי לעבור מסך: צוות — האסימון האישי במקום הקוד המשותף; שייט / הורה — אסימון במקום מספר הטלפון
+function accKeep_(j){ try{
+  localStorage.setItem("acc_pw", j.pw ? "1" : "0");
+  if(j.role==="staff" && j.tok){ localStorage.setItem("att_tok", j.tok); localStorage.setItem("att_open","0"); }
+  if(j.role==="kid" && j.phone){ pPhoneSet_(j.name, j.phone); var w=curWho(); if(w && w!==j.name && accSame_(w, j.name)) pPhoneSet_(w, j.phone); }
+  if(j.role==="parent"){ var mine=pKids(); (j.kids||[]).forEach(function(k, i){ var t=(j.phones||[])[i]; if(!t) return; pPhoneSet_(k, t); mine.forEach(function(m){ if(m!==k && accSame_(m, k)) pPhoneSet_(m, t); }); }); if(j.email) localStorage.setItem("pmail", j.email); }
+  localStorage.removeItem("pk_cache");
+}catch(e){} try{ updCodeMenu(); }catch(e){} }
+function accSame_(a, b){ var f=function(x){ return String(x||"").replace(/["'׳״`.,-]/g," ").replace(/\s+/g," ").trim().split(" ").filter(Boolean); }, x=f(a), y=f(b);
+  return x.length>1 && y.length>1 && (x.every(function(w){ return y.indexOf(w)>-1; }) || y.every(function(w){ return x.indexOf(w)>-1; })); }
+// הורה שכבר יש לו חשבון, ואחד הילדים בטלפון עוד מאומת רק במספר (נוסף / אומת מחדש): מצרפים אותו לחשבון בשקט, בלי לשאול שוב סיסמה
+function pwMerge_(){ try{
+  if(!pwOn_() || stGet("role")!=="parent" || pwMerge_.busy) return false;
+  var ks=pKids().slice(0,4), o=pPhones(), has=ks.some(function(k){ return /^k1\./.test(o[k]||""); }), plain=ks.some(function(k){ return o[k] && !/^k1\./.test(o[k]); });
+  if(!has || !plain) return false;
+  pwMerge_.busy=true;
+  stPost({action:"accUp", role:"parent", name:pName(), kids:ks, phones:pPhonesFor_(ks)}).then(function(j){ pwMerge_.busy=false; if(j && j.ok){ accKeep_(j); pwReload_(); } }).catch(function(){ pwMerge_.busy=false; });
+  return true;
+}catch(e){ return false; } }
+function accApply_(j){ try{ localStorage.setItem("acc_pw", j.pw ? "1" : "0"); }catch(e){} entMode="new"; gApply_(j); try{ updCodeMenu(); }catch(e){} }
+// כניסה עם סיסמה מתוך טופס הכניסה
+function entIn_(role, id, passId, btn, show){
+  var pass=String($(passId).value||""); if(!pass){ $(passId).classList.add("need"); show("צריך את הסיסמה"); try{ $(passId).focus(); }catch(e){} return; }
+  var lb=btn.textContent, body={action:"accIn", role:role, pass:pass}; if(role==="parent") body.email=id; else body.name=id;
+  btn.disabled=true; busyOn_(btn, "בודק…");
+  stPost(body).then(function(j){ btn.disabled=false; btn.textContent=lb;
+    if(j && j.ok){ gLinkTry_(j.role==="staff" ? {role:"staff", name:j.name, tok:j.tok} : j.role==="kid" ? {role:"kid", name:j.name, phone:j.phone} : {role:"parent", name:j.name, kids:j.kids, phones:j.phones}); return accApply_(j); }
+    show(accErr_(j, role)); if(j && j.error==="badpass"){ shakeEl_($(passId)); try{ $(passId).select(); }catch(e){} }
+  }).catch(function(){ btn.disabled=false; btn.textContent=lb; show("אין חיבור. נסו שוב"); });
+}
+// האסימון האישי של איש צוות כבר לא בתוקף (הסיסמה הוחלפה בטלפון אחר / אופסה / קוד המדריכים הוחלף): נכנסים שוב
+// claimed = הטלפון הזה נכנס עם הקוד המשותף, ובינתיים נבחרה לשם הזה סיסמה (בטלפון אחר)
+function pwAgain_(mine, claimed){
+  if(!((mine || claimed) && pwOn_())) return askName(true);
+  $("pwPick").hidden=true;   // אם בדיוק נפתח "בחרו סיסמה" — חלון הכניסה מחליף אותו
+  entMode="in"; askName(true, "staff");
+  $("passErr").textContent = claimed ? "לשם הזה כבר נבחרה סיסמה. הקלידו אותה כדי להיכנס." : "צריך להיכנס שוב עם הסיסמה. אם הסיסמה אופסה או שקוד המדריכים הוחלף, לוחצים \"פעם ראשונה כאן\"."; $("passErr").hidden=false;
+  setTimeout(function(){ try{ $("namePass").focus(); }catch(e){} }, 80);
+}
+// אחרי שהסיסמה נשמרה / נכנסו מחדש: המסכים המוטמעים נטענים שוב עם האסימון החדש
+function pwReload_(){ try{ stRefresh(); if(isParent()){ $("parentFrame").dataset.who=""; showTab("parent"); } else if(showTab.cur) showTab(showTab.cur); }catch(e){} }
+function entHave_(){ entMode = entMode==="in" ? "new" : "in"; ["needName","codeErr","mailErr","passErr","pgNeed"].forEach(function(i){ $(i).hidden=true; }); try{ $("namePass").value=""; $("pkPass").value=""; }catch(e){}
+  if(!$("parentPane").hidden) pgStepShow_(); else { codeFieldUpd(); mailFieldUpd_(); } }
+// מי שכבר בפנים ועוד אין לו סיסמה: "staff" / "kid" / "parent", או "" כשאין מה לבקש
+function pwNeed_(){
+  if(!pwOn_()) return "";
+  var r=stGet("role"), t=stTok();
+  if(t && !/^u1\./.test(t) && pNameOk_(curWho()) && r!=="kid" && r!=="parent") return "staff";
+  if(r==="kid" || r==="parent"){ var ks=(r==="kid") ? [curWho()] : pKids(), o=pPhones();
+    if(r==="parent" && ks.some(function(k){ return /^k1\./.test(o[k]||""); })) return "";   // כבר יש חשבון — ילד שנשאר עם מספר מצטרף אליו לבד (pwMerge_)
+    if(ks.some(function(k){ return o[k] && !/^k1\./.test(o[k]); })) return r; }
+  return "";
+}
+function pwRole_(){ var r=stGet("role"); return (r==="kid" || r==="parent") ? r : "staff"; }
+function pwAnyOpen_(){ return [].some.call(document.querySelectorAll(".pick"), function(x){ return !x.hidden; }); }
+function pwMaybe_(){ try{
+  if(pwMerge_()) return;
+  if(!pwNeed_() || pwAnyOpen_()) return;
+  var d=new Date(), day=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); if(stGet("pw_later")===day) return;
+  pwOpen_("set");
+}catch(e){} }
+function pwOpen_(mode, note){
+  pwMode=mode; var r=pwRole_(), first = mode==="change" && stGet("acc_pw")==="0";   // נכנס רק עם Google ועוד לא בחר סיסמה
+  $("pwTitle").textContent = mode==="in" ? "כניסה עם סיסמה" : (mode==="change" && !first) ? "החלפת סיסמה" : "בחרו סיסמה";
+  $("pwNote").textContent = note || (mode==="in" ? "לשם הזה כבר נבחרה סיסמה. הקלידו אותה כדי להמשיך. שכחת? רכז יכול לאפס אותה."
+    : (mode==="change" && !first) ? "הסיסמה הנוכחית, ואחריה סיסמה חדשה. בטלפונים אחרים צריך יהיה להיכנס שוב."
+    : "מעכשיו לכל אחד יש סיסמה אישית, כדי שאף אחד אחר לא יוכל להיכנס בשם שלך. בוחרים פעם אחת.");
+  $("pwOld").hidden = !(mode==="change" && !first); $("pwOld").value=""; $("pwOld").classList.remove("need");
+  $("pwNew").value=""; $("pwNew").classList.remove("need"); $("pwNew").placeholder = mode==="in" ? "הסיסמה שלך" : mode==="change" && !first ? "סיסמה חדשה (6 תווים לפחות)" : "בחרו סיסמה (6 תווים לפחות)"; $("pwNew").autocomplete = mode==="in" ? "current-password" : "new-password";
+  $("pwMail").hidden = !(r==="parent" && mode!=="change" && (mode==="in" || !stGet("pmail"))); $("pwMail").value = stGet("pmail"); $("pwMail").classList.remove("need");
+  $("pwErr").hidden=true; $("pwSave").disabled=false; $("pwSave").textContent = mode==="in" ? "כניסה" : "שמירה"; $("pwLater").textContent = mode==="change" ? "ביטול" : mode==="in" ? "התנתקות" : "לא עכשיו";
+  $("pwPick").hidden=false; setTimeout(function(){ try{ (!$("pwMail").hidden && !$("pwMail").value ? $("pwMail") : !$("pwOld").hidden ? $("pwOld") : $("pwNew")).focus(); }catch(e){} }, 60);
+}
+function pwSave_(){
+  var r=pwRole_(), btn=$("pwSave"), show=function(m){ $("pwErr").textContent=m; $("pwErr").hidden=false; }, body;
+  var em=mailCheck_("pwMail", true, show); if(em===null) return;
+  if(!$("pwOld").hidden && !$("pwOld").value){ $("pwOld").classList.add("need"); show("צריך את הסיסמה הנוכחית"); try{ $("pwOld").focus(); }catch(e){} return; }
+  var pass=pwCheck_("pwNew", show); if(pass===null) return;
+  if(pwMode==="change"){ body={action:"accPass", pass:pass, old:$("pwOld").value}; var t=accTokMine_(); if(/^u1\./.test(t)) body.tok=t; else body.phone=t; }
+  else if(pwMode==="in"){ body={action:"accIn", role:r, pass:pass}; if(r==="parent") body.email=em || stGet("pmail"); else body.name=curWho(); }
+  else { body={action:"accUp", role:r, pass:pass};
+    if(r==="staff"){ body.name=curWho(); body.tok=stTok(); }
+    else if(r==="kid"){ body.name=curWho(); body.phone=pPhones()[curWho()]||""; }
+    else { body.name=pName(); body.kids=pKids().slice(0,4); body.phones=pPhonesFor_(body.kids); body.email=stGet("pmail") || em; } }
+  $("pwErr").hidden=true; btn.disabled=true; var lb=btn.textContent; busyOn_(btn, "בודק…");
+  stPost(body).then(function(j){ btn.disabled=false; btn.textContent=lb;
+    if(j && j.ok){ if(em){ try{ localStorage.setItem("pmail", em); }catch(e){} } accKeep_(j); $("pwPick").hidden=true; try{ localStorage.removeItem("preg"); if(r==="parent") parentReg_(); }catch(e){}
+      toast(pwMode==="in" ? "נכנסת" : "הסיסמה נשמרה"); pwReload_(); return; }
+    if(j && j.error==="exists" && pwMode==="set") return pwOpen_("in");
+    show(pwMode==="change" && j && j.error==="badpass" ? "הסיסמה הנוכחית לא נכונה" : accErr_(j, r)); if(j && j.error==="badpass"){ var f=$("pwOld").hidden ? $("pwNew") : $("pwOld"); shakeEl_(f); try{ f.select(); }catch(e){} }
+  }).catch(function(){ btn.disabled=false; btn.textContent=lb; show("אין חיבור. נסו שוב"); });
+}
+function pwLater_(){ $("pwPick").hidden=true;
+  if(pwMode==="in") return logoutAsk_();
+  if(pwMode==="set"){ try{ var d=new Date(); localStorage.setItem("pw_later", d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()); }catch(e){} } }
+// רכז: רשימת החשבונות + איפוס (לחיצה שנייה מאשרת)
+var accRows_=[];
+function accAdmErr_(j, d){ var e=String((j && j.error)||""); return e==="auth" ? "צריך להיכנס שוב, ואז לנסות שוב" : e==="not found" ? "החשבון כבר לא קיים" : /רכז/.test(e) ? "רק רכז יכול לאפס סיסמה" : d; }
+function accOpen_(){ $("accQ").value=""; $("accErr").hidden=true; $("accList").innerHTML='<p class="accnone">טוען…</p>'; $("accPick").hidden=false;
+  stPost({action:"accList", tok:stTok(), who:curWho()}).then(function(j){ if(!j || !j.ok){ $("accList").innerHTML=""; $("accErr").textContent=accAdmErr_(j, "לא הצלחנו לטעון. נסו שוב"); $("accErr").hidden=false; return; }
+    accRows_=j.rows||[]; accPaint_(); }).catch(function(){ $("accList").innerHTML=""; $("accErr").textContent="אין חיבור. נסו שוב"; $("accErr").hidden=false; }); }
+function accPaint_(){ var q=$("accQ").value.trim().toLowerCase(), RL={staff:"צוות", kid:"שייט", parent:"הורה"};
+  var L=accRows_.filter(function(r){ return !q || (r.name+" "+(r.email||"")+" "+(r.kids||[]).join(" ")).toLowerCase().indexOf(q)>-1; });
+  $("accList").innerHTML = L.length ? L.map(function(r){ var sub=[RL[r.role]||r.role]; if(r.role==="parent" && (r.kids||[]).length) sub.push("של "+r.kids.join(", ")); if(r.email) sub.push(r.email);
+    return '<div class="accrow" role="listitem"><div><b>'+esc(r.name)+'</b><span>'+esc(sub.join(" · "))+'</span></div><button type="button" data-acc="'+esc(r.id)+'" aria-label="איפוס הסיסמה של '+esc(r.name)+'">איפוס</button></div>'; }).join("")
+    : '<p class="accnone">'+(accRows_.length ? "אין התאמה לחיפוש" : "עוד אין חשבונות")+'</p>'; }
+function accTap_(b){
+  if(!b.classList.contains("sure")){ [].forEach.call($("accList").querySelectorAll("button.sure"), function(x){ x.classList.remove("sure"); x.textContent="איפוס"; }); b.classList.add("sure"); b.textContent="לאפס?"; return; }
+  b.disabled=true; $("accErr").hidden=true;
+  stPost({action:"accReset", tok:stTok(), who:curWho(), id:b.dataset.acc}).then(function(j){ if(!j || !j.ok){ b.disabled=false; $("accErr").textContent=accAdmErr_(j, "לא הצלחנו לאפס. נסו שוב"); $("accErr").hidden=false; return; }
+    accRows_=accRows_.filter(function(r){ return r.id!==b.dataset.acc; }); accPaint_(); toast("הסיסמה אופסה"); }).catch(function(){ b.disabled=false; $("accErr").textContent="אין חיבור. נסו שוב"; $("accErr").hidden=false; }); }
 function mailFieldUpd_(){ try{
   var on=mailOn_(), k=entryKind, nm=$("nameMail"), pm=$("pkMail");
   nm.hidden = !(on && (k==="staff" || k==="kid")); nm.placeholder = k==="kid" ? "המייל שלך (לא חובה)" : "המייל שלך"; nm.style.marginTop = k==="kid" ? "8px" : "0"; nm.classList.remove("need");   // אותו רווח כמו בין שאר השדות באותו טופס $("mailErr").hidden=true;
@@ -1984,6 +2148,17 @@ function mailFieldUpd_(){ try{
   if(gPend && gPend.email){ if(!nm.hidden && !nm.value) nm.value=gPend.email; if(!pm.hidden && !pm.value) pm.value=gPend.email; }
   if(!nm.hidden && k==="staff") $("nameNote").textContent="שם מלא, קוד המדריכים שמקבלים מהרכז, וכתובת מייל. שואלים רק פעם אחת.";
   if(!pm.hidden) $("pgNote").textContent=$("pgNote").textContent.replace("ומספר הטלפון שרשום בהרשמה.", "מספר הטלפון שרשום בהרשמה, וכתובת מייל.");
+  // (רון 10/12) סיסמה אישית
+  var pw=pwOn_(), inM=pw && entMode==="in", np=$("namePass"), kp=$("pkPass"), ent=pgMode==="enter";
+  np.hidden = !(pw && (k==="staff" || k==="kid")); kp.hidden = !(pw && ent);
+  [np, kp].forEach(function(x){ x.placeholder = inM ? "הסיסמה שלך" : "בחרו סיסמה (6 תווים לפחות)"; x.autocomplete = inM ? "current-password" : "new-password"; x.classList.remove("need"); });
+  $("passErr").hidden=true; $("nameHave").hidden=np.hidden; $("pgHave").hidden=kp.hidden; $("nameHave").textContent=$("pgHave").textContent = inM ? "פעם ראשונה כאן" : "כבר יש לי סיסמה";
+  if(!np.hidden){
+    if(inM){ nm.hidden=true; $("kidPhone").hidden=true; $("nameNote").textContent="השם המלא והסיסמה שבחרת. שכחת את הסיסמה? רכז יכול לאפס אותה."; }
+    else { $("kidPhone").hidden = k!=="kid"; $("nameNote").textContent = k==="staff" ? "שם מלא, קוד המדריכים שמקבלים מהרכז, מייל, וסיסמה שבוחרים עכשיו." : "השם המלא שלך כמו בהרשמה למרכז, מספר הטלפון של אמא או אבא (זה שרשום בהרשמה), וסיסמה שבוחרים עכשיו."; } }
+  if(!kp.hidden){
+    $("ppName").hidden = inM || !pgOwn; $("pkWrap").hidden = inM; $("pkPhone").hidden = inM; pm.placeholder = "המייל שלך";
+    $("pgNote").textContent = inM ? "המייל והסיסמה שבחרת. שכחת את הסיסמה? רכז יכול לאפס אותה." : "השם המלא שלך, השם המלא של הילד או הילדה כמו בהרשמה, מספר הטלפון שרשום בהרשמה, מייל, וסיסמה שבוחרים עכשיו."; }
 }catch(e){} }
 // need = חובה. מחזיר את המייל, "" (ריק, ומותר) או null (שגיאה שכבר הוצגה)
 function mailCheck_(id, need, show){ var el=$(id); if(el.hidden) return ""; var v=String(el.value||"").trim().toLowerCase();
@@ -2023,6 +2198,7 @@ function gCred_(resp){
 }
 // חשבון מקושר: הטלפון מקבל בדיוק את מה שהיה נשמר בו אחרי כניסה רגילה
 function gApply_(j){
+  try{ if("pw" in j) localStorage.setItem("acc_pw", j.pw ? "1" : "0"); }catch(e){}
   if(j.role==="staff" && j.tok){ $("rolePick").hidden=true; try{ localStorage.setItem("att_tok", j.tok); localStorage.setItem("att_open","0"); }catch(e){} entryKind="staff"; return finishName(j.name, true); }
   if(j.role==="kid" && j.name){ $("rolePick").hidden=true; pPhoneSet_(j.name, j.phone); try{ localStorage.removeItem("pk_cache"); }catch(e){} entryKind="kid"; return finishName(j.name, false); }
   if(j.role==="parent" && j.name && (j.kids||[]).length){ var pn=j.name, ks=j.kids.slice(0,4);
@@ -2051,7 +2227,7 @@ function logoutAsk_(){
 function logoutDo_(){
   var done=false, btn=$("outYes"); btn.disabled=true;
   var fin=function(){ if(done) return; done=true;
-    try{ ["who","att_who","role","pkids","pphones","pname","pmail","preg","pk_cache","pk_push","att_tok","att_ok","att_cache","att_hcache","att_roster","att_gender","att_fem","gen_ask","push_on","push_ep","push_chk","bioOn","bioId","sinel_work","sinel_day","dev_view","dev_sim"].forEach(function(k){ localStorage.removeItem(k); }); store.set("who",""); store.set("pin",""); localStorage.setItem("att_open","0"); }catch(e){}   // att_open="0": בלי קוד מדריכים — אין מסכי צוות (טל 1/12 20:32)
+    try{ ["who","att_who","role","pkids","pphones","pname","pmail","acc_pw","pw_later","preg","pk_cache","pk_push","att_tok","att_ok","att_cache","att_hcache","att_roster","att_gender","att_fem","gen_ask","push_on","push_ep","push_chk","bioOn","bioId","sinel_work","sinel_day","dev_view","dev_sim"].forEach(function(k){ localStorage.removeItem(k); }); store.set("who",""); store.set("pin",""); localStorage.setItem("att_open","0"); }catch(e){}   // att_open="0": בלי קוד מדריכים — אין מסכי צוות (טל 1/12 20:32)
     try{ history.replaceState(null, "", location.pathname+location.search); }catch(e){}
     location.reload();
   };
@@ -2113,7 +2289,7 @@ function pgOpen_(i, mode){
   pgMode = mode==="add" || isParent() ? "add" : "enter";
   pgOwn = pgMode==="enter" && !pNameOk_(curWho());   // (טל 1/12 19:55) כניסת הורים מדף הכניסה: השם של ההורה ושם הילד באותו חלון
   pgStep=1; pgKid=""; pgPn="";
-  $("pkFirst").value=""; $("pkLast").value=""; $("pkPhone").value=""; $("ppName").value=""; try{ $("pkMail").value=""; }catch(e){}
+  $("pkFirst").value=""; $("pkLast").value=""; $("pkPhone").value=""; $("ppName").value=""; try{ $("pkMail").value=""; $("pkPass").value=""; }catch(e){}
   $("roleSeg").hidden = true;
   rolePane_("parent"); pgStepShow_(); $("namePick").hidden=false;
 }
@@ -2121,6 +2297,9 @@ function pgErr_(m){ $("pgNeed").textContent=m; $("pgNeed").hidden=false; }
 function pgBusy_(btn, on, lbl){ btn.disabled=on; btn.textContent=on ? "בודק…" : lbl; }
 function pgSave_(){
   var btn=$("pgSave"), api=stGet("att_api"), lbl=btn.textContent;
+  if(pwOn_() && pgMode==="enter" && entMode==="in"){   // (רון 10/12) כבר יש סיסמה: מייל + סיסמה
+    var em0=mailCheck_("pkMail", true, pgErr_); if(em0===null) return; $("pgNeed").hidden=true;
+    return entIn_("parent", em0, "pkPass", btn, pgErr_); }
   var n=($("pkFirst").value+" "+$("pkLast").value).trim().replace(/\s+/g," ");
   var pn = pgOwn ? $("ppName").value.trim().replace(/\s+/g," ") : pName();
   if(pgOwn && !pNameOk_(pn)){ pgErr_("צריך את השם המלא שלך: שם פרטי ושם משפחה"); try{ $("ppName").focus(); }catch(e){} return; }
@@ -2130,6 +2309,23 @@ function pgSave_(){
   if(ph.replace(/\D/g,"").length<9){ pgErr_("צריך את מספר הטלפון שרשום בהרשמה"); try{ $("pkPhone").focus(); }catch(e){} return; }
   var em=mailCheck_("pkMail", true, pgErr_); if(em===null) return;   // (רון 10/12) מייל: חובה בכניסת הורים
   if(!api) return pgErr_("לא הצלחנו לבדוק כרגע. נסו שוב");
+  var accT=accTokMine_(), upNew=pwOn_() && pgMode==="enter", upAdd=pwOn_() && pgMode==="add" && /^k1\./.test(accT);
+  if(upNew || upAdd){   // (רון 10/12) הרשמה של הורה (ילד + הטלפון הרשום + מייל + סיסמה), או ילד נוסף לחשבון קיים
+    var ppw=""; if(upNew){ ppw=pwCheck_("pkPass", pgErr_); if(ppw===null) return; }
+    var ks0=upAdd ? pKids().slice(0,3) : [], ub={action:"accUp", role:"parent", name:pn, kids:ks0.concat([n]), phones:pPhonesFor_(ks0).concat([ph])}; if(upNew){ ub.pass=ppw; ub.email=em; }
+    pgBusy_(btn, true, lbl); $("pgNeed").hidden=true;
+    stPost(ub).then(function(j){ pgBusy_(btn, false, lbl);
+      if(j && j.ok){ if(upAdd && (j.kids||[]).length<=ks0.length) return pgErr_("לא הצלחנו להוסיף. לילד הזה, עם המספר הזה, כבר יש חשבון הורה אחר. פנו לרכז.");
+        if(upNew) gLinkTry_({role:"parent", name:j.name, kids:j.kids, phones:j.phones});
+        try{ if(localStorage.getItem("pk_push")==="1") setTimeout(function(){ parentPush_(true); }, 800); }catch(e){}
+        return accApply_(j); }
+      if(j && j.error==="exists"){ if(upAdd) return pgErr_("לילד הזה, עם המספר הזה, כבר יש חשבון הורה אחר. פנו לרכז.");
+        entMode="in"; pgStepShow_(); $("pkPass").value=""; pgErr_("כבר יש חשבון עם המייל הזה, או לילד עם המספר הזה. הקלידו את המייל והסיסמה כדי להיכנס."); return; }
+      if(j && j.error==="no kid"){ pgErr_("לא מצאנו שייט בשם הזה. בדקו שהשם כתוב כמו בהרשמה, או פנו לרכז"); try{ $("pkFirst").select(); }catch(e){} return; }
+      pgErr_(accErr_(j, "parent")); if(j && j.error==="phone"){ try{ $("pkPhone").select(); }catch(e){} }
+    }).catch(function(){ pgBusy_(btn, false, lbl); pgErr_("אין חיבור. נסו שוב"); });
+    return;
+  }
   pgBusy_(btn, true, lbl); $("pgNeed").hidden=true;
   var slow=setTimeout(function(){ if(btn.disabled) btn.textContent="עוד רגע, מחפש ברשימות…"; }, 4000);   // החיפוש הראשון קורא את כל הרשימות — יכול לקחת כ-20 שניות
   stPost({action:"kidFind", name:n, phone:ph}).then(function(j){   // POST — המספר לא נכנס לכתובת
@@ -2154,9 +2350,31 @@ $("pgSave").addEventListener("click", pgSave_);
 $("pkFirst").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); $("pkPhone").focus(); } });
 $("pkLast").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); pgSave_(); } });
 $("pkPhone").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); if(!$("pkMail").hidden) $("pkMail").focus(); else pgSave_(); } });
-$("pkMail").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); pgSave_(); } });
-$("nameMail").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); saveName(); } });
-["pkMail","nameMail"].forEach(function(id){ $(id).addEventListener("input", function(){ $(id).classList.remove("need"); }); });
+$("pkMail").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); if(!$("pkPass").hidden) $("pkPass").focus(); else pgSave_(); } });
+$("nameMail").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); if(!$("namePass").hidden) $("namePass").focus(); else saveName(); } });
+$("pkPass").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); pgSave_(); } });
+$("namePass").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); saveName(); } });
+$("pwMail").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); (!$("pwOld").hidden ? $("pwOld") : $("pwNew")).focus(); } });
+$("pwOld").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); $("pwNew").focus(); } });
+$("pwNew").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); pwSave_(); } });
+["pkMail","nameMail","pkPass","namePass","pwMail","pwOld","pwNew"].forEach(function(id){ $(id).addEventListener("input", function(){ $(id).classList.remove("need"); }); });
+$("nameHave").addEventListener("click", entHave_); $("pgHave").addEventListener("click", entHave_);
+$("pwSave").addEventListener("click", pwSave_); $("pwLater").addEventListener("click", pwLater_);
+$("mnPass").addEventListener("click", function(){ document.documentElement.classList.remove("sideopen"); pwOpen_(pwNeed_() ? "set" : "change"); });
+$("mnAcc").addEventListener("click", function(){ document.documentElement.classList.remove("sideopen"); accOpen_(); });
+$("accClose").addEventListener("click", function(){ $("accPick").hidden=true; });
+$("accQ").addEventListener("input", accPaint_);
+$("accList").addEventListener("click", function(e){ var b=e.target.closest("button[data-acc]"); if(b) accTap_(b); });
+// המסך המוטמע קיבל "pass" מהשרת: לילד הזה כבר יש סיסמה, או שהאסימון כבר לא בתוקף (הסיסמה הוחלפה / אופסה)
+window.addEventListener("message", function(e){
+  if(e.origin!==location.origin || !e.data || e.data.type!=="needPass") return;
+  pwSeen_(); if(pwAnyOpen_()) return;
+  if(pwMerge_()) return;
+  pwOpen_(pwNeed_() ? "set" : "in", pwNeed_() ? "" : "צריך להיכנס שוב עם הסיסמה. אם רכז איפס אותה, לוחצים \"התנתקות\" ונכנסים מחדש.");
+});
+setTimeout(function(){ try{ if(!($("rolePick").hidden && $("namePick").hidden)) return;
+  var now=Date.now(); if(now-(+stGet("srv_at")||0) < 6e5) return pwMaybe_();   // לא יותר מפעם בעשר דקות — לא להעמיס על השרת
+  localStorage.setItem("srv_at", String(now)); srvAsk_(); }catch(e){} }, 2500);   // מי שכבר בפנים: בודקים מה השרת יודע, ואם צריך — מבקשים לבחור סיסמה
 $("ppName").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); $("pkFirst").focus(); } });
 $("pgCancel").addEventListener("click", function(){ if(pgStep===2){ pgStep=1; pgStepShow_(); return; }   // משלב הטלפון — חזרה לשם הילד
   $("namePick").hidden=true; if(!pNameOk_(curWho()) || roleAsk_()) landShow_(); });   // "חזרה" בכניסת הורה — חוזרים לדף הכניסה
@@ -2431,12 +2649,12 @@ function askName(need, kind){ need = need===true; entryKind = (kind==="staff" ||
   $("nameTitle").textContent = entryKind==="staff" ? "כניסת צוות הדרכה" : entryKind==="kid" ? "כניסת שייטים" : "מה השם שלך?";
   $("nameNote").textContent = entryKind==="staff" ? "שם מלא, וקוד המדריכים שמקבלים מהרכז. שואלים רק פעם אחת." : entryKind==="kid" ? "השם המלא שלך כמו בהרשמה למרכז, ומספר הטלפון של אמא או אבא (זה שרשום בהרשמה). שואלים רק פעם אחת." : "ככה נדע מי דיווח ומי תיקן. שם מלא: פרטי ומשפחה. שואלים רק פעם אחת.";
   $("nameSave").textContent = nameLbl_(); $("nameSave").disabled=false; $("nameBack").hidden = !entryKind;
-  $("roleSeg").hidden = true; rolePane_("kid"); try{ $("nameMail").value=""; }catch(e){} mailFieldUpd_();
+  $("roleSeg").hidden = true; rolePane_("kid"); try{ $("nameMail").value=""; $("namePass").value=""; }catch(e){} mailFieldUpd_();
   genShow_();
   $("namePick").hidden=false; setTimeout(()=>(need && !$("codeWrap").hidden ? $("staffCode") : $("nameFirst")).focus(), 50); }
 // (רון) שדה הקוד מופיע רק כשהשם דומה לשם של מדריך, ורק אם אין כבר קוד תקף בטלפון
 function codeFieldUpd(){ const n=$("nameFirst").value.trim()+" "+$("nameLast").value.trim(), st=looksStaff(n);
-  $("codeWrap").hidden = entryKind==="kid" || !(!stTok() && stGet("att_open")!=="1" && (entryKind==="staff" || st));   // בכניסת צוות — תמיד; בכניסת שייטים — אף פעם (טל 1/12 20:32: בלי קוד נכנסו "חצי צוות" וההתראה נכשלה)
+  $("codeWrap").hidden = entryKind==="kid" || (pwOn_() && entMode==="in" && entryKind==="staff") || !(!stTok() && stGet("att_open")!=="1" && (entryKind==="staff" || st));   // בכניסת צוות — תמיד; בכניסת שייטים — אף פעם (טל 1/12 20:32: בלי קוד נכנסו "חצי צוות" וההתראה נכשלה)
   $("kidStaff").hidden = !(entryKind==="kid" && st);
   try{ document.querySelector("#namePick .genrow").hidden = true; }catch(e){} }   // (טל 3/12 13:41) גם בכניסת שייטים והורים: "איך לפנות אליך?" לא בחלון הכניסה — נשאל פעם אחת אחרי ההזדהות הראשונה   // (טל 3/12 08:43) צוות: "איך לפנות אליך?" לא בחלון הכניסה — נשאל פעם אחת במסך המדריך, יחד עם הטלפון והמייל
 ["nameFirst","nameLast"].forEach(id=>$(id).addEventListener("input", codeFieldUpd));
@@ -2444,7 +2662,9 @@ $("staffCode").addEventListener("input", ()=>$("staffCode").classList.remove("ne
 function saveName(){ const n=($("nameFirst").value+" "+$("nameLast").value).trim().replace(/\s+/g," ");
   if(!pNameOk_(n)){ $("nameFirst").classList.add("need"); $("needName").textContent=NEED_NAME_; $("needName").hidden=false; try{ $("nameFirst").focus(); }catch(e){} return; }
   $("nameFirst").classList.remove("need"); $("needName").hidden=true;
-  const code=$("staffCode").value.trim(), btn=$("nameSave");
+  const code=$("staffCode").value.trim(), btn=$("nameSave"), pwShow=function(m){ $("passErr").textContent=m; $("passErr").hidden=false; };
+  $("passErr").hidden=true;
+  if(pwOn_() && entMode==="in" && (entryKind==="staff" || entryKind==="kid")) return entIn_(entryKind, n, "namePass", btn, pwShow);   // (רון 10/12) כבר יש סיסמה: שם + סיסמה
   if(entryKind==="staff" && !$("codeWrap").hidden && !code){ $("codeErr").textContent="צריך להזין את קוד המדריכים (מקבלים מהרכז)"; $("codeErr").hidden=false; $("staffCode").focus(); return; }   // כניסת מדריכים — רק עם הקוד
   var em=mailCheck_("nameMail", entryKind==="staff", function(m){ $("mailErr").textContent=m; $("mailErr").hidden=false; }); if(em===null) return; $("mailErr").hidden=true;   // (רון 10/12) מייל: חובה לצוות, לא חובה לשייטים
   if(entryKind==="kid"){   // (רון 2/12) נכנסים רק עם שם שרשום במרכז. (טל 2/12 19:11) + מספר הטלפון שרשום בהרשמה, באותו מסך — כרטיס השייט נפתח כבר מאומת
@@ -2469,6 +2689,18 @@ function saveName(){ const n=($("nameFirst").value+" "+$("nameLast").value).trim
       }).catch(function(){ clearTimeout(slowK); bad("אין חיבור. נסו שוב"); });
       return;
     }
+    if(pwOn_()){   // (רון 10/12) הרשמה: השם + הטלפון הרשום + סיסמה חדשה. מאז נכנסים עם השם והסיסמה
+      var kpw=pwCheck_("namePass", pwShow); if(kpw===null){ clearTimeout(slowK); btn.disabled=false; btn.textContent=lb; return; }
+      stPost({action:"accUp", role:"kid", name:n, phone:ph, pass:kpw, email:em}).then(function(j){ clearTimeout(slowK);
+        if(j && j.ok){ btn.disabled=false; btn.textContent=lb; mailKeepKid_(j.name, j.phone, em); gLinkTry_({role:"kid", name:j.name, phone:j.phone}); return accApply_(j); }
+        if(j && j.error==="nophone") return enter(n);   // לא רשום לו טלפון — נכנס עם השם, בלי חשבון
+        if(j && j.error==="exists"){ btn.disabled=false; btn.textContent=lb; entMode="in"; mailFieldUpd_(); $("namePass").value=""; pwShow("לשם הזה כבר נבחרה סיסמה. הקלידו אותה כדי להיכנס."); try{ $("namePass").focus(); }catch(e){} return; }
+        if(j && j.error==="no kid") return bad(NOLIST, "nameFirst");
+        if(j && j.asst && j.error==="phone"){ asstMe(); return bad(ASSTBAD, "kidPhone"); }
+        bad(accErr_(j, "kid"), j && j.error==="phone" ? "kidPhone" : "");
+      }).catch(function(){ clearTimeout(slowK); bad("אין חיבור. נסו שוב"); });
+      return;
+    }
     stPost({action:"kidFind", name:n, phone:ph}).then(function(j){ clearTimeout(slowK);   // POST — המספר לא נכנס לכתובת
       if(j && !j.ok && /unknown action/i.test(j.error||"")) return enter(n);
       if(j && !j.ok && j.error==="nophone") return enter(n);   // לא רשום לו טלפון — נכנס עם השם; הכרטיס יסביר
@@ -2480,6 +2712,19 @@ function saveName(){ const n=($("nameFirst").value+" "+$("nameLast").value).trim
       mailKeepKid_(nm, ph, em); gLinkTry_({role:"kid", name:nm, phone:ph});
       enter(nm);
     }).catch(function(){ clearTimeout(slowK); bad("אין חיבור. נסו שוב"); });
+    return;
+  }
+  if(pwOn_() && entryKind==="staff" && (code || stTok())){   // (רון 10/12) הרשמה של איש צוות: קוד המדריכים (או שכבר בפנים) + סיסמה חדשה
+    var spw=pwCheck_("namePass", pwShow); if(spw===null) return;
+    var sb={action:"accUp", role:"staff", name:n, pass:spw, email:em}; if(code) sb.code=code; else sb.tok=stTok();
+    btn.disabled=true; busyOn_(btn, "בודק…"); $("codeErr").hidden=true;
+    stPost(sb).then(function(j){ btn.disabled=false; btn.textContent=nameLbl_();
+      if(j && j.ok){ accKeep_(j); mailKeepStaff_(j.name, em); gLinkTry_({role:"staff", name:j.name, tok:j.tok}); return accApply_(j); }
+      if(j && j.error==="exists"){ entMode="in"; codeFieldUpd(); mailFieldUpd_(); $("namePass").value=""; pwShow("לשם הזה כבר נבחרה סיסמה. הקלידו אותה כדי להיכנס."); try{ $("namePass").focus(); }catch(e){} return; }
+      if(j && (j.error==="badcode" || j.error==="locked" || j.error==="auth")){ if(j.error==="badcode"){ shakeEl_($("staffCode")); $("staffCode").classList.add("need"); }
+        $("codeErr").textContent = j.error==="badcode" ? "הקוד לא נכון" : j.error==="locked" ? "יותר מדי ניסיונות שגויים. נסו שוב בעוד 15 דקות" : ACC_ERR_.auth; $("codeErr").hidden=false; try{ $("staffCode").select(); }catch(e){} return; }
+      pwShow(accErr_(j, "staff"));
+    }).catch(function(){ btn.disabled=false; btn.textContent=nameLbl_(); pwShow("אין חיבור. נסו שוב"); });
     return;
   }
   if($("codeWrap").hidden || !code){ if(entryKind==="staff" && stTok()){ mailKeepStaff_(n, em); gLinkTry_({role:"staff", name:n, tok:stTok()}); } finishName(n, false); return; }   // בלי קוד — נשמר רק השם (בלי נוכחות / מרכז מדריכים)
