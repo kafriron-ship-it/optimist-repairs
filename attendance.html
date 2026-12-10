@@ -830,6 +830,15 @@ header h1{font:800 var(--fs-title) var(--ff)!important}
 /* (רון 30/11) "השעות שלי" שוב כרטיס נפרד — אותו כרטיס כמו שאר הכרטיסים */
 #main>#homehours .hhome{background:var(--surface)!important;border:0!important;border-radius:20px!important;box-shadow:var(--sh)!important;padding:14px 16px!important;margin:0!important}
 #main>#homehours+.hlist{margin-top:14px}
+/* (טל 10/12 10:38) "השעות שלי" ו"היום במועדון" — שורות ברשימה, באותו גובה ובאותם שוליים של "הקבוצות שלי" */
+.hlist>#homehours:empty{display:none}
+.hlist>#homehours{border-top:0!important}.hlist>.clubwrap:has(.clubbody)+#homehours{border-top:1px solid var(--line)!important}   /* בלי קו בין שורות סגורות (כמו בשאר הרשימה); קו רק מתחת ל"היום במועדון" כשהוא פתוח */
+.hlist>#homehours:first-child:empty+*{border-top:0!important}
+.hlist #homehours .hhome{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;margin:0!important;padding:0 14px 12px!important}
+.hlist #homehours .hhome.closed{padding-bottom:0!important}
+.hlist #homehours .hhome .hh{min-height:56px;margin:0!important}
+.hlist #homehours .hhome .hh .hhtog{min-height:44px}
+.hlist #homehours .hhome .hh .hhfill .cbc,.hlist #clubbar .cbc{margin-inline-end:4px}
 /* (טל 30/11) סידור עבודה — כמו "היום במועדון": רק שמות, לחיצה פותחת */
 .arow.wpc{display:block;padding:0 12px}
 .arow.wpc .tdname{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;background:none;border:0;padding:6px 0;color:var(--ink);text-align:start;cursor:pointer}
@@ -1280,6 +1289,7 @@ label.addstep{display:block}
 .pmswitch[aria-pressed="true"] i::after{transform:translateX(-20px)}
 :root[dir="ltr"] .pmswitch[aria-pressed="true"] i::after{transform:translateX(20px)}
 .pmswitch:disabled{opacity:.7}
+.pmswitch.pmfix{cursor:default}.pmswitch.pmfix svg{flex:none;width:24px;height:24px;fill:none;stroke:var(--ok);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}   /* (טל 10/12) פועל — שורת מצב, לא מתג */
 @media (prefers-reduced-motion:reduce){.pmswitch i,.pmswitch i::after{transition:none}}
 /* ===== (טל 1/12) טופס שעות אחד ומצומצם: שינוי של עבודה רשומה = כותרת עם היום, הפעילות בשורה אחת, השעות, שמירה ===== */
 .afact{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font:700 var(--fs-head,.9375rem) var(--ff,'Assistant',sans-serif);text-align:start;cursor:pointer}
@@ -1904,9 +1914,30 @@ function shokoAct_(b, kids){
 // האפליקציה הראשית מפעילה / מכבה את ההתראות ומודיעה כאן
 window.addEventListener("message", function(e){
   if(e.origin!==location.origin || !e.data || e.data.type!=="parentPush" || !PARENT_MODE) return;
-  if(e.data.msg) toast(e.data.msg, e.data.ok?"ok":"bad"); else if(e.data.ok) toast(e.data.on ? "✓ תזכורות הופעלו" : "התזכורות כובו", "ok");
+  if(e.data.msg) toast(e.data.msg, e.data.ok?"ok":"bad"); else if(e.data.ok) toast(e.data.on ? "✓ ההתראות הופעלו" : "ההתראות כובו", "ok");
   renderParentHome_(pKids_());
 });
+// (טל 10/12 10:35) התראות הן ברירת המחדל. מה הטלפון מאפשר כרגע:
+function pushState_(){ var can=false, perm="", ios=false; try{ can=("serviceWorker" in navigator) && ("PushManager" in window) && typeof Notification!=="undefined"; perm=can ? Notification.permission : ""; ios=/iPhone|iPad|iPod/i.test(navigator.userAgent||"") && !navigator.standalone; }catch(e){} return {can:can, perm:perm, ios:ios}; }
+// השאלה של הטלפון ("לאפשר התראות?") נפתחת כאן, בתוך הנגיעה עצמה — באייפון היא לא נפתחת בלי נגיעה. שתי בקשות באותו רגע = שאלה אחת.
+var pushPermP_=null;
+function pushPermAsk_(cb){
+  var fin=function(){ try{ cb(); }catch(e){} };
+  try{
+    if(typeof Notification==="undefined" || Notification.permission!=="default") return fin();
+    if(!pushPermP_) pushPermP_=new Promise(function(ok){ var done=function(){ pushPermP_=null; ok(); }; try{ var r=Notification.requestPermission(done); if(r && r.then) r.then(done, done); }catch(e){ done(); } });
+    pushPermP_.then(fin);
+  }catch(e){ fin(); }
+}
+// האפליקציה הראשית ביקשה (push_want) לשאול בנגיעה הראשונה במסך — פעם אחת, והתשובה חוזרת אליה
+document.addEventListener("click", function(ev){
+  try{ if(!ev.isTrusted) return;   // רק נגיעה אמיתית
+    var k=localStorage.getItem("push_want"); if(!k) return; localStorage.removeItem("push_want");
+    if(typeof Notification==="undefined" || Notification.permission!=="default") return;
+    try{ var o=JSON.parse(localStorage.getItem("push_try")||"{}"); localStorage.setItem("push_try", JSON.stringify({n:(+o.n||0)+1, t:Date.now()})); }catch(x){}
+    pushPermAsk_(function(){ try{ if(window.parent!==window) window.parent.postMessage({type:"pushPerm", k:k, p:Notification.permission}, location.origin); }catch(x){} });
+  }catch(e){}
+}, true);
 var PM_IC={ wind:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h10.500a2.500 2.500 0 1 0-2.400-3.200"/><path d="M3 14h15a2.500 2.500 0 1 1-2.400 3.200"/></svg>',
   wave:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8c2 0 2.500-1.500 5-1.500S10 8 12 8s2.500-1.500 5-1.500S20 8 22 8"/><path d="M2 13c2 0 2.500-1.500 5-1.500S10 13 12 13s2.500-1.500 5-1.500S20 13 22 13"/><path d="M2 18c2 0 2.500-1.500 5-1.500S10 18 12 18s2.500-1.500 5-1.500S20 18 22 18"/></svg>',
   temp:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.500V5a2 2 0 0 1 4 0v8.500a4 4 0 1 1-4 0z"/></svg>',
@@ -2176,8 +2207,16 @@ function renderParentHome_(kids){
   // (טל 9/12 21:53) "הודעות להורים לא מקפיצות פוש": לשייט ולמתנדב לא היה מתג בכלל, ולהורה הוא נקרא "סבב שוקו". עכשיו מתג אחד "התראות מהמרכז".
   // לשייט — רק כשהשרת יודע (pv≥70: סבב השוקו לא נשלח למכשיר של שייט, ומתנדב שאינו שייט יכול להירשם)
   var anyShoko=(d.kids||[]).length>0 && (!SAILOR_MODE || (+d.pv||0)>=70), pushOn=false; try{ pushOn=localStorage.getItem("pk_push")==="1"; }catch(e){}
-  var askPush=false; try{ askPush=anyShoko && !pushOn && !(d.verify||[]).length && Date.now()-(+localStorage.getItem("pk_push_ask")||0) > 14*864e5; }catch(e){}
-  var askH=askPush ? '<div class="pmcard pmask"><div class="pmkid"><b>התראות מהמרכז</b></div><div class="pmmsg">'+(SAILOR_MODE ? 'הודעות מהרכזים ותזכורות לאירועים יגיעו ישר לטלפון שלך.' : 'הודעות מהרכזים, תזכורות לאירועים וסבב השוקו יגיעו ישר לטלפון.')+'</div><div class="pmvrow"><button type="button" class="asin pri" id="pm_ask_on">הפעלה</button><button type="button" class="asin" id="pm_ask_no">לא עכשיו</button></div></div>' : '';
+  // (טל 10/12 10:35) "שההתראות הן default ואין אפשרות לבטל את זה, רק דרך ההתראות": בלי "לא עכשיו" ובלי מתג כיבוי. האפליקציה נרשמת לבד (pushAuto);
+  // הכרטיס נשאר רק כל עוד הטלפון לא אישר, והכיבוי — בהגדרות ההתראות של הטלפון.
+  var pst=pushState_(), askPush=anyShoko && !pushOn && !(d.verify||[]).length;
+  if(askPush && pst.can && pst.perm!=="denied" && !state.pushAutoSent){ state.pushAutoSent=1; pSay_("pushAuto"); }
+  var askH=(askPush && pst.can && pst.perm==="default") ? '<div class="pmcard pmask"><div class="pmkid"><b>התראות מהמרכז</b></div><div class="pmmsg">'+(SAILOR_MODE ? 'הודעות מהרכזים ותזכורות לאירועים יגיעו ישר לטלפון שלך.' : 'הודעות מהרכזים, תזכורות לאירועים וסבב השוקו יגיעו ישר לטלפון.')+'</div><div class="pmvrow"><button type="button" class="asin pri" id="pm_ask_on">הפעלה</button></div></div>' : '';
+  var pushRow=!anyShoko ? '' :
+    pushOn ? '<div class="pmswitch pmfix" id="pm_pushon"><span><b>התראות מהמרכז</b><small>פועלות בטלפון הזה. לכיבוי: הגדרות הטלפון, התראות.</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>' :
+    !pst.can ? (pst.ios ? '<div class="pmswitch pmfix" id="pm_pushno"><span><b>התראות מהמרכז</b><small>באייפון הן עובדות רק מהאפליקציה שעל מסך הבית: בספארי לוחצים שיתוף, ואז "הוספה למסך הבית".</small></span></div>' : '') :
+    pst.perm==="denied" ? '<div class="pmswitch pmfix" id="pm_pushno"><span><b>התראות מהמרכז</b><small>חסומות בטלפון הזה. להפעלה: הגדרות הטלפון, התראות.</small></span></div>' :
+    '<button type="button" class="pmswitch" id="pm_push" role="switch" aria-pressed="false"><span><b>התראות מהמרכז</b><small>'+(SAILOR_MODE?'הודעות מהרכזים ותזכורות לאירועים, ישר לטלפון':'הודעות מהרכזים, אירועים וסבב השוקו: כשזה התור שלכם, וכשלפעילות של מחר עוד אין מתנדב')+'</small></span><i aria-hidden="true"></i></button>';
   var verify=(d.verify||[]).map(function(v, vi){ if(v.err==="pass") return '<div class="pmcard pmver"><div class="pmkid"><b>'+esc(v.name)+'</b></div><div class="pmmsg">'+esc(PPHONE_ERR_.pass)+'</div><div class="pmvrow"><button type="button" class="asin pri" data-pvpw="1">כניסה עם סיסמה</button></div></div>';
     return '<div class="pmcard pmver"><div class="pmkid"><b>'+esc(v.name)+'</b></div><div class="pmmsg">'+(SAILOR_MODE ? (v.asst ? 'כדי לפתוח את הכרטיס שלך, רושמים פעם אחת את הטלפון שלך (זה שהמדריך רשם).' : 'כדי לפתוח את הכרטיס שלך, כותבים פעם אחת את מספר הטלפון של אמא או אבא (זה שרשום בהרשמה).') :'כדי לראות את הפרטים, כותבים פעם אחת את מספר הטלפון שרשום בהרשמה (של אחד ההורים).')+'</div>'+
     '<div class="pmvrow"><input type="tel" inputmode="tel" class="asin" maxlength="20" dir="ltr" placeholder="'+(v.asst ? 'הטלפון שלך' : 'מספר הטלפון')+'" aria-label="'+(v.asst ? 'הטלפון שלך, זה שהמדריך רשם' : 'מספר הטלפון שרשום בהרשמה')+'" data-pvi="'+vi+'"><button type="button" class="asin pri" data-pvok="'+vi+'">אישור</button></div>'+
@@ -2185,7 +2224,7 @@ function renderParentHome_(kids){
   var none=(d.none||[]).map(function(n){ return '<div class="pmcard"><div class="pmkid"><b>'+esc(n)+'</b></div><div class="pmmsg">'+(SAILOR_MODE?'לא מצאנו את השם הזה ברשימות. בפרופיל לוחצים "התנתק" ונכנסים שוב עם השם כמו בהרשמה, או פונים למדריך.':'לא מצאנו את השם הזה ברשימות. בדקו שהוא כתוב כמו בהרשמה, או פנו לרכז.')+'</div></div>'; }).join('');
   var kiH=kiHTML_();
   main.innerHTML='<div class="pmwrap">'+evSoonHTML_(d.events, 'pmcard')+verify+askH+kiH+cards+none+
-    (anyShoko?'<button type="button" class="pmswitch" id="pm_push" role="switch" aria-pressed="'+pushOn+'"><span><b>התראות מהמרכז</b><small>'+(SAILOR_MODE?'הודעות מהרכזים ותזכורות לאירועים, ישר לטלפון':'הודעות מהרכזים, אירועים וסבב השוקו: כשזה התור שלכם, וכשלפעילות של מחר עוד אין מתנדב')+'</small></span><i aria-hidden="true"></i></button>':'')+
+    pushRow+
     '<p class="pmmsg pmfoot">התחזית היא לשעות הפעילות ומתעדכנת במהלך היום. הודעות על שינויים וביטולים נשלחות בוואטסאפ.</p>'+
     (SAILOR_MODE ? (state.kiOk && !kiH ? '<div class="pmlinks"><button type="button" class="linkbtn" id="ki_edit">הפרטים שלי</button></div>' : '')+'</div>' : '<div class="pmlinks">'+((kids||[]).length<4?'<button type="button" class="linkbtn" id="pm_add">+ ילד נוסף</button>':'')+
       (kids||[]).map(function(n,i){ return (kids.length>1?'<button type="button" class="linkbtn" data-pmrm="'+i+'">הסרת '+esc(n)+'</button>':''); }).join('')+
@@ -2222,9 +2261,8 @@ function renderParentHome_(kids){
     b.onclick=go; inp.addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); go(); } }); });
   main.querySelectorAll("[data-shk],[data-shx]").forEach(function(b){ b.onclick=function(){ shokoAct_(b, kids); }; });
   main.querySelectorAll("[data-shmore]").forEach(function(b){ b.onclick=function(){ (state.shMore=state.shMore||{})[b.dataset.shmore]=1; renderParentHome_(kids); }; });
-  if($("pm_push")) $("pm_push").onclick=function(){ var on=this.getAttribute("aria-pressed")!=="true"; this.disabled=true; pSay_("push", on?1:0); };
-  if($("pm_ask_on")) $("pm_ask_on").onclick=function(){ this.disabled=true; busyOn_(this); pSay_("push", 1); };
-  if($("pm_ask_no")) $("pm_ask_no").onclick=function(){ try{ localStorage.setItem("pk_push_ask", String(Date.now())); }catch(e){} renderParentHome_(kids); };
+  if($("pm_push")) $("pm_push").onclick=function(){ this.disabled=true; pushPermAsk_(function(){ pSay_("push", 1); }); };   // (טל 10/12) המתג רק מדליק; אין כיבוי מתוך האפליקציה
+  if($("pm_ask_on")) $("pm_ask_on").onclick=function(){ this.disabled=true; busyOn_(this); pushPermAsk_(function(){ pSay_("push", 1); }); };
   if($("pm_add")) $("pm_add").onclick=function(){ pSay_("add"); };
   if($("pm_out")) $("pm_out").onclick=function(){ pSay_("out"); };
   if($("pm_name")) $("pm_name").onclick=function(){ pSay_("pname"); };
@@ -2528,7 +2566,8 @@ function renderHome(groups){
   h += bdayAskHTML();
   h += detAskHTML_();   // (טל 2/12 18:59) טלפון ומייל של המדריך — פעם אחת
   h += waOfferHTML();
-  if(state.isCoord) h += clubToday(groups, todayName);
+  var clubH = state.isCoord ? clubToday(groups, todayName) : '';   // (טל 10/12 10:38) "היום במועדון" — שורה בתוך הרשימה, עם "הקבוצות שלי" וסידור העבודה
+  if(state.isCoord){}
      /* (לשונית נפתחת) */   // רכז: כל הקבוצות של היום (כולל שלו) - במקום הכרטיס האישי
   else if(todayG.length || subG.length) h += '<div class="todaycard"><div class="tdh">היום · '+esc(todayName)+'</div>'+
     todayG.concat(subG).map(function(g){
@@ -2545,8 +2584,9 @@ function renderHome(groups){
     }).join('')+'</div>';
   // (רון 30/11, לפי אפל) קודם מה שחשוב היום, אחר כך השעות שלי בקצרה, ואז רשימה אחת של כל השאר
   // (רון 30/11) השעות שלי בכרטיס משלהן (רון: "ביחד זה לא נוח"). מתחת רשימה אחת: הקבוצות שלי · סידור עבודה (רכז) · ימי הולדת
-  h += '<div id="homehours">'+((hstate.rows||[]).length ? '' : skel(1))+'</div>';   // עד שהשעות נטענות — כרטיס אפור
-  h += '<div class="hlist">';
+  // (טל 10/12 10:38) "שהשעות שלי יהיו מצומצמים ובתוך התפריט עם הקבוצות שלי, סידור עבודה וכו'.. כנ"ל היום במועדון" — שתיהן שורות ראשונות ברשימה
+  h += '<div class="hlist">'+clubH;
+  h += '<div id="homehours"></div>';
   var mineOwn = mine.filter(function(g){ return !subOnly(g) || state.isCoord; });   // קבוצה שאני רק מחליף בה היום — רק בכרטיס "היום"
   // (טל) "הקבוצות שלי" מקופל — נפתח בלחיצה. (רכז: "כל הקבוצות" ירד — הכול בסידור העבודה, והכפתורים בלחיצה על יום ביומן)
   if(mineOwn.length){
@@ -2606,7 +2646,7 @@ function renderHome(groups){
   rcBind_(); loadTrials_();   // (טל 2/12) גיוס חדש
   actSrBind_(); lkBind_(); tmBind_(); pmBind_(); poolBind_(); gwaAllBind_(); mbAllBind_(); detBind_(); loadB1_();   // (טל 2/12) קישורים · פרטי מדריך · רישום ובטיחות
   happBind_(); loadHapp_();   // (טל 2/12) אישור דוח השעות בסוף החודש
-  if(state.hh && Date.now()-state.hh < 60000) renderHomeHours(); else loadHomeHours();
+  if(state.hh && Date.now()-state.hh < 60000) renderHomeHours(); else { loadHomeHours(); if(hoursOK() && $("homehours") && !$("homehours").firstChild) renderHomeHours(); }   // השורה המצומצמת מופיעה מיד, גם לפני שהשעות הגיעו
 }
 // כרטיס "השעות שלי" במסך המשולב (הפירוט המלא נפתח מעליו)
 function loadHomeHours(){
@@ -2642,14 +2682,13 @@ function renderHomeHours(){
   var sug = (norm(hstate.inst)===me && hoursAdmin()) ? schedSuggestions() : [];   // (טל 30/11) מדריך לא משנה שעות
   // (טל) אפשר לצמצם את כל כרטיס השעות (נזכר בטלפון). פתוח: היומן תמיד פתוח, והסיכום שורה אחת בראש היומן
   if(hstate.hhClosed===undefined) hstate.hhClosed=true;   // (רון 30/11) בכל כניסה לאפליקציה: מצומצם (שני מספרים); היומן נפתח רק בלחיצה — לא זוכרים מפעם קודמת
-  var closed=hstate.hhClosed, sumD=r2(done.reduce(function(t,r){ return t+hn(r); },0)), sumP=r2(plan.reduce(function(t,r){ return t+hn(r); },0));
-  var h='<div class="hhome'+(closed?' closed':'')+'"><div class="hh"><button class="hhtog" id="hh_tog" aria-expanded="'+(!closed)+'"><span class="hht">השעות שלי'+(closed?' · '+esc(HMON[new Date().getMonth()]):'')+'</span></button>'+
+  var closed=hstate.hhClosed;
+  var h='<div class="hhome'+(closed?' closed':'')+'"><div class="hh"><button class="hhtog" id="hh_tog" aria-expanded="'+(!closed)+'"><span class="hht">השעות שלי</span></button>'+
     (hoursAdmin()?'<button class="linkbtn hhmore" id="hh_more" aria-label="השעות של כל המדריכים" title="השעות של כל המדריכים"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button>':'')+   // (טל 1/12 22:07) שלוש הנקודות — בהמשך שם החודש
     '<button type="button" class="hhtog hhfill" id="hh_fill" aria-expanded="'+(!closed)+'" tabindex="-1" aria-hidden="true"><span class="cbc"></span></button></div>';   // (טל) "פירוט" — רק לרכזים
-  var wait = !hstate.hhLoaded && !mine.length;   // השעות עוד בדרך מהשרת — לא להראות "0" בינתיים
   var hqn=hreqMine_().filter(function(q){ return q.status==="ממתין"; }).length;   // (טל 1/12) בקשות שעות שלי שמחכות
   if(hqn) h += '<div class="hqwait">⏳ '+(hqn===1?'בקשת שעות אחת ממתינה':hqn+' בקשות שעות ממתינות')+' לרכז</div>';
-  if(closed) h += '<button class="hhnums" id="hh_nums" aria-label="פתיחת יומן השעות"><span class="n ok"><b>'+(wait?'…':sumD)+'</b><i>עבדתי</i></span><span class="sep"></span><span class="n pl"><b>'+(wait?'…':sumP)+'</b><i>מתוכנן</i></span></button>';
+  // (טל 10/12 10:38) מצומצם = שורה ברשימה, כותרת בלבד; שני המספרים (עבדתי / מתוכנן) — בראש היומן כשפותחים
   if(hstate.flash){ toast(hstate.flash, "ok"); hstate.flash=""; }
   if(hstate.addMsg && Date.now()<hstate.addMsgT){ toast(hstate.addMsg, "ok"); hstate.addMsg=""; }
   if(!closed) h += avWkAskHTML_();   // (טל 7/12 20:28) פעם ראשונה ביומן: באילו ימים בדרך כלל אפשר להחליף

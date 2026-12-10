@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261210-2017">
+<meta name="build" content="20261210-2132">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=9"></script>
@@ -904,6 +904,7 @@ nav::before{font:800 var(--fs-head) var(--ff)!important}
 .msw{display:inline-flex!important;margin-inline-start:auto!important;flex:none!important;width:auto!important;min-width:0!important;padding:3px!important;gap:2px;border-radius:999px;background:color-mix(in srgb,var(--navy) 9%,transparent)}
 .msw .segopt{display:inline-flex!important;align-items:center;justify-content:center;flex:none!important;min-width:34px;min-height:26px;padding:0 7px!important;margin:0!important;border-radius:999px;font:700 .6875rem/1 var(--ff)!important;color:var(--muted)!important;white-space:nowrap;transition:color .2s}
 .msw .segopt.on{color:var(--navy)!important}
+#mnPush.fixed .msw{display:none!important}#mnPush.fixed::after{content:"פועל";margin-inline-start:auto;padding:0 6px;font:700 .8125rem/1 var(--ff);color:var(--ok)}   /* (טל 10/12) ההתראות פועלות — כיתוב מצב, בלי "כבוי" ללחוץ עליו */
 .mesheet .navx>button>span:not(.msw):not(.segopt){min-width:0;line-height:1.25}
 .msw .segopt.on{background:var(--surface);box-shadow:0 1px 4px rgba(20,40,80,.16)}
 #bioLock .bl-card{width:min(100%,360px);display:flex;flex-direction:column;text-align:center;padding:28px 22px;border-radius:28px;background:var(--g2,var(--surface));-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);box-shadow:0 20px 50px rgba(10,20,40,.18)}
@@ -1365,7 +1366,7 @@ button.isdone::after{content:""!important;position:absolute;inset:0;margin:auto;
   <div class="needmsg" id="pushMsg" hidden></div>
   <button type="button" id="pushOn">הפעלת ההתראות</button>
   <button type="button" id="pushTest" hidden>שלחו לי התראת ניסיון</button>
-  <button type="button" id="pushOff" hidden>כיבוי ההתראות</button>
+  <p class="inote" id="pushOffNote" style="margin:0" hidden>לכיבוי: הגדרות הטלפון, התראות.</p>
   <button type="button" class="ghost" id="pushClose">סגירה</button>
 </div></div>
 <div class="pick" id="codePick" hidden role="dialog" aria-modal="true" aria-labelledby="codeTitle"><div>
@@ -2448,7 +2449,13 @@ $("ppName").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.prev
 $("pgCancel").addEventListener("click", function(){ if(pgStep===2){ pgStep=1; pgStepShow_(); return; }   // משלב הטלפון — חזרה לשם הילד
   $("namePick").hidden=true; if(!pNameOk_(curWho()) || roleAsk_()) landShow_(); });   // "חזרה" בכניסת הורה — חוזרים לדף הכניסה
 // (טל / רון 1/12) תזכורות סבב שוקו להורה: מנוי להתראות על הטלפון הזה, רשום על שמות הילדים (pushSubP). מחזיר {ok, on, msg}
+function pPushKids_(){ try{ if(localStorage.getItem("role")==="kid"){ var w=pName(); return w ? [w] : []; } }catch(e){} return pKids(); }   // (10/12) שייט / מתנדב: ההתראות רשומות על השם שלו — pkids קיים רק אצל הורה
+var pPushBusy_=null;
 function parentPush_(on){
+  if(on){ if(pPushBusy_) return pPushBusy_; var pr=parentPushGo_(true); pPushBusy_=pr; pr.then(function(){ pPushBusy_=null; }, function(){ pPushBusy_=null; }); return pr; }
+  return parentPushGo_(false);
+}
+function parentPushGo_(on){
   var off=function(){ try{ localStorage.removeItem("pk_push"); localStorage.removeItem("pk_push_s"); }catch(e){} };
   if(!on){
     if(!pushCan_()){ off(); return Promise.resolve({ok:true, on:false}); }
@@ -2466,7 +2473,7 @@ function parentPush_(on){
       if(sb && pushSameKey_(sb, j.key)) return sb;
       return (sb ? sb.unsubscribe() : Promise.resolve()).then(function(){ return sub(reg, j.key); });
     });
-  }).then(function(sb){ return stPost({action:"pushSubP", kids:pKids(), phones:pPhonesFor_(pKids()), endpoint:sb.endpoint, ua:(pushDev_()+" · "+pName()).slice(0,40), sailor:(function(){ try{ return localStorage.getItem("role")==="kid" ? 1 : 0; }catch(e){ return 0; } })()}); })   // (טל 9/12) sailor: הרכז יכול לשלוח רק לשייטים / רק להורים
+  }).then(function(sb){ return stPost({action:"pushSubP", kids:pPushKids_(), phones:pPhonesFor_(pPushKids_()), endpoint:sb.endpoint, ua:(pushDev_()+" · "+pName()).slice(0,40), sailor:(function(){ try{ return localStorage.getItem("role")==="kid" ? 1 : 0; }catch(e){ return 0; } })()}); })   // (טל 9/12) sailor: הרכז יכול לשלוח רק לשייטים / רק להורים
     .then(function(j){ if(!(j && j.ok)) throw { msg:"לא נשמר בשרת. נסו שוב." }; try{ localStorage.setItem("pk_push","1"); if(localStorage.getItem("role")==="kid") localStorage.setItem("pk_push_s","1"); else localStorage.removeItem("pk_push_s"); }catch(e){} return {ok:true, on:true}; })
     .catch(function(e){ return {ok:false, on:false, msg:(e && e.msg) || "לא הצלחנו להפעיל התראות. נסו שוב."}; });
 }
@@ -2475,6 +2482,7 @@ window.addEventListener("message", function(e){
   if(e.origin!==location.origin || !e.data || e.data.type!=="parentAct") return;
   if(e.data.act==="add") return pgOpen_(-1, "add");
   if(e.data.act==="pname") return askName();   // שינוי השם של ההורה — חלון השם הרגיל
+  if(e.data.act==="pushAuto") return void pushAuto_("p", e.source);   // (טל 10/12) התראות הן ברירת המחדל — המסך של ההורה / השייט מבקש להירשם לבד
   if(e.data.act==="push") return void parentPush_(!!e.data.i).then(function(r){ try{ (e.source || $("parentFrame").contentWindow).postMessage({type:"parentPush", ok:r.ok, on:r.on, msg:r.msg||""}, location.origin); }catch(x){} });   // עונים למסך ששאל (הורים / כרטיס שייט)
   if(e.data.act==="remove"){ var ks=pKids(); pPhoneSet_(ks[+e.data.i], ""); ks.splice(+e.data.i,1); try{ localStorage.setItem("pkids", JSON.stringify(ks)); localStorage.removeItem("pk_cache"); if(!ks.length) localStorage.removeItem("role"); if(localStorage.getItem("pk_push")==="1") parentPush_(ks.length>0); }catch(x){} tabPicked=false; showTab(homeTab()); if(!ks.length && roleAsk_()) landShow_(); return; }   // הילד האחרון הוסר — שוב דף הכניסה
   if(e.data.act==="out") return logoutAsk_();   // (טל 1/12 19:55) "התנתק" במסך ההורים
@@ -3478,13 +3486,13 @@ function pushSave_(sub){
 function pushMsg_(t){ $("pushMsg").textContent=t||""; $("pushMsg").hidden=!t; }
 function pushUI_(){
   var on=pushOnHere_();
-  $("pushState").hidden=!on; $("pushOn").hidden=on; $("pushTest").hidden=!on; $("pushOff").hidden=!on;
+  $("pushState").hidden=!on; $("pushOn").hidden=on; $("pushTest").hidden=!on; $("pushOffNote").hidden=!on;
   pushPaint_();
 }
 // (רון 1/12) השורה בחלון הפרופיל = מתג כבוי / פועל עם הבועה
 function pushPaint_(){ var b=$("mnPush"); if(!b) return; var on=pushOnHere_(), o=b.querySelectorAll(".msw .segopt");
   if(o.length===2){ o[0].classList.toggle("on", !on); o[1].classList.toggle("on", on); }
-  b.setAttribute("role", "switch"); b.setAttribute("aria-checked", on); }
+  b.setAttribute("role", "switch"); b.setAttribute("aria-checked", on); b.classList.toggle("fixed", on); b.setAttribute("aria-label", on ? "התראה לפני עבודה: פועל" : "התראה לפני עבודה"); }   // (טל 10/12) פועל = רק "פועל", בלי "כבוי" לצידו
 function pushOpen(){ document.documentElement.classList.remove("sideopen"); pushMsg_(""); pushUI_(); $("pushPick").hidden=false; }
 var PUSH_NOCODE_='כדי להפעיל את התזכורת צריך להיכנס עם קוד המדריכים: בפרופיל לוחצים "התנתק" ונכנסים כ"צוות הדרכה".';
 function pushEnable(cb){
@@ -3524,16 +3532,54 @@ function pushEnable(cb){
     done("לא הצליח להפעיל ("+stp+": "+why+"). נסו שוב.");
   });
 }
-function pushDisable(){
-  try{ localStorage.removeItem("push_on"); }catch(e){}
-  pushUI_();
-  pushReg_().then(function(reg){ return reg.pushManager.getSubscription(); }).then(function(s){
-    if(!s) return;
-    var ep=s.endpoint; s.unsubscribe().catch(function(){});
-    return stPost({action:"pushUnsub", tok:stTok(), endpoint:ep});
-  }).catch(function(){});
-  snack("ההתראות כובו");
+// (טל 10/12 10:35) "שההתראות הן default ואין אפשרות לבטל את זה, רק דרך ההתראות": אין כיבוי מתוך האפליקציה (הכיבוי — בהגדרות ההתראות של הטלפון; "התנתק" עדיין מסיר את המכשיר).
+// מי שנכנס נרשם לבד: כשהטלפון כבר אישר — בשקט; כשעוד לא — השאלה של הטלפון נפתחת לבד (באייפון: בנגיעה הראשונה במסך), פעם ביום לכל היותר ועד שלוש פעמים.
+function pushTry_(){ try{ var o=JSON.parse(localStorage.getItem("push_try")||"{}"); return {n:+o.n||0, t:+o.t||0}; }catch(e){ return {n:0, t:0}; } }
+function pushTryOk_(){ var o=pushTry_(); return o.n<3 && Date.now()-o.t > 864e5; }
+function pushTryMark_(){ var o=pushTry_(); try{ localStorage.setItem("push_try", JSON.stringify({n:o.n+1, t:Date.now()})); }catch(e){} }
+function pushSubNow_(){   // הטלפון כבר אישר — מנוי ושמירה בשרת, בלי חלונות
+  return Promise.all([ stPost({action:"pushKey", tok:stTok()}), pushReg_() ]).then(function(r){
+    var j=r[0], reg=r[1]; if(!(j && j.ok && j.key)) throw new Error("key");
+    return reg.pushManager.getSubscription().then(function(s){ if(s && pushSameKey_(s, j.key)) return s;
+      return (s ? s.unsubscribe() : Promise.resolve()).then(function(){ return reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey:pushKeyBytes_(j.key) }); }); });
+  }).then(pushSave_);
 }
+var pushSrc_=null, pushGoBusy_={};
+function pushAutoGo_(kind){
+  if(pushGoBusy_[kind]) return; pushGoBusy_[kind]=1; var fin=function(){ pushGoBusy_[kind]=0; };
+  try{ var k="push_auto_"+kind; if(Date.now()-(+localStorage.getItem(k)||0) < 6*36e5){ fin(); return; } localStorage.setItem(k, String(Date.now())); }catch(e){}   // מכשיר שלא מצליח להירשם — לא מנסים בכל פתיחה
+  if(kind==="p") return void parentPush_(true).then(function(r){ fin(); if(!(r && r.ok)) return; try{ localStorage.removeItem("push_auto_p"); }catch(e){}
+    try{ (pushSrc_ || $("parentFrame").contentWindow).postMessage({type:"parentPush", ok:true, on:true, msg:""}, location.origin); }catch(x){} }, fin);
+  pushSubNow_().then(function(){ fin(); try{ localStorage.removeItem("push_auto_s"); }catch(e){} pushPaint_(); try{ $("sinelPush").hidden=true; }catch(e){} snack("ההתראות הופעלו ✓"); }, fin);
+}
+function pushAuto_(kind, src){
+  try{
+    if(!pushCan_()) return; if(src) pushSrc_=src;
+    if(kind==="p"){ if(!pPushKids_().length || localStorage.getItem("pk_push")==="1") return; }
+    else if(!pushWho_() || pushOnHere_()) return;
+    var perm=Notification.permission;
+    if(perm==="granted") return pushAutoGo_(kind);
+    if(perm!=="default" || !pushTryOk_()) return;
+    if(pushIOS_()){ localStorage.setItem("push_want", kind); return; }   // באייפון השאלה נפתחת רק מתוך נגיעה — בנגיעה הראשונה במסך
+    pushTryMark_();
+    var done=0, got=function(p){ if(done++) return; if(p==="granted" || Notification.permission==="granted") pushAutoGo_(kind); };
+    var r=Notification.requestPermission(got); if(r && r.then) r.then(got, function(){});
+  }catch(e){}
+}
+// נגיעה ראשונה (אייפון): כאן, או באחד המסכים הפנימיים — שם השאלה נפתחת והתשובה חוזרת בהודעה
+document.addEventListener("click", function(ev){
+  try{ if(!ev.isTrusted) return;   // רק נגיעה אמיתית — לחיצה שהקוד מפעיל בעצמו לא נחשבת בטלפון
+    var k=localStorage.getItem("push_want"); if(!k) return; localStorage.removeItem("push_want");
+    if(typeof Notification==="undefined" || Notification.permission!=="default") return;
+    pushTryMark_(); var done=0, got=function(p){ if(done++) return; if(p==="granted" || Notification.permission==="granted") pushAutoGo_(k==="p" ? "p" : "s"); };
+    var r=Notification.requestPermission(got); if(r && r.then) r.then(got, function(){});
+  }catch(e){}
+}, true);
+window.addEventListener("message", function(e){
+  if(e.origin!==location.origin || !e.data || e.data.type!=="pushPerm") return;
+  if(e.data.k==="p" && e.source) pushSrc_=e.source;
+  if(e.data.p==="granted") pushAutoGo_(e.data.k==="p" ? "p" : "s");
+});
 function pushTest(){
   var b=$("pushTest"), old=b.textContent; b.disabled=true; b.textContent="שולח…"; pushMsg_("");
   pushReg_().then(function(reg){ return reg.pushManager.getSubscription(); }).then(function(s){
@@ -3559,16 +3605,16 @@ function pushRefresh_(){
 }
 // (רון 1/12) לחיצה על השורה מדליקה / מכבה ישר. לא הצליח — נפתח החלון עם ההסבר (ושם גם "שלחו לי התראת ניסיון")
 $("mnPush").addEventListener("click", function(){ var row=this; if(row._busy) return;
-  if(pushOnHere_()){ pushDisable(); return; }
+  if(pushOnHere_()){ try{ $("meSheet").click(); }catch(e){} pushOpen(); return; }   // (טל 10/12) פועל: לחיצה פותחת את ההסבר (התראת ניסיון, ואיך מכבים בטלפון) — לא מכבה
   row._busy=1; row.style.opacity=".6";
   pushEnable(function(msg){ row._busy=0; row.style.opacity=""; pushPaint_();
     if(msg){ try{ $("meSheet").click(); }catch(e){} $("pushPick").hidden=false; pushUI_(); pushMsg_(msg); } }); });
 $("sinelPush").addEventListener("click", pushOpen);
 $("pushOn").addEventListener("click", pushEnable);
-$("pushOff").addEventListener("click", pushDisable);
 $("pushTest").addEventListener("click", pushTest);
 $("pushClose").addEventListener("click", function(){ $("pushPick").hidden=true; });
 setTimeout(pushRefresh_, 4000);
+setTimeout(function(){ pushAuto_("s"); }, 5000);   // (טל 10/12) צוות: התראות הן ברירת המחדל
 
 renderTypes();
 function render(){ renderRecent(); renderChips(); renderBoats(); renderStats(); renderAdmin(); renderFuel(); validate(); }
