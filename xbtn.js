@@ -6,7 +6,7 @@
 (function(){
   if(window.__xbtn) return; window.__xbtn = 1;
   var D = document, R = D.documentElement;
-  var HOLD = 90, HOVER = 320, MINSHOW = 420, PAD = 16, EDGE = 8;
+  var HOLD = 170, HOVER = 320, MINSHOW = 420, PAD = 16, EDGE = 8;
   var pill = null, ic = null, tx = null, cur = null, pend = null, st0 = null;
   var openT = 0, closeT = 0, hideT = 0, maxT = 0, shownAt = 0, sx = 0, sy = 0, lastTouch = 0;
   var calm = false; try{ calm = matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
@@ -135,6 +135,7 @@
     if(cur){ var r = st0.r; if(e.clientX < r.left - 24 || e.clientX > r.right + 24 || e.clientY < r.top - 24 || e.clientY > r.bottom + 24) shut(false); }   // החליקו החוצה
   }, { capture:true, passive:true });
   ["pointerup", "pointercancel"].forEach(function(n){ D.addEventListener(n, function(e){ if(e.pointerType === "mouse") return; lastTouch = Date.now(); if(n === "pointercancel"){ clearTimeout(openT); pend = null; shut(false); } else release(); }, { capture:true, passive:true }); });
+  D.addEventListener("click", function(e){ clearTimeout(openT); pend = null; if(cur && e.target && (e.target === cur || cur.contains(e.target))){ clearTimeout(closeT); shut(false); } }, true);   // הפעולה קודמת: הקפסולה מפנה את המקום מיד
   // עכבר: ריחוף
   D.addEventListener("pointerover", function(e){ if(e.pointerType !== "mouse" || Date.now() - lastTouch < 800) return; var b = find(e); if(!b || b === cur) return;
     clearTimeout(openT); pend = b; openT = setTimeout(function(){ if(pend !== b) return; pend = null; var t = label(b); if(t && b.matches(":hover")) open(b, t); }, HOVER); }, true);

@@ -92,11 +92,44 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .sheet .hd b{font:800 1.0625rem/1.2 var(--body)}
 .sheet p{margin:12px 4px 0;color:var(--muted);font-weight:600;font-size:.9375rem}
 
-.said{position:fixed;inset-inline:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;pointer-events:none;z-index:50}
-.said div{pointer-events:auto;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:999px;border:1px solid var(--gb);background:var(--gl);box-shadow:var(--gsh),0 14px 34px rgba(15,35,75,.18);
-  -webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%);font-weight:700;font-size:.9375rem;max-width:calc(100vw - 32px)}
-.said output{min-width:9.5em}
-.said output em{font-style:normal;color:var(--navy)}
+.toprow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.row{transition:opacity .22s ease,transform .26s cubic-bezier(.22,1,.36,1)}
+.row.in{animation:rowin .45s cubic-bezier(.22,1,.36,1)}
+@keyframes rowin{from{opacity:0;transform:translateY(-10px) scale(.97)}}
+.row.out{opacity:0;transform:translateX(-24px)}
+.row.fixed b{text-decoration:line-through;opacity:.55}
+.row.fixed span::after{content:" · תוקן";color:var(--ok);font-weight:800}
+.row.fixed .xb[data-act="done"]{background:var(--ok);color:#fff}
+.none{padding:10px 0;color:var(--muted);font-weight:600;font-size:.9375rem}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:12px;padding:12px 18px;border-radius:999px;border:1px solid var(--gb);background:var(--gl);
+  box-shadow:var(--gsh),0 14px 34px rgba(15,35,75,.2);-webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%);font-weight:700;font-size:.9375rem;white-space:nowrap;max-width:calc(100vw - 24px);animation:tin .35s cubic-bezier(.22,1,.36,1)}
+.toast[hidden],.sw[hidden],.flash[hidden]{display:none}
+@keyframes tin{from{opacity:0;transform:translate(-50%,14px)}}
+.toast button{appearance:none;-webkit-appearance:none;border:0;background:color-mix(in srgb,var(--navy) 16%,transparent);color:var(--navy);font:800 .875rem/1 var(--body);min-height:32px;padding:0 12px;border-radius:999px;cursor:pointer;margin-inline-end:-8px}
+.toast button[hidden]{display:none}
+.flash{position:fixed;inset:0;z-index:95;background:#fff;pointer-events:none;animation:fl .32s ease-out forwards}
+@keyframes fl{from{opacity:.9}to{opacity:0}}
+.sw{position:fixed;inset:0;z-index:80;background:rgba(10,20,40,.30);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;animation:fd .2s ease}
+@keyframes fd{from{opacity:0}}
+.sh{width:min(660px,calc(100% - 20px));margin-bottom:calc(10px + env(safe-area-inset-bottom,0px));border-radius:28px;background:var(--surface);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);box-shadow:0 24px 60px rgba(10,20,40,.32);padding:12px 12px 18px;animation:up .42s cubic-bezier(.22,1,.36,1)}
+@keyframes up{from{transform:translateY(105%)}}
+.shhd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.shhd b{font:800 1.125rem/1.2 var(--body);text-align:center;flex:1}
+.shbd{padding:14px 6px 2px;font-weight:600;font-size:.9375rem}
+.shbd p{margin:0 0 10px;color:var(--muted)}
+.shbd input{width:100%;font:600 1rem/1.2 var(--body);color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent);border:1px solid var(--line);border-radius:14px;padding:13px 14px;outline:none}
+.shbd input:focus{border-color:var(--navy)}
+.shbd ul{list-style:none;margin:10px 0 0;padding:0}
+.shbd li{display:flex;align-items:center;gap:10px;padding:11px 2px;border-top:1px solid var(--line);font-weight:700}
+.shbd li:first-child{border-top:0}
+.shbd li small{display:block;color:var(--muted);font-weight:600;font-size:.8125rem}
+.shbd li svg.i{color:var(--navy)}
+.apps{display:flex;justify-content:space-around;gap:6px;padding:4px 0 2px}
+.apps div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.75rem;font-weight:700;color:var(--muted)}
+.apps i{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#fff}
+.sure{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.sure button{appearance:none;-webkit-appearance:none;border:0;border-radius:999px;min-height:50px;font:800 1rem/1 var(--body);cursor:pointer;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}
+.sure button.red{background:var(--stop);color:#fff}
 </style>
 </head>
 <body>
@@ -118,9 +151,9 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 </defs></svg>
 
 <div class="top">
-  <div class="kick">מרכז דניאל · דוגמה חיה</div>
+  <div class="toprow"><div class="kick">מרכז דניאל · דוגמה חיה</div><button type="button" class="xb" id="themeBtn" aria-label="בהיר או כהה"><svg class="i"><use href="#i-sun"/></svg></button></div>
   <h1>כפתורים שנפתחים במגע</h1>
-  <p>הכפתור מציג רק סמל. כשנוגעים בו הוא נפתח ומראה את הכיתוב.</p>
+  <p>לחיצה רגילה מפעילה את הכפתור מיד. אצבע שנשארת עליו רגע פותחת את הכיתוב.</p>
 </div>
 
 <main>
@@ -128,9 +161,9 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
     <h2>איך מנסים</h2>
     <p class="sub">עובד באצבע בטלפון, ובריחוף עם עכבר במחשב.</p>
     <ol class="how">
-      <li><i>1</i>מניחים אצבע על כפתור ומשאירים רגע: הכיתוב נפתח.</li>
-      <li><i>2</i>מרימים את האצבע: הפעולה מתבצעת.</li>
-      <li><i>3</i>מחליקים הצידה לפני שמרימים: הפעולה מתבטלת.</li>
+      <li><i>1</i>לוחצים כרגיל: הפעולה קורית מיד. כל כפתור כאן באמת עושה משהו.</li>
+      <li><i>2</i>משאירים אצבע רגע: הכיתוב נפתח. מרימים, והפעולה קורית.</li>
+      <li><i>3</i>מחליקים הצידה לפני שמרימים: שום דבר לא קורה.</li>
     </ol>
   </section>
 
@@ -140,22 +173,22 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
     <div class="scene">
       <div class="bar">
         <div class="grp">
-          <button type="button" class="xb" aria-label="הוספה"><svg class="i"><use href="#i-plus"/></svg></button>
-          <button type="button" class="xb" aria-label="חיפוש"><svg class="i"><use href="#i-search"/></svg></button>
+          <button type="button" class="xb" aria-label="הוספה" data-act="add"><svg class="i"><use href="#i-plus"/></svg></button>
+          <button type="button" class="xb" aria-label="חיפוש" data-act="search"><svg class="i"><use href="#i-search"/></svg></button>
         </div>
         <div class="grp">
-          <button type="button" class="xb" aria-label="התראות"><svg class="i"><use href="#i-bell"/></svg></button>
-          <button type="button" class="xb" aria-label="שיתוף"><svg class="i"><use href="#i-share"/></svg></button>
+          <button type="button" class="xb" aria-label="התראות" data-act="bell"><svg class="i"><use href="#i-bell"/></svg></button>
+          <button type="button" class="xb" aria-label="שיתוף" data-act="share"><svg class="i"><use href="#i-share"/></svg></button>
         </div>
       </div>
       <div class="bar">
         <div class="grp">
-          <button type="button" class="xb" aria-label="לוח אימונים"><svg class="i"><use href="#i-cal"/></svg></button>
-          <button type="button" class="xb" aria-label="צילום תקלה"><svg class="i"><use href="#i-cam"/></svg></button>
-          <button type="button" class="xb" aria-label="עריכה"><svg class="i"><use href="#i-pen"/></svg></button>
+          <button type="button" class="xb" aria-label="לוח אימונים" data-act="cal"><svg class="i"><use href="#i-cal"/></svg></button>
+          <button type="button" class="xb" aria-label="צילום תקלה" data-act="cam"><svg class="i"><use href="#i-cam"/></svg></button>
+          <button type="button" class="xb" aria-label="עריכה" data-act="edit"><svg class="i"><use href="#i-pen"/></svg></button>
         </div>
         <div class="grp">
-          <button type="button" class="xb red" aria-label="מחיקה"><svg class="i"><use href="#i-trash"/></svg></button>
+          <button type="button" class="xb red" aria-label="מחיקה" data-act="del"><svg class="i"><use href="#i-trash"/></svg></button>
         </div>
       </div>
     </div>
@@ -164,19 +197,19 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
   <section class="card">
     <h2>בתוך רשימה</h2>
     <p class="sub">כל שורה מקבלת פעולות בלי להתארך.</p>
-    <div class="rows">
+    <div class="rows" id="rows">
       <div class="row"><div class="t"><b>סירה 12 · אופטימיסט</b><span>חבל ראשי בלוי</span></div><div class="acts">
-        <button type="button" class="xb plain" aria-label="עריכה"><svg class="i"><use href="#i-pen"/></svg></button>
-        <button type="button" class="xb plain" aria-label="סימון כתוקן"><svg class="i"><use href="#i-check"/></svg></button>
-        <button type="button" class="xb plain red" aria-label="מחיקה"><svg class="i"><use href="#i-trash"/></svg></button></div></div>
+        <button type="button" class="xb plain" aria-label="עריכה" data-act="edit"><svg class="i"><use href="#i-pen"/></svg></button>
+        <button type="button" class="xb plain" aria-label="סימון כתוקן" data-act="done"><svg class="i"><use href="#i-check"/></svg></button>
+        <button type="button" class="xb plain red" aria-label="מחיקה" data-act="del"><svg class="i"><use href="#i-trash"/></svg></button></div></div>
       <div class="row"><div class="t"><b>סירה 7 · פבה</b><span>הגה רופף</span></div><div class="acts">
-        <button type="button" class="xb plain" aria-label="עריכה"><svg class="i"><use href="#i-pen"/></svg></button>
-        <button type="button" class="xb plain" aria-label="סימון כתוקן"><svg class="i"><use href="#i-check"/></svg></button>
-        <button type="button" class="xb plain red" aria-label="מחיקה"><svg class="i"><use href="#i-trash"/></svg></button></div></div>
+        <button type="button" class="xb plain" aria-label="עריכה" data-act="edit"><svg class="i"><use href="#i-pen"/></svg></button>
+        <button type="button" class="xb plain" aria-label="סימון כתוקן" data-act="done"><svg class="i"><use href="#i-check"/></svg></button>
+        <button type="button" class="xb plain red" aria-label="מחיקה" data-act="del"><svg class="i"><use href="#i-trash"/></svg></button></div></div>
       <div class="row"><div class="t"><b>סירת ליווי 2</b><span>מנוע לא מתניע</span></div><div class="acts">
-        <button type="button" class="xb plain" aria-label="עריכה"><svg class="i"><use href="#i-pen"/></svg></button>
-        <button type="button" class="xb plain" aria-label="סימון כתוקן"><svg class="i"><use href="#i-check"/></svg></button>
-        <button type="button" class="xb plain red" aria-label="מחיקה"><svg class="i"><use href="#i-trash"/></svg></button></div></div>
+        <button type="button" class="xb plain" aria-label="עריכה" data-act="edit"><svg class="i"><use href="#i-pen"/></svg></button>
+        <button type="button" class="xb plain" aria-label="סימון כתוקן" data-act="done"><svg class="i"><use href="#i-check"/></svg></button>
+        <button type="button" class="xb plain red" aria-label="מחיקה" data-act="del"><svg class="i"><use href="#i-trash"/></svg></button></div></div>
     </div>
   </section>
 
@@ -185,17 +218,17 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
     <p class="sub">הקפסולה נפתחת בצבע של הכפתור.</p>
     <div class="sheet">
       <div class="hd">
-        <button type="button" class="xb" aria-label="ביטול"><svg class="i"><use href="#i-x"/></svg></button>
+        <button type="button" class="xb" aria-label="ביטול" data-act="cancel"><svg class="i"><use href="#i-x"/></svg></button>
         <b>דיווח על תקלה</b>
-        <button type="button" class="xb go" aria-label="שמירה"><svg class="i"><use href="#i-check"/></svg></button>
+        <button type="button" class="xb go" aria-label="שמירה" data-act="save"><svg class="i"><use href="#i-check"/></svg></button>
       </div>
       <p>כמו בחלונות של אפל: איקס לביטול בצד אחד, וי לאישור בצד השני.</p>
     </div>
     <div class="new" style="margin-top:12px;justify-content:center">
-      <button type="button" class="xb navy" aria-label="שליחה לרכז"><svg class="i"><use href="#i-send"/></svg></button>
-      <button type="button" class="xb go" aria-label="דיווח חדש"><svg class="i"><use href="#i-plus"/></svg></button>
-      <button type="button" class="xb" aria-label="ארגז כלים"><svg class="i"><use href="#i-tool"/></svg></button>
-      <button type="button" class="xb red" aria-label="התנתקות"><svg class="i"><use href="#i-out"/></svg></button>
+      <button type="button" class="xb navy" aria-label="שליחה לרכז" data-act="send"><svg class="i"><use href="#i-send"/></svg></button>
+      <button type="button" class="xb go" aria-label="דיווח חדש" data-act="add"><svg class="i"><use href="#i-plus"/></svg></button>
+      <button type="button" class="xb" aria-label="ארגז כלים" data-act="tools"><svg class="i"><use href="#i-tool"/></svg></button>
+      <button type="button" class="xb red" aria-label="התנתקות" data-act="out"><svg class="i"><use href="#i-out"/></svg></button>
     </div>
   </section>
 
@@ -205,34 +238,78 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
     <div class="ba">
       <div class="box"><div class="lab">היום: סמל וטקסט</div>
         <div class="old" data-xl-off>
-          <button type="button"><svg class="i"><use href="#i-pen"/></svg>עריכה</button>
-          <button type="button"><svg class="i"><use href="#i-share"/></svg>שיתוף</button>
-          <button type="button"><svg class="i"><use href="#i-check"/></svg>סימון כתוקן</button>
-          <button type="button"><svg class="i"><use href="#i-trash"/></svg>מחיקה</button>
+          <button type="button" data-act="edit"><svg class="i"><use href="#i-pen"/></svg>עריכה</button>
+          <button type="button" data-act="share"><svg class="i"><use href="#i-share"/></svg>שיתוף</button>
+          <button type="button" data-act="done"><svg class="i"><use href="#i-check"/></svg>סימון כתוקן</button>
+          <button type="button" data-act="del"><svg class="i"><use href="#i-trash"/></svg>מחיקה</button>
         </div></div>
       <div class="box"><div class="lab">חדש: סמל שנפתח במגע</div>
         <div class="new">
-          <button type="button" class="xb plain" aria-label="עריכה"><svg class="i"><use href="#i-pen"/></svg></button>
-          <button type="button" class="xb plain" aria-label="שיתוף"><svg class="i"><use href="#i-share"/></svg></button>
-          <button type="button" class="xb plain" aria-label="סימון כתוקן"><svg class="i"><use href="#i-check"/></svg></button>
-          <button type="button" class="xb plain red" aria-label="מחיקה"><svg class="i"><use href="#i-trash"/></svg></button>
+          <button type="button" class="xb plain" aria-label="עריכה" data-act="edit"><svg class="i"><use href="#i-pen"/></svg></button>
+          <button type="button" class="xb plain" aria-label="שיתוף" data-act="share"><svg class="i"><use href="#i-share"/></svg></button>
+          <button type="button" class="xb plain" aria-label="סימון כתוקן" data-act="done"><svg class="i"><use href="#i-check"/></svg></button>
+          <button type="button" class="xb plain red" aria-label="מחיקה" data-act="del"><svg class="i"><use href="#i-trash"/></svg></button>
         </div></div>
     </div>
   </section>
 </main>
 
-<div class="said"><div>
-  <output id="said" role="status" aria-live="polite">עוד לא נלחץ כפתור</output>
-  <button type="button" class="xb plain" id="themeBtn" aria-label="בהיר או כהה"><svg class="i"><use href="#i-sun"/></svg></button>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toastT"></span><button type="button" id="toastU" hidden>ביטול</button></div>
+<div class="flash" id="flash" hidden></div>
+<div class="sw" id="sw" hidden><div class="sh" role="dialog" aria-modal="true" aria-labelledby="shT">
+  <div class="shhd"><button type="button" class="xb plain" id="shX" aria-label="סגירה"><svg class="i"><use href="#i-x"/></svg></button><b id="shT"></b><button type="button" class="xb go" id="shOk" aria-label="אישור"><svg class="i"><use href="#i-check"/></svg></button></div>
+  <div class="shbd" id="shB"></div>
 </div></div>
 
-<script src="xbtn.js?v=1"></script>
+<script src="xbtn.js?v=2"></script>
 <script>
 (function(){
-  var out=document.getElementById("said");
-  document.addEventListener("click", function(e){ var b=e.target.closest && e.target.closest("button"); if(!b) return;
+  var $=function(i){ return document.getElementById(i); }, rows=$("rows"), n=13, tT=0, undo=null, okFn=null;
+  var FAULTS=["מפרש קרוע","חסר משוט","פקק ניקוז חסר","גלגלת שבורה","חבל עגינה חסר","חרב נתקעת"], KINDS=["אופטימיסט","פבה","לייזר"];
+  function ico(k){ return '<svg class="i"><use href="#i-'+k+'"/></svg>'; }
+  function esc(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function toast(t, un){ clearTimeout(tT); var b=$("toast"); undo=un||null; $("toastT").textContent=t; $("toastU").hidden=!un; b.hidden=true; void b.offsetWidth; b.hidden=false; tT=setTimeout(function(){ b.hidden=true; undo=null; }, un ? 4500 : 2200); }
+  function sheet(title, html, ok){ clearTimeout(tT); $("toast").hidden=true; undo=null; $("shT").textContent=title; $("shB").innerHTML=html; okFn=ok||null; $("sw").hidden=false; var i=$("shB").querySelector("input"); if(i) setTimeout(function(){ try{ i.focus(); i.select(); }catch(e){} }, 60); }
+  function shut(){ $("sw").hidden=true; okFn=null; }
+  function rowHTML(t, f){ return '<div class="t"><b>'+esc(t)+'</b><span>'+esc(f)+'</span></div><div class="acts">'+
+    '<button type="button" class="xb plain" aria-label="עריכה" data-act="edit">'+ico("pen")+'</button><button type="button" class="xb plain" aria-label="סימון כתוקן" data-act="done">'+ico("check")+'</button>'+
+    '<button type="button" class="xb plain red" aria-label="מחיקה" data-act="del">'+ico("trash")+'</button></div>'; }
+  function empty(){ var e=rows.querySelector(".none"); if(!rows.querySelector(".row")){ if(!e){ e=document.createElement("div"); e.className="none"; e.textContent="אין דיווחים. לוחצים על הפלוס כדי להוסיף."; rows.appendChild(e); } } else if(e) e.remove(); }
+  function add(){ var r=document.createElement("div"); r.className="row in"; r.innerHTML=rowHTML("סירה "+(n++)+" · "+KINDS[n%3], FAULTS[n%FAULTS.length]); rows.insertBefore(r, rows.firstChild); empty(); toast("נוסף דיווח חדש לרשימה"); }
+  function del(r){ if(!r){ toast("אין מה למחוק"); return; } var next=r.nextSibling; r.classList.add("out"); setTimeout(function(){ r.remove(); empty(); }, 230);
+    toast("הדיווח נמחק", function(){ r.classList.remove("out","in"); rows.insertBefore(r, next && next.parentNode===rows ? next : null); empty(); toast("הדיווח הוחזר"); }); }
+  function done(r){ if(!r){ toast("אין דיווח לסמן"); return; } var on=r.classList.toggle("fixed"); toast(on ? "סומן כתוקן" : "הסימון בוטל"); }
+  function edit(r){ if(!r){ toast("אין דיווח לעריכה"); return; } var sp=r.querySelector(".t span");
+    sheet("עריכת דיווח", '<p>'+esc(r.querySelector(".t b").textContent)+'</p><input id="edIn" value="'+esc(sp.textContent)+'" aria-label="תיאור התקלה" enterkeyhint="done">', function(){ var v=$("edIn").value.trim(); if(v) sp.textContent=v; shut(); toast("הדיווח עודכן"); }); }
+  function first(){ return rows.querySelector(".row:not(.out)"); }
+  var ACT={
+    add:add,
+    del:function(b){ del(b.closest(".row") || first()); },
+    done:function(b){ done(b.closest(".row") || first()); },
+    edit:function(b){ edit(b.closest(".row") || first()); },
+    search:function(){ sheet("חיפוש", '<input id="sIn" placeholder="מספר סירה או תקלה" aria-label="חיפוש" enterkeyhint="search"><ul id="sOut"></ul>', shut);
+      var draw=function(){ var q=$("sIn").value.trim(), L=[].map.call(rows.querySelectorAll(".row"), function(r){ return [r.querySelector("b").textContent, r.querySelector("span").textContent]; }).filter(function(x){ return !q || (x[0]+" "+x[1]).indexOf(q)>=0; });
+        $("sOut").innerHTML=L.length ? L.map(function(x){ return '<li>'+ico("tool")+'<div>'+esc(x[0])+'<small>'+esc(x[1])+'</small></div></li>'; }).join("") : '<li>לא נמצא דיווח כזה</li>'; };
+      $("sIn").addEventListener("input", draw); draw(); },
+    bell:function(){ sheet("התראות", '<ul><li>'+ico("bell")+'<div>האימון של מחר הוקדם ל-15:30<small>לפני 20 דקות</small></div></li><li>'+ico("check")+'<div>סירה 7 תוקנה וחזרה לשימוש<small>אתמול</small></div></li></ul>', shut); },
+    share:function(){ sheet("שיתוף", '<div class="apps"><div><i style="background:#25d366">'+ico("send")+'</i>וואטסאפ</div><div><i style="background:#2161ad">'+ico("share")+'</i>מייל</div><div><i style="background:#ec8f33">'+ico("cal")+'</i>יומן</div><div><i style="background:#5a6b81">'+ico("plus")+'</i>עוד</div></div>', shut); },
+    cal:function(){ sheet("לוח אימונים", '<ul><li>'+ico("cal")+'<div>יום ראשון · 16:00<small>אופטימיסט מתחילים</small></div></li><li>'+ico("cal")+'<div>יום שלישי · 15:30<small>אופטימיסט מתקדמים</small></div></li><li>'+ico("cal")+'<div>יום חמישי · 16:00<small>פבה</small></div></li></ul>', shut); },
+    cam:function(){ var f=$("flash"); f.hidden=true; void f.offsetWidth; f.hidden=false; setTimeout(function(){ f.hidden=true; }, 340); toast("התמונה צורפה לדיווח"); },
+    tools:function(){ sheet("ארגז כלים", '<ul><li>'+ico("tool")+'<div>מפתח שוודי<small>במחסן, מדף 2</small></div></li><li>'+ico("tool")+'<div>ערכת תיקון מפרשים<small>אצל הרכז</small></div></li></ul>', shut); },
+    out:function(){ sheet("להתנתק?", '<p>זו רק דוגמה, לא מתנתקים באמת.</p><div class="sure"><button type="button" class="red" data-act="outYes">התנתקות</button><button type="button" data-act="shut">ביטול</button></div>', shut); },
+    outYes:function(){ shut(); toast("התנתקת (בדוגמה בלבד)"); },
+    shut:shut,
+    cancel:function(){ toast("הדיווח בוטל"); },
+    save:function(){ toast("הדיווח נשמר"); },
+    send:function(){ toast("נשלח לרכז"); }
+  };
+  document.addEventListener("click", function(e){ var b=e.target.closest && e.target.closest("button"); if(!b){ if(e.target===$("sw")) shut(); return; }
     if(b.id==="themeBtn"){ var R=document.documentElement, t=R.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); R.dataset.theme = t==="dark" ? "light" : "dark"; return; }
-    var n=b.getAttribute("aria-label") || b.textContent.trim(); out.textContent=""; out.appendChild(document.createTextNode("נלחץ: ")); var em=document.createElement("em"); em.textContent=n; out.appendChild(em); });
+    if(b.id==="shX"){ shut(); return; }
+    if(b.id==="shOk"){ if(okFn) okFn(); else shut(); return; }
+    if(b.id==="toastU"){ var u=undo; undo=null; if(u) u(); return; }
+    var f=ACT[b.getAttribute("data-act")]; if(f) f(b); });
+  document.addEventListener("keydown", function(e){ if(e.key==="Escape" && !$("sw").hidden) shut(); if(e.key==="Enter" && !$("sw").hidden && e.target && e.target.tagName==="INPUT" && okFn){ e.preventDefault(); okFn(); } });
 })();
 </script>
 </body>
