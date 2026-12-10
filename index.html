@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261210-1310">
+<meta name="build" content="20261210-1443">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=9"></script>
@@ -1619,7 +1619,8 @@ function checkUpdate_(onResume){
     const m=/<meta name="build" content="([^"]+)"/.exec(t||""); if(!m || m[1]===BUILD) return;
     if(onResume && ($("boat") && $("boat").value)) return;   // באמצע דיווח — לא מרעננים
     try{ if(sessionStorage.getItem("upd_to")===m[1]) return; sessionStorage.setItem("upd_to", m[1]); sessionStorage.setItem("splSkip", String(Date.now())); }catch(e){}
-    const go=()=>location.replace(location.pathname+"?v="+encodeURIComponent(m[1])+location.hash), sp=document.getElementById("splash");
+    const go=()=>{ try{ if(window.__gAuto && !$("gPick").hidden) localStorage.removeItem("g_ask"); }catch(e){}   // הכרטיס של Google קפץ ומיד התחלפה גרסה — שיקפוץ שוב אחרי הטעינה
+      location.replace(location.pathname+"?v="+encodeURIComponent(m[1])+location.hash); }, sp=document.getElementById("splash");
     if(!onResume && sp && !sp.classList.contains("out")){ window.__updReload=1; setTimeout(go, Math.max(0, 1500-(performance.now()-(window.__splT0||0)))); }   // (רון 30/11) קודם מסיימים את הפתיחה, ואז מתחלפים לגרסה החדשה בלי פתיחה שנייה
     else go();
   }).catch(()=>{});
@@ -2023,7 +2024,7 @@ function landShow_(){ entryKind=""; entMode="new"; $("namePick").hidden=true;
 // ===== (רון 10/12) מייל בכניסה + "המשך עם Google" =====
 // השרת (chk, בלי קוד) אומר מה הוא יודע: v>=71 → שדה מייל בטופסי הכניסה; gcid → הכפתור של גוגל בדף הכניסה.
 // גוגל מאמת מי האדם. אצלנו חשבון מקושר רק אחרי הזדהות רגילה אחת (קוד מדריכים / שם + הטלפון הרשום), ומאז נכנסים בלחיצה.
-var MAIL_RE_=/^[A-Za-z0-9._%][A-Za-z0-9._%+\-]*@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/, gPend=null, gLoad_=0, gWait_=[], gInitCid_="", gPickBusy_=0, GNOWAY_="לא הצלחנו להיכנס עם Google. אפשר להיכנס כרגיל.";
+var MAIL_RE_=/^[A-Za-z0-9._%][A-Za-z0-9._%+\-]*@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/, gPend=null, gLoad_=0, gWait_=[], gInitCid_="", gPickBusy_=0, gAskTries_=0, gAskT_=0, gAskW_=0, GNOWAY_="לא הצלחנו להיכנס עם Google. אפשר להיכנס כרגיל.";
 function mailOn_(){ return (+stGet("srv_v")||0)>=71; }
 function srvAsk_(){ var api=stGet("att_api"); if(!api) return;
   fetch(api+"?action=chk&_="+Date.now()).then(function(r){ return r.json(); }).then(function(j){ if(!j || !j.ok) return;
@@ -2210,16 +2211,29 @@ function gMine_(){ try{
   if(r==="kid"){ var ph=pPhones()[w]||""; return (ph && pNameOk_(w)) ? {role:"kid", name:w, phone:ph} : null; }
   var ks=pKids().slice(0,4), ps=pPhonesFor_(ks), pn=pName(); return (ks.length && ps.some(Boolean) && pNameOk_(pn)) ? {role:"parent", name:pn, kids:ks, phones:ps} : null;
 }catch(e){ return null; } }
-function gCan_(){ try{ return mailOn_() && !!stGet("g_cid") && stGet("g_linked")!=="1" && $("rolePick").hidden && $("namePick").hidden && !!gMine_(); }catch(e){ return false; } }
-// פעם אחת בלבד, לבד; אחר כך רק מהתפריט ("חיבור חשבון Google")
-function gAskMaybe_(){ try{ if(stGet("g_ask")==="1" || !gCan_() || pwAnyOpen_() || pwNeed_() || bioLocked()) return; gAskOpen_(true); }catch(e){} }
+function gCan_(){ try{ return mailOn_() && !!stGet("g_cid") && stGet("g_linked")!=="1" && $("rolePick").hidden && $("namePick").hidden && !bioLocked() && !!gMine_(); }catch(e){ return false; } }   // נעול בטביעת אצבע — לא מציעים לחבר חשבון (מי שמחזיק בטלפון לא יחבר את החשבון שלו)
+// פעם אחת בלבד, לבד; אחר כך רק מהתפריט ("חיבור חשבון Google").
+// (רון 10/12 "לא הראה לי את הכרטיס") אם ברגע הפתיחה אי אפשר — חלון אחר פתוח, או האפליקציה נעולה — לא מוותרים: מנסים שוב כשזה משתחרר
+function gAskMaybe_(){ try{
+  if(stGet("g_linked")==="1") return;
+  gAskWatch_();
+  if(stGet("g_ask")==="1" || gAskTries_>=3 || !gCan_() || pwAnyOpen_() || pwNeed_()) return;
+  gAskTries_++; gAskOpen_(true);
+}catch(e){} }
+function gAskSoon_(){ clearTimeout(gAskT_); gAskT_=setTimeout(function(){ try{ $("mnG").hidden=!gCan_(); }catch(e){} gAskMaybe_(); }, 1200); }
+function gAskWatch_(){ if(gAskW_ || !window.MutationObserver) return; gAskW_=1;
+  var mo=new MutationObserver(function(ms){ if(ms.some(function(m){ return m.target.hidden; })) gAskSoon_(); });   // חלון נסגר / הנעילה נפתחה
+  [].forEach.call(document.querySelectorAll(".pick, #bioLock"), function(el){ mo.observe(el, {attributes:true, attributeFilter:["hidden"]}); });
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) gAskSoon_(); });   // חזרה לאפליקציה
+}
 function gAskOpen_(auto){
   $("gPickErr").hidden=true; $("gPickSt").hidden=true;
   gReady_(function(){ try{
-    if(auto && (stGet("g_ask")==="1" || pwAnyOpen_())) return;   // בינתיים נפתח חלון אחר — ננסה בפתיחה הבאה
+    if(auto && (stGet("g_ask")==="1" || pwAnyOpen_())) return;   // בינתיים נפתח חלון אחר — ננסה שוב כשייסגר
     $("gPick").hidden=false;   // קודם פותחים: הכפתור של Google מצויר לתוך מקום שכבר נראה
     try{ gDraw_($("gPickBtn"), stGet("g_cid")); }catch(e){ $("gPick").hidden=true; if(!auto) toast("אין חיבור ל-Google. נסו שוב", true); return; }
-    if(auto){ try{ localStorage.setItem("g_ask","1"); }catch(e){} }
+    try{ localStorage.setItem("g_ask","1"); }catch(e){}   // ראו את ההצעה (גם מהתפריט) — לא תקפוץ שוב לבד
+    window.__gAuto = auto ? 1 : 0;
   }catch(e){} }, function(){ if(!auto) toast("אין חיבור ל-Google. נסו שוב", true); });
 }
 function gLinkErr_(j){ var e=String((j && j.error)||"");
@@ -2427,7 +2441,8 @@ window.addEventListener("message", function(e){
 });
 setTimeout(function(){ try{ if(!($("rolePick").hidden && $("namePick").hidden)) return;
   var now=Date.now(); if(now-(+stGet("srv_at")||0) < 6e5){ pwMaybe_(); setTimeout(gAskMaybe_, 1000); return; }   // לא יותר מפעם בעשר דקות — לא להעמיס על השרת
-  localStorage.setItem("srv_at", String(now)); srvAsk_(); }catch(e){} }, 2500);   // מי שכבר בפנים: בודקים מה השרת יודע, ואם צריך — מבקשים לבחור סיסמה
+  localStorage.setItem("srv_at", String(now)); if(stGet("srv_pw")!=="1") setTimeout(gAskMaybe_, 900);   // (רון 10/12) הטלפון כבר מכיר את השרת — לא מחכים לתשובה כדי להציע חיבור ל-Google (עם סיסמאות: קודם השרת)
+  srvAsk_(); }catch(e){} }, 2500);   // מי שכבר בפנים: בודקים מה השרת יודע, ואם צריך — מבקשים לבחור סיסמה
 $("ppName").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); $("pkFirst").focus(); } });
 $("pgCancel").addEventListener("click", function(){ if(pgStep===2){ pgStep=1; pgStepShow_(); return; }   // משלב הטלפון — חזרה לשם הילד
   $("namePick").hidden=true; if(!pNameOk_(curWho()) || roleAsk_()) landShow_(); });   // "חזרה" בכניסת הורה — חוזרים לדף הכניסה
