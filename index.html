@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261210-0142">
+<meta name="build" content="20261210-0310">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=9"></script>
@@ -1038,6 +1038,15 @@ html.prole nav,html.prole #meBtn,html.prole #fbBtn{display:none!important}html.p
 .landing .lhead h2{position:absolute!important;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .landing .lhead{margin-bottom:30px}
 .landing .lopts{display:flex;flex-direction:column;align-items:center;gap:12px}
+/* (רון 10/12) "המשך עם Google" בדף הכניסה */
+.landing .gsign{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:6px}
+.landing .gsign[hidden]{display:none}
+.landing .gor{display:flex;align-items:center;gap:10px;width:248px;color:var(--muted);font:600 .8125rem var(--body)}
+.landing .gor::before,.landing .gor::after{content:"";flex:1;height:1px;background:color-mix(in srgb,var(--ink) 18%,transparent)}
+.landing #gBtn{display:flex;align-items:center;justify-content:center;min-height:44px;min-width:248px;color-scheme:light}
+.landing #gBtn>*{transform:scale(1.1);transform-origin:center}   /* הכפתור של גוגל בגובה 40; מוגדל ביחס שווה ל-44 */
+.landing .gnote{margin:0;max-width:300px;text-align:center;color:var(--muted);font:500 .875rem/1.45 var(--body)}
+.landing .gnote b{color:var(--ink);font-weight:700;direction:ltr;unicode-bidi:isolate}
 .pick.landing .lopts .lopt{display:block;width:auto;min-width:248px;min-height:60px;padding:12px 28px!important;border:1px solid color-mix(in srgb,var(--ink) 20%,transparent)!important;border-radius:18px!important;background:color-mix(in srgb,var(--ink) 7%,transparent)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
   font:800 1.5rem/1.2 var(--body)!important;font-size:1.5rem!important;font-weight:800!important;color:var(--ink)!important;text-align:center;cursor:pointer;transition:transform .15s ease,background-color .15s ease}
 .pick.landing .lopts .lopt:active{transform:scale(.97);background:color-mix(in srgb,var(--navy) 9%,transparent)!important}
@@ -1286,7 +1295,8 @@ button.isdone::after{content:""!important;position:absolute;inset:0;margin:auto;
     <input id="pkLast" type="text" maxlength="30" autocomplete="off" hidden aria-hidden="true" tabindex="-1">
     </div>
     <div class="pkfound" id="pkFound" hidden></div>
-    <input id="pkPhone" type="text" inputmode="tel" maxlength="20" placeholder="מספר הטלפון שרשום בהרשמה" autocomplete="tel" enterkeyhint="done" dir="ltr" style="text-align:right">   <!-- (טל / רון 1/12 ערב) אימות: שם הילד + הטלפון שרשום לו -->
+    <input id="pkPhone" type="text" inputmode="tel" maxlength="20" placeholder="מספר הטלפון שרשום בהרשמה" autocomplete="tel" enterkeyhint="done" dir="ltr" style="text-align:right">
+    <input id="pkMail" type="text" inputmode="email" maxlength="80" placeholder="המייל שלך" autocomplete="email" autocapitalize="off" spellcheck="false" enterkeyhint="done" dir="ltr" style="text-align:right" hidden>   <!-- (רון 10/12) מייל בכניסה: חובה להורים ולצוות, לא חובה לשייטים. מופיע רק כשהשרת יודע לשמור אותו -->   <!-- (טל / רון 1/12 ערב) אימות: שם הילד + הטלפון שרשום לו -->
     <div class="needmsg" id="pgNeed" hidden></div>
     <button type="button" class="primary pgo" id="pgSave" style="padding:14px">כניסה</button>
     <button type="button" class="ghost" id="pgCancel" hidden>ביטול</button>
@@ -1300,6 +1310,8 @@ button.isdone::after{content:""!important;position:absolute;inset:0;margin:auto;
   <div class="needmsg" id="needName" hidden>צריך שם מלא: שם פרטי ושם משפחה</div>
   <p class="inote" id="kidStaff" style="margin:0" hidden>מדריך או רכז? לוחצים "חזרה" ובוחרים "צוות הדרכה".</p>
   <div id="codeWrap" hidden><input id="staffCode" type="password" maxlength="20" placeholder="קוד מדריכים (מקבלים מהרכז)" autocomplete="off" enterkeyhint="done"><div class="needmsg" id="codeErr" hidden></div></div>
+  <input id="nameMail" type="text" inputmode="email" maxlength="80" placeholder="המייל שלך" autocomplete="email" autocapitalize="off" spellcheck="false" enterkeyhint="done" dir="ltr" style="text-align:right;margin-top:8px" hidden>   <!-- (רון 10/12) -->
+  <div class="needmsg" id="mailErr" hidden></div>
   <div class="genrow"><span class="genlab" id="genLab">איך לפנות אליך?</span><div class="seg2 genseg" role="group" aria-labelledby="genLab"><button type="button" data-gen="m" aria-pressed="false">זכר</button><button type="button" data-gen="f" aria-pressed="false">נקבה</button></div></div>   <!-- (טל 1/12 15:43) פנייה הולמת; נשמר רק בטלפון -->
   <button type="button" class="primary" id="nameSave" style="padding:14px">שמור</button>
   <button type="button" class="ghost" id="nameBack" hidden>חזרה</button>
@@ -1353,6 +1365,11 @@ button.isdone::after{content:""!important;position:absolute;inset:0;margin:auto;
     <button type="button" class="lopt" data-rp="staff">צוות הדרכה</button>
     <button type="button" class="lopt" data-rp="kid">שייטת או שייט</button>
     <button type="button" class="lopt" data-rp="parent">הורים</button>
+  </div>
+  <div class="gsign" id="gSign" hidden>   <!-- (רון 10/12) "המשך עם Google": הכפתור של גוגל עצמו; מופיע רק כשהשרת מחזיר מזהה -->
+    <div class="gor" aria-hidden="true">או</div>
+    <div id="gBtn"></div>
+    <p class="gnote" id="gNote" role="status" hidden></p>
   </div>
 </div></div>
 <div class="pick" id="outPick" hidden role="dialog" aria-modal="true" aria-labelledby="outTitle"><div>   <!-- (טל 1/12 19:55) התנתקות — חוזרים לדף הכניסה -->
@@ -1950,7 +1967,73 @@ $("genPick").addEventListener("click", function(e){
 var entryKind="";
 function landShow_(){ entryKind=""; $("namePick").hidden=true;
   try{ var pb=document.querySelector('#rolePick [data-rp="parent"]'); if(pb) pb.hidden=!PARENTS_ON; }catch(e){}
-  $("rolePick").hidden=false; }
+  $("rolePick").hidden=false; try{ gShow_(); srvAsk_(); }catch(e){} }
+// ===== (רון 10/12) מייל בכניסה + "המשך עם Google" =====
+// השרת (chk, בלי קוד) אומר מה הוא יודע: v>=71 → שדה מייל בטופסי הכניסה; gcid → הכפתור של גוגל בדף הכניסה.
+// גוגל מאמת מי האדם. אצלנו חשבון מקושר רק אחרי הזדהות רגילה אחת (קוד מדריכים / שם + הטלפון הרשום), ומאז נכנסים בלחיצה.
+var MAIL_RE_=/^[A-Za-z0-9._%][A-Za-z0-9._%+\-]*@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/, gPend=null, gLoad_=0, GNOWAY_="לא הצלחנו להיכנס עם Google. אפשר להיכנס כרגיל.";
+function mailOn_(){ return (+stGet("srv_v")||0)>=71; }
+function srvAsk_(){ var api=stGet("att_api"); if(!api) return;
+  fetch(api+"?action=chk&_="+Date.now()).then(function(r){ return r.json(); }).then(function(j){ if(!j || !j.ok) return;
+    try{ localStorage.setItem("srv_v", String(+j.v||0)); localStorage.setItem("g_cid", String(j.gcid||"")); }catch(e){}
+    mailFieldUpd_(); gShow_(); }).catch(function(){}); }
+function mailFieldUpd_(){ try{
+  var on=mailOn_(), k=entryKind, nm=$("nameMail"), pm=$("pkMail");
+  nm.hidden = !(on && (k==="staff" || k==="kid")); nm.placeholder = k==="kid" ? "המייל שלך (לא חובה)" : "המייל שלך"; nm.style.marginTop = k==="kid" ? "8px" : "0"; nm.classList.remove("need");   // אותו רווח כמו בין שאר השדות באותו טופס $("mailErr").hidden=true;
+  pm.hidden = !(on && pgMode==="enter"); pm.classList.remove("need");
+  if(gPend && gPend.email){ if(!nm.hidden && !nm.value) nm.value=gPend.email; if(!pm.hidden && !pm.value) pm.value=gPend.email; }
+  if(!nm.hidden && k==="staff") $("nameNote").textContent="שם מלא, קוד המדריכים שמקבלים מהרכז, וכתובת מייל. שואלים רק פעם אחת.";
+  if(!pm.hidden) $("pgNote").textContent=$("pgNote").textContent.replace("ומספר הטלפון שרשום בהרשמה.", "מספר הטלפון שרשום בהרשמה, וכתובת מייל.");
+}catch(e){} }
+// need = חובה. מחזיר את המייל, "" (ריק, ומותר) או null (שגיאה שכבר הוצגה)
+function mailCheck_(id, need, show){ var el=$(id); if(el.hidden) return ""; var v=String(el.value||"").trim().toLowerCase();
+  if(!v && !need){ el.classList.remove("need"); return ""; }
+  if(v.length<=80 && MAIL_RE_.test(v)){ el.classList.remove("need"); return v; }
+  el.classList.add("need"); show(v ? "כתובת המייל לא נראית תקינה. בדקו אותה" : "צריך גם כתובת מייל"); try{ el.focus(); }catch(e){} return null; }
+function mailKeepStaff_(n, em){ try{ var t=stTok(); if(em && t) stPost({action:"staffSet", tok:t, who:n, inst:n, email:em}).catch(function(){}); }catch(e){} }
+function mailKeepKid_(nm, ph, em){ if(!em || !ph) return;   // "פרטי שייטים": קוראים, מוסיפים את המייל ושומרים — בלי לדרוס את שאר הפרטים
+  stPost({action:"kidInfoGet", name:nm, phone:ph}).then(function(j){ if(!j || !j.ok) return; var i=j.info||{}; if(i.email===em) return;
+    return stPost({action:"kidInfoSet", name:nm, phone:ph, sphone:i.phone||"", email:em, dob:i.dob||"", shirt:i.shirt||""}); }).catch(function(){}); }
+function gNote_(html){ var n=$("gNote"); n.innerHTML=html||""; n.hidden=!html; }
+function gShow_(){ try{
+  var cid=stGet("g_cid"), box=$("gSign"); if(!cid){ box.hidden=true; return; }
+  if($("rolePick").hidden) return;
+  box.hidden=false;
+  if(window.google && google.accounts && google.accounts.id) return gRender_(cid);
+  if(gLoad_) return; gLoad_=1;
+  var sc=document.createElement("script"); sc.src="https://accounts.google.com/gsi/client?hl=he"; sc.async=true;
+  sc.onload=function(){ gRender_(stGet("g_cid")); }; sc.onerror=function(){ gLoad_=0; box.hidden=true; };
+  document.head.appendChild(sc);
+}catch(e){} }
+function gRender_(cid){ try{
+  var el=$("gBtn"); if(!cid || el.dataset.cid===cid) return;
+  google.accounts.id.initialize({ client_id:cid, callback:gCred_, auto_select:false, cancel_on_tap_outside:true });
+  var t=document.documentElement.getAttribute("data-theme"), dark = t ? t==="dark" : !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+  el.textContent=""; google.accounts.id.renderButton(el, { type:"standard", theme:dark ? "filled_black" : "outline", size:"large", text:"continue_with", shape:"pill", logo_alignment:"center", width:226, locale:"he" });
+  el.dataset.cid=cid;
+}catch(e){ try{ $("gSign").hidden=true; }catch(x){} } }
+function gCred_(resp){
+  var cred=resp && resp.credential; if(!cred) return;
+  gPend={ cred:cred, email:"" }; gNote_("בודק…");
+  stPost({action:"gIn", cred:cred}).then(function(j){
+    if(j && j.ok && j.linked){ gPend=null; gNote_(""); return gApply_(j); }
+    if(j && j.ok){ gPend.email=String(j.email||""); return gNote_("החשבון <b>"+esc(gPend.email)+"</b> עוד לא מקושר. בחרו למעלה איך להיכנס, ומהפעם הבאה מספיקה לחיצה אחת."); }
+    gPend=null; gNote_(j && j.error==="busy" ? "יותר מדי ניסיונות כרגע. נסו שוב בעוד כמה דקות, או היכנסו כרגיל." : GNOWAY_);
+  }).catch(function(){ gPend=null; gNote_("אין חיבור. נסו שוב."); });
+}
+// חשבון מקושר: הטלפון מקבל בדיוק את מה שהיה נשמר בו אחרי כניסה רגילה
+function gApply_(j){
+  if(j.role==="staff" && j.tok){ $("rolePick").hidden=true; try{ localStorage.setItem("att_tok", j.tok); localStorage.setItem("att_open","0"); }catch(e){} entryKind="staff"; return finishName(j.name, true); }
+  if(j.role==="kid" && j.name){ $("rolePick").hidden=true; pPhoneSet_(j.name, j.phone); try{ localStorage.removeItem("pk_cache"); }catch(e){} entryKind="kid"; return finishName(j.name, false); }
+  if(j.role==="parent" && j.name && (j.kids||[]).length){ var pn=j.name, ks=j.kids.slice(0,4);
+    $("rolePick").hidden=true; ks.forEach(function(k, i){ pPhoneSet_(k, (j.phones||[])[i]||""); });
+    $("who").value=pn; $("fixer").value=pn; store.set("who", pn); showName(); try{ higMe_(); }catch(e){}
+    try{ localStorage.setItem("pkids", JSON.stringify(ks)); localStorage.setItem("role","parent"); localStorage.setItem("pname", pn); if(j.email) localStorage.setItem("pmail", j.email); localStorage.removeItem("pk_cache"); localStorage.removeItem("preg"); }catch(e){}
+    parentReg_(); $("namePick").hidden=true; tabPicked=false; showTab("parent"); setTimeout(genMaybe_, 600); return; }
+  gNote_(GNOWAY_);
+}
+// אחרי כניסה רגילה שהצליחה: אם לפני כן נלחץ "המשך עם Google" — מקשרים את החשבון, עם אותה הוכחה
+function gLinkTry_(o){ try{ if(!gPend || !gPend.cred) return; o.action="gLink"; o.cred=gPend.cred; gPend=null; stPost(o).catch(function(){}); }catch(e){} }
 $("rolePick").addEventListener("click", function(e){
   var b=e.target.closest("[data-rp]"); if(!b) return;
   var k=b.dataset.rp;
@@ -1968,7 +2051,7 @@ function logoutAsk_(){
 function logoutDo_(){
   var done=false, btn=$("outYes"); btn.disabled=true;
   var fin=function(){ if(done) return; done=true;
-    try{ ["who","att_who","role","pkids","pphones","pname","preg","pk_cache","pk_push","att_tok","att_ok","att_cache","att_hcache","att_roster","att_gender","att_fem","gen_ask","push_on","push_ep","push_chk","bioOn","bioId","sinel_work","sinel_day","dev_view","dev_sim"].forEach(function(k){ localStorage.removeItem(k); }); store.set("who",""); store.set("pin",""); localStorage.setItem("att_open","0"); }catch(e){}   // att_open="0": בלי קוד מדריכים — אין מסכי צוות (טל 1/12 20:32)
+    try{ ["who","att_who","role","pkids","pphones","pname","pmail","preg","pk_cache","pk_push","att_tok","att_ok","att_cache","att_hcache","att_roster","att_gender","att_fem","gen_ask","push_on","push_ep","push_chk","bioOn","bioId","sinel_work","sinel_day","dev_view","dev_sim"].forEach(function(k){ localStorage.removeItem(k); }); store.set("who",""); store.set("pin",""); localStorage.setItem("att_open","0"); }catch(e){}   // att_open="0": בלי קוד מדריכים — אין מסכי צוות (טל 1/12 20:32)
     try{ history.replaceState(null, "", location.pathname+location.search); }catch(e){}
     location.reload();
   };
@@ -2006,8 +2089,10 @@ function pName(){ try{ var n=curWho(); return pNameOk_(n) ? n : String(localStor
 function pSync_(){ try{ var n=pName(); if(pNameOk_(n) && localStorage.getItem("pname")!==n){ localStorage.setItem("pname", n); localStorage.removeItem("preg"); } }catch(e){} }
 function parentReg_(){   // פעם ביום לכל טלפון (וגם אחרי שינוי שם / ילד)
   try{ var n=pName(), ks=pKids(); if(!pNameOk_(n) || !ks.length) return;
-    var d=new Date(), key=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()+"|"+n+"|"+ks.join("|"); if(localStorage.getItem("preg")===key) return;
-    stPost({action:"parentReg", parent:n, kids:ks, phones:pPhonesFor_(ks)}).then(function(j){ if(j && j.ok){ try{ localStorage.setItem("preg", key); }catch(e){} } }).catch(function(){});
+    var d=new Date(), key=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()+"|"+n+"|"+ks.join("|"), pm=""; try{ pm=localStorage.getItem("pmail")||""; }catch(e){} if(pm) key+="|"+pm;
+    if(localStorage.getItem("preg")===key) return;
+    var body={action:"parentReg", parent:n, kids:ks, phones:pPhonesFor_(ks)}; if(pm) body.email=pm;   // (רון 10/12) המייל של ההורה
+    stPost(body).then(function(j){ if(j && j.ok){ try{ localStorage.setItem("preg", key); }catch(e){} } }).catch(function(){});
   }catch(e){}
 }
 var pgMode="enter";   // enter = כניסת הורה (שם הילד) · add = ילד נוסף
@@ -2020,7 +2105,7 @@ function pgStepShow_(){   // (טל 2/12 19:11) מסך אחד: שם מלא של �
   $("pgNote").textContent = (pgOwn ? "השם המלא שלך, השם המלא של הילד או הילדה כמו בהרשמה, ומספר הטלפון שרשום בהרשמה." : "השם המלא של הילד או הילדה כמו בהרשמה, ומספר הטלפון שרשום בהרשמה.")+(pgMode==="add" ? "" : " שואלים רק פעם אחת.");
   $("pgSave").textContent = pgMode==="add" ? "הוספה" : "כניסה"; $("pgSave").disabled=false;
   $("pgCancel").hidden=false; $("pgCancel").textContent = pgMode!=="add" ? "חזרה" : "ביטול";
-  $("pgNeed").hidden=true;
+  $("pgNeed").hidden=true; mailFieldUpd_();
   setTimeout(function(){ try{ (!$("ppName").hidden && !$("ppName").value ? $("ppName") : $("pkFirst")).focus(); }catch(e){} }, 60);
 }
 function pgOpen_(i, mode){
@@ -2028,7 +2113,7 @@ function pgOpen_(i, mode){
   pgMode = mode==="add" || isParent() ? "add" : "enter";
   pgOwn = pgMode==="enter" && !pNameOk_(curWho());   // (טל 1/12 19:55) כניסת הורים מדף הכניסה: השם של ההורה ושם הילד באותו חלון
   pgStep=1; pgKid=""; pgPn="";
-  $("pkFirst").value=""; $("pkLast").value=""; $("pkPhone").value=""; $("ppName").value="";
+  $("pkFirst").value=""; $("pkLast").value=""; $("pkPhone").value=""; $("ppName").value=""; try{ $("pkMail").value=""; }catch(e){}
   $("roleSeg").hidden = true;
   rolePane_("parent"); pgStepShow_(); $("namePick").hidden=false;
 }
@@ -2043,6 +2128,7 @@ function pgSave_(){
   if(!pNameOk_(n)){ pgErr_("צריך את השם המלא של הילד/ה: שם פרטי ושם משפחה"); try{ $("pkFirst").focus(); }catch(e){} return; }
   var ph=pPhoneClean_($("pkPhone").value);
   if(ph.replace(/\D/g,"").length<9){ pgErr_("צריך את מספר הטלפון שרשום בהרשמה"); try{ $("pkPhone").focus(); }catch(e){} return; }
+  var em=mailCheck_("pkMail", true, pgErr_); if(em===null) return;   // (רון 10/12) מייל: חובה בכניסת הורים
   if(!api) return pgErr_("לא הצלחנו לבדוק כרגע. נסו שוב");
   pgBusy_(btn, true, lbl); $("pgNeed").hidden=true;
   var slow=setTimeout(function(){ if(btn.disabled) btn.textContent="עוד רגע, מחפש ברשימות…"; }, 4000);   // החיפוש הראשון קורא את כל הרשימות — יכול לקחת כ-20 שניות
@@ -2054,6 +2140,8 @@ function pgSave_(){
     var ks=pKids(), nm=j.kids[0].name;   // שומרים את השם כמו שהוא רשום
     if(ks.indexOf(nm)<0) ks.push(nm);
     pPhoneSet_(nm, ph);
+    try{ if(em) localStorage.setItem("pmail", em); }catch(e){}
+    gLinkTry_({role:"parent", name:pn, kids:ks.slice(0,4), phones:pPhonesFor_(ks.slice(0,4))});
     if(pgOwn){ $("who").value=pn; $("fixer").value=pn; store.set("who", pn); showName(); try{ higMe_(); }catch(e){} }   // השם של ההורה נשמר רק אחרי שהילד אומת
     try{ localStorage.setItem("pkids", JSON.stringify(ks.slice(0,4))); localStorage.setItem("role","parent"); localStorage.setItem("pname", pn); localStorage.removeItem("pk_cache"); localStorage.removeItem("preg"); }catch(e){}
     parentReg_();
@@ -2065,7 +2153,10 @@ $("roleSeg").addEventListener("click", function(e){ var b=e.target.closest("[dat
 $("pgSave").addEventListener("click", pgSave_);
 $("pkFirst").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); $("pkPhone").focus(); } });
 $("pkLast").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); pgSave_(); } });
-$("pkPhone").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); pgSave_(); } });
+$("pkPhone").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); if(!$("pkMail").hidden) $("pkMail").focus(); else pgSave_(); } });
+$("pkMail").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); pgSave_(); } });
+$("nameMail").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); saveName(); } });
+["pkMail","nameMail"].forEach(function(id){ $(id).addEventListener("input", function(){ $(id).classList.remove("need"); }); });
 $("ppName").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); $("pkFirst").focus(); } });
 $("pgCancel").addEventListener("click", function(){ if(pgStep===2){ pgStep=1; pgStepShow_(); return; }   // משלב הטלפון — חזרה לשם הילד
   $("namePick").hidden=true; if(!pNameOk_(curWho()) || roleAsk_()) landShow_(); });   // "חזרה" בכניסת הורה — חוזרים לדף הכניסה
@@ -2340,7 +2431,7 @@ function askName(need, kind){ need = need===true; entryKind = (kind==="staff" ||
   $("nameTitle").textContent = entryKind==="staff" ? "כניסת צוות הדרכה" : entryKind==="kid" ? "כניסת שייטים" : "מה השם שלך?";
   $("nameNote").textContent = entryKind==="staff" ? "שם מלא, וקוד המדריכים שמקבלים מהרכז. שואלים רק פעם אחת." : entryKind==="kid" ? "השם המלא שלך כמו בהרשמה למרכז, ומספר הטלפון של אמא או אבא (זה שרשום בהרשמה). שואלים רק פעם אחת." : "ככה נדע מי דיווח ומי תיקן. שם מלא: פרטי ומשפחה. שואלים רק פעם אחת.";
   $("nameSave").textContent = nameLbl_(); $("nameSave").disabled=false; $("nameBack").hidden = !entryKind;
-  $("roleSeg").hidden = true; rolePane_("kid");
+  $("roleSeg").hidden = true; rolePane_("kid"); try{ $("nameMail").value=""; }catch(e){} mailFieldUpd_();
   genShow_();
   $("namePick").hidden=false; setTimeout(()=>(need && !$("codeWrap").hidden ? $("staffCode") : $("nameFirst")).focus(), 50); }
 // (רון) שדה הקוד מופיע רק כשהשם דומה לשם של מדריך, ורק אם אין כבר קוד תקף בטלפון
@@ -2355,6 +2446,7 @@ function saveName(){ const n=($("nameFirst").value+" "+$("nameLast").value).trim
   $("nameFirst").classList.remove("need"); $("needName").hidden=true;
   const code=$("staffCode").value.trim(), btn=$("nameSave");
   if(entryKind==="staff" && !$("codeWrap").hidden && !code){ $("codeErr").textContent="צריך להזין את קוד המדריכים (מקבלים מהרכז)"; $("codeErr").hidden=false; $("staffCode").focus(); return; }   // כניסת מדריכים — רק עם הקוד
+  var em=mailCheck_("nameMail", entryKind==="staff", function(m){ $("mailErr").textContent=m; $("mailErr").hidden=false; }); if(em===null) return; $("mailErr").hidden=true;   // (רון 10/12) מייל: חובה לצוות, לא חובה לשייטים
   if(entryKind==="kid"){   // (רון 2/12) נכנסים רק עם שם שרשום במרכז. (טל 2/12 19:11) + מספר הטלפון שרשום בהרשמה, באותו מסך — כרטיס השייט נפתח כבר מאומת
     var lb=btn.textContent, bad=function(m, el){ btn.disabled=false; btn.textContent=lb; $("needName").textContent=m; $("needName").hidden=false; if(el){ shakeEl_($(el)); try{ $(el).focus(); $(el).select(); }catch(e){} } };
     var NOLIST="השם לא נמצא ברשימות של המרכז. כתבו אותו כמו בהרשמה, או פנו למדריך", NEEDPH="צריך את מספר הטלפון של אמא או אבא, זה שרשום בהרשמה", TRY="לא הצלחנו לבדוק כרגע. נסו שוב", BUSY="יותר מדי ניסיונות כרגע. נסו שוב בעוד כמה דקות";
@@ -2385,15 +2477,16 @@ function saveName(){ const n=($("nameFirst").value+" "+$("nameLast").value).trim
       if(!j || !j.ok) return bad(j && j.error==="busy" ? BUSY : TRY);
       if(!(j.kids||[]).length) return bad(NOLIST, "nameFirst");
       var nm=j.kids[0].name; pPhoneSet_(nm, ph); try{ localStorage.removeItem("pk_cache"); }catch(e){}
+      mailKeepKid_(nm, ph, em); gLinkTry_({role:"kid", name:nm, phone:ph});
       enter(nm);
     }).catch(function(){ clearTimeout(slowK); bad("אין חיבור. נסו שוב"); });
     return;
   }
-  if($("codeWrap").hidden || !code){ finishName(n, false); return; }   // בלי קוד — נשמר רק השם (בלי נוכחות / מרכז מדריכים)
+  if($("codeWrap").hidden || !code){ if(entryKind==="staff" && stTok()){ mailKeepStaff_(n, em); gLinkTry_({role:"staff", name:n, tok:stTok()}); } finishName(n, false); return; }   // בלי קוד — נשמר רק השם (בלי נוכחות / מרכז מדריכים)
   btn.disabled=true; busyOn_(btn, "בודק…"); $("codeErr").hidden=true;
   stPost({action:"auth", code:code}).then(j=>{
     btn.disabled=false; btn.textContent=nameLbl_();
-    if(j && j.ok){ try{ if(j.tok){ localStorage.setItem("att_tok", j.tok); localStorage.setItem("att_open","0"); } else if(j.open) localStorage.setItem("att_open","1"); }catch(e){} finishName(n, true); return; }
+    if(j && j.ok){ try{ if(j.tok){ localStorage.setItem("att_tok", j.tok); localStorage.setItem("att_open","0"); } else if(j.open) localStorage.setItem("att_open","1"); }catch(e){} mailKeepStaff_(n, em); if(j.tok) gLinkTry_({role:"staff", name:n, tok:j.tok}); finishName(n, true); return; }
     if(j && j.error==="badcode"){ shakeEl_($("staffCode")); $("staffCode").classList.add("need"); try{ $("staffCode").select(); }catch(e){} }
     $("codeErr").textContent = (j && j.error==="badcode") ? "הקוד לא נכון" : (j && j.error==="locked") ? "יותר מדי ניסיונות שגויים. נסו שוב בעוד 15 דקות" : "לא הצלחנו לבדוק את הקוד. נסו שוב"; $("codeErr").hidden=false; $("staffCode").select();
   }).catch(()=>{ btn.disabled=false; btn.textContent=nameLbl_(); $("codeErr").textContent="אין חיבור. נסו שוב"; $("codeErr").hidden=false; });
