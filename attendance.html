@@ -4154,11 +4154,11 @@ function addStudent(){
   var name=norm($("as_name").value);
   if(!name){ $("as_err").textContent="צריך שם שייט"; return; }
   var btn=$("as_save"), old=btn.textContent; btn.disabled=true; busyOn_(btn, "שומר…"); $("as_err").textContent="";
-  post({action:"addStudent", branch:cur.branch, day:cur.day, group:cur.instructor, name:name,
+  post({action:"addStudent", branch:cur.branch, day:cur.day, group:cur.instructor, head:cur.head, name:name,
     parent:norm($("as_parent").value), phone:norm($("as_phone").value), shirt:norm($("as_shirt").value), age:norm($("as_age").value)
   }).then(function(j){
     if(j&&j.ok){ try{localStorage.removeItem("att_cache");}catch(e){} state.touched=false; load(); }
-    else { btn.disabled=false; btn.textContent=old; $("as_err").textContent="לא נשמר: "+((j&&j.error)||"נסו שוב"); }
+    else { btn.disabled=false; btn.textContent=old; $("as_err").textContent="לא נשמר: "+rosErr_(j&&j.error); }
   }).catch(function(){ btn.disabled=false; btn.textContent=old; $("as_err").textContent="אין חיבור"; });
 }
 function doSearch(q){
@@ -4249,7 +4249,7 @@ function moveForm(s, cur){
     var btn=this; btn.disabled=true; btn.textContent="מעביר…"; $("mv_err").textContent="";
     var hist=attHist_(s), fail=function(m){ btn.disabled=false; btn.textContent="העבר"; $("mv_err").textContent=m; };
     var ok=function(j){ if(!j||!j.ok) throw new Error((j&&j.error)||"שגיאה"); return j; }, stage="add";
-    post({action:"addStudent", branch:to.branch, day:to.day, group:to.instructor, name:nm,
+    post({action:"addStudent", branch:to.branch, day:to.day, group:to.instructor, head:to.head, name:nm,
       parent:norm(s.parent), phone:norm(s.phone), shirt:norm(s.shirt), age:norm(s.age), gender:norm(s.gender), dob:norm(s.dob)}).then(ok).then(function(){
       stage="note";
       var notes=[post({action:"addNote", branch:cur.branch, day:cur.day, student:nm, note:("עבר לקבוצה של "+toLbl+". נוכחות בקבוצה של "+cleanInst(cur.instructor)+": "+hist).slice(0,300), by:state.who}).then(ok)];
@@ -4257,7 +4257,7 @@ function moveForm(s, cur){
       return Promise.all(notes);
     }).then(function(){
       stage="remove";
-      return post({action:"removeStudent", branch:cur.branch, day:cur.day, group:cur.instructor, name:nm}).then(ok);
+      return post({action:"removeStudent", branch:cur.branch, day:cur.day, group:cur.instructor, head:cur.head, name:nm}).then(ok);
     }).then(function(){
       try{ localStorage.removeItem("att_cache"); }catch(e){} state.touched=false; closeCard(); toast(nm+(norm(s.gender)==="בת"?" עברה":" עבר")+" לקבוצה של "+cleanInst(to.instructor), "ok"); load();
     }).catch(function(e){
@@ -4271,6 +4271,9 @@ function moveForm(s, cur){
     });
   };
 }
+// (רון 12/12 "טל לא מצליח למחוק חניך מהרשימה של אחת הקבוצות") למדריך אחד יכולות להיות שתי קבוצות באותו יום: עם כל הוספה / הסרה נשלחת גם שורת הכותרת של הקבוצה (head),
+// והודעות השרת מוצגות בעברית
+function rosErr_(e){ e=String(e||""); return /^student not found/.test(e) ? "השייט לא נמצא ברשימה של הקבוצה. רעננו את המסך ונסו שוב" : /^group (not found|changed)/.test(e) ? "רשימת הקבוצה השתנתה. רעננו את המסך ונסו שוב" : (e || "נסו שוב"); }
 // (טל 9/12 13:33, 13:36) הסרת שייט מהקבוצה שואלת למה: פרש → "מאגר פורשים" · עובר לקבוצה אחרת → "חניכים ללא קבוצה" (משם משבצים לקבוצה). בשרת ישן — כמו קודם
 function rmForm_(s, cur){
   var b=$("rm_box"); if(!b) return;
@@ -4285,18 +4288,18 @@ function rmForm_(s, cur){
     var to=bt.dataset.rmto;
     if(Object.keys(MQ.pend).length || MQ.busy){ $("rm_err").textContent="רגע, עוד שומרים סימוני נוכחות. נסו שוב בעוד כמה שניות"; return; }
     all(true); busyOn_(bt); $("rm_err").textContent="";
-    post({action:"removeStudent", branch:cur.branch, day:cur.day, group:cur.instructor, name:nm, to:to, who:state.who}).then(function(j){
+    post({action:"removeStudent", branch:cur.branch, day:cur.day, group:cur.instructor, head:cur.head, name:nm, to:to, who:state.who}).then(function(j){
       if(j && j.ok){ try{ localStorage.removeItem("att_cache"); }catch(e){} state.touched=false; closeCard(); toast("✓ "+nm+(to==="quit" ? " במאגר הפורשים" : ' ב"חניכים ללא קבוצה"'), "ok"); state.poolOpen=false; v67Load_(); load(); }
-      else { all(false); $("rm_err").textContent="לא הוסר: "+((j && j.error) || "נסו שוב"); }
+      else { all(false); $("rm_err").textContent="לא הוסר: "+rosErr_(j && j.error); }
     }).catch(function(){ all(false); $("rm_err").textContent="אין חיבור. נסו שוב."; }); }; });
   try{ b.scrollIntoView({block:"nearest", behavior:"smooth"}); }catch(e){}
 }
 function removeStudent(s, cur){
   if(!confirm("להסיר את "+norm(s.name)+" מהקבוצה?\nהפעולה מוחקת אותו/ה מהרשימה בטבלה.")) return;
   var btn=$("rmst"), old=btn.textContent; btn.disabled=true; btn.textContent="מסיר…";
-  post({action:"removeStudent", branch:cur.branch, day:cur.day, group:cur.instructor, name:norm(s.name)}).then(function(j){
+  post({action:"removeStudent", branch:cur.branch, day:cur.day, group:cur.instructor, head:cur.head, name:norm(s.name)}).then(function(j){
     if(j&&j.ok){ try{localStorage.removeItem("att_cache");}catch(e){} state.touched=false; closeCard(); load(); }
-    else { btn.disabled=false; btn.textContent=old; toast("לא הוסר: "+((j&&j.error)||"נסו שוב")); }
+    else { btn.disabled=false; btn.textContent=old; toast("לא הוסר: "+rosErr_(j&&j.error)); }
   }).catch(function(){ btn.disabled=false; btn.textContent=old; toast("אין חיבור"); });
 }
 // ניחוש אם לכתוב "אמא של" / "אבא של" / "הורה של" לפי שם ההורה (לא בטוח → הורה)
@@ -5862,7 +5865,7 @@ var LK_ERR_={ "bad url":"הכתובת צריכה להתחיל ב-https://", "lim
 // רכז: בועה עם כל הסירות (תוקפים, כמה מפליגים, סיווג, תקלות, מושבתת), עריכה, ושיבוץ סירה לכל קבוצה. מדריך: רואה ליד הקבוצה שלו את הסירה ששובצה לה, ובסוגריים כמה מפליגים מותר.
 // הכול מהשרת (mbList / mbSet / mbAssign); שרת שעוד לא מכיר — לא מופיע כלום.
 var MB_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16h18l-2.500 4h-13zM6 16v-5h8l4 5M10 11V7h3"/></svg>';
-var MB_RANKS_=["מרכז","בית ספר","רכז"], MB_RANKL_={"מרכז":"סירות המרכז","בית ספר":"סירות בית ספר","רכז":"סירת רכז"}, MB_F_=[["ins","ביטוח"],["fit","כושר שייט"],["pyro","פירוטכניקה"]];
+var MB_RANKS_=["מרכז","בית ספר","רכז"], MB_SHOW_=["רכז","מרכז","בית ספר"], MB_RANKL_={"מרכז":"סירות המרכז","בית ספר":"סירות בית ספר","רכז":"סירת רכז"}, MB_F_=[["ins","ביטוח"],["fit","כושר שייט"],["pyro","פירוטכניקה"]];
 var MB_ERR_={ "need name":"כותבים את שם הסירה.", "bad cap":"מספר המפליגים: בין 1 ל-30.", "bad date":"תאריך לא תקין.", "bad url":"קישור צריך להתחיל ב-https://", "exists":"כבר יש סירה בשם הזה.", "not found":"הסירה כבר לא ברשימה. רעננו את המסך.", "limit":"הגענו למספר הסירות המרבי.", "unknown boat":"הסירה כבר לא ברשימה.", "unknown group":"הקבוצה לא נמצאה.", "bad grade":"דירוג: בין 1 ל-5.", "need text":"כותבים מה נעשה.", "bad cost":"העלות: מספר בלבד.", "bad hours":"שעות המנוע: מספר בלבד." };
 function mbTake_(j){ return { boats:j.boats||[], assign:j.assign||[], edit:!!j.edit, rep:!!j.rep, log:!!j.log }; }   // rep = מצב לפי דיווחי התקלות, log = ספר סירה (שרת 9/12)
 function mbBad_(b){ return !!b && !!(b.off || b.rs); }   // מושבתת, או "לא יוצאת למים" בדיווח תקלה פתוח
@@ -6004,7 +6007,7 @@ function mbLogBind_(){
 }
 function mbAllHTML_(){
   if(!state.isCoord || !state.mbOk || !(state.mb||{}).edit) return '';
-  var L=(state.mb.boats||[]).slice().sort(function(a,b){ return (MB_RANKS_.indexOf(a.rank)-MB_RANKS_.indexOf(b.rank)) || String(a.name).localeCompare(String(b.name), "he"); }), op=!!state.mbOpen;
+  var L=(state.mb.boats||[]).slice().sort(function(a,b){ return (MB_SHOW_.indexOf(a.rank)-MB_SHOW_.indexOf(b.rank)) || String(a.name).localeCompare(String(b.name), "he"); }), op=!!state.mbOpen;   // (טל 12/12 18:07) סירות הרכז ראשונות ברשימה
   var warn=0, off=0, need=mbNeed_().length; L.forEach(function(b){ if(mbBad_(b)) off++; MB_F_.forEach(function(f){ var d=mbDays_(b[f[0]]); if(d!=null && d<=90) warn++; }); });
   var sub=(L.length===1 ? 'סירה אחת' : L.length+' סירות')+(off ? ' · '+(off===1 ? 'אחת מושבתת' : off+' מושבתות') : '')+(warn ? ' · '+(warn===1 ? 'תוקף אחד קרוב או פג' : warn+' תוקפים קרובים או שפגו') : '')+(need ? ' · <b>'+(need===1 ? 'קבוצה אחת צריכה סירה אחרת' : need+' קבוצות צריכות סירה אחרת')+'</b>' : '');
   var bar='<button class="clubbar" id="mbbar" aria-expanded="'+op+'"><span class="cbl">סירות מנוע</span><span class="cbs">'+sub+'</span><span class="cbc">'+(op?'▴':'▾')+'</span></button>';
@@ -6902,7 +6905,7 @@ function rcBindCards_(root, after){
       if(!(j&&j.ok)){ toast("לא נשמר: "+((j&&j.error)||"נסו שוב"), "bad"); return after(); }
       t.status=st; t.coord=true;
       if(!drop || !g || !s){ toast(st==="נרשם" ? "✓ נרשם לחוג" : "✓ עודכן", "ok"); return after(); }
-      return post({action:"removeStudent", branch:g.branch, day:g.day, group:g.instructor, name:norm(s.name)}).then(function(r){
+      return post({action:"removeStudent", branch:g.branch, day:g.day, group:g.instructor, head:g.head, name:norm(s.name)}).then(function(r){
         if(r&&r.ok){ toast("✓ הוסר מהקבוצה", "ok"); try{ localStorage.removeItem("att_cache"); }catch(e){} load(); }
         else { toast("הניסיון נסגר, אבל השם לא הוסר מהקבוצה: "+((r&&r.error)||""), "bad"); after(); }
       });
