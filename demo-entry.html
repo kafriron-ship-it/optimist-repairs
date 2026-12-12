@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>כניסה חדשה · דוגמה</title>
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap">
+<style>
+/* דוגמה בלבד: שום דבר לא נשלח לשרת ושום דבר לא נשמר. המסכים כאן הם ההצעה לכניסה החדשה (רון 12/12): מייל וסיסמה אישית קודם, ואז מי נכנס והפרטים שלו. */
+:root{--bg:#edf2f9;--surface:rgba(255,255,255,.93);--field:#fff;--ink:#0f2138;--muted:#56677d;--line:rgba(15,33,56,.16);--navy:#2161ad;--flag:#ec8f33;--flag-ink:#2b1400;--stop:#b93221;--ok:#12634b;color-scheme:light;
+  --ff:"Assistant",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --sh:0 1px 2px rgba(15,33,56,.05),0 6px 18px rgba(15,33,56,.07);
+  --mesh:radial-gradient(60% 45% at 12% 8%,#c9defc 0,transparent 70%),radial-gradient(50% 40% at 95% 22%,#ffdcc0 0,transparent 70%),radial-gradient(60% 45% at 80% 92%,#dcd3ff 0,transparent 70%),radial-gradient(50% 40% at 5% 75%,#c7f0e4 0,transparent 70%),#edf2f9}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#08101b;--surface:rgba(17,28,43,.93);--field:#132033;--ink:#e8eef7;--muted:#9db0c8;--line:rgba(255,255,255,.18);--navy:#7db2ee;--stop:#ff8572;--ok:#5fd0ad;color-scheme:dark;
+  --sh:0 8px 24px rgba(0,0,0,.35);
+  --mesh:radial-gradient(60% 45% at 12% 8%,#16345e 0,transparent 70%),radial-gradient(50% 40% at 95% 22%,#3a2614 0,transparent 70%),radial-gradient(60% 45% at 80% 92%,#2a2150 0,transparent 70%),radial-gradient(50% 40% at 5% 75%,#0f3a35 0,transparent 70%),#08101b}}
+:root[data-theme="dark"]{--bg:#08101b;--surface:rgba(17,28,43,.93);--field:#132033;--ink:#e8eef7;--muted:#9db0c8;--line:rgba(255,255,255,.18);--navy:#7db2ee;--stop:#ff8572;--ok:#5fd0ad;color-scheme:dark;
+  --sh:0 8px 24px rgba(0,0,0,.35);
+  --mesh:radial-gradient(60% 45% at 12% 8%,#16345e 0,transparent 70%),radial-gradient(50% 40% at 95% 22%,#3a2614 0,transparent 70%),radial-gradient(60% 45% at 80% 92%,#2a2150 0,transparent 70%),radial-gradient(50% 40% at 5% 75%,#0f3a35 0,transparent 70%),#08101b}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
+html::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--mesh);pointer-events:none}
+body{margin:0;font:17px/1.45 var(--ff);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-user-select:none;user-select:none}
+.demo{max-width:440px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top,0px)) 20px 0;display:flex;align-items:center;gap:8px;min-height:44px;color:var(--muted);font:600 .8125rem var(--ff)}
+.demo b{color:var(--navy);font-weight:700}
+.demo button{margin-inline-start:auto;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--navy) 36%,transparent);background:color-mix(in srgb,var(--navy) 10%,transparent);color:var(--navy);font:700 .875rem var(--ff)}
+main{max-width:440px;margin:0 auto;padding:4px 20px calc(28px + env(safe-area-inset-bottom,0px))}
+.scr{display:flex;flex-direction:column;gap:14px;animation:in .32s cubic-bezier(.22,1,.36,1)}
+.scr[hidden]{display:none}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.scr{animation:none}}
+/* ניווט: חזרה + באיזה שלב נמצאים */
+.nav{display:flex;align-items:center;gap:8px;min-height:44px;margin-bottom:-4px}
+.back{width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid var(--line);background:var(--surface);box-shadow:var(--sh)}
+.back svg,.eye svg,.row svg,.err svg,.ok svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.back svg{width:22px;height:22px}
+.steps{margin-inline-start:auto;color:var(--muted);font:600 .875rem var(--ff)}
+.logo{display:block;width:min(46vw,170px);height:auto;margin:10px auto 2px;overflow:visible}
+.logo .lo{fill:var(--navy)}.logo .lh{fill:#ee8f33}
+h1{font:800 1.75rem/1.15 var(--ff);margin:0;letter-spacing:-.01em}
+.scr.first h1{text-align:center}
+.lead{margin:-6px 0 4px;color:var(--muted);font:600 1rem/1.45 var(--ff)}
+.scr.first .lead{text-align:center}
+.mail{margin:-8px 0 0;font:700 1rem var(--ff);color:var(--navy);text-align:right;overflow-wrap:anywhere}
+.mail+.lead{margin-top:-4px}
+/* שדה: כיתוב קבוע מעל, לא רק טקסט שנעלם בהקלדה */
+.f{display:flex;flex-direction:column;gap:6px}
+.f label{font:700 .9375rem var(--ff)}
+.f .hint{color:var(--muted);font:600 .8125rem/1.35 var(--ff)}
+.in{position:relative;display:flex}
+.in input{flex:1;min-width:0;height:52px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:var(--field);font:600 1.0625rem var(--ff);outline:0;transition:border-color .15s,box-shadow .15s}
+.in input::placeholder{color:color-mix(in srgb,var(--muted) 75%,transparent);font-weight:500}
+.in input:focus{border-color:var(--navy);box-shadow:0 0 0 3px color-mix(in srgb,var(--navy) 22%,transparent)}
+.in input[dir=ltr]{text-align:right}
+.in input.bad{border-color:var(--stop)}
+.in.pw input{padding-inline-end:54px}
+.eye{position:absolute;inset-inline-end:4px;top:4px;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;border-radius:12px;color:var(--muted)}
+.eye svg{width:22px;height:22px}
+.err{display:flex;align-items:flex-start;gap:6px;color:var(--stop);font:700 .875rem/1.35 var(--ff)}
+.err[hidden]{display:none}
+.err svg{flex:none;width:18px;height:18px;margin-top:1px}
+/* כפתורים: אחד ראשי במסך, השאר שקטים */
+.pri,.sec{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:16px;font:800 1.0625rem var(--ff)}
+.pri{border:0;background:linear-gradient(180deg,#f3a04a,#ec8f33);color:var(--flag-ink);box-shadow:0 6px 16px rgba(236,143,51,.28)}
+.pri:active{transform:scale(.985)}
+.pri:disabled{opacity:.55}
+.sec{border:1px solid color-mix(in srgb,var(--navy) 36%,transparent);background:color-mix(in srgb,var(--navy) 9%,transparent);color:var(--navy);font-weight:700}
+.sec:active{background:color-mix(in srgb,var(--navy) 20%,transparent)}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font:600 .8125rem var(--ff);margin:2px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.goo{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;border-radius:16px;border:1px solid var(--line);background:var(--field);font:700 1.0625rem var(--ff)}
+.goo svg{width:20px;height:20px;flex:none}
+.foot{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:2px}
+.foot button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--navy) 30%,transparent);background:color-mix(in srgb,var(--navy) 7%,transparent);color:var(--navy);font:700 .875rem var(--ff)}
+.note{margin:0;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--navy) 9%,transparent);color:var(--ink);font:600 .9375rem/1.45 var(--ff)}
+.note[hidden]{display:none}
+/* מי נכנס: רשימה, שורה לכל אפשרות */
+.list{background:var(--surface);border-radius:20px;box-shadow:var(--sh);overflow:hidden}
+.row{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:12px 16px;border:0;background:none;text-align:start}
+.row+.row{border-top:1px solid var(--line)}
+.row:active{background:color-mix(in srgb,var(--navy) 10%,transparent)}
+.row .ic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--navy) 12%,transparent);color:var(--navy)}
+.row .ic svg{width:24px;height:24px;stroke-width:1.8}
+.row .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.row .tx b{font:700 1.0625rem var(--ff)}
+.row .tx span{color:var(--muted);font:600 .875rem var(--ff)}
+.row .ch{flex:none;width:20px;height:20px;color:var(--muted)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.seg button{min-height:44px;border:0;border-radius:11px;background:none;font:700 1rem var(--ff);color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--field);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.ok{display:grid;place-items:center;width:84px;height:84px;margin:26px auto 4px;border-radius:50%;background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.ok svg{width:44px;height:44px;stroke-width:2.4}
+.center{text-align:center}
+</style>
+</head>
+<body>
+<div class="demo"><span><b>דוגמה</b> · שום דבר לא נשמר</span><button type="button" id="restart">מההתחלה</button></div>
+<main>
+
+<!-- 1. מתחילים עם המייל (לכולם) -->
+<section class="scr first" id="sIn" aria-labelledby="tIn">
+  <svg class="logo" viewBox="2 7 36 26" role="img" aria-label="מרכז דניאל לחתירה"><g class="lo"><path d="M11.15 9h2.8l-1.1 6.5h-1z"/><path d="M16.15 9h2.8l-1.1 6.5h-1z"/><path d="M21.15 9h2.8l-1.1 6.5h-1z"/><path d="M26.15 9h2.8l-1.1 6.5h-1z"/><path d="M12.05 24.5h1l.8 6.5h-2.8z"/><path d="M17.05 24.5h1l.8 6.5h-2.8z"/><path d="M22.05 24.5h1l.8 6.5h-2.8z"/><path d="M27.05 24.5h1l.8 6.5h-2.8z"/></g><path class="lh" d="M3 20Q20 16.6 37 20Q20 23.4 3 20Z"/></svg>
+  <h1 id="tIn">כניסה</h1>
+  <p class="lead">מתחילים עם המייל. חשבון אישי שומר שרק אתם רואים את המידע שלכם.</p>
+  <div class="f"><label for="inMail">אימייל</label><div class="in"><input id="inMail" type="email" inputmode="email" dir="ltr" autocomplete="username" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="name@example.com"></div></div>
+  <div class="err" id="inErr" role="alert" hidden></div>
+  <button type="button" class="pri" id="inGo">המשך</button>
+  <div class="or" aria-hidden="true">או</div>
+  <button type="button" class="goo" id="goo"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.2C12.400 13.700 17.700 9.500 24 9.500z"/><path fill="#4285F4" d="M46.5 24.500c0-1.600-.100-3.100-.400-4.500H24v9h12.700c-.600 3-2.200 5.500-4.700 7.200l7.600 5.900c4.400-4.100 6.900-10.100 6.900-17.600z"/><path fill="#FBBC05" d="M10.500 28.600A14.500 14.500 0 0 1 9.700 24c0-1.600.300-3.100.800-4.600l-7.900-6.200A24 24 0 0 0 0 24c0 3.900.900 7.500 2.600 10.800l7.900-6.200z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.600-5.900c-2.100 1.400-4.800 2.300-8.300 2.300-6.300 0-11.600-4.200-13.500-9.900l-7.900 6.200C6.500 42.600 14.600 48 24 48z"/></svg>המשך עם Google</button>
+  <div class="foot"><button type="button" id="priv">פרטיות ותנאי שימוש</button></div>
+</section>
+
+<!-- 2א. למייל כבר יש חשבון: סיסמה וכניסה -->
+<section class="scr" id="sPass" aria-labelledby="tPass" hidden>
+  <div class="nav"><button type="button" class="back" data-back="sIn" aria-label="חזרה למייל"></button></div>
+  <h1 id="tPass">הסיסמה שלך</h1>
+  <p class="mail" dir="ltr" id="passMail"></p>
+  <div class="f"><label for="inPass">סיסמה</label><div class="in pw"><input id="inPass" type="password" autocomplete="current-password" enterkeyhint="go" maxlength="64"><button type="button" class="eye" data-eye="inPass" aria-label="הצגת הסיסמה" aria-pressed="false"></button></div></div>
+  <div class="err" id="passErr" role="alert" hidden></div>
+  <button type="button" class="pri" id="passGo">כניסה</button>
+  <div class="foot"><button type="button" id="forgot" aria-expanded="false" aria-controls="forgotNote">שכחתי סיסמה</button></div>
+  <p class="note" id="forgotNote" hidden>פונים לרכז. הוא מאפס את החשבון, ואז נכנסים שוב עם אותו מייל ובוחרים סיסמה חדשה.</p>
+</section>
+
+<!-- 2ב. מייל חדש: בוחרים סיסמה אישית. שלב 1 מתוך 3 -->
+<section class="scr" id="sUp" aria-labelledby="tUp" hidden>
+  <div class="nav"><button type="button" class="back" data-back="sIn" aria-label="חזרה למייל"></button><span class="steps">שלב 1 מתוך 3</span></div>
+  <h1 id="tUp">חשבון חדש</h1>
+  <p class="mail" dir="ltr" id="upMail"></p>
+  <p class="lead">בוחרים סיסמה אישית. עם המייל והסיסמה נכנסים מכל טלפון.</p>
+  <div class="f"><label for="upPass">סיסמה חדשה</label><div class="in pw"><input id="upPass" type="password" autocomplete="new-password" enterkeyhint="go" maxlength="64" aria-describedby="upHint"><button type="button" class="eye" data-eye="upPass" aria-label="הצגת הסיסמה" aria-pressed="false"></button></div><span class="hint" id="upHint">6 תווים לפחות.</span></div>
+  <div class="err" id="upErr" role="alert" hidden></div>
+  <button type="button" class="pri" id="upGo">המשך</button>
+</section>
+
+<!-- 3. מי נכנס: שלב 2 מתוך 3 -->
+<section class="scr" id="sWho" aria-labelledby="tWho" hidden>
+  <div class="nav"><button type="button" class="back" data-back="sUp" aria-label="חזרה"></button><span class="steps">שלב 2 מתוך 3</span></div>
+  <h1 id="tWho">מי נכנס?</h1>
+  <div class="list" role="group" aria-labelledby="tWho">
+    <button type="button" class="row" data-role="staff"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg></span><span class="tx"><b>צוות הדרכה</b><span>מדריכים, עוזרים ורכזים</span></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+    <button type="button" class="row" data-role="kid"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v14"/><path d="M12 4c4 2.500 6.500 6.500 7 11h-7"/><path d="M12 8c-2.500 1.500-4 4-4.500 7H12"/><path d="M3 19c1.500 1.300 3 1.300 4.500 0s3-1.300 4.500 0 3 1.300 4.500 0 3-1.300 4.500 0"/></svg></span><span class="tx"><b>שייטת או שייט</b><span>חניכים במרכז</span></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+    <button type="button" class="row" data-role="parent"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.870"/><path d="M16 3.130a4 4 0 0 1 0 7.750"/></svg></span><span class="tx"><b>הורה</b><span>של חניך או חניכה במרכז</span></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+  </div>
+</section>
+
+<!-- 4. הפרטים: שלב 3 מתוך 3 (לפי מי נכנס) -->
+<section class="scr" id="sMe" aria-labelledby="tMe" hidden>
+  <div class="nav"><button type="button" class="back" data-back="sWho" aria-label="חזרה"></button><span class="steps">שלב 3 מתוך 3</span></div>
+  <h1 id="tMe">הפרטים שלך</h1>
+  <p class="lead" id="meLead"></p>
+  <div class="f"><label for="meName" id="meNameL">שם מלא</label><div class="in"><input id="meName" type="text" autocomplete="name" enterkeyhint="next" maxlength="40"></div><span class="hint" id="meNameH"></span></div>
+  <div class="f" id="fKid" hidden><label for="meKid">שם הילד או הילדה</label><div class="in"><input id="meKid" type="text" autocomplete="off" enterkeyhint="next" maxlength="40"></div><span class="hint">שם מלא, כמו בהרשמה למרכז.</span></div>
+  <div class="f" id="fPhone" hidden><label for="mePhone">הטלפון שרשום בהרשמה</label><div class="in"><input id="mePhone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" enterkeyhint="done" maxlength="20"></div><span class="hint" id="mePhoneH">של אמא או אבא. ככה יודעים שזה באמת אתם.</span></div>
+  <div class="f" id="fCode" hidden><label for="meCode">קוד מדריכים</label><div class="in pw"><input id="meCode" type="password" autocomplete="off" enterkeyhint="done" maxlength="20"><button type="button" class="eye" data-eye="meCode" aria-label="הצגת הקוד" aria-pressed="false"></button></div><span class="hint">מקבלים מהרכז. מזינים רק פעם אחת.</span></div>
+  <div class="f"><label id="genL">איך לפנות אליך?</label><div class="seg" role="group" aria-labelledby="genL"><button type="button" data-gen="m" aria-pressed="false">זכר</button><button type="button" data-gen="f" aria-pressed="false">נקבה</button></div></div>
+  <div class="err" id="meErr" role="alert" hidden></div>
+  <button type="button" class="pri" id="meGo">סיום וכניסה</button>
+</section>
+
+<!-- 5. בפנים -->
+<section class="scr" id="sDone" aria-labelledby="tDone" hidden>
+  <div class="ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
+  <h1 id="tDone" class="center">נכנסת</h1>
+  <p class="lead center" id="doneLead"></p>
+  <button type="button" class="pri" id="relog" hidden>לנסות כניסה חוזרת</button>
+  <button type="button" class="sec" id="again">לראות שוב מההתחלה</button>
+</section>
+
+</main>
+<script>
+(function(){
+  var $=function(i){ return document.getElementById(i); }, role="", mode="";
+  var BACK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';   // מימין לשמאל: "חזרה" מצביע ימינה
+  var EYE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var EYEOFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.900 5.200A9.800 9.800 0 0 1 12 5c6.500 0 10 7 10 7a17 17 0 0 1-2.700 3.700"/><path d="M6.600 6.600C3.700 8.500 2 12 2 12s3.500 7 10 7a9.700 9.700 0 0 0 5.400-1.600"/><path d="M9.900 9.900a3 3 0 0 0 4.200 4.200"/><path d="M2 2l20 20"/></svg>';
+  var WARN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4.500M12 16h.01"/></svg>';
+  var MAIL=/^[A-Za-z0-9._%][A-Za-z0-9._%+\-]*@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/;
+  document.querySelectorAll(".back").forEach(function(b){ b.innerHTML=BACK; b.onclick=function(){ show(b.dataset.back); }; });
+  document.querySelectorAll(".eye").forEach(function(b){ b.innerHTML=EYE; b.onclick=function(){ var el=$(b.dataset.eye), on=el.type==="password"; el.type=on ? "text" : "password"; b.innerHTML=on ? EYEOFF : EYE; b.setAttribute("aria-pressed", on); b.setAttribute("aria-label", (on ? "הסתרת " : "הצגת ")+(b.dataset.eye==="meCode" ? "הקוד" : "הסיסמה")); el.focus(); }; });
+  var acc={}, mail="";   // דוגמה: "חשבונות" שנוצרו בביקור הזה, בזיכרון הדף בלבד
+  function show(id){ ["sIn","sPass","sUp","sWho","sMe","sDone"].forEach(function(s){ $(s).hidden = s!==id; }); window.scrollTo(0,0); var f=$(id).querySelector("input"); if(f && id!=="sIn") setTimeout(function(){ try{ f.focus(); }catch(e){} }, 350); }
+  function err(id, msg, field){ var e=$(id); document.querySelectorAll("input.bad").forEach(function(x){ x.classList.remove("bad"); x.removeAttribute("aria-invalid"); }); if(!msg){ e.hidden=true; return false; }
+    e.innerHTML=WARN+"<span></span>"; e.lastChild.textContent=msg; e.hidden=false; if(field){ $(field).classList.add("bad"); $(field).setAttribute("aria-invalid","true"); try{ $(field).focus(); }catch(x){} } return true; }
+  function words(v){ return String(v||"").trim().split(/\s+/).filter(Boolean).length; }
+  function busy(btn, then){ var t=btn.textContent; btn.disabled=true; btn.textContent="רגע…"; setTimeout(function(){ btn.disabled=false; btn.textContent=t; then(); }, 650); }
+  // 1. המייל: יש חשבון → סיסמה; אין → חשבון חדש
+  $("inGo").onclick=function(){ var m=$("inMail").value.trim().toLowerCase();
+    if(!MAIL.test(m)) return err("inErr", m ? "כתובת המייל לא נראית תקינה." : "צריך להזין אימייל.", "inMail");
+    err("inErr", ""); mail=m; busy(this, function(){ if(acc[m]){ $("passMail").textContent=m; $("inPass").value=""; err("passErr",""); show("sPass"); } else { $("upMail").textContent=m; $("upPass").value=""; err("upErr",""); show("sUp"); } }); };
+  $("inMail").onkeydown=function(e){ if(e.key==="Enter") $("inGo").click(); };
+  $("goo").onclick=function(){ mode="in"; done("נכנסת עם חשבון Google."); };
+  $("priv").onclick=function(){ location.href="privacy.html"; };
+  // 2א. כניסה לחשבון קיים
+  $("passGo").onclick=function(){ var p=$("inPass").value;
+    if(!p) return err("passErr", "צריך להזין את הסיסמה.", "inPass");
+    err("passErr", ""); busy(this, function(){ if(p!==acc[mail].p) return err("passErr", "הסיסמה לא נכונה. נסו שוב.", "inPass"); mode="in"; done("שלום "+acc[mail].n+"."); }); };
+  $("inPass").onkeydown=function(e){ if(e.key==="Enter") $("passGo").click(); };
+  $("forgot").onclick=function(){ var n=$("forgotNote"); n.hidden=!n.hidden; this.setAttribute("aria-expanded", !n.hidden); };
+  // 2ב. חשבון חדש: סיסמה
+  $("upGo").onclick=function(){ var p=$("upPass").value;
+    if(p.length<6) return err("upErr", p ? "הסיסמה קצרה מדי. צריך 6 תווים לפחות." : "צריך לבחור סיסמה.", "upPass");
+    err("upErr", ""); show("sWho"); };
+  $("upPass").onkeydown=function(e){ if(e.key==="Enter") $("upGo").click(); };
+  // מי נכנס
+  document.querySelectorAll(".row").forEach(function(b){ b.onclick=function(){ role=b.dataset.role;
+    $("fKid").hidden = role!=="parent"; $("fPhone").hidden = role==="staff"; $("fCode").hidden = role!=="staff";
+    $("meNameL").textContent = role==="parent" ? "השם שלך" : "שם מלא";
+    $("meNameH").textContent = role==="kid" ? "כמו בהרשמה למרכז." : "שם פרטי ושם משפחה.";
+    $("mePhoneH").textContent = role==="kid" ? "של אמא או אבא. ככה יודעים שזה באמת את או אתה." : "ככה יודעים שזה באמת ההורה.";
+    $("meLead").textContent = role==="staff" ? "עוד שם וקוד המדריכים, וזהו." : role==="kid" ? "בודקים שהשם ברשימות של המרכז." : "מחברים אותך לילד או לילדה שלך.";
+    err("meErr", ""); show("sMe"); }; });
+  document.querySelectorAll("[data-gen]").forEach(function(b){ b.onclick=function(){ document.querySelectorAll("[data-gen]").forEach(function(x){ x.setAttribute("aria-pressed", x===b); }); }; });
+  $("meGo").onclick=function(){
+    if(words($("meName").value)<2) return err("meErr", "צריך שם מלא: שם פרטי ושם משפחה.", "meName");
+    if(role==="parent" && words($("meKid").value)<2) return err("meErr", "צריך את השם המלא של הילד או הילדה.", "meKid");
+    if(role!=="staff" && $("mePhone").value.replace(/\D/g,"").length<9) return err("meErr", "צריך את מספר הטלפון שרשום בהרשמה.", "mePhone");
+    if(role==="staff" && !$("meCode").value.trim()) return err("meErr", "צריך את קוד המדריכים. מקבלים אותו מהרכז.", "meCode");
+    err("meErr", ""); var n=$("meName").value.trim(); busy(this, function(){ acc[mail]={p:$("upPass").value, n:n}; mode="up"; done("החשבון של "+n+" נוצר. מהפעם הבאה נכנסים רק עם המייל והסיסמה."); }); };
+  function done(t){ $("doneLead").textContent=t+" כאן נפתחת האפליקציה."; $("tDone").textContent = mode==="up" ? "החשבון מוכן" : "נכנסת"; $("relog").hidden = mode!=="up"; show("sDone"); }
+  function reset(keep){ var m=keep===true ? mail : ""; document.querySelectorAll("input").forEach(function(i){ i.value=""; if(i.id==="inPass" || i.id==="upPass" || i.id==="meCode") i.type="password"; }); document.querySelectorAll(".eye").forEach(function(b){ b.innerHTML=EYE; b.setAttribute("aria-pressed","false"); });
+    document.querySelectorAll("[data-gen]").forEach(function(x){ x.setAttribute("aria-pressed","false"); }); ["inErr","passErr","upErr","meErr"].forEach(function(e){ err(e, ""); }); $("forgotNote").hidden=true; $("forgot").setAttribute("aria-expanded","false"); role=""; $("inMail").value=m; show("sIn"); }
+  $("restart").onclick=function(){ acc={}; reset(); }; $("again").onclick=function(){ reset(); }; $("relog").onclick=function(){ reset(true); };
+})();
+</script>
+</body>
+</html>
