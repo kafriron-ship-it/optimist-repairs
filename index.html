@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261212-1655">
+<meta name="build" content="20261212-1719">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=9"></script>
@@ -2225,7 +2225,7 @@ function pwOpen_(mode, note){
     : "מעכשיו לכל אחד יש סיסמה אישית, כדי שאף אחד אחר לא יוכל להיכנס בשם שלך. בוחרים פעם אחת.");
   $("pwOld").hidden = !(mode==="change" && !first); $("pwOld").value=""; $("pwOld").classList.remove("need");
   $("pwNew").value=""; $("pwNew").classList.remove("need"); $("pwNew").placeholder = mode==="in" ? "הסיסמה שלך" : mode==="change" && !first ? "סיסמה חדשה (6 תווים לפחות)" : "בחרו סיסמה (6 תווים לפחות)"; $("pwNew").autocomplete = mode==="in" ? "current-password" : "new-password";
-  $("pwMail").hidden = !(mode!=="change" && (r==="parent" ? (mode==="in" || !stGet("pmail")) : (ent2On_() && mode==="set")));   // (רון 12/12) מייל לכולם $("pwMail").value = stGet("pmail"); $("pwMail").classList.remove("need");
+  $("pwMail").hidden = !(mode!=="change" && (r==="parent" ? (mode==="in" || !stGet("pmail")) : (ent2On_() && mode==="set"))); $("pwMail").value = stGet("pmail"); $("pwMail").classList.remove("need");   // (רון 12/12) מייל לכולם
   $("pwErr").hidden=true; $("pwSave").disabled=false; $("pwSave").textContent = mode==="in" ? "כניסה" : "שמירה"; $("pwLater").textContent = mode==="change" ? "ביטול" : mode==="in" ? "התנתקות" : "לא עכשיו";
   $("pwPick").hidden=false; setTimeout(function(){ try{ (!$("pwMail").hidden && !$("pwMail").value ? $("pwMail") : !$("pwOld").hidden ? $("pwOld") : $("pwNew")).focus(); }catch(e){} }, 60);
 }
@@ -2245,6 +2245,7 @@ function pwSave_(){
     if(j && j.ok){ if(em){ try{ localStorage.setItem("pmail", em); }catch(e){} } accKeep_(j); $("pwPick").hidden=true; try{ localStorage.removeItem("preg"); if(r==="parent") parentReg_(); }catch(e){}
       toast(pwMode==="in" ? "נכנסת" : "הסיסמה נשמרה"); pwReload_(); return; }
     if(j && j.error==="exists" && pwMode==="set") return pwOpen_("in");
+    if(j && j.error==="need email" && pwMode==="set" && $("pwMail").hidden){ $("pwMail").hidden=false; $("pwMail").value=stGet("pmail"); $("pwNote").textContent="מעכשיו נכנסים עם מייל וסיסמה אישית, כדי שאף אחד אחר לא יוכל להיכנס בשם שלך. בוחרים פעם אחת."; show("צריך גם כתובת מייל"); try{ $("pwMail").focus(); }catch(e){} return; }
     show(pwMode==="change" && j && j.error==="badpass" ? "הסיסמה הנוכחית לא נכונה" : accErr_(j, r)); if(j && j.error==="badpass"){ var f=$("pwOld").hidden ? $("pwNew") : $("pwOld"); shakeEl_(f); try{ f.select(); }catch(e){} }
   }).catch(function(){ btn.disabled=false; btn.textContent=lb; show("אין חיבור. נסו שוב"); });
 }
