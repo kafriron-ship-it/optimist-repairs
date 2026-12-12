@@ -1135,6 +1135,7 @@ label.addstep{display:block}
 .mbform .mbf span{font:700 var(--fs-foot,.75rem) var(--ff,'Assistant',sans-serif);color:var(--muted)}.mbform .asin{width:100%;box-sizing:border-box;margin:0}.mbbody select.asin{width:100%}
 .mbpick{display:flex;align-items:center;gap:8px;flex-basis:100%;width:100%;margin-top:8px;color:var(--navy)}.mbpick svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .mbpick .mbpl{flex:none;font:700 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);color:var(--muted)}.mbpick select.asin{flex:1;min-width:0;margin:0;min-height:44px}.mbpick .mbph{font:600 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);color:var(--muted)}
+.mbnew{flex-basis:100%;width:100%;box-sizing:border-box}.mbnew .rcrow .asin{min-height:44px}
 .sbtx{font:600 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);color:var(--muted);line-height:1.45}
 .avday{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
 .avh{font:700 var(--fs-head,1rem) var(--ff,'Assistant',sans-serif);color:var(--ink)}
@@ -5876,11 +5877,44 @@ function mbLineHTML_(g){
 function mbPickHTML_(g){
   if(!g || !state.isCoord || !state.mbOk || !(state.mb||{}).edit) return '';
   var k=gwaKey_(g), cur=(((state.mb.assign||[]).filter(function(x){ return x.key===k; })[0])||{}).boat||"", L=state.mb.boats||[];
-  if(!L.length) return '<div class="mbpick">'+MB_IC+'<span class="mbph">סירת מנוע: עוד אין סירות ברשימה (בועת "סירות מנוע")</span></div>';
+  // (טל 12/12 18:00) "סירה חדשה…" בסוף התפריט: סירה שלא ברשימה — כותבים שם (וכמה מפליגים), היא נוספת לרשימת הסירות ומשובצת לקבוצה. בלי שינוי בשרת (mbSet ואז mbAssign)
+  var nw=state.mbNew===k, nf=state.mbNewF||{};
   return '<label class="mbpick">'+MB_IC+'<span class="mbpl">סירה</span><select class="asin" data-mbpick="'+esc(k)+'" aria-label="סירת מנוע לקבוצה של '+esc(cleanInst(g.instructor))+', יום '+esc(g.day)+'">'+
-    '<option value="">בלי סירה</option>'+L.map(function(b){ return '<option value="'+esc(b.id)+'"'+(cur===b.id?' selected':'')+'>'+esc(b.name)+(b.cap ? ' ('+esc(b.cap)+')' : '')+(b.off ? ' · מושבתת' : b.rs ? ' · לא יוצאת למים' : '')+'</option>'; }).join('')+'</select></label>';
+    '<option value="">בלי סירה</option>'+L.map(function(b){ return '<option value="'+esc(b.id)+'"'+(cur===b.id?' selected':'')+'>'+esc(b.name)+(b.cap ? ' ('+esc(b.cap)+')' : '')+(b.off ? ' · מושבתת' : b.rs ? ' · לא יוצאת למים' : '')+'</option>'; }).join('')+'<option value="+"'+(nw?' selected':'')+'>סירה חדשה…</option></select></label>'+
+    (nw ? '<div class="mbform mbnew" data-mbnew="'+esc(k)+'">'+
+      '<label class="mbf wide"><span>שם הסירה</span><input class="asin" maxlength="40" autocomplete="off" data-mbn="name" value="'+esc(nf.name||"")+'"></label>'+
+      '<label class="mbf wide"><span>כמה מפליגים מותר (לא חובה)</span><input class="asin" type="number" min="1" max="30" inputmode="numeric" data-mbn="cap" value="'+esc(nf.cap||"")+'"></label>'+
+      '<div class="rcerr" role="alert"></div>'+
+      '<div class="rcrow"><button type="button" class="asin pri" data-mbnsave>הוספה ושיבוץ</button><button type="button" class="asin" data-mbnx>ביטול</button></div></div>' : '');
 }
+function mbNewDraw_(){ if($("wpinline")) renderWorkPlanInline(); else render(); }
+function mbNewSave_(box, btn){
+  var p=box.dataset.mbnew.split("|"), nmEl=box.querySelector('[data-mbn="name"]'), capEl=box.querySelector('[data-mbn="cap"]'), er=box.querySelector(".rcerr");
+  var name=norm(nmEl.value), cap=String(capEl.value||"").trim();
+  if(!name){ er.textContent=MB_ERR_["need name"]; try{ nmEl.focus(); }catch(e){} return; }
+  if(cap!=="" && !(/^\d{1,2}$/.test(cap) && +cap>=1 && +cap<=30)){ er.textContent=MB_ERR_["bad cap"]; try{ capEl.focus(); }catch(e){} return; }
+  var had={}; ((state.mb||{}).boats||[]).forEach(function(b){ had[b.id]=1; });
+  er.textContent=""; btn.disabled=true;
+  var done=function(msg, kind){ state.mbNew=""; state.mbNewF=null; toast(msg, kind); mbNewDraw_(); };
+  post({action:"mbSet", who:state.who, id:"", name:name, num:"", rank:"מרכז", cap:cap, ins:"", fit:"", pyro:"", service:"", faults:"", off:0, lIns:"", lFit:"", lBook:"", grade:""}).then(function(j){
+    if(!(j && j.ok)){ btn.disabled=false; er.textContent=MB_ERR_[j&&j.error] || "לא נשמר. נסו שוב"; return; }
+    state.mb=mbTake_(j);
+    var nb=state.mb.boats.filter(function(b){ return !had[b.id]; }), b=nb.filter(function(x){ return norm(x.name)===name; })[0] || nb[0];
+    if(!b) return done("הסירה נוספה לרשימה. בחרו אותה מהתפריט", "ok");
+    post({action:"mbAssign", who:state.who, branch:p[0], day:p[1], head:p[2], boat:b.id}).then(function(a){
+      if(a && a.ok){ state.mb=mbTake_(a); done("✓ הסירה נוספה לרשימה ושובצה", "ok"); }
+      else done("הסירה נוספה לרשימה, אבל השיבוץ לא נשמר. בחרו אותה מהתפריט", "bad");
+    }).catch(function(){ done("הסירה נוספה לרשימה, אבל השיבוץ לא נשמר. בחרו אותה מהתפריט", "bad"); });
+  }).catch(function(){ btn.disabled=false; er.textContent="אין חיבור"; });
+}
+document.addEventListener("input", function(e){ var i=e.target.closest && e.target.closest("[data-mbn]"); if(!i || !state.mbNew) return; (state.mbNewF=state.mbNewF||{})[i.dataset.mbn]=i.value; });
+document.addEventListener("click", function(e){ var t=e.target.closest && e.target.closest("[data-mbnsave],[data-mbnx]"); if(!t) return; var box=t.closest("[data-mbnew]"); if(!box) return;
+  if(t.hasAttribute("data-mbnx")){ state.mbNew=""; state.mbNewF=null; mbNewDraw_(); return; }
+  mbNewSave_(box, t); });
 document.addEventListener("change", function(e){ var s=e.target.closest && e.target.closest("[data-mbpick]"); if(!s) return;
+  if(s.value==="+"){ var nk=s.dataset.mbpick; state.mbNew=nk; state.mbNewF={name:"", cap:""}; mbNewDraw_();   // (טל 12/12 18:00) סירה שלא ברשימה
+    var bx=[].filter.call(document.querySelectorAll("[data-mbnew]"), function(x){ return x.dataset.mbnew===nk; })[0], ni=bx && bx.querySelector('[data-mbn="name"]'); if(ni){ try{ ni.focus(); }catch(e2){} } return; }
+  if(state.mbNew===s.dataset.mbpick){ state.mbNew=""; state.mbNewF=null; }
   var p=s.dataset.mbpick.split("|"); s.disabled=true;
   post({action:"mbAssign", who:state.who, branch:p[0], day:p[1], head:p[2], boat:s.value}).then(function(j){
     if(j && j.ok){ state.mb=mbTake_(j); toast(s.value ? "✓ הסירה שובצה. המדריך יראה אותה בקבוצות שלו" : "✓ השיבוץ הוסר", "ok"); }
