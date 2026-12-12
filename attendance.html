@@ -601,7 +601,7 @@ html:where([data-glass])::before{content:"";position:fixed;inset:0;z-index:-1;ba
 :where([data-glass]) header{background:transparent;color:var(--ink);box-shadow:var(--gh),0 6px 22px rgba(20,40,80,.10);isolation:isolate}
 :where([data-glass]) header::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--g2);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);pointer-events:none}
 /* כרטיסים: זכוכית חלבית עם קו אור עליון */
-:where([data-glass]) .clubwrap,:where([data-glass]) .wpday,:where([data-glass]) .card,:where([data-glass]) .abox,:where([data-glass]) .cell,:where([data-glass]) .notes,:where([data-glass]) .addf,:where([data-glass]) .sk,:where([data-glass]) .wpopen,:where([data-glass]) .bdask{background:var(--g);border:1px solid var(--gb);box-shadow:var(--gh),var(--gs)}
+:where([data-glass]) .clubwrap,:where([data-glass]) .wpday,:where([data-glass]) .card,:where([data-glass]) .abox,:where([data-glass]) .cell,:where([data-glass]) .notes,:where([data-glass]) .addf,:where([data-glass]) .sk,:where([data-glass]) .wpopen,:where([data-glass]) .bdask,:where([data-glass]) .psask{background:var(--g);border:1px solid var(--gb);box-shadow:var(--gh),var(--gs)}
 :where([data-glass]) .bdask{border:1px dashed #f472b6}
 :where([data-glass]) .wpopen{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--navy) 45%,transparent),var(--gh),var(--gs)}
 :where([data-glass]) .todaycard{background:linear-gradient(0deg,color-mix(in srgb,var(--flag) 12%,transparent),color-mix(in srgb,var(--flag) 12%,transparent)),var(--g);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--flag) 50%,transparent),var(--gh),var(--gs)}
@@ -788,8 +788,10 @@ header h1{font:800 var(--fs-title) var(--ff)!important}
 #waoffer.wadone{background:color-mix(in srgb,#25D366 10%,var(--surface))!important}
 /* (רון 30/11) התראות — יום הולדת / החלפה / דחייה / "היום" / וואטסאפ — באותו פורמט של שאר הכרטיסים הצפים:
    רקע לבן/זכוכית, פינות 20, צל רך, בלי מסגרת צבעונית/מקווקוות. המשמעות נשארת באייקון הקטן בצבע. */
-#main>.clubwrap,.bdmine,.bdask,.todaycard,.rem,.call,#waoffer{background:var(--surface)!important;border:0!important;border-radius:20px!important;box-shadow:var(--sh)!important;color:var(--ink)!important}
-.bdmine,.bdask,.todaycard,.rem,.call,#waoffer{padding:14px 16px!important;margin:0 0 14px!important}
+#main>.clubwrap,.bdmine,.bdask,.psask,.todaycard,.rem,.call,#waoffer{background:var(--surface)!important;border:0!important;border-radius:20px!important;box-shadow:var(--sh)!important;color:var(--ink)!important}
+.bdmine,.bdask,.psask,.todaycard,.rem,.call,#waoffer{padding:14px 16px!important;margin:0 0 14px!important}
+/* (רון 12/12) כרטיס "התראות מהמרכז" לצוות במסך הבית */
+.psask{display:flex;flex-direction:column;gap:8px}.psask>b{font:700 var(--fs-head) var(--ff);color:var(--ink)}.psask>span{font:600 var(--fs-sub)/1.4 var(--ff);color:var(--muted)}.psask .asin{min-height:44px;margin-top:4px}
 .bdmine.now{box-shadow:var(--sh)!important}
 .bdmine .si,.bdask .si{color:#db5c97}
 .bdsoon{font:600 var(--fs-call) var(--ff)!important;color:var(--ink)}
@@ -1937,6 +1939,35 @@ function pushPermAsk_(cb){
     pushPermP_.then(fin);
   }catch(e){ fin(); }
 }
+// (רון 12/12 "כן, להוסיף" · "שיעלם אחרי שהוא מופעל") גם לצוות: כרטיס "התראות מהמרכז" במסך הבית, כמו להורים. לחיצה אחת פותחת את השאלה של הטלפון (בלי לחיצה אי אפשר, כללי אפל).
+// מוצג רק כשלחיצה באמת יכולה להפעיל: הטלפון עוד לא נשאל, ההתראות לא פועלות כאן, ולא כיבו אותן בפרופיל. אחרי ההפעלה הכרטיס נעלם.
+function pushAskS_(){
+  try{
+    var P=window.parent; if(P===window || PARENT_MODE || typeof P.pushEnable!=="function") return false;
+    if(!P.pushWho_() || P.pushOnHere_() || P.pushNo_("s")) return false;
+    var pst=pushState_(); return pst.can && (pst.perm==="default" || (pst.perm==="granted" && !!state.psFail));   // psFail: ניסו עכשיו ולא הצליח — הכרטיס נשאר עם ההסבר
+  }catch(e){ return false; }
+}
+function pushAskSHTML_(){
+  if(!pushAskS_()) return '';
+  return '<div class="psask" id="ps_ask"><b>התראות מהמרכז</b><span>תזכורת חצי שעה לפני העבודה והודעות מהרכזים יגיעו ישר לטלפון.</span>'+
+    '<div class="rcerr" id="ps_err" role="alert">'+esc(state.psFail||"")+'</div><button type="button" class="asin pri" id="ps_ask_on">הפעלה</button></div>';
+}
+function pushAskSBind_(){
+  var b=$("ps_ask_on"); if(!b) return;
+  b.onclick=function(){ b.disabled=true; busyOn_(b); if($("ps_err")) $("ps_err").textContent="";
+    pushPermAsk_(function(){
+      var perm=""; try{ perm=Notification.permission; }catch(e){}
+      if(perm==="default"){ b.disabled=false; return; }   // סגרו את השאלה בלי לענות: הכרטיס נשאר, לא שואלים שוב לבד
+      if(perm!=="granted"){ state.psFail=""; var c0=$("ps_ask"); if(c0) c0.remove(); toast("ההתראות לא אושרו. אפשר לאשר בהגדרות הטלפון, התראות.", "bad"); return; }
+      var fin=function(msg){ var c=$("ps_ask"); state.psFail=msg||"";
+        if(!msg){ if(c) c.remove(); return; }   // הופעלו: הכרטיס נעלם
+        if($("ps_err")) $("ps_err").textContent=msg; b.disabled=false; };
+      try{ window.parent.pushEnable(fin); }catch(e){ fin("לא הצלחנו להפעיל את ההתראות. נסו שוב."); }
+    }); };
+}
+// האפליקציה הראשית מודיעה שההתראות של הצוות הופעלו / כובו (גם מהפרופיל) — הכרטיס יורד
+window.addEventListener("message", function(e){ if(e.origin!==location.origin || !e.data || e.data.type!=="staffPush") return; state.psFail=""; var c=$("ps_ask"); if(c && !pushAskS_()) c.remove(); });
 var PM_IC={ wind:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h10.500a2.500 2.500 0 1 0-2.400-3.200"/><path d="M3 14h15a2.500 2.500 0 1 1-2.400 3.200"/></svg>',
   wave:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8c2 0 2.500-1.500 5-1.500S10 8 12 8s2.500-1.500 5-1.500S20 8 22 8"/><path d="M2 13c2 0 2.500-1.500 5-1.500S10 13 12 13s2.500-1.500 5-1.500S20 13 22 13"/><path d="M2 18c2 0 2.500-1.500 5-1.500S10 18 12 18s2.500-1.500 5-1.500S20 18 22 18"/></svg>',
   temp:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.500V5a2 2 0 0 1 4 0v8.500a4 4 0 1 1-4 0z"/></svg>',
@@ -2560,6 +2591,7 @@ function renderHome(groups){
   var subG = subTodayGroups().filter(function(g){ return todayG.indexOf(g)<0; });   // (רון) היום אני מחליף בקבוצה של מישהו אחר
   loadStaff();
   h += evSoonHTML_(state.evOk ? (state.isCoord ? (state.events||[]) : evMineList_()) : []);   // (טל 3/12 22:10) אירוע בשבוע הקרוב — בראש העמוד
+  h += pushAskSHTML_();   // (רון 12/12) התראות מהמרכז — כרטיס לצוות, עד שמפעילים
   h += myBdayHTML(groups);   // (רון) יום הולדת לחניך שלי — בראש המסך, ברור
   h += bdayAskHTML();
   h += detAskHTML_();   // (טל 2/12 18:59) טלפון ומייל של המדריך — פעם אחת
@@ -2642,7 +2674,7 @@ function renderHome(groups){
   document.querySelectorAll("[data-cpost]").forEach(function(b){ b.onclick=function(){ underRow(b); attPostOpen(state.groups[+b.dataset.cpost], true); }; });
   renderSubUI();
   rcBind_(); loadTrials_();   // (טל 2/12) גיוס חדש
-  actSrBind_(); lkBind_(); tmBind_(); pmBind_(); poolBind_(); gwaAllBind_(); mbAllBind_(); detBind_(); loadB1_();   // (טל 2/12) קישורים · פרטי מדריך · רישום ובטיחות
+  actSrBind_(); lkBind_(); tmBind_(); pmBind_(); poolBind_(); gwaAllBind_(); mbAllBind_(); detBind_(); pushAskSBind_(); loadB1_();   // (טל 2/12) קישורים · פרטי מדריך · רישום ובטיחות
   happBind_(); loadHapp_();   // (טל 2/12) אישור דוח השעות בסוף החודש
   if(state.hh && Date.now()-state.hh < 60000) renderHomeHours(); else { loadHomeHours(); if(hoursOK() && $("homehours") && !$("homehours").firstChild) renderHomeHours(); }   // השורה המצומצמת מופיעה מיד, גם לפני שהשעות הגיעו
 }

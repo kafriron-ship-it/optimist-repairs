@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261212-1825">
+<meta name="build" content="20261212-2212">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=9"></script>
@@ -3732,7 +3732,7 @@ function pushEnable(cb){
           .then(function(){ return new Promise(function(ok){ setTimeout(ok, 900); }); }).then(function(){ return sub(reg, j.key); }); });
     });
   }).then(function(s){ stp="שמירה בשרת"; return pushSave_(s); }).then(function(){
-    done(""); snack("ההתראות הופעלו ✓", typeof cb==="function" ? pushOpen : null, "התראת ניסיון"); try{ $("sinelPush").hidden=true; }catch(e){}
+    done(""); snack("ההתראות הופעלו ✓", typeof cb==="function" ? pushOpen : null, "התראת ניסיון"); try{ $("sinelPush").hidden=true; }catch(e){} pushTell_();
   }).catch(function(e){
     if(e && e.msg) return done(e.msg);
     var why=((e && e.name && e.name!=="Error" ? e.name+": " : "")+((e && e.message) || String(e||""))).slice(0,120);
@@ -3748,10 +3748,13 @@ function pushEnable(cb){
 // ברירת המחדל של טל (10/12) נשארת במה שמותר: טלפון שכבר אישר התראות, ושלא כיבו בו, נרשם לבד.
 function pushNo_(kind){ try{ return localStorage.getItem("push_no_"+kind)==="1"; }catch(e){ return false; } }
 function pushNoSet_(kind, off){ try{ if(off) localStorage.setItem("push_no_"+kind, "1"); else localStorage.removeItem("push_no_"+kind); }catch(e){} }
+// (רון 12/12) הכרטיס "התראות מהמרכז" במסך הבית של הצוות יורד כשההתראות הופעלו או כובו
+function pushTell_(){ ["hoursFrame","attFrame"].forEach(function(id){ try{ var f=$(id); if(f && f.getAttribute("src") && f.contentWindow) f.contentWindow.postMessage({type:"staffPush"}, location.origin); }catch(e){} }); }
 function pushDisable(){
   pushNoSet_("s", true);
   try{ localStorage.removeItem("push_on"); }catch(e){}
   pushUI_();
+  pushTell_();
   pushReg_().then(function(reg){ return reg.pushManager.getSubscription(); }).then(function(s){
     if(!s) return;
     var ep=s.endpoint; s.unsubscribe().catch(function(){});
@@ -3772,7 +3775,7 @@ function pushAutoGo_(kind){
   try{ var k="push_auto_"+kind; if(Date.now()-(+localStorage.getItem(k)||0) < 6*36e5){ fin(); return; } localStorage.setItem(k, String(Date.now())); }catch(e){}   // מכשיר שלא מצליח להירשם — לא מנסים בכל פתיחה
   if(kind==="p") return void parentPush_(true).then(function(r){ fin(); if(!(r && r.ok)) return; try{ localStorage.removeItem("push_auto_p"); }catch(e){}
     try{ (pushSrc_ || $("parentFrame").contentWindow).postMessage({type:"parentPush", ok:true, on:true, msg:""}, location.origin); }catch(x){} }, fin);
-  pushSubNow_().then(function(){ fin(); try{ localStorage.removeItem("push_auto_s"); }catch(e){} pushPaint_(); try{ $("sinelPush").hidden=true; }catch(e){} snack("ההתראות הופעלו ✓"); }, fin);
+  pushSubNow_().then(function(){ fin(); try{ localStorage.removeItem("push_auto_s"); }catch(e){} pushPaint_(); try{ $("sinelPush").hidden=true; }catch(e){} pushTell_(); snack("ההתראות הופעלו ✓"); }, fin);
 }
 function pushAuto_(kind, src){
   try{
