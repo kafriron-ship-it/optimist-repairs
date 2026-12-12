@@ -11,6 +11,8 @@
 <script src="segpill.js?v=7" defer></script>
 <script src="gender.js?v=3" defer></script>
 <script src="xbtn.js?v=4" defer></script>
+<script src="sheet.js?v=1" defer></script>
+<script src="corners.js?v=1" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- (רון 30/11) הגופן נטען בלי לעכב את הציור הראשון — מסך הטעינה של אנדרואיד נעלם מהר יותר -->
@@ -7242,7 +7244,7 @@ boot();
   ready(function(){ document.body.appendChild(lit); });
   var GEL=".recent button,.chip,.types button,.branches button,.seg2 button,#fbBtn,#menuBtn,.fixbtn,.ghost,.fbtn,.fuelrow button,.undo,.hcd,.hchip,.ghostbtn,.nav,.ab,.ov .x";
   var cur=null, gel=null, last={x:0,y:0,t:0};
-  function place(el,x,y){ var r=el.getBoundingClientRect(); lit.style.left=r.left+"px"; lit.style.top=r.top+"px"; lit.style.width=r.width+"px"; lit.style.height=r.height+"px"; lit.style.borderRadius=getComputedStyle(el).borderRadius; lit.style.setProperty("--x",(x-r.left)+"px"); lit.style.setProperty("--y",(y-r.top)+"px"); }
+  function place(el,x,y){ var r=el.getBoundingClientRect(); lit.style.left=r.left+"px"; lit.style.top=r.top+"px"; lit.style.width=r.width+"px"; lit.style.height=r.height+"px"; lit.style.borderRadius=getComputedStyle(el).borderRadius; try{ lit.style.setProperty("corner-shape", getComputedStyle(el).getPropertyValue("corner-top-left-shape")||"round"); }catch(_){} lit.style.setProperty("--x",(x-r.left)+"px"); lit.style.setProperty("--y",(y-r.top)+"px"); }
   document.addEventListener("pointerdown", function(e){
     last={x:e.clientX,y:e.clientY,t:Date.now()};
     if(!on()) return; var el=e.target.closest && e.target.closest("button,a.sinelgo,.hcd"); if(!el) return;

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261212-1555">
+<meta name="build" content="20261212-1655">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=9"></script>
@@ -12,6 +12,8 @@
 <script src="segpill.js?v=7" defer></script>
 <script src="gender.js?v=3" defer></script>
 <script src="xbtn.js?v=4" defer></script>
+<script src="sheet.js?v=1" defer></script>
+<script src="corners.js?v=1" defer></script>
 <link rel="manifest" href="manifest.json">
 <script>
 // One app for many clubs: the link ends with ?org=<code>, and the phone remembers the club.
@@ -1067,6 +1069,64 @@ html.prole nav,html.prole #meBtn,html.prole #fbBtn{display:none!important}html.p
   font:800 1.5rem/1.2 var(--body)!important;font-size:1.5rem!important;font-weight:800!important;color:var(--ink)!important;text-align:center;cursor:pointer;transition:transform .15s ease,background-color .15s ease}
 .pick.landing .lopts .lopt:active{transform:scale(.97);background:color-mix(in srgb,var(--navy) 9%,transparent)!important}
 .pick.landing .lopts .lopt:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+/* ===== (רון 12/12) כניסה שמתחילה במייל: כיתוב קבוע מעל כל שדה, כפתור ראשי אחד במסך, "חזרה" ומספר השלב למעלה ===== */
+.pick.landing.wait .lopts,.pick.landing.wait .gsign{visibility:hidden}
+#entPick>div,#namePick.ent3>div{gap:14px!important;align-items:stretch;text-align:start;width:100%;margin:calc(4px + env(safe-area-inset-top,0px)) auto auto!important}
+#entPick .estep{display:flex;flex-direction:column;gap:14px}
+#entPick .estep[hidden]{display:none}
+#entPick .lhead{margin:18px 0 2px}
+#entPick .llogo{width:min(46vw,170px)}
+#entPick h2,#namePick.ent3 h2{margin:0;font:800 1.75rem/1.15 var(--body);letter-spacing:-.01em;color:var(--ink);text-align:start}
+#entS1 h2,#entS1 .elead{text-align:center}
+#entPick .elead,#namePick.ent3 .inote{margin:-6px 0 2px!important;color:var(--muted);font:600 1rem/1.45 var(--body)}
+#entPick .email{margin:-8px 0 0;font:700 1rem var(--body);color:var(--navy);text-align:right;overflow-wrap:anywhere}
+#entPick .email+.elead{margin-top:-4px!important}
+.ef{display:flex;flex-direction:column;gap:6px}
+.ef label,.elab{font:700 .9375rem var(--body);color:var(--ink)}
+.ef .ehint{color:var(--muted);font:600 .8125rem/1.35 var(--body)}
+.elab{display:none}
+#namePick.ent3 .elab{display:block;margin-bottom:-8px}
+#namePick.ent3 #codeWrap .elab{margin-bottom:6px}
+#namePick.ent3 .elab[hidden]{display:none}
+#entPick input,#namePick.ent3 input{width:100%;box-sizing:border-box;height:52px;min-height:52px;margin-top:0!important;padding:0 16px;border-radius:14px;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);background:var(--surface);color:var(--ink);font:600 1.0625rem var(--body);box-shadow:none}
+#entPick input:focus,#namePick.ent3 input:focus{border-color:var(--navy);box-shadow:0 0 0 3px color-mix(in srgb,var(--navy) 22%,transparent);outline:0}
+#entPick input::placeholder{color:color-mix(in srgb,var(--muted) 75%,transparent);font-weight:500}
+#namePick.ent3 input::placeholder{color:transparent}
+#entPick input[dir=ltr]{text-align:right}
+.epw{position:relative;display:flex}
+#entPick .epw input{padding-inline-end:54px}
+#entPick .eeye{position:absolute;inset-inline-end:4px;top:4px;width:44px;height:44px;min-height:0;padding:0;display:inline-flex;align-items:center;justify-content:center;border:0!important;background:none!important;box-shadow:none!important;border-radius:12px;color:var(--muted)}
+.eeye svg{width:22px;height:22px}
+#entPick .needmsg,#namePick.ent3 .needmsg{margin:0;font:700 .875rem/1.35 var(--body);color:color-mix(in srgb,var(--stop-ink) 74%,var(--ink))!important}   /* על הרקע הצבעוני: ניגודיות 4.5:1 גם בכהה */
+#entPick .primary,#namePick.ent3 .primary{width:100%;min-height:52px;padding:12px!important;border-radius:16px;font:800 1.0625rem var(--body)}
+#entPick .primary{background:var(--flag)!important;color:var(--flag-ink)!important;border:0!important;box-shadow:0 6px 16px color-mix(in srgb,var(--flag) 35%,transparent)!important}
+:where([data-glass]) #entPick .primary{background:linear-gradient(180deg,color-mix(in srgb,var(--flag) 82%,#fff),var(--flag))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 20px color-mix(in srgb,var(--flag) 38%,transparent)!important}
+#namePick.ent3 .grab,#namePick.ent3 .inote a{display:none!important}
+#entPick .ghost,#entPick .elink{align-self:center;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid color-mix(in srgb,var(--navy) 30%,transparent)!important;background:color-mix(in srgb,var(--navy) 7%,transparent)!important;color:color-mix(in srgb,var(--navy) 60%,var(--ink))!important;font:700 .875rem var(--body);text-decoration:none;box-shadow:none}
+#entPick #entForgotNote{margin:0!important;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--navy) 9%,transparent);color:var(--ink);font:600 .9375rem/1.45 var(--body)}
+.enav{display:flex;align-items:center;gap:8px;min-height:44px;margin-bottom:-4px}
+.enav[hidden]{display:none}
+.pick .enav .eback{width:44px;height:44px;min-height:0;flex:none;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid color-mix(in srgb,var(--ink) 16%,transparent)!important;background:var(--surface)!important;color:var(--ink);box-shadow:var(--sh)}
+.eback svg{width:22px;height:22px}
+.enav .esteps{margin-inline-start:auto;color:var(--muted);font:600 .875rem var(--body)}
+.elist{background:var(--surface);border-radius:20px;box-shadow:var(--sh);overflow:hidden;display:flex;flex-direction:column}
+#entPick .erow{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:12px 16px;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;text-align:start;color:var(--ink);font:inherit}
+#entPick .erow+.erow{border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent)!important}
+#entPick .erow[hidden]{display:none}
+#entPick .erow:active{background:color-mix(in srgb,var(--navy) 10%,transparent)!important}
+.erow .eic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--navy) 12%,transparent);color:var(--navy)}
+.erow .eic svg{width:24px;height:24px}
+.erow .etx{flex:1;min-width:0;display:flex;flex-direction:column}
+.erow .etx b{font:700 1.0625rem var(--body)}
+.erow .etx span{color:var(--muted);font:600 .875rem var(--body)}
+.erow .ech{flex:none;width:20px;height:20px;color:var(--muted)}
+#entPick .gsign{margin-top:0}
+.landing #gBtn2{display:flex;align-items:center;justify-content:center;min-height:44px;min-width:248px;color-scheme:light}
+.landing #gBtn2>*{transform:scale(1.1);transform-origin:center}
+#namePick.ent3 #nameMail,#namePick.ent3 #namePass,#namePick.ent3 #pkMail,#namePick.ent3 #pkPass,#namePick.ent3 #nameHave,#namePick.ent3 #pgHave,#namePick.ent3 #nameBack,#namePick.ent3 #pgCancel,#namePick.ent3 #mailErr,#namePick.ent3 #roleSeg{display:none!important}
+#delPick #delYes{background:var(--stop);color:#fff;box-shadow:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #delPick #delYes{color:#0b1422}}
+:root[data-theme="dark"] #delPick #delYes{color:#0b1422}
 .mesheet .meset{margin-top:0!important}
 .mesheet .meset .mechev{width:18px!important;height:18px!important;margin-inline-start:auto;color:var(--muted)!important;transition:transform .2s ease}
 .mesheet .meset[aria-expanded="true"] .mechev{transform:rotate(180deg)}
@@ -1122,6 +1182,7 @@ button.isdone::after{content:""!important;position:absolute;inset:0;margin:auto;
       <button type="button" id="mnShare"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span>שליחת האפליקציה</span></button>
       <button type="button" id="mnCode" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4"/><path d="m10.4 12.6 9.1-9.1M16.5 6.5l2.5 2.5M14.3 8.7l1.8 1.8"/></svg><span>קוד מדריכים</span></button>
       <button type="button" id="mnPass" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>סיסמה</span></button>
+      <button type="button" id="mnDel" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg><span>מחיקת החשבון</span></button>
       <button type="button" id="mnG" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg><span>חיבור חשבון Google</span></button>
       <button type="button" id="mnAcc" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v4.5H8"/><rect x="9" y="11.5" width="6" height="4.5" rx="1"/><path d="M10.5 11.5v-1a1.5 1.5 0 0 1 3 0v1"/></svg><span>איפוס סיסמה</span></button>
       <button type="button" id="mnPush" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg><span>התראה לפני עבודה</span><span class="msw" aria-hidden="true"><span class="segopt on">כבוי</span><span class="segopt">פועל</span></span></button>
@@ -1304,16 +1365,20 @@ button.isdone::after{content:""!important;position:absolute;inset:0;margin:auto;
 </div>
 <!-- overlays: outside the tabs so they show on every tab -->
 <div class="pick" id="namePick" hidden role="dialog" aria-modal="true" aria-labelledby="nameTitle"><div>
+  <div class="enav" id="ent3Nav" hidden><button type="button" class="eback" id="ent3Back" aria-label="חזרה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><span class="esteps">שלב 3 מתוך 3</span></div>   <!-- (רון 12/12) שלב 3 בכניסה שמתחילה במייל -->
   <div class="seg2" id="roleSeg" role="group" aria-label="סוג הכניסה" hidden><button type="button" data-role="kid" aria-pressed="true">שייטים וצוות</button><button type="button" data-role="parent" aria-pressed="false">הורים</button></div>
   <div class="pane" id="parentPane" hidden>
     <h2 id="pgTitle">כניסת הורים</h2>
     <p class="inote" style="margin:0" id="pgNote">כותבים את השם של הילד או הילדה, כמו בהרשמה. שואלים רק פעם אחת.</p>
+    <label class="elab" for="ppName">השם המלא שלך</label>
     <input id="ppName" type="text" maxlength="40" placeholder="השם המלא שלך" autocomplete="name" enterkeyhint="next" hidden>
     <div class="pane" id="pkWrap">
+    <label class="elab" for="pkFirst">שם מלא של הילד או הילדה</label>
     <input id="pkFirst" type="text" maxlength="50" placeholder="שם מלא של הילד/ה" autocomplete="off" enterkeyhint="next">   <!-- (טל 2/12 19:11) שורה אחת של שם מלא + מספר טלפון, במסך אחד -->
     <input id="pkLast" type="text" maxlength="30" autocomplete="off" hidden aria-hidden="true" tabindex="-1">
     </div>
     <div class="pkfound" id="pkFound" hidden></div>
+    <label class="elab" for="pkPhone">מספר הטלפון שרשום בהרשמה</label>
     <input id="pkPhone" type="text" inputmode="tel" maxlength="20" placeholder="מספר הטלפון שרשום בהרשמה" autocomplete="tel" enterkeyhint="done" dir="ltr" style="text-align:right">
     <input id="pkMail" type="text" inputmode="email" maxlength="80" placeholder="המייל שלך" autocomplete="email" autocapitalize="off" spellcheck="false" enterkeyhint="done" dir="ltr" style="text-align:right" hidden>   <!-- (רון 10/12) מייל בכניסה: חובה להורים ולצוות, לא חובה לשייטים. מופיע רק כשהשרת יודע לשמור אותו -->   <!-- (טל / רון 1/12 ערב) אימות: שם הילד + הטלפון שרשום לו -->
     <input id="pkPass" type="password" maxlength="64" placeholder="בחרו סיסמה (6 תווים לפחות)" autocomplete="new-password" enterkeyhint="done" hidden>   <!-- (רון 10/12) סיסמה אישית -->
@@ -1325,12 +1390,14 @@ button.isdone::after{content:""!important;position:absolute;inset:0;margin:auto;
   <div class="pane" id="kidPane">
   <h2 id="nameTitle">מה השם שלך?</h2>
   <p class="inote" style="margin:0"><span id="nameNote">ככה נדע מי דיווח ומי תיקן. שם פרטי ושם משפחה — שניהם חובה. שואלים רק פעם אחת.</span> <a href="privacy.html">פרטיות ותנאי שימוש</a></p>
+  <label class="elab" for="nameFirst">שם מלא</label>
   <input id="nameFirst" type="text" maxlength="40" placeholder="שם מלא" autocomplete="name" enterkeyhint="next">   <!-- (טל 2/12 19:11) שם מלא בשורה אחת + קוד מדריכים / מספר טלפון -->
   <input id="nameLast" type="text" maxlength="20" autocomplete="off" hidden aria-hidden="true" tabindex="-1">
+  <label class="elab" for="kidPhone">מספר הטלפון של אמא או אבא</label>
   <input id="kidPhone" type="text" inputmode="tel" maxlength="20" placeholder="מספר הטלפון של אמא או אבא" autocomplete="tel" enterkeyhint="done" dir="ltr" style="text-align:right;margin-top:8px" hidden>
   <div class="needmsg" id="needName" hidden>צריך שם מלא: שם פרטי ושם משפחה</div>
   <p class="inote" id="kidStaff" style="margin:0" hidden>מדריך או רכז? לוחצים "חזרה" ובוחרים "צוות הדרכה".</p>
-  <div id="codeWrap" hidden><input id="staffCode" type="password" maxlength="20" placeholder="קוד מדריכים (מקבלים מהרכז)" autocomplete="off" enterkeyhint="done"><div class="needmsg" id="codeErr" hidden></div></div>
+  <div id="codeWrap" hidden><label class="elab" for="staffCode">קוד מדריכים</label><input id="staffCode" type="password" maxlength="20" placeholder="קוד מדריכים (מקבלים מהרכז)" autocomplete="off" enterkeyhint="done"><div class="needmsg" id="codeErr" hidden></div></div>
   <input id="nameMail" type="text" inputmode="email" maxlength="80" placeholder="המייל שלך" autocomplete="email" autocapitalize="off" spellcheck="false" enterkeyhint="done" dir="ltr" style="text-align:right;margin-top:8px" hidden>   <!-- (רון 10/12) -->
   <div class="needmsg" id="mailErr" hidden></div>
   <input id="namePass" type="password" maxlength="64" placeholder="בחרו סיסמה (6 תווים לפחות)" autocomplete="new-password" enterkeyhint="done" hidden>   <!-- (רון 10/12) סיסמה אישית -->
@@ -1396,6 +1463,46 @@ button.isdone::after{content:""!important;position:absolute;inset:0;margin:auto;
     <p class="gnote" id="gNote" role="status" hidden></p>
   </div>
 </div></div>
+<div class="pick landing" id="entPick" hidden role="dialog" aria-modal="true" aria-labelledby="entTitle"><div>   <!-- (רון 12/12) כניסה שמתחילה במייל: מייל → סיסמה (חשבון קיים) / סיסמה חדשה → מי נכנס → הפרטים. מופיע רק כשהשרת יודע (v72 + סיסמאות) -->
+  <section class="estep" id="entS1">
+    <div class="lhead"><svg class="llogo" viewBox="2 7 36 26" role="img" aria-label="מרכז דניאל לחתירה"><g class="lo"><path d="M11.15 9h2.8l-1.1 6.5h-1z"/><path d="M16.15 9h2.8l-1.1 6.5h-1z"/><path d="M21.15 9h2.8l-1.1 6.5h-1z"/><path d="M26.15 9h2.8l-1.1 6.5h-1z"/><path d="M12.05 24.5h1l.8 6.5h-2.8z"/><path d="M17.05 24.5h1l.8 6.5h-2.8z"/><path d="M22.05 24.5h1l.8 6.5h-2.8z"/><path d="M27.05 24.5h1l.8 6.5h-2.8z"/></g><path class="lh" d="M3 20Q20 16.6 37 20Q20 23.4 3 20Z"/></svg></div>
+    <h2 id="entTitle">כניסה</h2>
+    <p class="elead">מתחילים עם המייל. חשבון אישי שומר שרק אתם רואים את המידע שלכם.</p>
+    <div class="ef"><label for="entMail">אימייל</label><input id="entMail" type="text" inputmode="email" maxlength="80" dir="ltr" autocomplete="username" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="name@example.com"></div>
+    <div class="needmsg" id="entErr1" role="alert" hidden></div>
+    <button type="button" class="primary" id="entGo1">המשך</button>
+    <div class="gsign" id="gSign2" hidden><div class="gor" aria-hidden="true">או</div><div id="gBtn2"></div><p class="gnote" id="gNote2" role="status" hidden></p></div>
+    <a class="elink" href="privacy.html">פרטיות ותנאי שימוש</a>
+  </section>
+  <section class="estep" id="entS2" hidden>
+    <div class="enav"><button type="button" class="eback" data-eback="1" aria-label="חזרה למייל"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>
+    <h2>הסיסמה שלך</h2>
+    <p class="email" dir="ltr" data-email></p>
+    <div class="ef"><label for="entPass">סיסמה</label><div class="epw"><input id="entPass" type="password" maxlength="64" autocomplete="current-password" enterkeyhint="go"><button type="button" class="eeye" data-eye="entPass" aria-label="הצגת הסיסמה" aria-pressed="false"></button></div></div>
+    <div class="needmsg" id="entErr2" role="alert" hidden></div>
+    <button type="button" class="primary" id="entGo2">כניסה</button>
+    <button type="button" class="ghost" id="entForgot" aria-expanded="false" aria-controls="entForgotNote">שכחתי סיסמה</button>
+    <p class="inote" id="entForgotNote" hidden>פונים לרכז. הוא מאפס את החשבון, ואז נכנסים שוב עם אותו מייל ובוחרים סיסמה חדשה.</p>
+  </section>
+  <section class="estep" id="entS3" hidden>
+    <div class="enav"><button type="button" class="eback" data-eback="1" aria-label="חזרה למייל"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><span class="esteps">שלב 1 מתוך 3</span></div>
+    <h2>חשבון חדש</h2>
+    <p class="email" dir="ltr" data-email></p>
+    <p class="elead">בוחרים סיסמה אישית. עם המייל והסיסמה נכנסים מכל טלפון.</p>
+    <div class="ef"><label for="entNew">סיסמה חדשה</label><div class="epw"><input id="entNew" type="password" maxlength="64" autocomplete="new-password" enterkeyhint="go" aria-describedby="entNewHint"><button type="button" class="eeye" data-eye="entNew" aria-label="הצגת הסיסמה" aria-pressed="false"></button></div><span class="ehint" id="entNewHint">6 תווים לפחות.</span></div>
+    <div class="needmsg" id="entErr3" role="alert" hidden></div>
+    <button type="button" class="primary" id="entGo3">המשך</button>
+  </section>
+  <section class="estep" id="entS4" hidden>
+    <div class="enav"><button type="button" class="eback" data-eback="3" aria-label="חזרה לסיסמה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><span class="esteps">שלב 2 מתוך 3</span></div>
+    <h2 id="entWhoT">מי נכנס?</h2>
+    <div class="elist" role="group" aria-labelledby="entWhoT">
+      <button type="button" class="erow" data-ew="staff"><span class="eic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg></span><span class="etx"><b>צוות הדרכה</b><span>מדריכים, עוזרים ורכזים</span></span><svg class="ech" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+      <button type="button" class="erow" data-ew="kid"><span class="eic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v14"/><path d="M12 4c4 2.5 6.5 6.5 7 11h-7"/><path d="M12 8c-2.5 1.5-4 4-4.5 7H12"/><path d="M3 19c1.5 1.3 3 1.3 4.5 0s3-1.3 4.5 0 3 1.3 4.5 0 3-1.3 4.5 0"/></svg></span><span class="etx"><b>שייטת או שייט</b><span>חניכים במרכז</span></span><svg class="ech" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+      <button type="button" class="erow" data-ew="parent"><span class="eic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="etx"><b>הורה</b><span>של חניך או חניכה במרכז</span></span><svg class="ech" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+    </div>
+  </section>
+</div></div>
 <div class="pick" id="gPick" hidden role="dialog" aria-modal="true" aria-labelledby="gPickTitle"><div>   <!-- (רון 10/12) מי שכבר בפנים: מחברים פעם אחת את חשבון Google. מופיע לבד פעם אחת, ואחר כך מהתפריט -->
   <h2 id="gPickTitle">כניסה מהירה עם Google</h2>
   <p class="inote" style="margin:0">מחברים פעם אחת את חשבון Google. מהפעם הבאה נכנסים לאפליקציה בלחיצה אחת, גם בטלפון חדש.</p>
@@ -1421,6 +1528,14 @@ button.isdone::after{content:""!important;position:absolute;inset:0;margin:auto;
   <div class="acclist" id="accList" role="list"></div>
   <div class="needmsg" id="accErr" hidden></div>
   <button type="button" class="ghost" id="accClose">סגירה</button>
+</div></div>
+<div class="pick" id="delPick" hidden role="dialog" aria-modal="true" aria-labelledby="delTitle"><div>   <!-- (רון 12/12, הכללים של אפל) מי שיצר חשבון יכול למחוק אותו בעצמו -->
+  <h2 id="delTitle">מחיקת החשבון</h2>
+  <p class="inote" style="margin:0">המייל, הסיסמה והחיבור ל-Google נמחקים, והטלפון הזה מתנתק. אי אפשר לשחזר. רשומות המרכז, כמו רישום, נוכחות ושעות, לא נמחקות.</p>
+  <input id="delPass" type="password" maxlength="64" placeholder="הסיסמה שלך" autocomplete="current-password" enterkeyhint="done" aria-label="הסיסמה שלך">
+  <div class="needmsg" id="delErr" role="alert" hidden></div>
+  <button type="button" class="primary" id="delYes">מחיקת החשבון</button>
+  <button type="button" class="ghost" id="delNo">ביטול</button>
 </div></div>
 <div class="pick" id="outPick" hidden role="dialog" aria-modal="true" aria-labelledby="outTitle"><div>   <!-- (טל 1/12 19:55) התנתקות — חוזרים לדף הכניסה -->
   <h2 id="outTitle">להתנתק?</h2>
@@ -1797,19 +1912,11 @@ bioPaint(); bioGuard(showTab.cur);
 // (טל 30/11) ידית הגרירה עובדת: גוררים את הגיליון למטה וזה נסגר (במקום כפתור "סגירה"). רק בחלונות שיש להם סגירה
 (function(){
   function closer(sh){ var p=sh.parentElement; if(p && p.id==="meSheet") return document.getElementById("meClose");
-    return [].filter.call(sh.querySelectorAll("button"), function(b){ return /^(ביטול|סגירה|סגור|סגרי|לא עכשיו|אחר כך)$/.test(b.textContent.trim()) || /(Cancel|Close|Skip)$/.test(b.id||""); })[0] || null; }
+    return [].filter.call(sh.querySelectorAll("button"), function(b){ return !b.hidden && (/^(ביטול|סגירה|סגור|סגרי|לא עכשיו|אחר כך)$/.test(b.textContent.trim()) || /(Cancel|Close|Skip)$/.test(b.id||"")); })[0] || null; }
   function mark(){ document.querySelectorAll(".pick>div").forEach(function(sh){ var ok=!!closer(sh), g=sh.querySelector(":scope>.grab");
     if(ok && !g){ g=document.createElement("div"); g.className="grab"; g.setAttribute("aria-hidden","true"); sh.insertBefore(g, sh.firstChild); }
     sh.classList.toggle("candrag", ok); }); }
-  var drag=null;
-  document.addEventListener("pointerdown", function(e){ var g=e.target.closest && e.target.closest(".grab"); if(!g) return; var sh=g.parentElement;
-    drag={sh:sh, y0:e.clientY, t0:Date.now(), dy:0, id:e.pointerId}; sh.style.transition="none"; sh.style.animation="none"; try{ g.setPointerCapture(e.pointerId); }catch(_){} e.preventDefault(); }, true);
-  document.addEventListener("pointermove", function(e){ if(!drag || e.pointerId!==drag.id) return; drag.dy=Math.max(0, e.clientY-drag.y0); drag.sh.style.transform="translateY("+drag.dy+"px)"; }, true);
-  function end(e){ if(!drag || (e && e.pointerId!==drag.id)) return; var d=drag; drag=null; var v=d.dy/Math.max(1, Date.now()-d.t0);
-    if(d.dy>80 || (d.dy>20 && v>0.5)){ d.sh.style.transition="transform .22s cubic-bezier(.4,0,1,1)"; d.sh.style.transform="translateY(110%)";
-      setTimeout(function(){ var c=closer(d.sh); if(c) c.click(); setTimeout(function(){ d.sh.style.transform=""; d.sh.style.transition=""; d.sh.style.animation=""; }, 60); }, 210); }
-    else { d.sh.style.transition="transform .3s cubic-bezier(.22,1,.36,1)"; d.sh.style.transform=""; setTimeout(function(){ d.sh.style.transition=""; d.sh.style.animation=""; }, 320); } }
-  document.addEventListener("pointerup", end, true); document.addEventListener("pointercancel", end, true);
+  // (רון 12/12) הגרירה עצמה עברה ל-sheet.js: מכל מקום בחלון, עם סגירה והחזרה כמו אצל אפל. כאן נשארה רק הידית
   new MutationObserver(function(){ mark(); }).observe(document.body, {attributes:true, subtree:true, attributeFilter:["hidden"]}); mark();
 })();
 // (טל) ☰ תפריט בצד. במחשב: צמוד, ☰ מסתיר/מחזיר (נזכר בין כניסות). בטלפון: ☰ פותח מעל המסך, בחירה / לחיצה בחוץ סוגרת
@@ -1873,7 +1980,7 @@ function curWho(){ return ($("who").value||stGet("who")).replace(/\s+/g," ").tri
 function stDrop(){ try{ ["att_tok","att_ok","att_cache","att_hcache","att_roster"].forEach(function(k){ localStorage.removeItem(k); }); localStorage.setItem("att_open","0"); }catch(e){} }   // טוקן לא בתוקף — גם המידע השמור על החניכים נמחק מהטלפון
 function stRefresh(){ updateAttTab(); updateStatsTab(); updateHoursTab(); updCodeMenu(); ["attFrame","hoursFrame"].forEach(function(id){ var f=$(id); if(f) f.dataset.who=""; }); }   // המסכים המוטמעים ייטענו מחדש
 function updCodeMenu(){ try{ $("mnCode").hidden = !(staffOK() && isCodeAdmin(curWho())); }catch(e){}
-  try{ $("mnPass").hidden = !(pwOn_() && (pwNeed_() || accTokMine_())); $("mnAcc").hidden = !(pwOn_() && !!stTok() && isCodeAdmin(curWho())); }catch(e){} try{ $("mnG").hidden = !gCan_(); }catch(e){} try{ bioPaint(); }catch(e){} try{ $("mnPush").hidden = !pushWho_(); pushPaint_(); }catch(e){} }
+  try{ $("mnPass").hidden = !(pwOn_() && (pwNeed_() || accTokMine_())); $("mnAcc").hidden = !(pwOn_() && !!stTok() && isCodeAdmin(curWho())); $("mnDel").hidden = !(ent2On_() && !!accTokMine_()); }catch(e){} try{ $("mnG").hidden = !gCan_(); }catch(e){} try{ bioPaint(); }catch(e){} try{ $("mnPush").hidden = !pushWho_(); pushPaint_(); }catch(e){} }
 // בכל פתיחה (רק למי שנראה כמו איש צוות): האם הטוקן עדיין בתוקף
 function stCheck(){
   var who=curWho(), had=stTok(), was=stGet("att_open"), api=stGet("att_api");
@@ -2021,6 +2128,10 @@ $("genPick").addEventListener("click", function(e){
 var entryKind="";
 function landShow_(){ entryKind=""; entMode="new"; $("namePick").hidden=true;
   try{ var pb=document.querySelector('#rolePick [data-rp="parent"]'); if(pb) pb.hidden=!PARENTS_ON; }catch(e){}
+  if(ent2On_()){ entOpen_(); try{ srvAsk_(); }catch(e){} return; }   // (רון 12/12) כניסה שמתחילה במייל
+  try{ entEnd_(); }catch(e){}
+  var unk=false; try{ unk = !localStorage.getItem("srv_v") && !!stGet("att_api"); }catch(e){}   // טלפון חדש: עוד לא ידוע איזו כניסה השרת מכיר — רגע של לוגו בלבד, בלי להבהב בין שני מסכים
+  $("rolePick").classList.toggle("wait", unk); if(unk) setTimeout(landWaitOff_, 4000);
   $("rolePick").hidden=false; try{ gShow_(); srvAsk_(); }catch(e){} }
 // ===== (רון 10/12) מייל בכניסה + "המשך עם Google" =====
 // השרת (chk, בלי קוד) אומר מה הוא יודע: v>=71 → שדה מייל בטופסי הכניסה; gcid → הכפתור של גוגל בדף הכניסה.
@@ -2028,8 +2139,8 @@ function landShow_(){ entryKind=""; entMode="new"; $("namePick").hidden=true;
 var MAIL_RE_=/^[A-Za-z0-9._%][A-Za-z0-9._%+\-]*@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/, gPend=null, gLoad_=0, gWait_=[], gInitCid_="", gPickBusy_=0, gAskTries_=0, gAskT_=0, gAskW_=0, GNOWAY_="לא הצלחנו להיכנס עם Google. אפשר להיכנס כרגיל.";
 function mailOn_(){ return (+stGet("srv_v")||0)>=71; }
 function srvAsk_(){ var api=stGet("att_api"); if(!api) return;
-  fetch(api+"?action=chk&_="+Date.now()).then(function(r){ return r.json(); }).then(function(j){ if(!j || !j.ok) return;
-    srvKeep_(j); mailFieldUpd_(); gShow_(); try{ updCodeMenu(); }catch(e){} setTimeout(pwMaybe_, 1200); setTimeout(gAskMaybe_, 2200); }).catch(function(){}); }
+  fetch(api+"?action=chk&_="+Date.now()).then(function(r){ return r.json(); }).then(function(j){ if(!j || !j.ok) return landWaitOff_();
+    srvKeep_(j); entSwitch_(); mailFieldUpd_(); gShow_(); try{ updCodeMenu(); }catch(e){} setTimeout(pwMaybe_, 1200); setTimeout(gAskMaybe_, 2200); }).catch(function(){ landWaitOff_(); }); }
 function srvKeep_(j){ try{ localStorage.setItem("srv_v", String(+j.v||0)); localStorage.setItem("g_cid", String(j.gcid||"")); localStorage.setItem("srv_pw", j.pw ? "1" : "0"); }catch(e){} }   // גם כשהשרת חזר לגרסה קודמת — מה שהוא לא מכיר נעלם מהמסך
 // ===== (רון 10/12 03:00) סיסמה אישית: "שכל אחד היה לו סיסמה, גם ככה לא יוכלו לגשת לדברים של אחרים" =====
 // נרשמים פעם אחת עם ההזדהות הרגילה (קוד מדריכים / שם + הטלפון הרשום) ובוחרים סיסמה. מאז השם תפוס: בלי הסיסמה לא נכנסים בו.
@@ -2110,10 +2221,11 @@ function pwOpen_(mode, note){
   $("pwTitle").textContent = mode==="in" ? "כניסה עם סיסמה" : (mode==="change" && !first) ? "החלפת סיסמה" : "בחרו סיסמה";
   $("pwNote").textContent = note || (mode==="in" ? "לשם הזה כבר נבחרה סיסמה. הקלידו אותה כדי להמשיך. שכחת? רכז יכול לאפס אותה."
     : (mode==="change" && !first) ? "הסיסמה הנוכחית, ואחריה סיסמה חדשה. בטלפונים אחרים צריך יהיה להיכנס שוב."
+    : ent2On_() ? "מעכשיו נכנסים עם מייל וסיסמה אישית, כדי שאף אחד אחר לא יוכל להיכנס בשם שלך. בוחרים פעם אחת."
     : "מעכשיו לכל אחד יש סיסמה אישית, כדי שאף אחד אחר לא יוכל להיכנס בשם שלך. בוחרים פעם אחת.");
   $("pwOld").hidden = !(mode==="change" && !first); $("pwOld").value=""; $("pwOld").classList.remove("need");
   $("pwNew").value=""; $("pwNew").classList.remove("need"); $("pwNew").placeholder = mode==="in" ? "הסיסמה שלך" : mode==="change" && !first ? "סיסמה חדשה (6 תווים לפחות)" : "בחרו סיסמה (6 תווים לפחות)"; $("pwNew").autocomplete = mode==="in" ? "current-password" : "new-password";
-  $("pwMail").hidden = !(r==="parent" && mode!=="change" && (mode==="in" || !stGet("pmail"))); $("pwMail").value = stGet("pmail"); $("pwMail").classList.remove("need");
+  $("pwMail").hidden = !(mode!=="change" && (r==="parent" ? (mode==="in" || !stGet("pmail")) : (ent2On_() && mode==="set")));   // (רון 12/12) מייל לכולם $("pwMail").value = stGet("pmail"); $("pwMail").classList.remove("need");
   $("pwErr").hidden=true; $("pwSave").disabled=false; $("pwSave").textContent = mode==="in" ? "כניסה" : "שמירה"; $("pwLater").textContent = mode==="change" ? "ביטול" : mode==="in" ? "התנתקות" : "לא עכשיו";
   $("pwPick").hidden=false; setTimeout(function(){ try{ (!$("pwMail").hidden && !$("pwMail").value ? $("pwMail") : !$("pwOld").hidden ? $("pwOld") : $("pwNew")).focus(); }catch(e){} }, 60);
 }
@@ -2125,8 +2237,8 @@ function pwSave_(){
   if(pwMode==="change"){ body={action:"accPass", pass:pass, old:$("pwOld").value}; var t=accTokMine_(); if(/^u1\./.test(t)) body.tok=t; else body.phone=t; }
   else if(pwMode==="in"){ body={action:"accIn", role:r, pass:pass}; if(r==="parent") body.email=em || stGet("pmail"); else body.name=curWho(); }
   else { body={action:"accUp", role:r, pass:pass};
-    if(r==="staff"){ body.name=curWho(); body.tok=stTok(); }
-    else if(r==="kid"){ body.name=curWho(); body.phone=pPhones()[curWho()]||""; }
+    if(r==="staff"){ body.name=curWho(); body.tok=stTok(); if(em) body.email=em; }
+    else if(r==="kid"){ body.name=curWho(); body.phone=pPhones()[curWho()]||""; if(em) body.email=em; }
     else { body.name=pName(); body.kids=pKids().slice(0,4); body.phones=pPhonesFor_(body.kids); body.email=stGet("pmail") || em; } }
   $("pwErr").hidden=true; btn.disabled=true; var lb=btn.textContent; busyOn_(btn, "בודק…");
   stPost(body).then(function(j){ btn.disabled=false; btn.textContent=lb;
@@ -2173,6 +2285,7 @@ function mailFieldUpd_(){ try{
   if(!kp.hidden){
     $("ppName").hidden = inM || !pgOwn; $("pkWrap").hidden = inM; $("pkPhone").hidden = inM; pm.placeholder = "המייל שלך";
     $("pgNote").textContent = inM ? "המייל והסיסמה שבחרת. שכחת את הסיסמה? רכז יכול לאפס אותה." : "השם המלא שלך, השם המלא של הילד או הילדה כמו בהרשמה, מספר הטלפון שרשום בהרשמה, מייל, וסיסמה שבוחרים עכשיו."; }
+  ent3Paint_();
 }catch(e){} }
 // need = חובה. מחזיר את המייל, "" (ריק, ומותר) או null (שגיאה שכבר הוצגה)
 function mailCheck_(id, need, show){ var el=$(id); if(el.hidden) return ""; var v=String(el.value||"").trim().toLowerCase();
@@ -2183,10 +2296,10 @@ function mailKeepStaff_(n, em){ try{ var t=stTok(); if(em && t) stPost({action:"
 function mailKeepKid_(nm, ph, em){ if(!em || !ph) return;   // "פרטי שייטים": קוראים, מוסיפים את המייל ושומרים — בלי לדרוס את שאר הפרטים
   stPost({action:"kidInfoGet", name:nm, phone:ph}).then(function(j){ if(!j || !j.ok) return; var i=j.info||{}; if(i.email===em) return;
     return stPost({action:"kidInfoSet", name:nm, phone:ph, sphone:i.phone||"", email:em, dob:i.dob||"", shirt:i.shirt||""}); }).catch(function(){}); }
-function gNote_(html){ var n=$("gNote"); n.innerHTML=html||""; n.hidden=!html; }
+function gNote_(html){ ["gNote","gNote2"].forEach(function(i){ var n=$(i); n.innerHTML=html||""; n.hidden=!html; }); }
 function gShow_(){ try{
-  var cid=stGet("g_cid"), box=$("gSign"); if(!cid){ box.hidden=true; return; }
-  if($("rolePick").hidden) return;
+  var cid=stGet("g_cid"), e2=!$("entPick").hidden, box=$(e2 ? "gSign2" : "gSign"); if(!cid){ $("gSign").hidden=true; $("gSign2").hidden=true; return; }
+  if(!e2 && $("rolePick").hidden) return;
   box.hidden=false;
   gReady_(function(){ gRender_(stGet("g_cid")); }, function(){ box.hidden=true; });
 }catch(e){} }
@@ -2204,7 +2317,7 @@ function gDraw_(el, cid){
   el.textContent=""; google.accounts.id.renderButton(el, { type:"standard", theme:dark ? "filled_black" : "outline", size:"large", text:"continue_with", shape:"pill", logo_alignment:"center", width:226, locale:"he" });
   el.dataset.cid=cid;
 }
-function gRender_(cid){ try{ gDraw_($("gBtn"), cid); }catch(e){ try{ $("gSign").hidden=true; }catch(x){} } }
+function gRender_(cid){ try{ gDraw_($($("entPick").hidden ? "gBtn" : "gBtn2"), cid); }catch(e){ try{ $("gSign").hidden=true; $("gSign2").hidden=true; }catch(x){} } }
 // (רון 10/12) מי שכבר בפנים: מחברים את חשבון Google עם מה שכבר שמור בטלפון מהכניסה הרגילה (אותה הוכחה שהשרת בודק בכניסה)
 function gMine_(){ try{
   var r=pwRole_(), w=curWho();
@@ -2212,7 +2325,7 @@ function gMine_(){ try{
   if(r==="kid"){ var ph=pPhones()[w]||""; return (ph && pNameOk_(w)) ? {role:"kid", name:w, phone:ph} : null; }
   var ks=pKids().slice(0,4), ps=pPhonesFor_(ks), pn=pName(); return (ks.length && ps.some(Boolean) && pNameOk_(pn)) ? {role:"parent", name:pn, kids:ks, phones:ps} : null;
 }catch(e){ return null; } }
-function gCan_(){ try{ return mailOn_() && !!stGet("g_cid") && stGet("g_linked")!=="1" && $("rolePick").hidden && $("namePick").hidden && !bioLocked() && !!gMine_(); }catch(e){ return false; } }   // נעול בטביעת אצבע — לא מציעים לחבר חשבון (מי שמחזיק בטלפון לא יחבר את החשבון שלו)
+function gCan_(){ try{ return mailOn_() && !!stGet("g_cid") && stGet("g_linked")!=="1" && $("rolePick").hidden && $("entPick").hidden && $("namePick").hidden && !bioLocked() && !!gMine_(); }catch(e){ return false; } }   // נעול בטביעת אצבע — לא מציעים לחבר חשבון (מי שמחזיק בטלפון לא יחבר את החשבון שלו)
 // פעם אחת בלבד, לבד; אחר כך רק מהתפריט ("חיבור חשבון Google").
 // (רון 10/12 "לא הראה לי את הכרטיס") אם ברגע הפתיחה אי אפשר — חלון אחר פתוח, או האפליקציה נעולה — לא מוותרים: מנסים שוב כשזה משתחרר
 function gAskMaybe_(){ try{
@@ -2257,17 +2370,19 @@ function gCred_(resp){
   gPend={ cred:cred, email:"" }; gNote_("בודק…");
   stPost({action:"gIn", cred:cred}).then(function(j){
     if(j && j.ok && j.linked){ gPend=null; gNote_(""); return gApply_(j); }
-    if(j && j.ok){ gPend.email=String(j.email||""); return gNote_("החשבון <b>"+esc(gPend.email)+"</b> עוד לא מקושר. בחרו למעלה איך להיכנס, ומהפעם הבאה מספיקה לחיצה אחת."); }
+    if(j && j.ok){ gPend.email=String(j.email||"");
+      if(!$("entPick").hidden){ if(!$("entMail").value) $("entMail").value=gPend.email; return gNote_("החשבון <b>"+esc(gPend.email)+"</b> עוד לא מקושר. ממשיכים כאן עם המייל, ומהפעם הבאה מספיקה לחיצה אחת."); }
+      return gNote_("החשבון <b>"+esc(gPend.email)+"</b> עוד לא מקושר. בחרו למעלה איך להיכנס, ומהפעם הבאה מספיקה לחיצה אחת."); }
     gPend=null; gNote_(j && j.error==="busy" ? "יותר מדי ניסיונות כרגע. נסו שוב בעוד כמה דקות, או היכנסו כרגיל." : GNOWAY_);
   }).catch(function(){ gPend=null; gNote_("אין חיבור. נסו שוב."); });
 }
 // חשבון מקושר: הטלפון מקבל בדיוק את מה שהיה נשמר בו אחרי כניסה רגילה
 function gApply_(j){
   try{ if("pw" in j) localStorage.setItem("acc_pw", j.pw ? "1" : "0"); localStorage.setItem("g_linked","1"); localStorage.setItem("g_ask","1"); }catch(e){}
-  if(j.role==="staff" && j.tok){ $("rolePick").hidden=true; try{ localStorage.setItem("att_tok", j.tok); localStorage.setItem("att_open","0"); }catch(e){} entryKind="staff"; return finishName(j.name, true); }
-  if(j.role==="kid" && j.name){ $("rolePick").hidden=true; pPhoneSet_(j.name, j.phone); try{ localStorage.removeItem("pk_cache"); }catch(e){} entryKind="kid"; return finishName(j.name, false); }
+  if(j.role==="staff" && j.tok){ landHide_(); try{ localStorage.setItem("att_tok", j.tok); localStorage.setItem("att_open","0"); }catch(e){} entryKind="staff"; return finishName(j.name, true); }
+  if(j.role==="kid" && j.name){ landHide_(); pPhoneSet_(j.name, j.phone); try{ localStorage.removeItem("pk_cache"); }catch(e){} entryKind="kid"; return finishName(j.name, false); }
   if(j.role==="parent" && j.name && (j.kids||[]).length){ var pn=j.name, ks=j.kids.slice(0,4);
-    $("rolePick").hidden=true; ks.forEach(function(k, i){ pPhoneSet_(k, (j.phones||[])[i]||""); });
+    landHide_(); ks.forEach(function(k, i){ pPhoneSet_(k, (j.phones||[])[i]||""); });
     $("who").value=pn; $("fixer").value=pn; store.set("who", pn); showName(); try{ higMe_(); }catch(e){}
     try{ localStorage.setItem("pkids", JSON.stringify(ks)); localStorage.setItem("role","parent"); localStorage.setItem("pname", pn); if(j.email) localStorage.setItem("pmail", j.email); localStorage.removeItem("pk_cache"); localStorage.removeItem("preg"); }catch(e){}
     parentReg_(); $("namePick").hidden=true; tabPicked=false; showTab("parent"); setTimeout(genMaybe_, 600); return; }
@@ -2283,6 +2398,97 @@ $("rolePick").addEventListener("click", function(e){
   if(k==="parent") return pgOpen_(-1, "enter");
   askName(false, k);
 });
+// ===== (רון 12/12) כניסה שמתחילה במייל =====
+// "דבר ראשון… להכניס מייל וליצור סיסמה… לכולם… ומדריכים גם צריכים להכניס את הסיסמה של המדריכים… לפי הכללים של אפל… יפה ונוח וברור".
+// מייל → יש חשבון: סיסמה וכניסה · אין: סיסמה חדשה (1) → מי נכנס (2) → הפרטים (3: הטפסים הקיימים, עם המייל והסיסמה שכבר הוקלדו).
+// פועל רק כשהשרת יודע (v>=72 והסיסמאות דולקות); אחרת — דף הכניסה הקודם. המייל והסיסמה נשארים בזיכרון הדף רק עד סוף הכניסה.
+var entCarry=null, entEmail_="", ENT3_EXISTS_="לשם הזה כבר יש חשבון. נכנסים עם המייל והסיסמה שלו. שכחת? רכז יכול לאפס.",
+  ENT_EYE_='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  ENT_EYEOFF_='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.9 5.2A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.7 3.7"/><path d="M6.6 6.6C3.7 8.5 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M2 2l20 20"/></svg>';
+function ent2On_(){ try{ return (+stGet("srv_v")||0)>=72 && stGet("srv_pw")==="1"; }catch(e){ return false; } }
+function entErr_(n, m){ var e=$("entErr"+n); e.textContent=m||""; e.hidden=!m; }
+function entEyeOff_(){ [].forEach.call(document.querySelectorAll("#entPick .eeye"), function(b){ $(b.dataset.eye).type="password"; b.innerHTML=ENT_EYE_; b.setAttribute("aria-pressed","false"); b.setAttribute("aria-label","הצגת הסיסמה"); }); }
+function entShow_(n){ [1,2,3,4].forEach(function(i){ $("entS"+i).hidden = i!==n; }); $("namePick").hidden=true; $("rolePick").hidden=true; $("entPick").hidden=false; try{ $("entPick").scrollTop=0; }catch(e){}
+  var f={2:"entPass",3:"entNew"}[n]; if(f) setTimeout(function(){ try{ $(f).focus(); }catch(e){} }, 320);
+  if(n===1){ try{ gShow_(); }catch(e){} } }
+function entOpen_(){ entCarry=null; entEmail_=""; ["entMail","entPass","entNew"].forEach(function(i){ $(i).value=""; $(i).classList.remove("need"); }); entEyeOff_(); [1,2,3].forEach(function(i){ entErr_(i, ""); });
+  $("entForgotNote").hidden=true; $("entForgot").setAttribute("aria-expanded","false");
+  try{ var pb=document.querySelector('#entPick [data-ew="parent"]'); if(pb) pb.hidden=!PARENTS_ON; }catch(e){}
+  try{ ent3Paint_(); }catch(e){}
+  if(gPend && gPend.email) $("entMail").value=gPend.email;
+  entShow_(1); }
+function entEnd_(){ if(!entCarry && $("entPick").hidden) return; entCarry=null; entEmail_=""; $("entPick").hidden=true; ["entMail","entPass","entNew"].forEach(function(i){ $(i).value=""; }); entEyeOff_(); try{ ent3Paint_(); }catch(e){} }
+function landHide_(){ $("rolePick").hidden=true; try{ entEnd_(); }catch(e){} }
+function landWaitOff_(){ try{ $("rolePick").classList.remove("wait"); }catch(e){} }
+function entSwitch_(){ try{ landWaitOff_();
+  if(!$("rolePick").hidden && ent2On_()) return entOpen_();
+  if(!$("entPick").hidden && !ent2On_()){ entEnd_(); $("rolePick").hidden=false; gShow_(); }   // השרת חזר לגרסה קודמת — דף הכניסה הקודם
+}catch(e){} }
+function entGo1_(){ var btn=$("entGo1"), v=String($("entMail").value||"").trim().toLowerCase();
+  if(!(v.length<=80 && MAIL_RE_.test(v))){ $("entMail").classList.add("need"); entErr_(1, v ? "כתובת המייל לא נראית תקינה. בדקו אותה" : "צריך להזין אימייל"); try{ $("entMail").focus(); }catch(e){} return; }
+  $("entMail").classList.remove("need"); entErr_(1, ""); var lb=btn.textContent; btn.disabled=true; busyOn_(btn, "בודק…");
+  stPost({action:"accHas", email:v}).then(function(j){ btn.disabled=false; btn.textContent=lb;
+    if(!j || !j.ok) return entErr_(1, j && j.error==="busy" ? ACC_ERR_.busy : j && j.error==="bad email" ? ACC_ERR_["bad email"] : "לא הצלחנו לבדוק כרגע. נסו שוב");
+    entEmail_=v; [].forEach.call(document.querySelectorAll("#entPick [data-email]"), function(x){ x.textContent=v; });
+    if(j.has){ $("entPass").value=""; entErr_(2, ""); return entShow_(2); }
+    if(j.g && !$("gSign2").hidden) return entErr_(1, "למייל הזה יש חשבון שנכנסים אליו עם Google. לוחצים למטה על הכפתור של Google.");
+    $("entNew").value=""; entErr_(3, ""); entShow_(3);
+  }).catch(function(){ btn.disabled=false; btn.textContent=lb; entErr_(1, "אין חיבור. נסו שוב"); });
+}
+function entGo2_(){ var btn=$("entGo2"), pass=String($("entPass").value||"");
+  if(!pass){ $("entPass").classList.add("need"); entErr_(2, "צריך להזין את הסיסמה"); try{ $("entPass").focus(); }catch(e){} return; }
+  entErr_(2, ""); var lb=btn.textContent; btn.disabled=true; busyOn_(btn, "בודק…");
+  stPost({action:"accIn", email:entEmail_, pass:pass}).then(function(j){ btn.disabled=false; btn.textContent=lb;
+    if(j && j.ok){ gLinkTry_(j.role==="staff" ? {role:"staff", name:j.name, tok:j.tok} : j.role==="kid" ? {role:"kid", name:j.name, phone:j.phone} : {role:"parent", name:j.name, kids:j.kids, phones:j.phones}); return accApply_(j); }
+    entErr_(2, j && j.error==="badpass" ? "הסיסמה לא נכונה. נסו שוב" : accErr_(j, "parent")); if(j && j.error==="badpass"){ shakeEl_($("entPass")); try{ $("entPass").select(); }catch(e){} }
+  }).catch(function(){ btn.disabled=false; btn.textContent=lb; entErr_(2, "אין חיבור. נסו שוב"); });
+}
+function entGo3_(){ var pass=String($("entNew").value||"");
+  if(pass.length<6 || pass.length>64){ $("entNew").classList.add("need"); entErr_(3, !pass ? "צריך לבחור סיסמה (6 תווים לפחות)" : pass.length<6 ? "הסיסמה קצרה מדי. צריך 6 תווים לפחות" : "הסיסמה ארוכה מדי"); try{ $("entNew").focus(); }catch(e){} return; }
+  entErr_(3, ""); entCarry={email:entEmail_, pass:pass}; entShow_(4); }
+function entWho_(k){ if(!entCarry) return entShow_(1); $("entPick").hidden=true; entMode="new"; if(k==="parent") pgOpen_(-1, "enter"); else askName(false, k); }
+// שלב 3: הטפסים הקיימים (צוות / שייט / הורה) במראה של הכניסה החדשה. שדות המייל והסיסמה שלהם מוסתרים וממולאים במה שכבר הוקלד
+var ENT3_LAB_={ nameFirst:"שם מלא", staffCode:"קוד מדריכים", ppName:"השם המלא שלך", pkFirst:"שם מלא של הילד או הילדה", pkPhone:"מספר הטלפון שרשום בהרשמה" };
+function ent3Lab_(){ [].forEach.call(document.querySelectorAll("#namePick .elab"), function(l){ var el=$(l.htmlFor); if(!el) return; l.hidden=el.hidden; l.textContent = ENT3_LAB_[el.id] || el.placeholder || l.textContent; }); }
+function ent3Paint_(){ var on=!!entCarry, np=$("namePick"), was=np.classList.contains("ent3");
+  np.classList.toggle("landing", on); np.classList.toggle("ent3", on); $("ent3Nav").hidden=!on;
+  if(!on){ if(was) ["nameMail","namePass","pkMail","pkPass"].forEach(function(i){ try{ $(i).value=""; }catch(e){} }); return; }
+  $("nameMail").value=entCarry.email; $("pkMail").value=entCarry.email; $("namePass").value=entCarry.pass; $("pkPass").value=entCarry.pass;
+  $("nameTitle").textContent="הפרטים שלך"; $("pgTitle").textContent="הפרטים שלך";
+  $("nameNote").textContent = entryKind==="staff" ? "שם מלא, וקוד המדריכים שמקבלים מהרכז." : "השם המלא שלך כמו בהרשמה למרכז, ומספר הטלפון של אמא או אבא (זה שרשום בהרשמה).";
+  $("pgNote").textContent="השם המלא שלך, השם המלא של הילד או הילדה כמו בהרשמה, ומספר הטלפון שרשום בהרשמה.";
+  $("nameSave").textContent="סיום וכניסה"; $("pgSave").textContent="סיום וכניסה";
+  ent3Lab_(); }
+$("entGo1").addEventListener("click", entGo1_); $("entGo2").addEventListener("click", entGo2_); $("entGo3").addEventListener("click", entGo3_);
+$("entMail").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); entGo1_(); } });
+$("entPass").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); entGo2_(); } });
+$("entNew").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); entGo3_(); } });
+["entMail","entPass","entNew","delPass"].forEach(function(id){ $(id).addEventListener("input", function(){ $(id).classList.remove("need"); }); });
+$("entPick").addEventListener("click", function(e){
+  var b=e.target.closest("[data-eback]"); if(b) return entShow_(+b.dataset.eback);
+  b=e.target.closest("[data-ew]"); if(b) return entWho_(b.dataset.ew);
+  b=e.target.closest(".eeye"); if(b){ var el=$(b.dataset.eye), on=el.type==="password"; el.type=on ? "text" : "password"; b.innerHTML=on ? ENT_EYEOFF_ : ENT_EYE_; b.setAttribute("aria-pressed", on); b.setAttribute("aria-label", on ? "הסתרת הסיסמה" : "הצגת הסיסמה"); try{ el.focus(); }catch(x){} return; }
+  if(e.target.closest("#entForgot")){ var n=$("entForgotNote"); n.hidden=!n.hidden; $("entForgot").setAttribute("aria-expanded", !n.hidden); }
+});
+$("ent3Back").addEventListener("click", function(){ if(entCarry) entShow_(4); else landShow_(); });
+entEyeOff_();
+// (רון 12/12, הכללים של אפל) מי שיצר חשבון באפליקציה יכול גם למחוק אותו בה: הסיסמה, ואז החשבון נמחק והטלפון מתנתק
+function delOpen_(){ $("delPass").value=""; $("delPass").classList.remove("need"); $("delPass").hidden = stGet("acc_pw")==="0"; $("delErr").hidden=true; $("delYes").disabled=false; $("delPick").hidden=false;
+  setTimeout(function(){ try{ if(!$("delPass").hidden) $("delPass").focus(); }catch(e){} }, 60); }
+function delDo_(){ var btn=$("delYes"), show=function(m){ $("delErr").textContent=m; $("delErr").hidden=false; }, t=accTokMine_(), pass=String($("delPass").value||"");
+  if(!t) return show("צריך להיכנס שוב, ואז לנסות שוב");
+  if(!$("delPass").hidden && !pass){ $("delPass").classList.add("need"); show("צריך את הסיסמה"); try{ $("delPass").focus(); }catch(e){} return; }
+  var body={action:"accDel", old:pass}; if(/^u1\./.test(t)) body.tok=t; else body.phone=t;
+  $("delErr").hidden=true; btn.disabled=true; var lb=btn.textContent; busyOn_(btn, "מוחק…");
+  stPost(body).then(function(j){
+    if(j && j.ok){ $("delPick").hidden=true; try{ toast("החשבון נמחק"); }catch(e){} return logoutDo_(); }
+    btn.disabled=false; btn.textContent=lb; show(j && j.error==="badpass" ? "הסיסמה לא נכונה" : j && j.error==="locked" ? ACC_ERR_.locked : j && j.error==="auth" ? "צריך להיכנס שוב, ואז לנסות שוב" : "לא הצלחנו למחוק כרגע. נסו שוב");
+    if(j && j.error==="badpass"){ shakeEl_($("delPass")); try{ $("delPass").select(); }catch(e){} }
+  }).catch(function(){ btn.disabled=false; btn.textContent=lb; show("אין חיבור. נסו שוב"); });
+}
+$("mnDel").addEventListener("click", function(){ document.documentElement.classList.remove("sideopen"); delOpen_(); });
+$("delYes").addEventListener("click", delDo_); $("delNo").addEventListener("click", function(){ $("delPick").hidden=true; });
+$("delPass").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); delDo_(); } });
 /* (טל 1/12 19:55) "התנתק": מוחקים מהטלפון את השם, סוג הכניסה, קוד המדריכים, המידע השמור והתזכורות — וחוזרים לדף הכניסה.
    הגדרות הטלפון (בהיר / כהה, צלילים) נשארות. */
 function logoutAsk_(){
@@ -2386,6 +2592,7 @@ function pgSave_(){
         try{ if(localStorage.getItem("pk_push")==="1") setTimeout(function(){ parentPush_(true); }, 800); }catch(e){}
         return accApply_(j); }
       if(j && j.error==="exists"){ if(upAdd) return pgErr_("לילד הזה, עם המספר הזה, כבר יש חשבון הורה אחר. פנו לרכז.");
+        if(entCarry) return pgErr_("לילד הזה, עם המספר הזה, כבר יש חשבון הורה. נכנסים עם המייל והסיסמה שלו. שכחת? רכז יכול לאפס.");
         entMode="in"; pgStepShow_(); $("pkPass").value=""; pgErr_("כבר יש חשבון עם המייל הזה, או לילד עם המספר הזה. הקלידו את המייל והסיסמה כדי להיכנס."); return; }
       if(j && j.error==="no kid"){ pgErr_("לא מצאנו שייט בשם הזה. בדקו שהשם כתוב כמו בהרשמה, או פנו לרכז"); try{ $("pkFirst").select(); }catch(e){} return; }
       pgErr_(accErr_(j, "parent")); if(j && j.error==="phone"){ try{ $("pkPhone").select(); }catch(e){} }
@@ -2440,7 +2647,7 @@ window.addEventListener("message", function(e){
   if(pwMerge_()) return;
   pwOpen_(pwNeed_() ? "set" : "in", pwNeed_() ? "" : "צריך להיכנס שוב עם הסיסמה. אם רכז איפס אותה, לוחצים \"התנתקות\" ונכנסים מחדש.");
 });
-setTimeout(function(){ try{ if(!($("rolePick").hidden && $("namePick").hidden)) return;
+setTimeout(function(){ try{ if(!($("rolePick").hidden && $("entPick").hidden && $("namePick").hidden)) return;
   var now=Date.now(); if(now-(+stGet("srv_at")||0) < 6e5){ pwMaybe_(); setTimeout(gAskMaybe_, 1000); return; }   // לא יותר מפעם בעשר דקות — לא להעמיס על השרת
   localStorage.setItem("srv_at", String(now)); if(stGet("srv_pw")!=="1") setTimeout(gAskMaybe_, 900);   // (רון 10/12) הטלפון כבר מכיר את השרת — לא מחכים לתשובה כדי להציע חיבור ל-Google (עם סיסמאות: קודם השרת)
   srvAsk_(); }catch(e){} }, 2500);   // מי שכבר בפנים: בודקים מה השרת יודע, ואם צריך — מבקשים לבחור סיסמה
@@ -2717,7 +2924,7 @@ window.addEventListener("resize", navW_); window.addEventListener("load", navW_)
 function showName(){ const n = $("who").value.trim(); if($("mnName")){ $("mnName").hidden=!n; $("mnNameT").textContent=n; navW_(); } $("nameBtn").hidden = !n; $("nameBtn").textContent = n ? n + " ✎" : ""; $("nameBtn").setAttribute("aria-label", "שינוי שם: " + n); }
 // need=true: הקוד הוחלף / עוד לא הוזן — פותחים עם שדה הקוד והודעה
 // kind = "staff" / "kid": הגיעו מדף הכניסה (טל 1/12 19:55) — כותרת משלה לכל כניסה, "כניסה" במקום "שמור", ו"חזרה" לדף הכניסה
-function nameLbl_(){ return entryKind ? "כניסה" : "שמור"; }
+function nameLbl_(){ return entCarry ? "סיום וכניסה" : entryKind ? "כניסה" : "שמור"; }
 var NEED_NAME_="צריך שם מלא: שם פרטי ושם משפחה";
 function askName(need, kind){ need = need===true; entryKind = (kind==="staff" || kind==="kid") ? kind : "";
   const p=($("who").value||"").split(" ").filter(Boolean); $("nameFirst").value=p.join(" "); $("nameLast").value=""; $("kidPhone").value=""; $("kidPhone").placeholder="מספר הטלפון של אמא או אבא"; $("kidPhone").hidden = entryKind!=="kid"; $("kidPhone").classList.remove("need"); $("needName").hidden=true; $("needName").textContent=NEED_NAME_; $("nameFirst").classList.remove("need");
@@ -2747,7 +2954,7 @@ function saveName(){ const n=($("nameFirst").value+" "+$("nameLast").value).trim
     var lb=btn.textContent, bad=function(m, el){ btn.disabled=false; btn.textContent=lb; $("needName").textContent=m; $("needName").hidden=false; if(el){ shakeEl_($(el)); try{ $(el).focus(); $(el).select(); }catch(e){} } };
     var NOLIST="השם לא נמצא ברשימות של המרכז. כתבו אותו כמו בהרשמה, או פנו למדריך", NEEDPH="צריך את מספר הטלפון של אמא או אבא, זה שרשום בהרשמה", TRY="לא הצלחנו לבדוק כרגע. נסו שוב", BUSY="יותר מדי ניסיונות כרגע. נסו שוב בעוד כמה דקות";
     // (רון 8/12) עוזר מדריך שהוא לא שייט: השרת אומר asst — מבקשים את הטלפון שלו (זה שהמדריך רשם), לא של ההורים
-    var ASSTPH="עוזר מדריך: רשמו את הטלפון שלך, זה שהמדריך רשם", ASSTBAD="המספר לא מתאים לטלפון שהמדריך רשם לך. רשמו את הטלפון שלך, או פנו למדריך", asstMe=function(){ $("kidPhone").placeholder="הטלפון שלך"; };
+    var ASSTPH="עוזר מדריך: רשמו את הטלפון שלך, זה שהמדריך רשם", ASSTBAD="המספר לא מתאים לטלפון שהמדריך רשם לך. רשמו את הטלפון שלך, או פנו למדריך", asstMe=function(){ $("kidPhone").placeholder="הטלפון שלך"; try{ ent3Lab_(); }catch(e){} };
     var raw=$("kidPhone").value.trim(), ph=pPhoneClean_(raw), hasPh=ph.replace(/\D/g,"").length>=9;
     if(raw && !hasPh){ $("needName").textContent=NEEDPH; $("needName").hidden=false; try{ $("kidPhone").focus(); }catch(e){} return; }
     var enter=function(nm){ btn.disabled=false; btn.textContent=lb; $("needName").textContent=NEED_NAME_; finishName(nm, false); };
@@ -2770,6 +2977,7 @@ function saveName(){ const n=($("nameFirst").value+" "+$("nameLast").value).trim
       stPost({action:"accUp", role:"kid", name:n, phone:ph, pass:kpw, email:em}).then(function(j){ clearTimeout(slowK);
         if(j && j.ok){ btn.disabled=false; btn.textContent=lb; mailKeepKid_(j.name, j.phone, em); gLinkTry_({role:"kid", name:j.name, phone:j.phone}); return accApply_(j); }
         if(j && j.error==="nophone") return enter(n);   // לא רשום לו טלפון — נכנס עם השם, בלי חשבון
+        if(j && j.error==="exists" && entCarry) return bad(ENT3_EXISTS_);
         if(j && j.error==="exists"){ btn.disabled=false; btn.textContent=lb; entMode="in"; mailFieldUpd_(); $("namePass").value=""; pwShow("לשם הזה כבר נבחרה סיסמה. הקלידו אותה כדי להיכנס."); try{ $("namePass").focus(); }catch(e){} return; }
         if(j && j.error==="no kid") return bad(NOLIST, "nameFirst");
         if(j && j.asst && j.error==="phone"){ asstMe(); return bad(ASSTBAD, "kidPhone"); }
@@ -2796,6 +3004,7 @@ function saveName(){ const n=($("nameFirst").value+" "+$("nameLast").value).trim
     btn.disabled=true; busyOn_(btn, "בודק…"); $("codeErr").hidden=true;
     stPost(sb).then(function(j){ btn.disabled=false; btn.textContent=nameLbl_();
       if(j && j.ok){ accKeep_(j); mailKeepStaff_(j.name, em); gLinkTry_({role:"staff", name:j.name, tok:j.tok}); return accApply_(j); }
+      if(j && j.error==="exists" && entCarry) return pwShow(ENT3_EXISTS_);
       if(j && j.error==="exists"){ entMode="in"; codeFieldUpd(); mailFieldUpd_(); $("namePass").value=""; pwShow("לשם הזה כבר נבחרה סיסמה. הקלידו אותה כדי להיכנס."); try{ $("namePass").focus(); }catch(e){} return; }
       if(j && (j.error==="badcode" || j.error==="locked" || j.error==="auth")){ if(j.error==="badcode"){ shakeEl_($("staffCode")); $("staffCode").classList.add("need"); }
         $("codeErr").textContent = j.error==="badcode" ? "הקוד לא נכון" : j.error==="locked" ? "יותר מדי ניסיונות שגויים. נסו שוב בעוד 15 דקות" : ACC_ERR_.auth; $("codeErr").hidden=false; try{ $("staffCode").select(); }catch(e){} return; }
@@ -2813,6 +3022,7 @@ function saveName(){ const n=($("nameFirst").value+" "+$("nameLast").value).trim
   }).catch(()=>{ btn.disabled=false; btn.textContent=nameLbl_(); $("codeErr").textContent="אין חיבור. נסו שוב"; $("codeErr").hidden=false; });
 }
 function finishName(n, gotCode){
+  try{ entEnd_(); }catch(e){}   // (רון 12/12) הכניסה שמתחילה במייל נגמרה — המייל והסיסמה שהוקלדו לא נשארים בזיכרון
   try{ if(entryKind) localStorage.setItem("role", entryKind); if(entryKind==="kid" && !stTok()) localStorage.setItem("att_open","0"); }catch(e){} entryKind="";   // נבחר בדף הכניסה: "staff" / "kid" — לא נשאלים שוב. שייט בלי קוד — בלי מסכי צוות
   $("who").value = n; $("fixer").value = n; store.set("who", n); $("namePick").hidden = true; showName(); try{ higMe_(); }catch(e){}
   // (רון 1/12) אחרי השם: הורה — מעדכנים את השם שלו; מי שלא מדריך ועוד לא נשאל — "חניך או הורה?"
@@ -3756,7 +3966,7 @@ if(API.startsWith("http")){
   ready(function(){ document.body.appendChild(lit); });
   var GEL=".recent button,.chip,.types button,.branches button,.seg2 button,#fbBtn,#menuBtn,.fixbtn,.ghost,.fbtn,.fuelrow button,.undo,.hcd,.hchip,.ghostbtn,.nav,.ab,.ov .x";
   var cur=null, gel=null, last={x:0,y:0,t:0};
-  function place(el,x,y){ var r=el.getBoundingClientRect(); lit.style.left=r.left+"px"; lit.style.top=r.top+"px"; lit.style.width=r.width+"px"; lit.style.height=r.height+"px"; lit.style.borderRadius=getComputedStyle(el).borderRadius; lit.style.setProperty("--x",(x-r.left)+"px"); lit.style.setProperty("--y",(y-r.top)+"px"); }
+  function place(el,x,y){ var r=el.getBoundingClientRect(); lit.style.left=r.left+"px"; lit.style.top=r.top+"px"; lit.style.width=r.width+"px"; lit.style.height=r.height+"px"; lit.style.borderRadius=getComputedStyle(el).borderRadius; try{ lit.style.setProperty("corner-shape", getComputedStyle(el).getPropertyValue("corner-top-left-shape")||"round"); }catch(_){} lit.style.setProperty("--x",(x-r.left)+"px"); lit.style.setProperty("--y",(y-r.top)+"px"); }
   document.addEventListener("pointerdown", function(e){
     last={x:e.clientX,y:e.clientY,t:Date.now()};
     if(!on()) return; var el=e.target.closest && e.target.closest("button,a.sinelgo,.hcd"); if(!el) return;
