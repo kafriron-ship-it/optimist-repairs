@@ -105,6 +105,7 @@ button.asin.dng{background:var(--stop);color:#fff;border-color:var(--stop)}
 .bdi em{font-style:normal;color:#f472b6;font-weight:800;font-size:.8125rem}
 .dobf{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .dobf label{font-size:.8125rem;color:var(--muted);font-weight:700}
+.mibtn{margin-top:10px}.mif{gap:8px}.mif .asin{min-height:44px}.mif .hchip{min-height:44px;min-width:64px}
 .clubwrap{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
 .clubbar{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;color:var(--ink);padding:10px 12px;cursor:pointer;text-align:start;font:inherit}
 .clubbar .cbl{font:800 .875rem 'Assistant',sans-serif;color:var(--flag);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -1030,6 +1031,12 @@ a.ab.cam{text-decoration:none;align-items:center;gap:0;min-height:44px;font:inhe
 .tmtx b{font:800 var(--fs-head,1rem) var(--ff,'Assistant',sans-serif);color:var(--ink);overflow-wrap:anywhere}
 .tmtx span{font:600 .8125rem var(--ff,'Assistant',sans-serif);color:var(--muted);overflow-wrap:anywhere}
 .tmtx i{font-style:normal;color:var(--flag)}
+.tmtxb{background:none;border:0;padding:6px 0;margin:0;text-align:start;cursor:pointer;min-height:44px;flex-direction:row;align-items:center;gap:6px;font:800 var(--fs-head,1rem) var(--ff,'Assistant',sans-serif);color:var(--ink);-webkit-tap-highlight-color:transparent}.tmtxb .tmtxc{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.tmrow.op{flex-wrap:wrap}.tmrow .tmed{flex:none;min-width:44px;min-height:44px}
+.tmdet{flex:1 1 100%;display:flex;flex-direction:column;padding:0 0 6px;margin-inline-start:54px}
+.tmg{display:flex;align-items:center;gap:8px;min-height:48px;border-top:1px solid var(--line)}.tmgt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.tmgt b{font:700 .9375rem var(--ff,'Assistant',sans-serif);color:var(--ink)}.tmgt span{font:600 .8125rem var(--ff,'Assistant',sans-serif);color:var(--muted);overflow-wrap:anywhere}
+.tmg .ab{flex:none;min-width:44px;min-height:44px;border:1px solid var(--line);color:var(--ink)}
 .tmac{flex:0 0 auto;display:flex;gap:6px}
 .tmac .ab{min-width:40px;min-height:40px;border:1px solid var(--line);color:var(--ink);text-decoration:none}
 .tmac .tmph{color:var(--flag);border-style:dashed}
@@ -1352,7 +1359,7 @@ textarea.asin.evmsg{min-height:84px;resize:vertical;line-height:1.45;font-family
 .gdel{margin-top:12px;border-top:1px dashed var(--line);padding-top:8px;display:flex;flex-direction:column;gap:8px;align-items:stretch}.gdel > .linkbtn{align-self:flex-start}
 .gdel .tmseg .hchip{white-space:normal;line-height:1.2;height:auto}
 .gdgo{background:var(--stop)!important;border-color:var(--stop)!important;color:#fff!important}
-.pooln{flex:1;min-width:0;display:flex;flex-direction:column}.pooln b{font:700 .9375rem var(--ff,'Assistant',sans-serif);color:var(--ink)}.pooln small{color:var(--muted);font-size:.75rem}
+.poolnb{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;min-height:48px;background:none;border:0;padding:0;margin:0;text-align:start;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}.poolrow.op{border-bottom:0}.pooldet{display:flex;flex-direction:column;gap:8px;padding:2px 0 14px;border-bottom:1px solid var(--line)}.poolinf{font:600 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif);color:var(--ink);overflow-wrap:anywhere}.poolinf a{color:var(--link,var(--navy));font-weight:700;display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding-inline:4px}.poolres{display:flex;flex-direction:column;border-radius:12px;overflow:hidden;background:var(--chip)}.poolres:empty{display:none}.poolres .rchint{padding:10px 12px}.poolg{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:48px;padding:8px 12px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;text-align:start;cursor:pointer}.poolg:last-child{border-bottom:0}.poolg b{font:700 .9375rem var(--ff,'Assistant',sans-serif)}.poolg span{color:var(--muted);font:600 var(--fs-foot,.75rem) var(--ff,'Assistant',sans-serif)}.poolacts .asin{min-height:44px}.pooldet .hchip{min-height:44px}.pooln{flex:1;min-width:0;display:flex;flex-direction:column}.pooln b{font:700 .9375rem var(--ff,'Assistant',sans-serif);color:var(--ink)}.pooln small{color:var(--muted);font-size:.75rem}
 .gdundo{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 12px 10px}
 button.tmav{cursor:pointer;padding:0;overflow:hidden}.tmav img{width:100%;height:100%;object-fit:cover;display:block}
 .tmpicm{display:flex;gap:8px;padding:0 48px 8px 0}
@@ -3527,7 +3534,7 @@ function render(){
         '<input id="as_name" class="asin" placeholder="שם השייט (חובה)">'+
         '<input id="as_parent" class="asin" placeholder="שם הורה">'+
         '<input id="as_phone" class="asin" type="tel" placeholder="טלפון הורה">'+
-        '<div style="display:flex;gap:8px"><input id="as_shirt" class="asin" placeholder="מידת חולצה"><input id="as_age" class="asin" placeholder="גיל"></div>'+
+        '<div style="display:flex;gap:8px">'+shirtSelHTML_("as_shirt", "")+'<input id="as_age" class="asin" placeholder="גיל"></div>'+
         '<div id="as_err" style="color:var(--stop);font-size:.8125rem;font-weight:700;min-height:1em"></div>'+
         '<div style="display:flex;gap:8px"><button id="as_save" class="asin pri">שמור שייט</button><button id="as_cancel" class="asin" style="flex:0 0 90px">ביטול</button></div>'+
       '</div>';
@@ -4222,10 +4229,11 @@ function openCard(s, cur){
   var ki=state.isCoord && (state.kiMap||{})[sFold_(s.name)];   // (טל 4/12 13:36) מה שהשייט מילא בעצמו — לרכז, משלים מה שחסר בגיליון
   h += '<div class="grid">'+
     cell("מידת חולצה", s.shirt||(ki&&ki.shirt)||"—", true)+ cell("גיל", s.age||"—")+
-    (bdayOn() && !parseDob(s.dob) ? '<div class="cell"><div class="k">תאריך לידה</div><div class="v"><button class="linkbtn" id="add_dob">➕ הוסף</button></div></div>'
+    (bdayOn() && !parseDob(s.dob) && !state.v75 ? '<div class="cell"><div class="k">תאריך לידה</div><div class="v"><button class="linkbtn" id="add_dob">➕ הוסף</button></div></div>'
        : cell("תאריך לידה", (s.dob||"—")+(bdayOn()&&bdayInfo(s.dob)&&bdayInfo(s.dob).days<=7?' 🎂':'')))+ cell("מין", s.gender||"—")+
     (ki && (ki.phone || ki.email) ? cell("הטלפון של השייט", ki.phone||"—")+cell("מייל", ki.email||"—") : '')+
     (ki && ki.dob && !parseDob(s.dob) ? cell("תאריך לידה (מילא השייט)", ki.dob) : '')+'</div>'+
+    (state.v75 && miMiss_(s).length ? '<button type="button" class="asin mibtn" id="mi_open" aria-expanded="false">השלמת פרטים חסרים</button>' : '')+
     '<div id="dob_box"></div>';
   h += '<div class="notes"><div class="h"><span class="k">הערות</span></div><div id="nlist">'+notesHtml(s)+'</div>'+
     '<div class="naddrow"><input id="nin" placeholder="הוסף הערה…"><button id="nadd">הוסף</button></div></div>';
@@ -4238,7 +4246,52 @@ function openCard(s, cur){
   if($("rmst")) $("rmst").onclick = function(){ if(state.v70) rmForm_(s, cur); else removeStudent(s, cur); };
   if($("mvst")) $("mvst").onclick = function(){ moveForm(s, cur); };
   if($("add_dob")) $("add_dob").onclick = function(){ addDobForm(s, cur); };
+  if($("mi_open")) $("mi_open").onclick = function(){ miForm_(s, cur); };
   $("nadd").onclick = function(){ addNote(s, cur); };
+}
+// (טל 11/12 23:19) "בלחיצה על חניך בנוכחות תן אפשרות להשלים פרטים חסרים": טופס אחד עם השדות שחסרים בגיליון של הקבוצה, ורק הם.
+var MI_F_=[["parent","שם הורה"],["phone","טלפון הורה"],["dob","תאריך לידה"],["age","גיל"],["shirt","מידת חולצה"],["gender","מין"]];
+var MI_ERR_={ "changed":"הגיליון השתנה. רעננו את המסך ונסו שוב", "bad date":"תאריך הלידה לא תקין", "bad phone":"מספר טלפון לא תקין", "bad size":"מידת חולצה לא מהרשימה", "bad age":"גיל במספר, בין 3 ל-25", "bad gender":"בחרו בן או בת", "nothing":"לא נכתב כלום: בגיליון של הקבוצה אין עמודות לפרטים האלה" };
+function miAll_(s){ return MI_F_.map(function(f){ return f[0]; }).filter(function(k){ return k==="dob" ? !parseDob(s.dob) : !norm(s[k]); }); }
+function miHas_(s){ var g=(state.all||[]).filter(function(x){ return (x.students||[]).indexOf(s)>-1; })[0]; return (g && typeof g.has==="string" && g.has) ? g.has.split(",") : null; }   // null = השרת עוד לא אמר; מציעים הכל
+function miMiss_(s){ var h=miHas_(s); return miAll_(s).filter(function(k){ return !h || h.indexOf(k)>-1; }); }
+function miNoCol_(s){ var h=miHas_(s); return h ? miAll_(s).filter(function(k){ return h.indexOf(k)<0; }) : []; }
+function miNames_(L){ return L.map(function(k){ return (MI_F_.filter(function(f){ return f[0]===k; })[0]||[])[1]||k; }).join(", "); }
+function miForm_(s, cur){
+  var b=$("dob_box"), ob=$("mi_open"); if(!b) return;
+  if(b.innerHTML){ b.innerHTML=""; if(ob) ob.setAttribute("aria-expanded", "false"); return; }
+  var miss=miMiss_(s), has=function(k){ return miss.indexOf(k)>-1; }, H='<div class="dobf mif">';
+  if(has("parent")) H+='<input id="mi_parent" class="asin" maxlength="40" autocomplete="off" placeholder="שם הורה" aria-label="שם הורה">';
+  if(has("phone")) H+='<input id="mi_phone" class="asin" type="tel" inputmode="tel" maxlength="20" autocomplete="off" dir="ltr" style="text-align:right" placeholder="טלפון הורה" aria-label="טלפון הורה">';
+  if(has("dob")) H+='<label class="evtl"><span>תאריך לידה</span><input id="mi_dob" class="asin" type="date" aria-label="תאריך לידה" min="'+rcIso_(-25)+'" max="'+rcIso_(-2)+'"></label>';
+  if(has("age") || has("shirt")) H+='<div class="rcrow">'+(has("age") ? '<input id="mi_age" class="asin" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="גיל" aria-label="גיל">' : '')+(has("shirt") ? shirtSelHTML_("mi_shirt", "") : '')+'</div>';
+  if(has("gender")) H+='<div class="hchips" role="group" aria-label="מין">'+["בן","בת"].map(function(g){ return '<button type="button" class="hchip" data-mig="'+g+'" aria-pressed="false">'+g+'</button>'; }).join('')+'</div>';
+  var nc=miNoCol_(s);
+  if(nc.length) H+='<div class="rchint">בגיליון של הקבוצה אין עמודה ל: '+esc(miNames_(nc))+'.</div>';
+  H+='<div class="rcerr" id="mi_err" role="alert"></div><button type="button" id="mi_save" class="asin pri">שמירה</button></div>';
+  b.innerHTML=H; if(ob) ob.setAttribute("aria-expanded", "true");
+  var gen="";
+  b.querySelectorAll("[data-mig]").forEach(function(x){ x.onclick=function(){ gen = gen===x.dataset.mig ? "" : x.dataset.mig; b.querySelectorAll("[data-mig]").forEach(function(y){ var on=y.dataset.mig===gen; y.classList.toggle("on", on); y.setAttribute("aria-pressed", on); }); }; });
+  if($("mi_dob") && $("mi_age")) $("mi_dob").onchange=function(){ var a=rcAgeOf_(this.value); if(a) $("mi_age").value=a; };   // הגיל מתמלא לבד מתאריך הלידה
+  $("mi_save").onclick=function(){
+    var btn=this, er=$("mi_err"), set={}, v=function(id){ return norm(($(id)||{}).value||""); };
+    if(v("mi_parent")) set.parent=v("mi_parent");
+    if(v("mi_phone")){ var d=v("mi_phone").replace(/\D/g,"").replace(/^972/,"0"); if(!/^0\d{8,9}$/.test(d)){ er.textContent=MI_ERR_["bad phone"]; return; } set.phone=d; }
+    if(v("mi_dob")){ var t=rcDobTxt_(v("mi_dob")); if(!t){ er.textContent=MI_ERR_["bad date"]; return; } set.dob=t; }
+    if(v("mi_age")){ if(!/^\d{1,2}$/.test(v("mi_age")) || +v("mi_age")<3 || +v("mi_age")>25){ er.textContent=MI_ERR_["bad age"]; return; } set.age=v("mi_age"); }
+    if(v("mi_shirt")) set.shirt=v("mi_shirt");
+    if(gen) set.gender=gen;
+    if(!Object.keys(set).length){ er.textContent="מלאו לפחות פרט אחד"; return; }
+    btn.disabled=true; busyOn_(btn); er.textContent="";
+    post({action:"setStudentInfo", branch:cur.branch, day:cur.day, row:s.row, name:norm(s.name), who:state.who, set:set}).then(function(j){
+      if(!(j && j.ok)){ btn.disabled=false; var e=String((j && j.error)||""); er.textContent=MI_ERR_[e] || ("לא נשמר: "+(e||"נסו שוב")); return; }
+      (j.set||[]).forEach(function(k){ s[k]=set[k]; });
+      try{ localStorage.removeItem("att_cache"); }catch(e){}
+      if(!(j.set||[]).length){ btn.disabled=false; er.textContent=MI_ERR_.nothing; return; }
+      var left=(j.nocol||[]).concat(j.kept||[]);
+      busyOk_(); toast(left.length ? "נשמר חלק. לא נשמר: "+miNames_(left) : "✓ הפרטים נשמרו", left.length ? "" : "ok"); openCard(s, cur); if($("stlist")) renderStudents();
+    }).catch(function(){ btn.disabled=false; er.textContent="אין חיבור. נסו שוב."; });
+  };
 }
 // (טל) הוספת תאריך לידה לחניך — נכתב בגיליון הנוכחות, בעמודת "תאריך לידה" של הקבוצה
 function addDobForm(s, cur){
@@ -4366,6 +4419,10 @@ function saveContact(s, cur){
   document.body.appendChild(a); a.click();
   setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 800);
 }
+// (טל 10/12 08:01) מידת חולצה = בחירה מרשימה (אותה רשימה שהשייט בוחר ממנה בפרטים שלו), לא טקסט חופשי
+var SHIRT_SIZES_=["4","6","8","10","12","14","16","XS","S","M","L","XL","XXL"];
+function shirtSelHTML_(id, val, extra){ val=String(val||"").trim(); var L=SHIRT_SIZES_.slice(); if(val && L.indexOf(val)<0) L.unshift(val);   // ערך ישן שלא ברשימה לא נמחק
+  return '<select id="'+id+'" class="asin" aria-label="מידת חולצה"'+(extra||"")+'><option value="">מידת חולצה</option>'+L.map(function(z){ return '<option'+(z===val ? ' selected' : '')+'>'+esc(z)+'</option>'; }).join('')+'</select>'; }
 function cell(k,v,big){ return '<div class="cell"><div class="k">'+esc(k)+'</div><div class="v'+(big?" big":"")+'">'+esc(v)+'</div></div>'; }
 function notesHtml(s){
   if(!s.notes||!s.notes.length) return '<div style="color:var(--muted);font-size:.875rem;padding:6px 0">אין הערות עדיין</div>';
@@ -5496,7 +5553,7 @@ function loadB1_(){
     if(r[3] && r[3].ok){ state.asst=r[3].rows||[]; state.asstOk=true; }   // (טל 3/12 12:46) עוזרי מדריך; שרת ישן — השורה לא מופיעה
     if(r[0] && r[0].ok){ var m={}; (r[0].reg||[]).forEach(function(k){ m[k]=1; }); state.reg=m; state.regOk=true; }
     if(r[1] && r[1].ok){ state.safety=r[1].rows||[]; state.safeOk=true; if(Array.isArray(r[1].weekly)){ state.safeWk=r[1].weekly; state.safeWkOk=true; } }   // weekly: רק בשרת שתומך באחראי קבוע
-    if(r[2] && r[2].ok){ state.links=(r[2].links||[]).filter(function(l){ return /^https:\/\//.test(l.url||""); }); state.linksOk=true; state.lkTopics=!!r[2].topics; if("dir" in r[2]){ state.v69=true; state.photoDir=r[2].dir||""; } state.v70=(+r[2].v||0)>=70; state.v73=(+r[2].v||0)>=73; }
+    if(r[2] && r[2].ok){ state.links=(r[2].links||[]).filter(function(l){ return /^https:\/\//.test(l.url||""); }); state.linksOk=true; state.lkTopics=!!r[2].topics; if("dir" in r[2]){ state.v69=true; state.photoDir=r[2].dir||""; } state.v70=(+r[2].v||0)>=70; state.v73=(+r[2].v||0)>=73; state.v75=(+r[2].v||0)>=75; }
     if(JSON.stringify([state.reg||null, state.safety||null, state.safeWk||null, state.links||null, state.asst||null, state.events||null, state.abs||null, state.gwa||null])!==had) b1Refresh_();
     v67Load_(); setTimeout(evAutoHours_, 1500);
   }).catch(function(){ state.b1T=0; });
@@ -5515,7 +5572,7 @@ function v67Load_(){
 
 // ----- (טל 3/12 12:46) עוזר מדריך: מדריך או רכז מוסיפים לקבוצה, מתוך מסך הנוכחות, שייט מהרשימות או עוזר חדש (טלפון ומייל לא חובה).
 // העוזר רואה את הפעילות בכרטיס השייט שלו, עם הכותרת "עוזר מדריך". נשמר בשרת (asstList / asstSet); בשרת ישן השורה לא מופיעה -----
-var ASST_ERR_={ "exists":"כבר ברשימת העוזרים של הקבוצה.", "limit":"אפשר עד 4 עוזרים לקבוצה.", "need full name":"צריך שם מלא: פרטי ומשפחה.", "no name":"צריך שם מלא: פרטי ומשפחה.", "bad phone":"מספר נייד, 10 ספרות.", "bad email":"כתובת מייל לא תקינה.", "unknown group":"הקבוצה לא נמצאה. רעננו את המסך.", "full":"הרשימה מלאה. פנו לרכז.", "not found":"העוזר כבר הוסר." };
+var ASST_ERR_={ "sailor":"לשייט במרכז מעדכנים את הפרטים בכרטיס שלו בקבוצה.", "need set":"לא שיניתם כלום.", "exists":"כבר ברשימת העוזרים של הקבוצה.", "limit":"אפשר עד 4 עוזרים לקבוצה.", "need full name":"צריך שם מלא: פרטי ומשפחה.", "no name":"צריך שם מלא: פרטי ומשפחה.", "bad phone":"מספר נייד, 10 ספרות.", "bad email":"כתובת מייל לא תקינה.", "unknown group":"הקבוצה לא נמצאה. רעננו את המסך.", "full":"הרשימה מלאה. פנו לרכז.", "not found":"העוזר כבר הוסר." };
 function asstLbl_(){ return SAILOR_MODE ? gen3_("עוזר מדריך", "עוזר מדריך", "עוזרת מדריך") : "עוזר מדריך"; }
 function asstOf_(g){ return (state.asst||[]).filter(function(r){ return r.branch===g.branch && r.day===g.day && String(r.head)===String(g.head); }); }
 function asstRowHTML_(g){
@@ -6150,8 +6207,8 @@ function tmPeople_(){
     var dl=TM_DAYS_.filter(function(d){ return days[d]; });
     return {k:"i", name:n, phone:r.phone||"", email:r.email||"", sub:dl.length ? dl.join(", ") : 'בלי קבוצה קבועה'}; });
   var by={}, as=[];
-  (state.asst||[]).forEach(function(r){ var f=sFold_(r.name), o=by[f]; if(!o){ o=by[f]={k:"a", name:r.name, phone:r.phone||"", email:r.email||"", g:[]}; as.push(o); }
-    if(!o.phone && r.phone) o.phone=r.phone; var g=tmGrp_(r); if(g) o.g.push(tmGrpLbl_(g)); });
+  (state.asst||[]).forEach(function(r){ var f=sFold_(r.name), o=by[f]; if(!o){ o=by[f]={k:"a", name:r.name, phone:r.phone||"", email:r.email||"", g:[], gs:[]}; as.push(o); }
+    if(!o.phone && r.phone) o.phone=r.phone; if(!o.email && r.email) o.email=r.email; var g=tmGrp_(r); if(g){ o.g.push(tmGrpLbl_(g)); o.gs.push(g); } });
   as.forEach(function(o){ o.stu=tmStu_(o.name); o.sub=(o.g.length ? o.g.join(" · ") : 'בלי קבוצה')+(o.stu ? '' : ' · <i>לא שייט במרכז</i>'); });
   as.sort(function(a,b){ return a.name.localeCompare(b.name,"he"); });
   return {ins:ins, as:as};
@@ -6161,8 +6218,50 @@ function tmRowHTML_(o){
   var ac=(wa ? '<a class="ab ico" href="https://wa.me/'+esc(wa)+'" target="_blank" rel="noopener" aria-label="וואטסאפ ל'+esc(o.name)+'" title="וואטסאפ">'+WA_ICON+'</a>' : '')+
     (tel ? '<a class="ab ico" href="tel:'+esc(tel)+'" aria-label="חיוג ל'+esc(o.name)+'" title="'+esc(ph)+'">📞</a>' : '')+
     (!ph && o.k==="i" ? '<button type="button" class="ab tmph" data-tmph="'+esc(o.name)+'" aria-label="הוספת טלפון ל'+esc(o.name)+'">+ טלפון</button>' : '');
-  return '<div class="tmrow" data-tmn="'+esc(sFold_(o.name))+'">'+tmAvHTML_(o)+
-    '<span class="tmtx"><b>'+esc(o.name)+'</b><span>'+(o.k==="a" ? o.sub : esc(o.sub))+(ph || o.k==="i" ? '' : ' · אין טלפון')+'</span></span><span class="tmac">'+ac+'</span></div>';
+  // (טל 10/12 21:14) לחיצה על השם פותחת את הקבוצות שלו עם כפתור נוכחות לכל קבוצה; ליד השם עט לעריכת הפרטים האישיים (גם לעוזרי מדריך שאינם שייטים — השרת החדש)
+  var f=sFold_(o.name), key=o.k+"|"+f, op=state.tmSel===key, canEd=o.k==="i" || (!!state.v75 && !o.stu);
+  return '<div class="tmrow'+(op ? ' op' : '')+'" data-tmn="'+esc(f)+'">'+tmAvHTML_(o)+
+    '<button type="button" class="tmtx tmtxb" data-tmo="'+esc(key)+'" aria-expanded="'+op+'"><span class="tmtxc"><b>'+esc(o.name)+'</b><span>'+(o.k==="a" ? o.sub : esc(o.sub))+(ph || o.k==="i" ? '' : ' · אין טלפון')+'</span></span><span class="cbc" aria-hidden="true">'+(op ? '▴' : '▾')+'</span></button>'+
+    (op && canEd ? '<button type="button" class="pen wpin tmed" data-tmed="'+esc(key)+'" aria-label="עריכת הפרטים של '+esc(o.name)+'" title="עריכת הפרטים">✏️</button>' : '')+
+    '<span class="tmac">'+ac+'</span>'+(op ? tmDetHTML_(o) : '')+'</div>';
+}
+function tmFind_(key){ var P=tmPeople_(), k=String(key||"").split("|")[0], f=String(key||"").slice(2); return (k==="a" ? P.as : P.ins).filter(function(o){ return sFold_(o.name)===f; })[0] || null; }
+function tmDetHTML_(o){
+  var gs=(o.k==="i" ? groupsOfInst(o.name) : (o.gs||[])).slice().sort(function(a,b){ return TM_DAYS_.indexOf(a.day)-TM_DAYS_.indexOf(b.day) || String((groupSlot(a)||{}).start||"").localeCompare(String((groupSlot(b)||{}).start||"")); });
+  var rows=gs.map(function(g){ var t=groupSlot(g), n=(g.students||[]).length, gi=giOf(g), ty=groupType(g);
+    var l1=g.day+(ty ? ' · '+ty : ''), l2=(BRN[g.branch]||g.branch)+(t ? ' · \u2066'+t.start+'–'+t.end+'\u2069' : '')+' · '+(n===1 ? 'שייט אחד' : n+' שייטים')+(o.k==="a" ? ' · עם '+cleanInst(g.instructor) : '');
+    return '<div class="tmg"><span class="tmgt"><b>'+esc(l1)+'</b><span>'+esc(l2)+'</span></span>'+(gi>-1 ? '<button type="button" class="ab att ico" data-hatt="'+gi+'" aria-label="נוכחות: '+esc(l1+', '+(BRN[g.branch]||g.branch))+'" title="נוכחות">📋</button>' : '')+'</div>'; }).join('');
+  return '<div class="tmdet">'+(rows || '<div class="tmnone">'+(o.k==="a" ? 'לא משויך לקבוצה.' : 'אין קבוצה קבועה.')+'</div>')+'</div>';
+}
+// עריכת הפרטים האישיים: מדריך — טלפון, מייל, תאריך לידה (staffSet); עוזר מדריך שאינו שייט — טלפון ומייל (asstSet edit, שרת 75)
+function tmEdit_(key){
+  var o=tmFind_(key), p=$("subpanel"), w=$("tmwrap"); if(!o || !p || !w) return;
+  if(p.parentNode!==w) w.appendChild(p);
+  var r=o.k==="i" ? (subStRow_(o.name)||{}) : {}, pd=parseDob(r.dob), z=function(n){ return (n<10 ? "0" : "")+n; }, iso=(pd && pd.y) ? pd.y+"-"+z(pd.m)+"-"+z(pd.d) : "";
+  p.innerHTML='<div class="card rcbox" id="tmbox"><div class="rclab">הפרטים של <b>'+esc(o.name)+'</b></div>'+
+    '<input id="tm_p" class="asin" type="tel" inputmode="tel" maxlength="20" autocomplete="off" dir="ltr" style="text-align:right" placeholder="נייד" aria-label="טלפון נייד" value="'+esc(o.phone||"")+'">'+
+    '<input id="tm_e" class="asin" type="email" inputmode="email" maxlength="80" autocomplete="off" dir="ltr" style="text-align:right" placeholder="מייל" aria-label="מייל" value="'+esc(o.email||"")+'">'+
+    (o.k==="i" ? '<label class="evtl"><span>תאריך לידה</span><input id="tm_d" class="asin" type="date" aria-label="תאריך לידה" min="'+rcIso_(-90)+'" max="'+rcIso_(-12)+'" value="'+esc(iso)+'"></label>' : '')+
+    '<div class="rcerr" id="tm_err" role="alert"></div><div class="rcrow"><button type="button" class="asin pri" id="tm_save">שמירה</button><button type="button" class="asin" id="tm_x">ביטול</button></div></div>';
+  p.scrollIntoView({behavior:"smooth", block:"nearest"});
+  $("tm_x").onclick=function(){ p.innerHTML=""; };
+  $("tm_save").onclick=function(){
+    var b=this, er=$("tm_err"), rawp=String($("tm_p").value||"").trim(), em=String($("tm_e").value||"").trim(), d=rawp.replace(/\D/g,"").replace(/^972/,"0"), dob=$("tm_d") ? rcDobTxt_($("tm_d").value) : "";
+    if(rawp && !/^05\d{8}$/.test(d)){ er.textContent=TM_ERR_["bad phone"]; return; }
+    if(em && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){ er.textContent=TM_ERR_["bad email"]; return; }
+    var same=function(a, b){ return String(a||"").replace(/\D/g,"")===String(b||"").replace(/\D/g,""); }, req=o.k==="i" ? {action:"staffSet", inst:o.name, who:state.who} : {action:"asstSet", edit:true, name:o.name, who:state.who}, n=0;
+    if(rawp && !same(d, o.phone)){ req.phone=d; n++; }
+    if(em && em!==(o.email||"")){ req.email=em; n++; }
+    if(o.k==="i" && dob && dob!==(r.dob||"") && $("tm_d").value!==iso){ req.dob=dob; n++; }
+    if(!n){ er.textContent=(!rawp && o.phone) || (!em && o.email) ? "אי אפשר למחוק פרט מכאן, רק להחליף." : "לא שיניתם כלום."; return; }
+    b.disabled=true; busyOn_(b); er.textContent="";
+    post(req).then(function(j){
+      if(!(j && j.ok)){ b.disabled=false; er.textContent=(o.k==="a" ? ASST_ERR_[j&&j.error] : TM_ERR_[j&&j.error]) || ("לא נשמר: "+((j&&j.error)||"נסו שוב")); return; }
+      if(o.k==="a") state.asst=j.rows||state.asst;
+      else { if(!Array.isArray(state.staff)) state.staff=[]; var x=subStRow_(o.name); if(!x){ x={inst:o.name, dob:""}; state.staff.push(x); } if(req.phone) x.phone=req.phone; if(req.email){ x.email=req.email; x.hasEmail=true; } if(req.dob) x.dob=req.dob; }
+      p.innerHTML=""; busyOk_(); toast("✓ הפרטים נשמרו", "ok"); render();
+    }).catch(function(){ b.disabled=false; er.textContent="אין חיבור. נסו שוב."; });
+  };
 }
 function tmBarHTML_(){
   if(!state.isCoord) return '';
@@ -6187,6 +6286,8 @@ function tmBind_(){
   if($("tm_q")){ $("tm_q").oninput=tmFilter_; tmFilter_(); }
   if($("tm_add")) $("tm_add").onclick=function(){ tmForm_(state.tmTab==="a" ? "a" : "i", ""); };
   document.querySelectorAll("[data-tmph]").forEach(function(b){ b.onclick=function(){ tmForm_("ph", b.dataset.tmph); }; });
+  document.querySelectorAll("[data-tmo]").forEach(function(b){ b.onclick=function(){ state.tmSel = state.tmSel===b.dataset.tmo ? "" : b.dataset.tmo; if(window.sfx) sfx(state.tmSel ? "open" : "close"); render(); }; });
+  document.querySelectorAll("[data-tmed]").forEach(function(b){ b.onclick=function(){ tmEdit_(b.dataset.tmed); }; });
   tmPicBind_();
 }
 // הוספה: מדריך (שם, טלפון, מייל) · עוזר מדריך (שם, קבוצה, טלפון, מייל) · טלפון למדריך שאין לו
@@ -6380,15 +6481,78 @@ function poolBarHTML_(){
   if(!L.length && !u && !Q.length) return '';
   var qRows=!Q.length ? '' : '<div class="rchint'+(L.length ? ' qhead' : '')+'"><b>מאגר פורשים</b> · '+(Q.length===1 ? 'שייט אחד' : Q.length+' שייטים')+'</div>'+
     Q.map(function(st){ var when=st.at ? String(st.at).split(" ")[0].replace(/\/\d+$/, "") : "";
+      if(state.v75) return poolRowHTML_(st, "q", [st.from ? 'קבוצה קודמת: '+st.from : '', when ? 'מ-'+when : ''].filter(String).join(' · '));
       return '<div class="lkrow"><span class="pooln"><b>'+esc(st.name)+'</b><small>'+esc([st.from ? 'קבוצה קודמת: '+st.from : '', when ? 'מ-'+when : ''].filter(String).join(' · '))+'</small></span><button type="button" class="linkbtn" data-quitb="'+esc(st.name)+'">החזרה</button><button type="button" class="lkx" data-quitx="'+esc(st.name)+'" aria-label="למחוק את '+esc(st.name)+' ממאגר הפורשים">✕</button></div>'; }).join('');
   var bar='<button class="clubbar" id="poolbar" aria-expanded="'+op+'"><span class="cbl">חניכים ללא קבוצה</span><span class="cbs">'+(L.length===1 ? 'שייט אחד' : L.length ? L.length+' שייטים' : 'אין')+(Q.length ? ' · '+Q.length+(Q.length===1 ? ' פרש' : ' פרשו') : '')+'</span><span class="cbc">'+(op?'▴':'▾')+'</span></button>';
   var undo=u ? '<div class="rchint gdundo">הקבוצה של '+esc(u.lbl)+' נמחקה.<button type="button" class="linkbtn" id="gd_undo">שחזור הקבוצה</button></div>' : '';
   if(!op) return '<div class="clubwrap" id="poolwrap">'+bar+undo+'</div>';
-  return '<div class="clubwrap" id="poolwrap">'+bar+undo+'<div class="clubbody lkbody">'+(L.length ? '<div class="rchint">כשפותחים קבוצה חדשה, השייטים האלה מופיעים בחיפוש. מי שנכנס לקבוצה יוצא מכאן.</div>' : '')+
-    L.map(function(st){ return '<div class="lkrow"><span class="pooln"><b>'+esc(st.name)+'</b>'+(st.from ? '<small>קבוצה קודמת: '+esc(st.from)+'</small>' : '')+'</span><button type="button" class="lkx" data-poolx="'+esc(st.name)+'" aria-label="להוציא את '+esc(st.name)+' מהמאגר">✕</button></div>'; }).join('')+qRows+'</div></div>';
+  return '<div class="clubwrap" id="poolwrap">'+bar+undo+'<div class="clubbody lkbody">'+(L.length ? '<div class="rchint">'+(state.v75 ? 'לחיצה על שייט פותחת את הפרטים שלו ואת אפשרויות השיבוץ. מי שנכנס לקבוצה יוצא מכאן.' : 'כשפותחים קבוצה חדשה, השייטים האלה מופיעים בחיפוש. מי שנכנס לקבוצה יוצא מכאן.')+'</div>' : '')+
+    L.map(function(st){ if(state.v75) return poolRowHTML_(st, "p", st.from ? 'קבוצה קודמת: '+st.from : '');
+      return '<div class="lkrow"><span class="pooln"><b>'+esc(st.name)+'</b>'+(st.from ? '<small>קבוצה קודמת: '+esc(st.from)+'</small>' : '')+'</span><button type="button" class="lkx" data-poolx="'+esc(st.name)+'" aria-label="להוציא את '+esc(st.name)+' מהמאגר">✕</button></div>'; }).join('')+qRows+'</div></div>';
+}
+// (טל 11/12 23:17 · 12/12 19:18 · 12/12 23:13) לחיצה על שייט ב"חניכים ללא קבוצה" / במאגר הפורשים: הפרטים, איפה היה, הצעות שיבוץ לפי גיל, חיפוש קבוצה,
+// קבוצה חדשה, והעברה למאגר הפורשים. אין יותר ✕ שמוחק שייט מ"ללא קבוצה" בלחיצה אחת — מחיקה סופית רק ממאגר הפורשים.
+function poolAge_(st){ var a=parseInt(st && st.age, 10); if(a>0 && a<100) return a; var p=parseDob(st && st.dob); if(!p || !p.y) return 0;
+  var t=new Date(), x=t.getFullYear()-p.y; if(t.getMonth()+1<p.m || (t.getMonth()+1===p.m && t.getDate()<p.d)) x--; return (x>0 && x<100) ? x : 0; }
+function poolGAges_(g){ var L=(g.students||[]).map(poolAge_).filter(Boolean).sort(function(a,b){ return a-b; }); return L.length ? {min:L[0], max:L[L.length-1], med:L[Math.floor((L.length-1)/2)], n:L.length} : null; }
+function poolGLbl_(g){ var ty=groupType(g); return g.day+(ty ? ' · '+ty : '')+' · '+(cleanInst(g.instructor)||'בלי מדריך'); }
+function poolGRowHTML_(g){ var t=groupSlot(g), n=(g.students||[]).length, A=poolGAges_(g);
+  return '<button type="button" class="poolg" data-poolg="'+(state.all||[]).indexOf(g)+'"><b>'+esc(poolGLbl_(g))+'</b><span>'+esc((BRN[g.branch]||g.branch)+(t ? ' · \u2066'+t.start+'–'+t.end+'\u2069' : '')+(A ? ' · '+(A.min===A.max ? 'גיל '+A.min : 'גילאי '+A.min+'–'+A.max) : '')+' · '+(n===1 ? 'שייט אחד' : n+' שייטים'))+'</span></button>'; }
+function poolIn_(g, st){ var f=sFold_(st.name); return (g.students||[]).some(function(x){ return sFold_(x.name)===f; }); }
+function poolSug_(st){ var a=poolAge_(st); if(!a) return [];
+  return (state.all||[]).map(function(g){ var A=poolGAges_(g); return (A && A.n>=2 && !poolIn_(g, st)) ? {g:g, d:Math.abs(A.med-a)} : null; }).filter(function(x){ return x && x.d<=2; })
+    .sort(function(x,y){ return x.d-y.d || (x.g.students||[]).length-(y.g.students||[]).length; }).slice(0,3).map(function(x){ return x.g; }); }
+function poolFind_(q, st){ q=sFold_(q); if(q.length<2) return []; var ws=q.split(" ");
+  return (state.all||[]).filter(function(g){ var hay=sFold_([g.day, cleanInst(g.instructor), BRN[g.branch]||g.branch, groupType(g)||""].join(" ")); return ws.every(function(w){ return hay.indexOf(w)>-1; }) && !poolIn_(g, st); }).slice(0,8); }
+function poolRowHTML_(st, src, sub){ var key=src+"|"+sFold_(st.name), op=state.poolSel===key;
+  return '<div class="lkrow poolrow'+(op ? ' op' : '')+'"><button type="button" class="poolnb" data-poolo="'+esc(key)+'" aria-expanded="'+op+'"><span class="pooln"><b>'+esc(st.name)+'</b>'+(sub ? '<small>'+esc(sub)+'</small>' : '')+'</span><span class="cbc" aria-hidden="true">'+(op ? '▴' : '▾')+'</span></button></div>'+(op ? poolDetHTML_(st, src) : ''); }
+function poolDetHTML_(st, src){
+  var a=poolAge_(st), tel=String(st.phone||"").replace(/[^\d+]/g,""), bits=[a ? 'גיל '+a : '', st.gender||'', st.shirt ? 'חולצה '+st.shirt : '', st.dob ? 'תאריך לידה '+st.dob : ''].filter(String);
+  var H='<div class="pooldet" data-poold="'+esc(src+"|"+sFold_(st.name))+'">';
+  if(src==="p"){ if(bits.length) H+='<div class="poolinf">'+esc(bits.join(' · '))+'</div>';
+    if(st.parent || tel) H+='<div class="poolinf">'+esc(st.parent ? 'הורה: '+st.parent : 'טלפון הורה')+(tel ? ' · <a href="tel:'+esc(tel)+'" dir="ltr">'+esc(st.phone)+'</a>' : '')+'</div>';
+    if(!bits.length && !st.parent && !tel) H+='<div class="poolinf">אין פרטים נוספים רשומים.</div>'; }
+  else if(a) H+='<div class="poolinf">גיל '+a+'</div>';
+  var sug=poolSug_(st);
+  H+='<div class="addstep">שיבוץ בקבוצה</div>'+
+    (sug.length ? '<div class="rchint">הצעות לפי גיל:</div><div class="poolres">'+sug.map(poolGRowHTML_).join('')+'</div>' : '<div class="rchint">'+(a ? 'אין קבוצה בגיל קרוב. אפשר לחפש קבוצה.' : 'אין גיל רשום, אז אין הצעות. אפשר לחפש קבוצה.')+'</div>')+
+    '<input id="pool_q" class="asin" type="search" autocomplete="off" maxlength="40" placeholder="חיפוש קבוצה: מדריך, יום או סניף" aria-label="חיפוש קבוצה" value="'+esc(state.poolQ||"")+'"><div class="poolres" id="pool_res"></div>'+
+    '<div class="rcerr" id="pool_err" role="alert"></div>'+
+    '<div class="rcrow poolacts">'+(src==="p" ? '<button type="button" class="asin" id="pool_ng" aria-expanded="'+(!!state.poolNg)+'">קבוצה חדשה</button><button type="button" class="asin" id="pool_quit">למאגר הפורשים</button>'
+      : '<button type="button" class="asin" id="pool_back">החזרה ל"ללא קבוצה"</button><button type="button" class="asin poolrm" id="pool_del">מחיקה מהמאגר</button>')+'</div>'+
+    (src==="p" && state.poolNg ? '<div class="rchint">באיזה יום הקבוצה החדשה?</div><div class="hchips" role="group" aria-label="היום של הקבוצה החדשה">'+TM_DAYS_.slice(0,6).map(function(d, i){ return '<button type="button" class="hchip" data-poolday="'+i+'">'+esc(d)+'</button>'; }).join('')+'</div>' : '');
+  return H+'</div>';
+}
+var POOL_ERR_={ "already in group":"השייט כבר רשום בקבוצה הזאת.", "not found":"השייט כבר לא ברשימה. רעננו את המסך.", "full":"המאגר מלא. מחקו ממנו שייטים ישנים ונסו שוב." };
+function poolDetBind_(){
+  var det=document.querySelector(".pooldet"); if(!det) return;
+  var key=det.dataset.poold, src=key.charAt(0), fold=key.slice(2), st=((src==="q" ? state.quit : state.pool)||[]).filter(function(x){ return sFold_(x.name)===fold; })[0]; if(!st) return;
+  var er=function(m){ if($("pool_err")) $("pool_err").textContent=m||""; }, busy=false;
+  var fail=function(j){ busy=false; var e=String((j && j.error)||""); er(POOL_ERR_[e] || (/^(student|group) /.test(e) ? rosErr_(e) : "לא נשמר: "+(e||"נסו שוב"))); };
+  var took=function(j, msg, reload){ state.pool=j.rows||[]; state.quit=j.quit||state.quit||[]; state.poolSel=""; state.poolQ=""; state.poolNg=false; toast(msg, "ok");
+    if(reload){ try{ localStorage.removeItem("att_cache"); }catch(e){} state.touched=false; load(); } else render(); };
+  var place=function(g){ if(busy || !g) return; if(!confirm("לשבץ את "+st.name+" בקבוצה: "+poolGLbl_(g)+", "+(BRN[g.branch]||g.branch)+"?")) return; busy=true; er("");
+    post({action:"poolPlace", who:state.who, name:st.name, src:src==="q" ? "quit" : "pool", branch:g.branch, day:g.day, group:g.instructor, head:g.head}).then(function(j){
+      if(!(j && j.ok)) return fail(j); busy=false; took(j, "✓ "+st.name+" בקבוצה: "+poolGLbl_(g), true); }).catch(function(){ busy=false; er("אין חיבור. נסו שוב."); }); };
+  det.addEventListener("click", function(e){ var b=e.target.closest && e.target.closest("[data-poolg]"); if(b) place((state.all||[])[+b.dataset.poolg]); });
+  var q=$("pool_q"), draw=function(){ state.poolQ=q.value; var R=poolFind_(q.value, st); $("pool_res").innerHTML=R.length ? R.map(poolGRowHTML_).join('') : (sFold_(q.value).length>=2 ? '<div class="rchint">לא נמצאה קבוצה כזאת.</div>' : ''); };
+  if(q){ q.oninput=draw; draw(); }
+  var quitDo=function(op, ask, done){ if(busy || !confirm(ask)) return; busy=true; er("");
+    post({action:"quitSet", who:state.who, name:st.name, op:op}).then(function(j){ if(!(j && j.ok)) return fail(j); busy=false; took(j, done, false); }).catch(function(){ busy=false; er("אין חיבור. נסו שוב."); }); };
+  if($("pool_quit")) $("pool_quit").onclick=function(){ quitDo("quit", "להעביר את "+st.name+" למאגר הפורשים?", "✓ "+st.name+" במאגר הפורשים"); };
+  if($("pool_back")) $("pool_back").onclick=function(){ quitDo("back", "להחזיר את "+st.name+' ל"חניכים ללא קבוצה"?', "✓ "+st.name+' ב"חניכים ללא קבוצה"'); };
+  if($("pool_del")) $("pool_del").onclick=function(){ quitDo("del", "למחוק את "+st.name+" ממאגר הפורשים? אי אפשר לבטל.", "✓ "+st.name+" נמחק ממאגר הפורשים"); };
+  if($("pool_ng")) $("pool_ng").onclick=function(){ state.poolNg=!state.poolNg; render(); };
+  det.querySelectorAll("[data-poolday]").forEach(function(b){ b.onclick=function(){   // הטופס הרגיל של קבוצה חדשה, בסידור העבודה, ביום הקרוב שנבחר, עם השייט כבר בפנים
+    var i=+b.dataset.poolday, d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()+((i-d.getDay()+7)%7)); var ds=dmy_(d);
+    state.ng={ds:ds, branch:/יפו/.test(st.from||"") ? "jaffa" : "ta", inst:"", type:"", sel:[{name:norm(st.name), phone:st.phone||"", parent:st.parent||"", age:st.age||"", dob:st.dob||"", gender:st.gender||"", shirt:st.shirt||""}], q:"", add:false};
+    state.ngOpen=ds; state.wpPlus=""; state.wpOpen=true; state.wpAnchor=d.getTime(); state.wpMonth=monthKey(d); state.wpCalSel=ds; state.poolNg=false; state.poolSel=""; state.b1T=0;
+    render(); setTimeout(function(){ var el=$("ngform"); if(el) el.scrollIntoView({behavior:"smooth", block:"start"}); }, 150); }; });
 }
 function poolBind_(){
   if($("poolbar")) $("poolbar").onclick=function(){ state.poolOpen=!state.poolOpen; if(window.sfx) sfx(state.poolOpen ? "open" : "close"); render(); };
+  document.querySelectorAll("[data-poolo]").forEach(function(b){ b.onclick=function(){ state.poolSel = state.poolSel===b.dataset.poolo ? "" : b.dataset.poolo; state.poolQ=""; state.poolNg=false; if(window.sfx) sfx(state.poolSel ? "open" : "close"); render(); }; });
+  poolDetBind_();
   document.querySelectorAll("[data-poolx]").forEach(function(b){ b.onclick=function(){ var nm=b.dataset.poolx; if(!confirm("להוציא את "+nm+" מהמאגר?")) return; b.disabled=true;
     post({action:"poolDel", who:state.who, name:nm}).then(function(j){ if(j && j.ok){ state.pool=j.rows||[]; toast("✓ "+nm+" יצא מהמאגר", "ok"); render(); } else { b.disabled=false; toast("לא נמחק. נסו שוב", "bad"); } }).catch(function(){ b.disabled=false; toast("אין חיבור", "bad"); }); }; });
   var quitDo=function(b, nm, op, ask, done){ if(!confirm(ask)) return; b.disabled=true;
@@ -6797,7 +6961,7 @@ function rcRender_(scroll){
     var brs=Object.keys(BRN).filter(function(k){ return (state.all||[]).some(function(g){ return g.branch===k; }); });
     if(rc.br!=="all" && brs.indexOf(rc.br)<0) rc.br="all";
     H+='<div class="rcf"><input id="rc_name" class="asin" maxlength="60" autocomplete="off" placeholder="שם השייט" aria-label="שם השייט" value="'+esc(rc.f.name)+'">'+
-      '<div class="rcrow"><label class="evtl rcdob"><span>תאריך לידה</span><input id="rc_dob" class="asin" type="date" aria-label="תאריך לידה" min="'+rcIso_(-25)+'" max="'+rcIso_(-2)+'" value="'+esc(rc.f.dob||"")+'"></label><input id="rc_shirt" class="asin" maxlength="8" autocomplete="off" placeholder="מידת חולצה" aria-label="מידת חולצה" value="'+esc(rc.f.shirt)+'"></div>'+
+      '<div class="rcrow"><label class="evtl rcdob"><span>תאריך לידה</span><input id="rc_dob" class="asin" type="date" aria-label="תאריך לידה" min="'+rcIso_(-25)+'" max="'+rcIso_(-2)+'" value="'+esc(rc.f.dob||"")+'"></label>'+shirtSelHTML_("rc_shirt", rc.f.shirt)+'</div>'+
       '<input id="rc_parent" class="asin" maxlength="40" autocomplete="off" placeholder="שם הורה" aria-label="שם הורה" value="'+esc(rc.f.parent)+'">'+
       '<input id="rc_phone" class="asin" type="tel" inputmode="tel" maxlength="20" autocomplete="off" dir="ltr" style="text-align:right" placeholder="טלפון הורה" aria-label="טלפון הורה" value="'+esc(rc.f.phone)+'"></div>'+
       (brs.length>1 ? '<div class="hchips" id="rc_br">'+[["all","כל הסניפים"]].concat(brs.map(function(k){ return [k, BRN[k]]; })).map(function(o){ return '<button type="button" class="hchip'+(rc.br===o[0]?' on':'')+'" data-rcbr="'+o[0]+'" aria-pressed="'+(rc.br===o[0])+'">'+esc(o[1])+'</button>'; }).join('')+'</div>' : '')+
@@ -7280,6 +7444,24 @@ function saveAssign(g){
 }
 
 $("ov").addEventListener("click", function(e){ if(e.target.id==="ov") closeCard(); });
+// (טל 12/12 23:14) כפתור "חזור" של אנדרואיד. המעטפת שואלת כמה שלבים פתוחים כאן (abDepth_) ומבקשת לסגור את העליון (abBack_).
+// שלבים, מלמטה למעלה: מסך הנוכחות של קבוצה · טופס פתוח במסך (לפי כפתור הביטול / הסגירה שלו) · חלונות.
+function abForm_(){ var L=document.querySelectorAll('#main button[id$="_x"], #main button[id$="_cancel"], #main button[id$="_close"]'), b=null;
+  for(var i=0;i<L.length;i++){ if(L[i].offsetParent && /^(ביטול|סגור|סגירה)$/.test((L[i].textContent||"").trim())) b=L[i]; } return b; }
+window.abDepth_=function(){ try{ var n=0;
+  if(HOURS_MODE && !PARENT_MODE && state.view==="att") n++;
+  if(abForm_()) n++;
+  ["ov","hov","wpov"].forEach(function(id){ var e=$(id); if(e && !e.hidden) n++; });
+  return n+document.querySelectorAll("body > .ov:not([id]), body > .phov").length; }catch(e){ return 0; } };
+window.abBack_=function(){ try{
+  var x=document.querySelector("body > .phov") || document.querySelector("body > .ov:not([id])"); if(x){ x.click(); return; }
+  if(!$("wpov").hidden){ closeSchedule(); return; }
+  if(!$("hov").hidden){ closeHours(); return; }
+  if(!$("ov").hidden){ closeCard(); return; }
+  var b=abForm_(); if(b){ b.click(); return; }
+  if(HOURS_MODE && !PARENT_MODE && state.view==="att"){ state.view="home"; render(); window.scrollTo(0,0); }
+}catch(e){} };
+if(window.parent!==window) document.addEventListener("click", function(){ try{ if(window.parent.abTap_) window.parent.abTap_(); }catch(e){} }, true);
 
 boot();
 </script>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261212-2212">
+<meta name="build" content="20261215-1501">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=9"></script>
@@ -1724,8 +1724,11 @@ function loadFrame(id, url){
   const f=$(id); if(!f) return;
   if(f.getAttribute("src") && f.dataset.who===frameWho()) return;
   const again=!!f.getAttribute("src"); f.dataset.who=frameWho();
-  f.setAttribute("src", url + (BUILD ? "&b="+BUILD : "") + (again ? "&r="+Date.now() : ""));   // b = גרסה → אחרי עדכון נטען הקובץ החדש, לא עותק שמור
+  frameGo_(f, url + (BUILD ? "&b="+BUILD : "") + (again ? "&r="+Date.now() : ""));   // b = גרסה → אחרי עדכון נטען הקובץ החדש, לא עותק שמור
 }
+// (טל 12/12 23:14) באנדרואיד טעינה חוזרת של מסך מוטמע מחליפה את הדף במקום להוסיף רשומה להיסטוריה, כדי ש"חזור" לא יחזיר לטעינה הקודמת
+function frameGo_(f, u){ if(AB_ON && f.getAttribute("src")){ try{ f.contentWindow.location.replace(u); return; }catch(e){} } f.setAttribute("src", u); }
+const AB_ON=/Android/i.test(navigator.userAgent||"");
 // (רון) אחרי עדכון באתר הטלפון שומר עותק ישן עד ~10 דקות. בפתיחה (ובחזרה לאפליקציה אחרי הפסקה) בודקים אם יש גרסה חדשה וטוענים אותה.
 const BUILD=(document.querySelector('meta[name="build"]')||{}).content||"";
 let hiddenAt_=0;
@@ -2096,7 +2099,7 @@ function updateHoursTab(){ try{ devBar_(); $("tab-hours").hidden = !(hoursTabAll
 var PARENTS_ON=true; try{ if(/[?&]parents=0/.test(location.search)) localStorage.setItem("parents","0"); if(/[?&]parents=1/.test(location.search)) localStorage.removeItem("parents"); PARENTS_ON=localStorage.getItem("parents")!=="0"; }catch(e){}
 function pKids(){ try{ var a=JSON.parse(localStorage.getItem("pkids")||"[]"); return Array.isArray(a) ? a.map(function(n){ return String(n||"").replace(/\s+/g," ").trim(); }).filter(function(n){ return n.split(" ").length>1; }).slice(0,4) : []; }catch(e){ return []; } }
 function isParent(){ try{ return PARENTS_ON && localStorage.getItem("role")==="parent" && pKids().length>0; }catch(e){ return false; } }
-function parentFrame_(){ var f=$("parentFrame"), k=pKids().join("|"); if(!f || (f.getAttribute("src") && f.dataset.who===k)) return; f.dataset.who=k; f.setAttribute("src", "attendance.html?embed=1&parent=1"+(BUILD?"&b="+BUILD:"")+"&r="+Date.now()); }
+function parentFrame_(){ var f=$("parentFrame"), k=pKids().join("|"); if(!f || (f.getAttribute("src") && f.dataset.who===k)) return; f.dataset.who=k; frameGo_(f, "attendance.html?embed=1&parent=1"+(BUILD?"&b="+BUILD:"")+"&r="+Date.now()); }
 // (רון 1/12) סדר הכניסה: קודם כולם כותבים שם (כמו תמיד). מי שהשם שלו לא של מדריך / רכז נשאל פעם אחת "חניך או הורה?" (role = "kid" / "parent").
 // הורה כותב אחר כך את שם הילד; השם שנכתב בהתחלה הוא שם ההורה — כך יודעים מי נכנס ומי התחייב לסבב השוקו.
 function roleStaff_(n){ try{ return looksStaff(n) || attIsCoord(n); }catch(e){ return false; } }
@@ -2696,6 +2699,52 @@ window.addEventListener("message", function(e){
 });
 updateAttTab(); updateStatsTab(); updateHoursTab(); ensureRoster(); updCodeMenu(); stCheck();
 window.addEventListener("hashchange",()=>showTab(location.hash.slice(1)));
+// (טל 12/12 23:14) כפתור "חזור" של אנדרואיד: כל לחיצה סוגרת את הדבר האחרון שנפתח (חלון, טופס, כרטיס, קבוצה). כשאין מה לסגור הוא חוזר ללשונית הקודמת כמו תמיד, ומהמסך הראשי יוצא מהאפליקציה.
+// על כל שלב פתוח יש רשומה אחת בהיסטוריה של הדפדפן (state.ab = מספר השלב). הרשומות נוספות אחרי לחיצה של המשתמש, ויורדות כשסוגרים בכפתור שבמסך. באייפון אין כפתור כזה, ושם שום דבר מזה לא רץ.
+const AB_SHUT=[["lightbox","lbClose"],["shareModal","shareClose"],["fbModal","fbCancel"],["delPick","delNo"],["outPick","outNo"],["accPick","accClose"],["pushPick","pushClose"],["meSheet","meClose"]];
+let abBusy=0, abOff=false, abT1=0, abT2=0;
+function abOpen_(id){ const e=$(id); return !!e && !e.hidden && getComputedStyle(e).display!=="none"; }
+function abFrame_(){ try{ const f=[...document.querySelectorAll("iframe")].find(x=>x.offsetParent), w=f && f.contentWindow; return (w && typeof w.abDepth_==="function") ? w : null; }catch(e){ return null; } }
+function abDepth_(){
+  if(abOff) return 0;
+  try{
+    const mine=AB_SHUT.map(x=>x[0]);
+    if([...document.querySelectorAll(".pick")].some(e=>!e.hidden && mine.indexOf(e.id)<0 && getComputedStyle(e).display!=="none")) return 0;   // מסכי כניסה ושאלות חובה: "חזור" לא סוגר אותם
+    let n=AB_SHUT.filter(x=>abOpen_(x[0])).length;
+    if(document.documentElement.classList.contains("sideopen")) n++;
+    const w=abFrame_(); if(w) n+=w.abDepth_()|0;
+    return n;
+  }catch(e){ return 0; }
+}
+function abBack_(){
+  for(const x of AB_SHUT){ if(abOpen_(x[0])){ const b=$(x[1]); if(b) b.click(); else $(x[0]).hidden=true; return; } }
+  if(document.documentElement.classList.contains("sideopen")){ $("navScrim").click(); return; }
+  const w=abFrame_(); if(w && w.abDepth_()>0) w.abBack_();
+}
+function abAt_(){ try{ return (history.state && history.state.ab)|0; }catch(e){ return 0; } }
+function abNow_(){
+  if(!AB_ON || abBusy) return;
+  const d=abDepth_(), at=abAt_();
+  try{
+    if(d>at){ for(let i=at+1;i<=d;i++) history.pushState({ab:i}, ""); }
+    else if(d<at){ abBusy=setTimeout(function(){ abBusy=0; }, 1200); history.go(d-at); }   // נסגר בכפתור שבמסך: מורידים את הרשומות המיותרות
+  }catch(e){}
+}
+function abSync_(){ if(!AB_ON) return; clearTimeout(abT1); clearTimeout(abT2); abT1=setTimeout(abNow_, 80); abT2=setTimeout(abNow_, 700); }
+function abTap_(){ abOff=false; abSync_(); }
+window.abTap_=abTap_;   // המסכים המוטמעים מדווחים על כל לחיצה
+if(AB_ON){
+  document.addEventListener("click", abTap_, true);
+  window.addEventListener("popstate", function(){
+    if(abBusy){ clearTimeout(abBusy); abBusy=0; abSync_(); return; }   // תזוזה שלנו, אחרי סגירה בכפתור שבמסך
+    setTimeout(function(){   // קודם הלשונית מתחלפת (אם "חזור" החזיר ללשונית הקודמת), ורק אז סופרים
+      const d=abDepth_(), at=abAt_();
+      if(at<d){ for(let i=0;i<d-at;i++) abBack_(); if(abDepth_()>at) abOff=true; }   // משהו לא נסגר: מוותרים עד הלחיצה הבאה, כדי שאף פעם לא נתקעים בלי יציאה
+      abSync_();
+    }, 30);
+  });
+  setInterval(abNow_, 2000);
+}
 showTab(location.hash.slice(1));
 
 /* ---------- report form ---------- */
