@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261215-2316">
+<meta name="build" content="20261216-2358">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=9"></script>
@@ -1659,6 +1659,14 @@ const store = { get(k){try{return localStorage.getItem(sk(k))}catch(e){return nu
 
 const API = ORG_OK ? ORGS[ORG].api : "";
 let db = null, reports = [], selected = new Set(), boatFilter = "open", requests = [];
+// (רון 16/12) מי פונה: איש צוות — האסימון והשם; שייט — השם והטלפון (או האסימון) שאומת. נשלח בגוף הבקשה, לא בכתובת
+function repId_(){ try{ const t = stTok(), w = curWho(); if(t) return {tok:t, who:w};
+  if(localStorage.getItem("role")==="kid" && w){ const p = pPhones()[w]; if(p) return {kid:w, kph:String(p)}; } }catch(e){} return {}; }
+// מה השרת החזיר: "staff" / "kid" / "" (לא מזוהה). null = שרת שעוד לא בודק
+let repRole = null;
+const repMay = () => repRole !== "", repStaff = () => repRole === null || repRole === "staff" || repRole === "check";
+const repOwn = r => repStaff() || (repRole === "kid" && stFold(r.reporter) === stFold(curWho()));
+const failMsg = (e, t) => e && e.message==="auth" ? "כדי לשנות כאן צריך להיכנס עם השם והסיסמה" : e && e.message==="not yours" ? "אפשר למחוק רק דיווח שלך" : t;
 const pendingDel = new Map();
 // a boat added by mistake: deleted (all its reports + off the boat list) after a short undo window
 const pendingBoat = new Map();
@@ -2919,7 +2927,7 @@ $("reqSend").addEventListener("click", ()=>{
 $("pinGo").addEventListener("click", async ()=>{
   const p = $("pinIn").value.trim(); if(!p) return;
   try{ await api("checkPin",{pin:p}); pin = p; store.set("pin", p); $("pinIn").value=""; $("reqPanel").hidden = true; renderAdmin(); toast("מצב עריכה פעיל"); }
-  catch(e){ shakeEl_($("pinIn")); toast(e.message==="pin_locked" ? "יותר מדי ניסיונות. נסו שוב בעוד 15 דקות" : "קוד לא נכון",true); }
+  catch(e){ shakeEl_($("pinIn")); toast(e.message==="auth" ? "קודם נכנסים עם קוד המדריכים או עם הסיסמה" : e.message==="pin_locked" ? "יותר מדי ניסיונות. נסו שוב בעוד 15 דקות" : "קוד לא נכון",true); }
 });
 $("pinOut").addEventListener("click", ()=>{ pin=""; store.set("pin",""); $("editPanel").hidden=true; renderAdmin(); });
 $("reqList").addEventListener("click", async e=>{
@@ -3101,7 +3109,7 @@ $("mnShare").addEventListener("click", ()=>{ document.documentElement.classList.
 $("mnCode").addEventListener("click", ()=>{ document.documentElement.classList.remove("sideopen");
   $("newCode").value=""; $("newCodeErr").hidden=true; $("codeNow").textContent = stGet("att_open")==="1" ? "עוד לא נקבע קוד — כרגע כל מי שכתב שם של מדריך נכנס." : "";
   $("codePick").hidden=false; setTimeout(()=>$("newCode").focus(), 50);
-  if(stTok()){ const api=stGet("att_api"); fetch(api+"?action=codeGet&tok="+encodeURIComponent(stTok())).then(r=>r.json()).then(j=>{ if(j&&j.ok&&j.code) $("codeNow").textContent="הקוד הנוכחי: "+j.code; }).catch(()=>{}); }
+  if(stTok()){ const api=stGet("att_api"); fetch(api, {method:"POST", body:JSON.stringify({action:"codeGet", tok:stTok(), who:curWho()})}).then(r=>r.json()).then(j=>{ if(j&&j.ok&&j.code) $("codeNow").textContent="הקוד הנוכחי: "+j.code; }).catch(()=>{}); }
 });
 $("newCodeCancel").addEventListener("click", ()=>{ $("codePick").hidden=true; });
 function saveNewCode(){
@@ -3425,7 +3433,7 @@ function snack(msg, undo, label){
 $("snackUndo").addEventListener("click", ()=>{ const u = snackUndo; snackUndo = null; $("snack").hidden = true; if(u) u(); });
 async function commitDel(id){
   if(!pendingDel.has(id)) return; pendingDel.delete(id);
-  try{ await api("delete",{id}); }catch(e){ snack("המחיקה נכשלה, בדקו את החיבור לאינטרנט"); load(); }
+  try{ await api("delete",{id}); }catch(e){ snack(failMsg(e, "המחיקה נכשלה, בדקו את החיבור לאינטרנט")); lastSig = ""; load(); }
 }
 async function commitBoatDel(k){
   if(!pendingBoat.has(k)) return;
@@ -3435,7 +3443,7 @@ async function commitBoatDel(k){
     const l = (fleetB[branch]||{})[type]; if(Array.isArray(l)) fleetB[branch][type] = l.filter(n=>normBoat(n)!==boat);
     allReports = allReports.filter(r=>boatKey(brOf(r), typeOf(r), r.boat)!==k);
     pendingBoat.delete(k); applyView(); render(); load();
-  }catch(e){ pendingBoat.delete(k); applyView(); render(); snack("מחיקת הסירה נכשלה, בדקו את החיבור לאינטרנט"); load(); }
+  }catch(e){ pendingBoat.delete(k); applyView(); render(); snack(failMsg(e, "מחיקת הסירה נכשלה, בדקו את החיבור לאינטרנט")); load(); }
 }
 function flushDeletes(){ for(const [id,t] of [...pendingDel]){ clearTimeout(t); commitDel(id); } for(const [k,t] of [...pendingBoat]){ clearTimeout(t); commitBoatDel(k); } }
 document.addEventListener("visibilitychange", ()=>{ if(document.hidden) flushDeletes(); });
@@ -3446,7 +3454,7 @@ async function sendComment(id){
   const by = $("who").value.trim();
   r.comments = [...(r.comments||[]), {by, text, at:Date.now()}]; inp.blur(); renderBoats();
   try{ const j = await api("comment",{id, text, by}); r.comments = j.comments || r.comments; renderBoats(); }
-  catch(e){ r.comments = r.comments.slice(0,-1); renderBoats(); snack("ההערה לא נשמרה, בדקו את החיבור לאינטרנט"); }
+  catch(e){ r.comments = r.comments.slice(0,-1); renderBoats(); snack(failMsg(e, "ההערה לא נשמרה, בדקו את החיבור לאינטרנט")); }
 }
 $("boatsList").addEventListener("click", e=>{ const b = e.target.closest && e.target.closest("[data-buy]"); if(b){ e.stopPropagation(); buySetCard(b.dataset.bkey, b.dataset.buy, b); } }, true);
 $("boatsList").addEventListener("keydown", e=>{ if(e.key==="Enter" && e.target.dataset.cin){ e.preventDefault(); sendComment(e.target.dataset.cin); } });
@@ -3462,10 +3470,10 @@ function itemRow(r, title){
       ${r.note?`<div class="inote">${esc(r.note)}</div>`:""}
       ${r.photo?`<img class="thumb phload" data-photo="${esc(r.id)}" alt="תמונה של התקלה" title="הגדל">`:""}
       ${(r.comments||[]).length?`<div class="cmts">${r.comments.map(c=>`<div class="cmt"><b>${esc(c.by||"ללא שם")}:</b> ${esc(c.text)}</div>`).join("")}</div>`:""}
-      ${openMore.has(r.id)?`<div class="extra"><span>דווח ע"י ${esc(r.reporter||"ללא שם")} · ${date}${done && r.fixedBy ? ` · תוקן ע"י ${esc(r.fixedBy)}` : ""}</span><button class="del" data-del="${r.id}">מחק דיווח</button>
-        <div class="addc"><input type="text" maxlength="200" placeholder="הוסף הערה, למשל: זה בעצם סירה 54" data-cin="${r.id}" aria-label="הערה"><button type="button" class="ghost" data-csend="${r.id}">שלח</button></div></div>`:""}
+      ${openMore.has(r.id)?`<div class="extra"><span>${repMay() ? `דווח ע"י ${esc(r.reporter||"ללא שם")} · ` : "דווח ב-"}${date}${done && r.fixedBy ? ` · תוקן ע"י ${esc(r.fixedBy)}` : ""}</span>${repOwn(r)?`<button class="del" data-del="${r.id}">מחק דיווח</button>`:""}
+        ${!repMay()?"":`<div class="addc"><input type="text" maxlength="200" placeholder="הוסף הערה, למשל: זה בעצם סירה 54" data-cin="${r.id}" aria-label="הערה"><button type="button" class="ghost" data-csend="${r.id}">שלח</button></div>`}</div>`:""}
     </div>
-    ${done?`<button class="undo" data-fix="${r.id}" data-st="open">החזר</button>`:`<button class="fixbtn" data-fix="${r.id}" data-st="fixed">סמן כתוקן ✓</button>`}
+    ${!repMay()?"":done?`<button class="undo" data-fix="${r.id}" data-st="open">החזר</button>`:`<button class="fixbtn" data-fix="${r.id}" data-st="fixed">סמן כתוקן ✓</button>`}
     <button class="dots" data-more="${r.id}" aria-label="פרטים נוספים" aria-expanded="${openMore.has(r.id)}">⋯</button>
   </div>`;
 }
@@ -3544,7 +3552,7 @@ function renderBoats(){
       </button>
       ${exp?`<div class="rows">${c.rs.map(r=>itemRow(r, groupBy==="boat" ? r.part : (byName(typeOf(r)) ? bname(r) : "סירה "+bname(r)))).join("")}</div>`:""}
       ${exp && bst!==null ? `<div class="buyrow"><span>${bst==="mixed" ? "חלק מהדיווחים כבר סווגו. הבחירה תחול על כולם." : "יש חלק כזה במחסן, או שצריך לקנות?"}</span><button type="button" data-buy="stock" data-bkey="${esc(c.key)}" aria-pressed="${bst==="stock"}">יש במחסן</button><button type="button" data-buy="buy" data-bkey="${esc(c.key)}" aria-pressed="${bst==="buy"}">לרכש</button></div>` : ""}
-      ${exp && groupBy==="boat" ? `<div class="delboatrow"><button type="button" class="bmore" data-bmore="${esc(c.key)}" aria-expanded="${openBoatMore.has(c.key)}">⋯ עוד</button>${openBoatMore.has(c.key)?`<button type="button" class="delboat" data-delboat="${esc(c.key)}" data-title="${esc(title)}">🗑 הסירה הזו לא קיימת? מחיקת הסירה</button>`:""}</div>` : ""}
+      ${exp && groupBy==="boat" && repStaff() ? `<div class="delboatrow"><button type="button" class="bmore" data-bmore="${esc(c.key)}" aria-expanded="${openBoatMore.has(c.key)}">⋯ עוד</button>${openBoatMore.has(c.key)?`<button type="button" class="delboat" data-delboat="${esc(c.key)}" data-title="${esc(title)}">🗑 הסירה הזו לא קיימת? מחיקת הסירה</button>`:""}</div>` : ""}
     </div>`;
   }).join("");
   observeThumbs();
@@ -3591,7 +3599,7 @@ $("boatsList").addEventListener("click", async e=>{
     r.status = st; r.fixedAt = st==="fixed" ? Date.now() : null; r.fixedBy = st==="fixed" ? by : ""; render();
     if(st==="fixed") snack(`${r.part} סומן כתוקן`, async ()=>{ r.status="open"; r.fixedAt=null; render(); try{ await api("update",{id, status:"open"}); }catch(e){ load(); } });
     try{ await api("update",{id, status:st, by}); }
-    catch(err){ Object.assign(r, prev); render(); snack("השמירה נכשלה, בדקו את החיבור לאינטרנט"); }
+    catch(err){ Object.assign(r, prev); render(); snack(failMsg(err, "השמירה נכשלה, בדקו את החיבור לאינטרנט")); }
     return;
   }
   const ph = e.target.closest("[data-photo]");
@@ -3890,7 +3898,7 @@ const FUEL_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 function fuelOpen(){ return allReports.filter(r=>r.status==="open" && isMotor(typeOf(r)) && norm(r.part)==="לתדלק" && !pendingDel.has(r.id) && !boatGone(r)); }
 function renderFuel(){
   const list = fuelOpen(), day = t => { const d=new Date(t||0); return isNaN(d) || !t ? "" : d.getDate()+"/"+(d.getMonth()+1); };
-  const html = list.map(r=>`<div class="fuelrow">${FUEL_IC}<span class="ft">${esc(normBoat(r.boat))} צריכה תדלוק<small>${esc(SHORT[brOf(r)]||brOf(r))}${day(r.createdAt)?" · מ-"+day(r.createdAt):""}${r.reporter?" · "+esc(r.reporter):""}</small></span><button type="button" data-fuel="${esc(r.id)}">תדלקתי ✓</button></div>`).join("");
+  const html = list.map(r=>`<div class="fuelrow">${FUEL_IC}<span class="ft">${esc(normBoat(r.boat))} צריכה תדלוק<small>${esc(SHORT[brOf(r)]||brOf(r))}${day(r.createdAt)?" · מ-"+day(r.createdAt):""}${r.reporter?" · "+esc(r.reporter):""}</small></span>${repMay()?`<button type="button" data-fuel="${esc(r.id)}">תדלקתי ✓</button>`:""}</div>`).join("");
   ["fuelNag1","fuelNag2"].forEach(k=>{ const el=$(k); if(!el) return; el.innerHTML=html; el.hidden=!list.length; });
 }
 document.addEventListener("click", async e=>{
@@ -3902,7 +3910,7 @@ document.addEventListener("click", async e=>{
   buzz([15,40,15]); if(window.sfx) sfx("ok"); r.status="fixed"; r.fixedAt=Date.now(); r.fixedBy=by; render();
   snack(`${normBoat(r.boat)} תודלקה ✓`, async ()=>{ Object.assign(r, prev); render(); try{ await api("update",{id, status:"open"}); }catch(err){ load(); } });
   try{ await api("update",{id, status:"fixed", by}); }
-  catch(err){ Object.assign(r, prev); render(); snack("השמירה נכשלה, בדקו את החיבור לאינטרנט"); }
+  catch(err){ Object.assign(r, prev); render(); snack(failMsg(err, "השמירה נכשלה, בדקו את החיבור לאינטרנט")); }
 });
 render();
 
@@ -3914,7 +3922,7 @@ const isBusy = t => /lock|נעיל|too many|simultaneous|בו-זמני/i.test(St
 async function api(action, payload, n=0){
   const again = ms => new Promise(res=>setTimeout(res, ms)).then(()=>api(action, payload, n+1));
   let r, txt;
-  try{ r = await fetch(API, {method:"POST", body: JSON.stringify({action, ...(payload||{})})}); txt = await r.text(); }
+  try{ r = await fetch(API, {method:"POST", body: JSON.stringify({action, ...repId_(), ...(payload||{})})}); txt = await r.text(); }
   catch(e){ if(API_IDEM.has(action) && n<2) return again(1500*(n+1)); throw e; }
   let j; try{ j = JSON.parse(txt); }catch(e){ if(isBusy(txt) && n<3) return again(1200*(n+1)); throw new Error("server"); }
   if(!j.ok && isBusy(j.error) && n<3) return again(1200*(n+1));
@@ -3929,10 +3937,10 @@ let loading = false, lastSig = "";
 async function load(){
   if(loading) return; loading = true;
   try{
-    const j = await api("all");
+    const j = await api("all"), role = typeof j.role==="string" ? j.role : null, roleCh = role !== repRole; repRole = role;
     // רענון כל 20 שניות: אם שום דבר לא השתנה — לא מציירים את המסך מחדש
     const sig = JSON.stringify([j.reports, j.requests, j.config]);
-    if(db && sig === lastSig){ $("conn").textContent = ""; return; }
+    if(db && sig === lastSig && !roleCh){ $("conn").textContent = ""; return; }
     lastSig = sig;
     try{ localStorage.setItem(skey("cache"), JSON.stringify({reports:j.reports, requests:j.requests, config:j.config})); }catch(e){}
     applyData(j);
