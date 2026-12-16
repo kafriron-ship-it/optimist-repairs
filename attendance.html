@@ -5560,6 +5560,8 @@ function loadB1_(){
     v67Load_(); setTimeout(evAutoHours_, 1500);
   }).catch(function(){ state.b1T=0; });
 }
+// (טל 16/12 10:26) תאריך הפעילות האחרונה ממולא לבד בפרישה: היום האחרון עם ✓ (מהשרת), ואם אין שום ✓ — היום שבו פרש
+function quitFix_(L){ (L||[]).forEach(function(x){ if(x && !x.last && x.at) x.last=String(x.at).split(" ")[0]; }); return L||[]; }
 // (8/12) רכז, בשרת החדש: מאגר "חניכים ללא קבוצה" ותמונות המדריכים
 function v67Load_(){
   if(!state.v67 || !state.isCoord) return;
@@ -5567,7 +5569,7 @@ function v67Load_(){
   Promise.all([post({action:"poolList", who:state.who}).catch(function(){ return null; }), post({action:"photoList", kind:"inst", who:state.who}).catch(function(){ return null; }), state.v69 ? post({action:"kidInfoList", who:state.who}).catch(function(){ return null; }) : null]).then(function(q){
     var had=sig();
     if(q[2] && q[2].ok){ var km={}; (q[2].list||[]).forEach(function(x){ if(x && x.name) km[sFold_(x.name)]=x; }); state.kiMap=km; }   // (טל 4/12 13:36) פרטים שהשייטים מילאו
-    if(q[0] && q[0].ok){ state.pool=q[0].rows||[]; state.quit=q[0].quit||[]; state.poolOk=true; }
+    if(q[0] && q[0].ok){ state.pool=q[0].rows||[]; state.quit=quitFix_(q[0].quit); state.poolOk=true; }
     if(q[1] && q[1].ok){ var m={}; (q[1].rows||[]).forEach(function(x){ if(x && x.ref && /^data:image\//.test(x.data||"")) m[sFold_(x.ref)]=x.data; }); state.phInst=m; state.phOk=true; }
     if(sig()!==had) b1Refresh_(); }).catch(function(){});
 }
@@ -6566,7 +6568,7 @@ function poolDetBind_(){
   var key=det.dataset.poold, src=key.charAt(0), fold=key.slice(2), st=((src==="q" ? state.quit : state.pool)||[]).filter(function(x){ return sFold_(x.name)===fold; })[0]; if(!st) return;
   var er=function(m){ if($("pool_err")) $("pool_err").textContent=m||""; }, busy=false;
   var fail=function(j){ busy=false; var e=String((j && j.error)||""); er(POOL_ERR_[e] || (/^(student|group) /.test(e) ? rosErr_(e) : "לא נשמר: "+(e||"נסו שוב"))); };
-  var took=function(j, msg, reload){ state.pool=j.rows||[]; state.quit=j.quit||state.quit||[]; state.poolSel=""; state.poolQ=""; state.poolNg=state.poolPl=state.poolLa=false; toast(msg, "ok");
+  var took=function(j, msg, reload){ state.pool=j.rows||[]; state.quit=quitFix_(j.quit||state.quit); state.poolSel=""; state.poolQ=""; state.poolNg=state.poolPl=state.poolLa=false; toast(msg, "ok");
     if(reload){ try{ localStorage.removeItem("att_cache"); }catch(e){} state.touched=false; load(); } else render(); };
   var place=function(g){ if(busy || !g) return; if(!confirm("לשבץ את "+st.name+" בקבוצה: "+poolGLbl_(g)+", "+(BRN[g.branch]||g.branch)+"?")) return; busy=true; er("");
     post({action:"poolPlace", who:state.who, name:st.name, src:src==="q" ? "quit" : "pool", branch:g.branch, day:g.day, group:g.instructor, head:g.head}).then(function(j){
@@ -6586,7 +6588,7 @@ function poolDetBind_(){
   if($("pool_ls")) $("pool_ls").onclick=function(){ var b=this, v=$("pool_ld").value, t=rcDobTxt_(v); if(busy) return; if(!v && !st.last) return er("בחרו תאריך."); if(v && (!t || v>rcIso_(0))) return er(POOL_ERR_["bad date"]);
     busy=true; b.disabled=true; busyOn_(b); er("");
     post({action:"quitSet", who:state.who, name:st.name, op:"last", last:t||""}).then(function(j){ if(!(j && j.ok)){ b.disabled=false; return fail(j); } busy=false;
-      state.pool=j.rows||state.pool; state.quit=j.quit||state.quit; state.poolLa=false; busyOk_(); toast(t ? "✓ תאריך הפעילות האחרונה נשמר" : "✓ התאריך נמחק", "ok"); render(); }).catch(function(){ busy=false; b.disabled=false; er("אין חיבור. נסו שוב."); }); };
+      state.pool=j.rows||state.pool; state.quit=quitFix_(j.quit||state.quit); state.poolLa=false; busyOk_(); toast(t ? "✓ תאריך הפעילות האחרונה נשמר" : "✓ התאריך נמחק", "ok"); render(); }).catch(function(){ busy=false; b.disabled=false; er("אין חיבור. נסו שוב."); }); };
   if($("pool_ng")) $("pool_ng").onclick=function(){ state.poolNg=!state.poolNg; render(); };
   det.querySelectorAll("[data-poolday]").forEach(function(b){ b.onclick=function(){   // הטופס הרגיל של קבוצה חדשה, בסידור העבודה, ביום הקרוב שנבחר, עם השייט כבר בפנים
     var i=+b.dataset.poolday, d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()+((i-d.getDay()+7)%7)); var ds=dmy_(d);
@@ -6602,7 +6604,7 @@ function poolBind_(){
   document.querySelectorAll("[data-poolx]").forEach(function(b){ b.onclick=function(){ var nm=b.dataset.poolx; if(!confirm("להוציא את "+nm+" מהמאגר?")) return; b.disabled=true;
     post({action:"poolDel", who:state.who, name:nm}).then(function(j){ if(j && j.ok){ state.pool=j.rows||[]; toast("✓ "+nm+" יצא מהמאגר", "ok"); render(); } else { b.disabled=false; toast("לא נמחק. נסו שוב", "bad"); } }).catch(function(){ b.disabled=false; toast("אין חיבור", "bad"); }); }; });
   var quitDo=function(b, nm, op, ask, done){ if(!confirm(ask)) return; b.disabled=true;
-    post({action:"quitSet", who:state.who, name:nm, op:op}).then(function(j){ if(j && j.ok){ state.pool=j.rows||[]; state.quit=j.quit||[]; toast(done, "ok"); render(); } else { b.disabled=false; toast("לא נשמר. נסו שוב", "bad"); } }).catch(function(){ b.disabled=false; toast("אין חיבור", "bad"); }); };
+    post({action:"quitSet", who:state.who, name:nm, op:op}).then(function(j){ if(j && j.ok){ state.pool=j.rows||[]; state.quit=quitFix_(j.quit); toast(done, "ok"); render(); } else { b.disabled=false; toast("לא נשמר. נסו שוב", "bad"); } }).catch(function(){ b.disabled=false; toast("אין חיבור", "bad"); }); };
   document.querySelectorAll("[data-quitb]").forEach(function(b){ b.onclick=function(){ var nm=b.dataset.quitb; quitDo(b, nm, "back", "להחזיר את "+nm+' ל"חניכים ללא קבוצה"?', "✓ "+nm+' חזר/ה ל"חניכים ללא קבוצה"'); }; });
   document.querySelectorAll("[data-quitx]").forEach(function(b){ b.onclick=function(){ var nm=b.dataset.quitx; quitDo(b, nm, "del", "למחוק את "+nm+" ממאגר הפורשים?", "✓ "+nm+" נמחק/ה ממאגר הפורשים"); }; });
   if($("gd_undo")) $("gd_undo").onclick=function(){ var u=state.gdLast, b=this; if(!u) return; b.disabled=true; busyOn_(b);
