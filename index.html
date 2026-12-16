@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261217-0010">
+<meta name="build" content="20261217-0145">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=9"></script>
@@ -12,7 +12,8 @@
 <script src="segpill.js?v=7" defer></script>
 <script src="gender.js?v=3" defer></script>
 <script src="xbtn.js?v=4" defer></script>
-<script src="sheet.js?v=1" defer></script>
+<script src="motion.js?v=1" defer></script>
+<script src="sheet.js?v=2" defer></script>
 <script src="openstack.js?v=1"></script>
 <script src="corners.js?v=1" defer></script>
 <link rel="manifest" href="manifest.json">
@@ -1158,6 +1159,7 @@ button.isdone::after{content:""!important;position:absolute;inset:0;margin:auto;
 @keyframes shake_{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
 @media(prefers-reduced-motion:reduce){button.isbusy::after{animation-duration:1.6s}.shake{animation:none}}
 </style>
+<link rel="stylesheet" href="glass.css?v=1">
 </head>
 <body>
 <div id="splash" aria-hidden="true"><div class="spl-logo"><svg viewBox="2 7 36 26"><g class="spl-oars" transform="translate(-.55 0)"><path class="o1" d="M11.7 9 L14.5 9 L13.4 15.5 L12.4 15.5 Z"/><path class="o2" d="M16.7 9 L19.5 9 L18.4 15.5 L17.4 15.5 Z"/><path class="o3" d="M21.7 9 L24.5 9 L23.4 15.5 L22.4 15.5 Z"/><path class="o4" d="M26.7 9 L29.5 9 L28.4 15.5 L27.4 15.5 Z"/><path class="o5" d="M12.6 24.5 L13.6 24.5 L14.4 31 L11.6 31 Z"/><path class="o6" d="M17.6 24.5 L18.6 24.5 L19.4 31 L16.6 31 Z"/><path class="o7" d="M22.6 24.5 L23.6 24.5 L24.4 31 L21.6 31 Z"/><path class="o8" d="M27.6 24.5 L28.6 24.5 L29.4 31 L26.6 31 Z"/></g><path class="spl-hull" d="M3 20 Q20 16.6 37 20 Q20 23.4 3 20 Z"/></svg></div></div><script>window.__splT0=(window.performance&&performance.now())||0;/* (רון 30/11) אחרי טעינה מחדש לגרסה חדשה — בלי פתיחה שנייה: הלוגו כבר מוכן ורק נעלם */try{var k=+sessionStorage.getItem("splSkip")||0;sessionStorage.removeItem("splSkip");if(k&&Date.now()-k<20000){document.getElementById("splash").classList.add("instant");window.__splInstant=1;}}catch(e){}</script>
@@ -1806,21 +1808,31 @@ var HIG_TITLE={report:"דיווח תקלה", boats:"תיקונים", stats:"נת
   var t=document.createElement("div"); t.className="higt"; t.innerHTML='<div class="lt" id="higTitle"></div><div class="ls" id="higSub"></div>'; brand.appendChild(t);
   var me=document.createElement("button"); me.type="button"; me.id="meBtn"; me.setAttribute("aria-label","הגדרות ופרופיל"); me.setAttribute("data-xl","הגדרות ופרופיל"); brand.appendChild(me);
   var sh=document.createElement("div"); sh.className="pick mesheet"; sh.id="meSheet"; sh.hidden=true;
-  sh.innerHTML='<div><button type="button" class="mehead" id="meHead" aria-label="התנתקות"><span class="meav" id="meAv"></span><div><b id="meName"></b><span class="meout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21h4a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-4"/><path d="m8 17-5-5 5-5"/><path d="M3 12h12"/></svg><span>התנתק</span></span></div></button>'+
+  /* (רון 17/12) החלון נפתח מתוך עיגול הפרופיל: העיגול נשאר במקום שלו, והזכוכית גדלה ממנו. לחיצה נוספת על העיגול סוגרת */
+  sh.setAttribute("data-from","meBtn");
+  sh.innerHTML='<div><div class="mehead"><div class="mewho"><b id="meName"></b><button type="button" class="meout" id="meHead" aria-label="התנתקות"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21h4a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-4"/><path d="m8 17-5-5 5-5"/><path d="M3 12h12"/></svg><span>התנתק</span></button></div><button type="button" class="meav" id="meAv" data-still aria-label="סגירת חלון הפרופיל"></button></div>'+
     /* (טל 1/12 20:29) ההגדרות בתפריט מצומצם עם סימן הגדרות — נפתח בלחיצה, וסגור בכל פתיחה של הפרופיל */
+    '<div class="megrp">'+
     '<button type="button" class="mefb meset" id="meSet" aria-expanded="false" aria-controls="meSlot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33 1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82 1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>הגדרות<svg class="mechev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div id="meSlot" hidden></div>'+
+    '</div>'+
     '<button type="button" class="mefb" id="meFb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5.1A8 8 0 1 1 21 12z"/></svg>משוב / רעיון לשיפור</button>'+
     '<button type="button" id="meClose">סגירה</button></div>';
   document.body.appendChild(sh);
   var navx=document.querySelector("nav .navx"), home=navx && navx.parentNode;
-  function close(){ sh.hidden=true; if(navx && home && navx.parentNode!==home) home.appendChild(navx); }
+  var backT=0; function navBack(){ if(!sh.hidden) return; meSet_(false); if(navx && home && navx.parentNode!==home) home.appendChild(navx); }
+  function close(){ sh.hidden=true; clearTimeout(backT); backT=setTimeout(navBack, 600); }   // התפריט חוזר למקום שלו רק אחרי שהחלון נסגר, כדי שהחלון לא יקפוץ בזמן הסגירה
+  function place(){ var r=me.getBoundingClientRect(); if(r.width<20) r={left:16, top:16, width:44, right:60};   // בלי עיגול בכותרת (הורים): בפינה
+    var p=Math.max(6, Math.min(14, r.left-8, r.top-4)), S=sh.style, W=innerWidth;
+    S.setProperty("--mp", p+"px"); S.setProperty("--mt", (r.top-p)+"px"); S.setProperty("--ms", r.width+"px");
+    var w=Math.min(400, W-2*Math.min(r.left-p, W-r.right-p)); if(!(w>240)) w=Math.min(400, W-16);
+    S.setProperty("--ml", Math.max(8, Math.min(r.left-p, W-w-8))+"px"); S.setProperty("--mw", w+"px"); }
   function open(){ var who=""; try{ who=(typeof curWho==="function"?curWho():"")||""; }catch(e){}
     $("meName").textContent=who||"אורח"; $("meAv").textContent=higInit_(who);
-    if(navx) $("meSlot").appendChild(navx); meSet_(false); sh.hidden=false; }
+    clearTimeout(backT); if(navx) $("meSlot").appendChild(navx); meSet_(false); place(); sh.hidden=false; }
   function meSet_(on){ $("meSlot").hidden=!on; $("meSet").setAttribute("aria-expanded", on ? "true" : "false"); }
-  me.addEventListener("click", open);
+  me.addEventListener("click", open); $("meAv").addEventListener("click", close); window.addEventListener("resize", function(){ if(!sh.hidden) place(); });
   $("meClose").addEventListener("click", close);
-  sh.addEventListener("click", function(e){ if(e.target===sh) return close(); var b=e.target.closest("button"); if(!b || b.closest(".looks") || b.id==="meClose" || b.id==="mnSfx" || b.id==="mnBio" || b.id==="mnPush" || b.id==="mnGen") return;
+  sh.addEventListener("click", function(e){ if(e.target===sh) return close(); var b=e.target.closest("button"); if(!b || b.closest(".looks") || b.id==="meClose" || b.id==="meAv" || b.id==="mnSfx" || b.id==="mnBio" || b.id==="mnPush" || b.id==="mnGen") return;
     if(b.id==="meSet"){ meSet_($("meSlot").hidden); return; }
     if(b.id==="meFb"){ close(); $("fbBtn").click(); return; }
     if(b.id==="meHead"){ close(); logoutAsk_(); return; }   // (טל 1/12 19:55) מתחת לשם כתוב "התנתק" — חוזרים לדף הכניסה
@@ -1843,7 +1855,16 @@ function boatIco(t){ var B=window.BOAT_SVG||{}, k=/אופטימיסט|opti/i.tes
 // (רון 30/11) חלון פתוח בתוך מרכז המדריכים / הנוכחות → מסתירים את סרגל הלשוניות (כמו באייפון: חלון מכסה את הסרגל)
 function syncIfModal_(){ var open=false; try{ var f=[...document.querySelectorAll("iframe")].find(x=>x.offsetParent); var d=f&&f.contentDocument;
   open=!!d && [].some.call(d.querySelectorAll(".ov,.gate"), function(e){ return !e.hidden && d.defaultView.getComputedStyle(e).display!=="none"; }); }catch(e){}
+  // (רון 17/12) ההאפלה של חלון פנימי מכסה את כל האפליקציה, גם את הכותרת: מלבן בגודל המסך הפנימי עם צל סביבו באותו צבע בדיוק
+  var dm=$("ifdim"); if(open && !dm){ dm=document.createElement("i"); dm.id="ifdim"; dm.setAttribute("aria-hidden","true"); document.body.appendChild(dm); dm.getBoundingClientRect(); }
+  if(open){ var q=f.getBoundingClientRect(); dm.style.cssText="left:"+q.left+"px;top:"+q.top+"px;width:"+q.width+"px;height:"+q.height+"px"; }
+  if(dm) dm.classList.toggle("on", open);
+  clearTimeout(window._ifgT); if(open) document.documentElement.classList.add("ifglass"); else window._ifgT=setTimeout(function(){ document.documentElement.classList.remove("ifglass"); }, 460);   // הקצה המעומעם של המסך הפנימי חוזר רק אחרי שההאפלה נעלמה
   document.documentElement.classList.toggle("ifmodal", open); }
+window.addEventListener("resize", function(){ if(document.documentElement.classList.contains("ifmodal")) syncIfModal_(); });
+// לחיצה על הכותרת המואפלת סוגרת את החלון הפנימי, כמו לחיצה מחוץ לכל חלון אחר
+document.addEventListener("click", function(e){ if(!document.documentElement.classList.contains("ifmodal") || !(e.target.closest && e.target.closest("header"))) return;
+  try{ var f=[...document.querySelectorAll("iframe")].find(x=>x.offsetParent), L=f ? [].filter.call(f.contentDocument.querySelectorAll(".ov"), function(x){ return !x.hidden; }) : []; if(!L.length) return; e.preventDefault(); e.stopPropagation(); L[L.length-1].click(); }catch(_){} }, true);
 window.addEventListener("message", function(e){ if(e.origin===location.origin && e.data && e.data.type==="modal") syncIfModal_(); });
 // (רון 30/11) צלילים: פועלים / כבויים — נשמר בטלפון
 (function(){ var b=$("mnSfx"); if(!b) return; var ON='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>', OFF='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></svg>';
@@ -1988,7 +2009,7 @@ function looksStaff(name){
 function isCodeAdmin(who){ var b=attWords(who); return b.length>1 && CODE_ADMINS.some(function(c){ return attWords(c).every(function(w){ return b.indexOf(w)>-1; }); }); }
 function stPost(body){ var api=stGet("att_api"); if(!api) return Promise.reject(new Error("no api")); return fetch(api,{method:"POST",body:JSON.stringify(body)}).then(function(r){ return r.json(); }); }
 function curWho(){ return ($("who").value||stGet("who")).replace(/\s+/g," ").trim(); }
-function stDrop(){ try{ ["att_tok","att_ok","att_cache","att_hcache","att_roster"].forEach(function(k){ localStorage.removeItem(k); }); localStorage.setItem("att_open","0"); }catch(e){} }   // טוקן לא בתוקף — גם המידע השמור על החניכים נמחק מהטלפון
+function stDrop(){ try{ ["att_tok","att_ok","att_cache","att_hcache","att_rows","att_roster"].forEach(function(k){ localStorage.removeItem(k); }); localStorage.setItem("att_open","0"); }catch(e){} }   // טוקן לא בתוקף — גם המידע השמור על החניכים נמחק מהטלפון
 function stRefresh(){ updateAttTab(); updateStatsTab(); updateHoursTab(); updCodeMenu(); ["attFrame","hoursFrame"].forEach(function(id){ var f=$(id); if(f) f.dataset.who=""; }); }   // המסכים המוטמעים ייטענו מחדש
 function updCodeMenu(){ try{ $("mnCode").hidden = !(staffOK() && isCodeAdmin(curWho())); }catch(e){}
   try{ $("mnPass").hidden = !(pwOn_() && (pwNeed_() || accTokMine_())); $("mnAcc").hidden = !(pwOn_() && !!stTok() && isCodeAdmin(curWho())); $("mnDel").hidden = !(ent2On_() && !!accTokMine_()); }catch(e){} try{ $("mnG").hidden = !gCan_(); }catch(e){} try{ bioPaint(); }catch(e){} try{ $("mnPush").hidden = !pushWho_(); pushPaint_(); }catch(e){} }
@@ -2091,7 +2112,7 @@ function devBar_(){
 function devSimN_(){ try{ var a=JSON.parse(localStorage.getItem("dev_sim")||"[]"); return Array.isArray(a) ? a.filter(function(o){ return o && !o.q; }).length : 0; }catch(e){ return 0; } }
 window.addEventListener("storage", function(e){ if(e && e.key && e.key!=="dev_sim") return; var b=$("devClr"); if(b) b.hidden=!devSimN_(); });
 document.addEventListener("click", function(e){ if(!e.target || e.target.id!=="devClr") return; if(!confirm("לנקות את כל שינויי הבדיקה? המסך יחזור לנתונים האמיתיים.")) return;
-  try{ ["dev_sim","att_cache","att_hcache","att_roster","pk_cache"].forEach(function(k){ localStorage.removeItem(k); }); }catch(x){}
+  try{ ["dev_sim","att_cache","att_hcache","att_rows","att_roster","pk_cache"].forEach(function(k){ localStorage.removeItem(k); }); }catch(x){}
   devBar_(); var f=$("hoursFrame"); if(f) f.dataset.who=""; loadFrame("hoursFrame", hoursUrl_()); toast("שינויי הבדיקה נוקו"); });
 document.addEventListener("change", function(e){ if(!e.target || e.target.id!=="devSel") return; var val=e.target.value;
   if(val==="__sailor" || val==="__parent"){ try{ localStorage.setItem("dev_view", JSON.stringify({kind:val==="__sailor" ? "sailor" : "parent", name:"?"})); }catch(x){} devBar_(); var i=$("devKid"); if(i) i.focus(); }
@@ -2511,7 +2532,7 @@ function logoutAsk_(){
 function logoutDo_(){
   var done=false, btn=$("outYes"); btn.disabled=true;
   var fin=function(){ if(done) return; done=true;
-    try{ ["who","att_who","role","pkids","pphones","pname","pmail","acc_pw","pw_later","g_ask","g_linked","preg","pk_cache","pk_push","att_tok","att_ok","att_cache","att_hcache","att_roster","att_gender","att_fem","gen_ask","push_on","push_ep","push_chk","push_no_s","push_no_p","push_auto_s","push_auto_p","bioOn","bioId","sinel_work","sinel_day","dev_view","dev_sim"].forEach(function(k){ localStorage.removeItem(k); }); store.set("who",""); store.set("pin",""); localStorage.setItem("att_open","0"); }catch(e){}   // att_open="0": בלי קוד מדריכים — אין מסכי צוות (טל 1/12 20:32)
+    try{ ["who","att_who","role","pkids","pphones","pname","pmail","acc_pw","pw_later","g_ask","g_linked","preg","pk_cache","pk_push","att_tok","att_ok","att_cache","att_hcache","att_rows","att_roster","att_gender","att_fem","gen_ask","push_on","push_ep","push_chk","push_no_s","push_no_p","push_auto_s","push_auto_p","bioOn","bioId","sinel_work","sinel_day","dev_view","dev_sim"].forEach(function(k){ localStorage.removeItem(k); }); store.set("who",""); store.set("pin",""); localStorage.setItem("att_open","0"); }catch(e){}   // att_open="0": בלי קוד מדריכים — אין מסכי צוות (טל 1/12 20:32)
     try{ history.replaceState(null, "", location.pathname+location.search); }catch(e){}
     location.reload();
   };
@@ -2710,7 +2731,7 @@ window.addEventListener("hashchange",()=>showTab(location.hash.slice(1)));
 // (טל 12/12 23:14) כפתור "חזור" של אנדרואיד: כל לחיצה סוגרת את הדבר האחרון שנפתח (חלון, טופס, כרטיס, קבוצה). כשאין מה לסגור הוא חוזר ללשונית הקודמת כמו תמיד, ומהמסך הראשי יוצא מהאפליקציה.
 // על כל שלב פתוח יש רשומה אחת בהיסטוריה של הדפדפן (state.ab = מספר השלב). הרשומות נוספות אחרי לחיצה של המשתמש, ויורדות כשסוגרים בכפתור שבמסך. באייפון אין כפתור כזה, ושם שום דבר מזה לא רץ.
 const AB_SHUT=[["lightbox","lbClose"],["shareModal","shareClose"],["fbModal","fbCancel"],["delPick","delNo"],["outPick","outNo"],["accPick","accClose"],["pushPick","pushClose"],["meSheet","meClose"]];
-let abBusy=0, abOff=false, abT1=0, abT2=0;
+let abBusy=0, abOff=false, abT1=0, abT2=0, abPop=0;
 function abOpen_(id){ const e=$(id); return !!e && !e.hidden && getComputedStyle(e).display!=="none"; }
 function abFrame_(){ try{ const f=[...document.querySelectorAll("iframe")].find(x=>x.offsetParent), w=f && f.contentWindow; return (w && typeof w.abDepth_==="function") ? w : null; }catch(e){ return null; } }
 function abDepth_(){
@@ -2734,7 +2755,7 @@ function abBack_(){
 }
 function abAt_(){ try{ return (history.state && history.state.ab)|0; }catch(e){ return 0; } }
 function abNow_(){
-  if(!AB_ON || abBusy) return;
+  if(!AB_ON || abBusy || abPop) return;   // abPop: "חזור" נלחץ זה עתה ועוד לא טופל. בלי זה הספירה התקופתית החזירה את הרשומה, והלחיצה לא סגרה כלום (בערך אחת ל-60)
   const d=abDepth_(), at=abAt_();
   try{
     if(d>at){ for(let i=at+1;i<=d;i++) history.pushState({ab:i}, ""); }
@@ -2748,7 +2769,8 @@ if(AB_ON){
   document.addEventListener("click", abTap_, true);
   window.addEventListener("popstate", function(){
     if(abBusy){ clearTimeout(abBusy); abBusy=0; abSync_(); return; }   // תזוזה שלנו, אחרי סגירה בכפתור שבמסך
-    setTimeout(function(){   // קודם הלשונית מתחלפת (אם "חזור" החזיר ללשונית הקודמת), ורק אז סופרים
+    abPop=1;
+    setTimeout(function(){ abPop=0;   // קודם הלשונית מתחלפת (אם "חזור" החזיר ללשונית הקודמת), ורק אז סופרים
       const d=abDepth_(), at=abAt_();
       if(at<d){ for(let i=0;i<d-at;i++) abBack_(); if(abDepth_()>at) abOff=true; }   // משהו לא נסגר: מוותרים עד הלחיצה הבאה, כדי שאף פעם לא נתקעים בלי יציאה
       abSync_();
@@ -3992,7 +4014,7 @@ if(API.startsWith("http")){
 // (טל) תנועה: מעבר מסך מדורג + מה שנוסף אחרי לחיצה נכנס בעדינות. רק דברים חדשים — רענון נתונים לא מקפיץ כלום.
 (function(){
   try{ if(!window.MutationObserver || matchMedia("(prefers-reduced-motion: reduce)").matches) return; }catch(e){ return; }
-  var SEL=".rows,.recent>button,.chips>.chip,.bc,.prow", tapT=0, before={};
+  var SEL=".recent>button,.chips>.chip,.bc,.prow", tapT=0, before={};
   function sig(e){
     if(e.matches(".rows")){ var b=e.previousElementSibling; return "rows|"+(b&&b.getAttribute("data-card")); }
     if(e.matches(".bc")){ var h=e.querySelector(".bh"); return "bc|"+(h&&h.getAttribute("data-card")); }
@@ -4103,10 +4125,10 @@ if(API.startsWith("http")){
   function mat(el){
     if(!CHR || !el || !el._lgb || calm){ return; }
     /* (רון 30/11) פתיחה חלקה: בזמן האנימציה טשטוש רגיל (זול); מפת העדשה ושבירת האור נכנסות פעם אחת אחרי שהחלון נעצר */
-    var D=480; el._matUntil=Date.now()+D+50; el.style.removeProperty("--lgf");
+    var D=620; el._matUntil=Date.now()+D+50; el.style.removeProperty("--lgf");
     clearTimeout(el._matT); el._matT=setTimeout(function(){ el._matUntil=0; lens(el); if(el._lgid) setF(el,1); }, D+60);
   }
-  var LENS=[["header",26,18,2],["nav",28,22,4],[".pick>div",32,26,4],["#fbBtn",18,12,1],[".ov .box",32,26,4]];
+  var LENS=[["header",26,18,2],["nav",28,22,4],[".pick>div",30,20,24],["#fbBtn",18,12,1],[".ov .box",30,20,24]];
   ready(function(){
     // חלון נפתח מנקודת המגע + מתגבש
     new MutationObserver(function(ms){ ms.forEach(function(m){ var t=m.target;
@@ -4118,7 +4140,9 @@ if(API.startsWith("http")){
     }); }).observe(R, {attributes:true, subtree:true, attributeFilter:["hidden","class"]});
     if(!CHR || !window.ResizeObserver) return;
     R.classList.add("lgx");
-    var ro=new ResizeObserver(function(es){ es.forEach(function(e){ lens(e.target); }); });
+    var ro=new ResizeObserver(function(es){ es.forEach(function(e){ var el=e.target;
+      if(!el._lgw || !el.matches(".pick>div")){ lens(el); return; }
+      if(el._lgw===el.offsetWidth && el._lgh===el.offsetHeight) return; el.style.removeProperty("--lgf"); clearTimeout(el._lzR); el._lzR=setTimeout(function(){ lens(el); if(el._lgid && !(el._matUntil>Date.now())) setF(el,1); }, 220); }); });   // (רון 17/12) חלון שמשנה גובה: העדשה מחושבת פעם אחת, אחרי שהוא נעצר
     function scan(){ LENS.forEach(function(L){ document.querySelectorAll(L[0]).forEach(function(el){ if(el._lgb) return; el._lgb=[L[1],L[2],L[3]]; ro.observe(el); }); }); }
     scan(); setTimeout(scan, 1500);
   });

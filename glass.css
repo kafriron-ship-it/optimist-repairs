@@ -1,0 +1,111 @@
+/* (רון 17/12) "להכניס חזק את ה-Liquid Glass, ושהכול ייראה מיליון דולר": שכבת עיצוב אחת, משותפת לכל המסכים, אחרונה בסדר.
+   העקרונות של אפל: זכוכית עבה במה שצף (חלונות, סרגל, כפתורים), משטח שקוף ונקי לתוכן, שפה מוארת מלמעלה, פינות בעלות מרכז משותף,
+   והרקע מתחת לחלון רק מתעמעם (בלי טשטוש כפול) כך שרואים את התוכן נשבר דרך הזכוכית. שחזור: git tag pre-motion-20261217 */
+:root,:root[data-theme="light"]{
+  --mesh:radial-gradient(75% 48% at 8% 0%,#bcd8ff 0,transparent 72%),radial-gradient(60% 42% at 102% 16%,#cfeefc 0,transparent 72%),radial-gradient(70% 46% at 96% 88%,#ddd5ff 0,transparent 72%),radial-gradient(62% 44% at -4% 74%,#bff0e8 0,transparent 72%),linear-gradient(180deg,#eaf2fc,#eef3fb);
+  --card:rgba(255,255,255,.72);--card2:rgba(255,255,255,.62);--cardl:rgba(40,80,140,.10);
+  --cardsh:inset 0 1px 0 rgba(255,255,255,.98),inset 0 0 0 .5px rgba(255,255,255,.70),0 1px 2px rgba(24,52,104,.05),0 14px 34px -12px rgba(24,52,104,.20);
+  --win:rgba(244,249,255,.56);--wing:linear-gradient(180deg,rgba(255,255,255,.46),rgba(255,255,255,.10) 110px,rgba(255,255,255,0) 60%);
+  --winr:linear-gradient(145deg,#fff,rgba(255,255,255,.55) 24%,rgba(255,255,255,.28) 52%,rgba(255,255,255,.62) 78%,#fff);
+  --winsh:0 30px 70px -10px rgba(16,36,80,.34),0 6px 18px rgba(16,36,80,.12);
+  --dim:rgba(18,34,66,.24);--well:rgba(255,255,255,.60);--wellsh:inset 0 1px 0 rgba(255,255,255,.95),0 1px 2px rgba(24,52,104,.06);--shim:rgba(40,80,140,.10);--shim2:rgba(40,80,140,.20)}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]):not([data-theme="light"]){
+  --mesh:radial-gradient(75% 48% at 8% 0%,#bcd8ff 0,transparent 72%),radial-gradient(60% 42% at 102% 16%,#cfeefc 0,transparent 72%),radial-gradient(70% 46% at 96% 88%,#ddd5ff 0,transparent 72%),radial-gradient(62% 44% at -4% 74%,#bff0e8 0,transparent 72%),linear-gradient(180deg,#eaf2fc,#eef3fb)}}
+:root[data-theme="dark"]{
+  --mesh:radial-gradient(80% 50% at 6% -4%,#1c4c8f 0,transparent 70%),radial-gradient(62% 40% at 104% 18%,#12446a 0,transparent 70%),radial-gradient(74% 48% at 96% 96%,#35307e 0,transparent 70%),radial-gradient(62% 44% at -6% 76%,#0d5560 0,transparent 70%),linear-gradient(180deg,#070e1c,#060b16);
+  --card:rgba(22,35,58,.62);--card2:rgba(30,46,74,.55);--cardl:rgba(255,255,255,.08);
+  --cardsh:inset 0 1px 0 rgba(255,255,255,.13),inset 0 0 0 .5px rgba(255,255,255,.09),0 18px 38px -14px rgba(0,0,0,.60);
+  --win:rgba(16,27,49,.70);--wing:linear-gradient(180deg,rgba(150,190,255,.12),rgba(150,190,255,.035) 110px,rgba(150,190,255,0) 60%);
+  --winr:linear-gradient(145deg,rgba(255,255,255,.62),rgba(255,255,255,.18) 24%,rgba(255,255,255,.07) 52%,rgba(255,255,255,.16) 78%,rgba(255,255,255,.42));
+  --winsh:0 34px 80px -8px rgba(0,0,0,.66),0 6px 20px rgba(0,0,0,.30);
+  --dim:rgba(2,6,14,.46);--well:rgba(160,195,255,.07);--wellsh:inset 0 1px 0 rgba(255,255,255,.10),inset 0 0 0 .5px rgba(255,255,255,.05);--shim:rgba(255,255,255,.07);--shim2:rgba(255,255,255,.15)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-theme="dark"]){
+  --mesh:radial-gradient(80% 50% at 6% -4%,#1c4c8f 0,transparent 70%),radial-gradient(62% 40% at 104% 18%,#12446a 0,transparent 70%),radial-gradient(74% 48% at 96% 96%,#35307e 0,transparent 70%),radial-gradient(62% 44% at -6% 76%,#0d5560 0,transparent 70%),linear-gradient(180deg,#070e1c,#060b16);
+  --card:rgba(22,35,58,.62);--card2:rgba(30,46,74,.55);--cardl:rgba(255,255,255,.08);
+  --cardsh:inset 0 1px 0 rgba(255,255,255,.13),inset 0 0 0 .5px rgba(255,255,255,.09),0 18px 38px -14px rgba(0,0,0,.60);
+  --win:rgba(16,27,49,.70);--wing:linear-gradient(180deg,rgba(150,190,255,.12),rgba(150,190,255,.035) 110px,rgba(150,190,255,0) 60%);
+  --winr:linear-gradient(145deg,rgba(255,255,255,.62),rgba(255,255,255,.18) 24%,rgba(255,255,255,.07) 52%,rgba(255,255,255,.16) 78%,rgba(255,255,255,.42));
+  --winsh:0 34px 80px -8px rgba(0,0,0,.66),0 6px 20px rgba(0,0,0,.30);
+  --dim:rgba(2,6,14,.46);--well:rgba(160,195,255,.07);--wellsh:inset 0 1px 0 rgba(255,255,255,.10),inset 0 0 0 .5px rgba(255,255,255,.05);--shim:rgba(255,255,255,.07);--shim2:rgba(255,255,255,.15)}}
+
+/* ----- תוכן: משטח שקוף ונקי, שפה מוארת מלמעלה, צל רך ועמוק (בלי טשטוש, כדי שהגלילה תישאר חלקה) ----- */
+[data-glass] .hlist,[data-glass] #main>.clubwrap,[data-glass] #main>.card,[data-glass] .bdmine,[data-glass] .bdask,[data-glass] .psask,[data-glass] .rem,[data-glass] .call,[data-glass] #waoffer,[data-glass] .pmcard,
+[data-glass] .bc,[data-glass] .tile,[data-glass] .hero,[data-glass] .bars,[data-glass] .boatcard,[data-glass] .fpanel{background:var(--card)!important;box-shadow:var(--cardsh)!important}
+[data-glass] .hlist,[data-glass] #main>.clubwrap,[data-glass] .bc:not(.stop){border:0!important}
+[data-glass] .hlist{border-radius:24px}
+[data-glass] .hlist>*+*{border-top:1px solid var(--cardl)}
+[data-glass] .recent button,[data-glass] .actsr .asin,[data-glass] .actmic:not(.on),[data-glass] .search input[type=search],[data-glass] #fbtn{background:var(--card)!important;border-color:transparent!important;box-shadow:var(--cardsh)!important}
+[data-glass] .actsr .asin{border-radius:999px;padding-inline:18px}
+/* לחיצה על שורה: הזכוכית נדלקת מתחת לאצבע */
+[data-glass] .clubbar,[data-glass] .bh{transition:background-color .35s ease}
+[data-glass] .clubbar:active,[data-glass] .bh:active{background-color:color-mix(in srgb,var(--navy) 9%,transparent);transition-duration:.06s}
+
+/* ----- חלונות: זכוכית עבה ----- */
+/* בלי !important על הצבע: הוא חוסם אנימציות, וההאפלה חייבת להיכנס ולצאת ברכות */
+[data-glass] .pick:not(.landing):not(.lightbox):not(#_),[data-glass] .ov:not(#_),[data-glass] #fbModal:not(#_),[data-glass] #shareModal:not(#_){background:var(--dim);-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+[data-glass] .pick:not(.landing):not(.lightbox)>div,[data-glass] .ov>.box,[data-glass] #fbModal .fbcard,[data-glass] #shareModal .fbcard{
+  background:var(--wing) padding-box,linear-gradient(var(--win),var(--win)) padding-box,var(--winr) border-box!important;border:1.25px solid transparent!important;
+  -webkit-backdrop-filter:blur(34px) saturate(190%)!important;backdrop-filter:var(--lgf,blur(34px) saturate(190%))!important;box-shadow:var(--winsh)!important}
+@media (prefers-reduced-transparency:reduce){[data-glass] .pick>div,[data-glass] .ov>.box,[data-glass] .fbcard{background:var(--surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+
+/* ----- חלון הפרופיל: נפתח מתוך העיגול, והעיגול נשאר במקום ----- */
+.pick.mesheet>div{box-sizing:border-box;position:absolute!important;left:var(--ml,8px)!important;top:var(--mt,8px);width:var(--mw,calc(100% - 16px))!important;max-width:none!important;margin:0!important;padding:var(--mp,14px)!important;gap:10px;
+  border-radius:calc(var(--ms,44px) / 2 + var(--mp,14px))!important;corner-shape:round!important;max-height:calc(100dvh - var(--mt,8px) - 12px - env(safe-area-inset-bottom,0px))!important;overflow:auto;overscroll-behavior:contain}
+.mesheet .grab{display:none!important}
+.mesheet .mehead{display:flex!important;align-items:flex-start!important;justify-content:space-between;gap:12px;padding:0 8px 4px 0!important}
+.mesheet .mehead .mewho{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding-top:6px}
+.mesheet .mehead .mewho>b{font:800 1.375rem/1.2 var(--ff)!important;letter-spacing:-.01em;overflow-wrap:anywhere}
+.mesheet .mehead button.meout{margin:0!important;min-height:44px!important;padding:0 16px!important;cursor:pointer;border:0!important;background:var(--well)!important;box-shadow:var(--wellsh)!important;border-radius:999px!important;color:var(--ink)!important;font:700 var(--fs-call,1rem) var(--ff)!important}
+.mesheet .mehead button.meav{flex:none;width:var(--ms,44px)!important;height:var(--ms,44px)!important;min-width:44px;padding:0!important;margin:0!important;border-radius:50%!important;cursor:pointer;border:1.5px solid transparent!important;color:var(--lg-sel)!important;font:800 .9375rem/1 var(--body)!important;
+  background:linear-gradient(180deg,var(--lg-t1),var(--lg-t2) 46%,var(--lg-t3)) padding-box,linear-gradient(color-mix(in srgb,var(--navy) 24%,transparent),color-mix(in srgb,var(--navy) 24%,transparent)) padding-box,var(--winr) border-box!important;box-shadow:var(--lg-in),0 6px 18px rgba(15,35,75,.16)!important}
+.mesheet .megrp,.mesheet #meFb{background:var(--well)!important;box-shadow:var(--wellsh)!important;border-radius:20px!important;overflow:hidden}
+.mesheet .megrp .mefb.meset,.mesheet .mefb.meset[aria-expanded="true"]{background:none!important;box-shadow:none!important;margin:0!important;border:0!important;border-radius:0!important}
+.mesheet #meFb{margin:0!important}
+.mesheet #meSlot{margin:0!important}
+.mesheet #meSlot .navx,.mesheet .meset[aria-expanded="true"]+#meSlot .navx{background:none!important;border-radius:0!important;border-top:1px solid var(--cardl)!important}
+.mesheet .navx>button+button,.mesheet .navx>.looks{border-top:1px solid var(--cardl)!important}
+.mesheet .navx>button,.mesheet .mefb{min-height:52px}
+.mesheet .meset .mechev{transition:transform .45s cubic-bezier(.22,1,.36,1)!important}
+
+/* ----- תנועה בין מסכים: נכנס ברכות מהמקום שלחצו עליו, לא קופץ מלמטה ----- */
+@media (prefers-reduced-motion:no-preference){
+  @keyframes mvin{from{opacity:0;transform:scale(.94)}}
+  @keyframes mvup{from{opacity:0;transform:translateY(10px) scale(.988)}}
+  @keyframes vup{from{opacity:0;transform:translateY(10px) scale(.988)}}
+  @keyframes mrise{from{opacity:0;transform:translateY(8px) scale(.985)}}
+  @keyframes msheet{from{opacity:0;transform:translateY(22px) scale(.97)}}
+  .vin{transform-origin:var(--tapx,50%) var(--tapy,40%)}
+  .clubbar .cbc::after,.hhtog .cbc::after,.bh .chev{transition:transform .45s cubic-bezier(.22,1,.36,1)!important}
+}
+
+/* ----- שורה שעוד נטענת: השם שלה כבר במקום, והזכוכית "נושמת" עד שהתוכן מגיע ----- */
+.bwait .clubbar{cursor:pointer}
+.bwait .bwsk,.bwbody i{display:block;border-radius:999px;background:linear-gradient(90deg,var(--shim) 25%,var(--shim2) 50%,var(--shim) 75%);background-size:300% 100%;animation:bwsh 1.5s ease-in-out infinite}
+.bwait .bwsk{width:56px;height:10px;margin-inline-start:auto}
+.bwait .bwsk+.cbc{margin-inline-start:8px!important}
+.bwbody i{height:12px;width:72%;margin:6px 0}.bwbody i:nth-child(2){width:54%}.bwbody i:nth-child(3){width:63%}
+@keyframes bwsh{from{background-position:100% 0}to{background-position:0 0}}
+.bwait .bwre{margin-inline-start:auto;color:var(--navy);font:700 var(--fs-sub,.875rem) var(--ff,'Assistant',sans-serif)}
+.bwait .bwre+.cbc{margin-inline-start:8px!important}
+@media (prefers-reduced-motion:reduce){.bwait .bwsk,.bwbody i{animation:none}}
+
+/* ----- כללי אפל בשורת תקלה פתוחה: שטח לחיצה 44, וכתב 16 בשדות (פחות מזה האייפון מגדיל את הדף לבד) ----- */
+.row button.dots{min-width:44px;min-height:44px;padding:0}
+.del[data-del]{min-height:44px;padding:0 12px}
+.fuelrow button[data-fuel]{min-height:44px}
+.addc input[data-cin]{font-size:1rem;min-height:44px}
+#fclear{min-height:44px;min-width:44px;padding:0 14px}
+/* חלון שנפתח בתוך מסך פנימי (כרטיס חניך, סידור): ההאפלה על כל האפליקציה, והזכוכית רואה גם את הרקע שמאחורי המסך הפנימי (בלי זה הטקסט נראה דרכה חד) */
+#ifdim{position:fixed;z-index:30;pointer-events:none;opacity:0;box-shadow:0 0 0 200vmax var(--dim);transition:opacity .3s ease-out}
+#ifdim.on{opacity:1;transition-duration:.32s}
+html.ifglass #attFrame,html.ifglass #hoursFrame,html.ifglass #parentFrame{-webkit-mask-image:none!important;mask-image:none!important}
+html.embed.ovon::before{content:""!important;display:block!important;position:fixed;inset:auto;left:var(--fx,0);top:var(--fy,0);width:var(--fw,100vw);height:var(--fh,100vh);z-index:-1;background:var(--mesh)!important;pointer-events:none}
+@media (prefers-reduced-motion:reduce){#ifdim{transition:none}}
+/* בתוך מסך פנימי הצל הרחב נחתך בקצה המסך ונראה כמו פס: צל צר יותר */
+html.embed .ov>.box{--winsh:0 14px 16px -10px rgba(8,18,40,.34),0 2px 6px rgba(8,18,40,.10)}
+@media (prefers-reduced-motion:reduce){nav[role=tablist],nav[role=tablist] *{transition:none!important}}
+.rcerr{color:color-mix(in srgb,var(--stop) 84%,var(--ink))}
+#act_q{text-overflow:ellipsis}
+.boatin{margin-bottom:10px}
+/* מחשב: סרגל הצד — זכוכית אחידה, בלי קרן אור באמצע */
+@media (min-width:900px){[data-glass] nav[role=tablist]{background:var(--win)!important;border:0!important;box-shadow:inset 1px 0 0 rgba(255,255,255,.10),-18px 0 44px -22px rgba(8,18,40,.45)!important}}
