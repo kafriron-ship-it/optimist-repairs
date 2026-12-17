@@ -11,7 +11,7 @@
 <script src="segpill.js?v=7" defer></script>
 <script src="gender.js?v=3" defer></script>
 <script src="xbtn.js?v=4" defer></script>
-<script src="motion.js?v=2"></script>
+<script src="motion.js?v=3"></script>
 <script src="sheet.js?v=3" defer></script>
 <script src="openstack.js?v=1"></script>
 <script src="corners.js?v=1" defer></script>
@@ -928,11 +928,6 @@ input.asin,select.asin,textarea.asin,#nin{font-size:16px!important;min-height:44
 .ngf .ngerr{color:var(--stop);font:700 var(--fs-sub) var(--ff);min-height:1em}
 .offr{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
 .offr .offb{display:flex;gap:8px;margin-top:8px}.offr .offb .ar_take{flex:1.7!important;white-space:nowrap}.offr .offb button{flex:1;min-height:44px;background:transparent!important;color:var(--navy)!important;border:1.5px solid color-mix(in srgb,var(--navy) 38%,transparent)!important;box-shadow:none!important}
-.hreqf{display:flex;flex-direction:column;gap:8px;margin-top:10px;padding:12px;border-radius:16px;background:var(--surface);box-shadow:var(--sh)}
-.hreqf b{font:700 var(--fs-head) var(--ff)}
-.hreqf .hrqcur,.hreqf .hrqnote{font:600 var(--fs-sub) var(--ff);color:var(--muted)}
-.hreqf textarea{width:100%;box-sizing:border-box;font:400 1rem var(--ff);padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-.hreqf .hrqb{display:flex;gap:8px}.hreqf .hrqb button{min-height:44px;width:auto!important;flex:1 1 0!important;border-radius:12px!important}.hreqf .hrqb .pri{flex:2 1 0!important}
 .gnamef{display:flex;gap:8px;flex-basis:100%;margin-top:2px}.gwaf{flex-basis:100%;display:flex;flex-direction:column;gap:6px}.gwaf .gnamef{margin:0}.gwaed{flex-basis:100%;text-align:start}.arow.wpc .wpacts .icos .ab.gwa.ico svg{width:24px;height:24px}
 .gnamef input{flex:1;min-width:0;font-size:1rem!important}
 .gnamef button{min-height:44px;width:auto!important;flex:none;padding:0 14px!important}
@@ -1348,6 +1343,16 @@ button.tmav{cursor:pointer;padding:0;overflow:hidden}.tmav img{width:100%;height
 .phov{position:fixed;inset:0;z-index:2147482000;background:rgba(0,0,0,.86);display:flex;align-items:center;justify-content:center;padding:16px}
 .phov img{max-width:100%;max-height:100%;border-radius:8px;background:#fff}.phov span{color:#fff;font:700 1rem var(--ff,'Assistant',sans-serif)}
 .phov button{position:absolute;top:12px;inset-inline-start:12px;min-width:44px;min-height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:1.2rem;cursor:pointer}
+/* (רון 17/12) בקשת עבודה של מדריך: כתום = מחכה לאישור, אדום = לא אושר */
+.hcd.rqw{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--flag) 75%,transparent)}.hcd.rqn{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--stop) 70%,transparent)}
+#hh_cal .hcd.today{box-shadow:inset 0 0 0 2px var(--navy)}#hh_cal .hcd.today .n{color:var(--navy)!important}   /* היום = כחול, כי כתום אומר עכשיו "מחכה לאישור" */
+.hcd .fill.rqf,.hcd.rqe .fill{background:var(--flag);opacity:.4}.hcd.rqn .fill.rqf{background:var(--stop);opacity:.34}
+.hcd.rqo .n{color:var(--ink)}.hcd.rqw.rqo .h,.hcd.rqe .h{color:var(--warn-ink,var(--flag))}.hcd.rqn.rqo .h{color:var(--stop-ink,var(--stop))}.hcd.rqo .h.lvh{font-size:.625rem!important;font-weight:800}
+.hcd .ric.rqi{color:var(--warn-ink,var(--flag))}.hcd.rqn .ric.rqi{color:var(--stop-ink,var(--stop))}
+.hclg i.rqw,.rqnote i{background:var(--flag);opacity:.75}.hclg i.rqn{background:var(--stop);opacity:.7}
+#rq_form{margin:4px 0 10px}.addf.arq{background:var(--surface);border:0;border-radius:16px;box-shadow:var(--sh)}.addf.arq .addh b{font:700 var(--fs-call,1rem) var(--ff);color:var(--ink)}.addf.arq .adderr:empty{display:none}.addf.arq .addsave{width:100%}
+.rqnote{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;font:600 var(--fs-sub) var(--ff);color:var(--muted)}.rqnote i{width:12px;height:12px;border-radius:3px;flex:none}
+.hqbox .hqk .hqt{font-weight:700}.hqbox .hqk .hq_ed{align-self:flex-start}.hqbox .hqk.rej .hqb .pri{flex:1}.hqbox .hqk.rej .hqb .hq_no{flex:2}.hqbox .hqf[hidden]{display:none}.hqbox .hqdone.no{color:var(--stop-ink,var(--stop))}
 </style>
 <link rel="stylesheet" href="glass.css?v=3">
 </head>
@@ -2704,7 +2709,7 @@ function renderHomeHours(){
   if(!closed) h += avWkAskHTML_();   // (טל 7/12 20:28) פעם ראשונה ביומן: באילו ימים בדרך כלל אפשר להחליף
   if(!closed) h += '<div id="hh_cal"></div>';
   if(sug.length) h += '<div id="hsugbox2" style="margin:'+(closed?'10px':'0')+' 0 8px"><div class="hflbl" style="margin-bottom:6px">📅 בחרו פעם אחת, והשעות יתמלאו לבד כל חודש:</div>'+sugHTML(sug)+'</div>';   // צריך לבחור — מופיע גם כשמצומצם
-  if(!closed && hstate.add && !hstate.add.ov) h += '<div id="hh_form"></div>';   // (רון 30/11) "הוספת עבודה" — שורה אחת באותו כרטיס, לא כפתור כפול
+  if(!closed && hstate.add && !hstate.add.ov && !hstate.add.rq) h += '<div id="hh_form"></div>';   // (רון 30/11) "הוספת עבודה" — שורה אחת באותו כרטיס, לא כפתור כפול
   h += '</div>';
   box.innerHTML=h;
   if($("hh_more")) $("hh_more").onclick=function(){ hstate.sumOnly=1; openHours(); };   // (טל 1/12 14:44) רק רשימת המדריכים; השעות של מדריך (גם שלי) — רק אחרי לחיצה עליו
@@ -2763,7 +2768,7 @@ function renderHoursCal(){
   var hn=function(r){ var n=parseFloat(r.total); return isNaN(n)?0:n; }, r2=function(n){ return Math.round(n*100)/100; };
   var by={}; rows.forEach(function(r){ if(norm(r.inst)===me && r.date) (by[r.date]=by[r.date]||[]).push(r); });
   var today0=new Date(); today0.setHours(0,0,0,0); var tdy=todayDmy();
-  var first=view==="month" ? toDate_(days[0]).getDay() : 0, hDone=0, nDone=0, hPlan=0, nPlan=0, ric=calReqIcons_(), gone=calGone_(), myAv=avCodes_(state.who), anyAv=false, anyNo=false;
+  var first=view==="month" ? toDate_(days[0]).getDay() : 0, hDone=0, nDone=0, hPlan=0, nPlan=0, ric=calReqIcons_(), gone=calGone_(), myAv=avCodes_(state.who), anyAv=false, anyNo=false, anyW=false, anyN=false;
   var G='<div class="hcalgrid">'+["א","ב","ג","ד","ה","ו","ש"].map(function(x){ return '<div class="hcw">'+x+'</div>'; }).join('');
   for(var i=0;i<first;i++) G+='<div></div>';
   days.forEach(function(ds){
@@ -2771,51 +2776,72 @@ function renderHoursCal(){
     var lvo=list.length>0 && list.every(hLeaveRow_);   // (טל 3/12) יום חופש / מחלה: מילה במקום מספר, ולא נספר כיום עבודה
     if(list.length && !lvo){ if(fut){ hPlan+=hrs; nPlan++; } else { hDone+=hrs; nDone++; } }
     var gn=!list.length ? gone[ds] : null, gh=gn ? r2(gn.hrs) : 0;   // אין לי שעות ביום הזה כי הבקשה שלי אושרה — מוצג כמו פעילות, עם איקס
-    var cls='hcd'+(lvo?' lv':list.length?(fut?' plan':' done'):'')+(gn?(fut?' plan':' done')+' gone':'')+(ds===tdy?' today':'')+(hstate.calSel===ds?' sel':'')+(dt.getDay()===6?' sat':'');
-    G+='<button class="'+cls+'" data-cd="'+ds+'"'+(gn?' aria-label="'+dt.getDate()+' — '+(gn.post?'הפעילות נדחתה':'הוחלפה')+'" title="'+(gn.post?'הפעילות נדחתה':'הוחלפה')+'"':'')+'><span class="n">'+dt.getDate()+'</span>'+
+    // (רון 17/12) כתום = מחכה לאישור רכז, אדום = לא אושר. ביום שכבר יש בו עבודה, החלק הכתום / האדום יושב מעל השעות הרשומות
+    var rqd=rqDay_(ds), rk=rqd.w.length ? "w" : rqd.n.length ? "n" : "", rs=rk ? rqSum_(rqd[rk]) : null, own=list.length>0 || !!gn; if(rk==="w") anyW=true; else if(rk) anyN=true;
+    var hb=list.length && !lvo ? Math.max(12, Math.min(100, Math.round(hrs/8*100))) : 0, rp=rk && !(rs.edit && own) ? Math.max(22, Math.min(100, Math.round((rs.hrs||4)/8*100))) : 0; if(hb+rp>100){ hb=Math.round(hb*100/(hb+rp)); rp=100-hb; }
+    var rlb=rk ? dt.getDate()+', '+(rk==="w" ? 'מחכה לאישור' : 'לא אושר')+(rs.hrs ? ', '+rs.hrs+' שעות' : '') : '';
+    var cls='hcd'+(lvo?' lv':list.length?(fut?' plan':' done'):'')+(gn?(fut?' plan':' done')+' gone':'')+(rk?(rk==="w"?' rqw':' rqn')+(own?(rs.edit&&rk==="w"?' rqe':''):' rqo'):'')+(ds===tdy?' today':'')+(hstate.calSel===ds?' sel':'')+(dt.getDay()===6?' sat':'');
+    G+='<button class="'+cls+'" data-cd="'+ds+'"'+(gn?' aria-label="'+dt.getDate()+' — '+(gn.post?'הפעילות נדחתה':'הוחלפה')+'" title="'+(gn.post?'הפעילות נדחתה':'הוחלפה')+'"':rk?' aria-label="'+rlb+'"':'')+'><span class="n">'+dt.getDate()+'</span>'+
        (gn ? '<span class="fill" style="height:'+Math.max(12, Math.min(100, Math.round((gh||4)/8*100)))+'%"></span><span class="h">'+(gh||"")+'</span><span class="gx" aria-hidden="true"></span>' : '')+
        (list.length>1 ? '<span class="plus" title="כמה עבודות ביום">+</span>' : '')+
        ((myAv.length && dt>=today0 && avDot_(myAv, ds)) ? (avDot_(myAv, ds)==="free" ? (anyAv=true, '<span class="avd" title="פנוי להחלפה"></span>') : (anyNo=true, '<span class="avd no" title="לא פנוי להחלפה"></span>')) : '')+   // (רון 7/12)
-       (ic && !gn ? '<span class="ric" title="'+(ic.sub?'החלפה':'')+(ic.sub&&ic.post?' + ':'')+(ic.post?'דחייה':'')+'">'+(ic.sub?'🔄':'')+(ic.post?'📆':'')+'</span>' : '')+   // (טל 1/12 21:33) יום עם איקס — בלי הסמל הקטן בצד ("לא צריך פעמיים")
-       (lvo ? '<span class="h lvh">'+esc(norm(list[0].act))+'</span>' : list.length ? '<span class="fill" style="height:'+Math.max(12, Math.min(100, Math.round(hrs/8*100)))+'%"></span><span class="h">'+(hrs||"✓")+'</span>' : '')+'</button>';
+       (rk ? '<span class="ric rqi">'+RQ_IC_[rk]+'</span>'+(rp ? '<span class="fill rqf" style="bottom:'+hb+'%;height:'+rp+'%"></span>' : '')+(!own ? '<span class="h'+(rs.act?' lvh':'')+'">'+(rs.act ? esc(rs.act) : rs.hrs||'')+'</span>' : '') : '')+
+       (ic && !gn && !rk ? '<span class="ric" title="'+(ic.sub?'החלפה':'')+(ic.sub&&ic.post?' + ':'')+(ic.post?'דחייה':'')+'">'+(ic.sub?'🔄':'')+(ic.post?'📆':'')+'</span>' : '')+   // (טל 1/12 21:33) יום עם איקס — בלי הסמל הקטן בצד ("לא צריך פעמיים")
+       (lvo ? '<span class="h lvh">'+esc(norm(list[0].act))+'</span>' : list.length ? '<span class="fill" style="height:'+hb+'%"></span><span class="h">'+(hrs||"✓")+'</span>' : '')+'</button>';
   });
   G+='</div>';
   // (טל) סיכום קטן: שורה אחת במקום הריבועים
   if(view!=="day") H += '<div class="hcaltot"><span class="pd">עבדתי <b>'+r2(hDone)+'</b> שע׳ · '+nDone+' ימים</span>'+(nPlan?'<span class="pp">מתוכנן <b>'+r2(hPlan)+'</b> שע׳ · '+nPlan+' ימים</span>':'')+'</div>'+G;
-  if(view!=="day") H += '<div class="hclg"><span><i class="done"></i>עבדתי</span><span><i class="plan"></i>מתוכנן</span><span>המספר = שעות</span><span>🔄 החלפה</span><span>📆 דחייה</span>'+(anyAv ? '<span><i class="avk"></i>פנוי להחלפה</span>' : '')+(anyNo ? '<span><i class="avk no"></i>לא פנוי</span>' : '')+'</div>';
+  if(view!=="day") H += '<div class="hclg"><span><i class="done"></i>עבדתי</span><span><i class="plan"></i>מתוכנן</span><span>המספר = שעות</span><span>🔄 החלפה</span><span>📆 דחייה</span>'+(anyAv ? '<span><i class="avk"></i>פנוי להחלפה</span>' : '')+(anyNo ? '<span><i class="avk no"></i>לא פנוי</span>' : '')+(anyW ? '<span><i class="rqw"></i>מחכה לאישור</span>' : '')+(anyN ? '<span><i class="rqn"></i>לא אושר</span>' : '')+'</div>';
   var sel=hstate.calSel, D='';
   if(sel && days.indexOf(sel)>-1){
     var sl=by[sel]||[];
     // (טל 30/11) רק התאריך + ＋ קטן להוספת עבודה, ומתחת שורה מינימליסטית לכל עבודה (בלי כפילות שעות, בלי "הקבוצות שלי ביום הזה")
     var dd=toDate_(sel);
-    D = '<div class="hcdet"><div class="hcdh"><b class="hcdt">יום '+esc(HDAY[dd.getDay()])+' '+dd.getDate()+'/'+(dd.getMonth()+1)+'</b><button type="button" class="hcplus" id="hc_add" aria-label="הוספת עבודה ביום הזה">+</button></div>'+calDayList_(sel, sl)+avDayHTML_(sel, sl)+'</div>';
+    D = '<div class="hcdet"><div class="hcdh"><b class="hcdt">יום '+esc(HDAY[dd.getDay()])+' '+dd.getDate()+'/'+(dd.getMonth()+1)+'</b><button type="button" class="hcplus" id="hc_add" aria-label="הוספת עבודה ביום הזה">+</button></div>'+calDayList_(sel, sl)+(hstate.add && hstate.add.rq && hstate.add.date===sel ? '<div id="rq_form"></div>' : '')+avDayHTML_(sel, sl)+'</div>';
   }
   el.innerHTML='<div class="hcal2'+(D?' two':'')+'">'+H+'</div>'+(D?'<div class="hcalR">'+D+'</div>':'')+'</div>';   // (מחשב) היומן משמאל, היום שנבחר מימין
   calBind_(el, mk, by);
 }
-// (טל 30/11) מדריכים רואים את השעות אבל לא משנים: בקשה לשינוי / הוספה נשלחת לרכז בוואטסאפ (עם קישור לאפליקציה), והוא מעדכן
-function hoursReqForm_(ds, r){
-  var box=document.querySelector(".hcdet"); if(!box) return;
-  var old=document.getElementById("hreqf"); if(old) old.remove();
-  var hn=function(x){ var n=parseFloat(x.total); return isNaN(n)?0:Math.round(n*100)/100; };
-  var cur = r ? norm(r.act)+(r.start&&r.end?' '+toHHMM(r.start)+'–'+toHHMM(r.end):'')+' ('+hn(r)+' שע׳)' : '';
-  var f=document.createElement("div"); f.className="hreqf"; f.id="hreqf";
-  f.innerHTML='<b>'+(r?'בקשת שינוי שעות':'בקשה להוסיף עבודה')+'</b>'+(cur?'<span class="hrqcur">רשום: '+esc(cur)+'</span>':'')+
-    '<textarea id="hrq_t" rows="2" maxlength="200" placeholder="'+(r?'מה לשנות? למשל: סיימתי ב-17:00':'מה לרשום? למשל: הדרכה 10:00–14:00')+'"></textarea>'+
-    '<div class="hrqb"><button type="button" class="asin pri" id="hrq_send">שלח לרכז</button><button type="button" class="asin" id="hrq_x">ביטול</button></div>'+
-    '<span class="hrqnote">השעות משתנות אחרי שהרכז מאשר ומעדכן</span>';
-  box.appendChild(f); try{ f.scrollIntoView({behavior:"smooth", block:"center"}); }catch(e){}
-  $("hrq_x").onclick=function(){ f.remove(); };
-  $("hrq_send").onclick=function(){   // (טל 1/12) הבקשה נשמרת באפליקציה — ירדן וטל רואים אותה, והסטטוס מופיע כאן ביום
-    var t=($("hrq_t").value||"").trim(); if(!t){ toast("כתבו מה לשנות"); return; }
-    var b=$("hrq_send"); b.disabled=true; busyOn_(b, "שולח…");
-    var orig=(r && !r.__new) ? {act:r.act, start:toHHMM(r.start)} : null, full=t+(r && r.__new && r.act ? " ("+norm(r.act)+(r.start&&r.end?" "+r.start+"–"+r.end:"")+")" : "");
-    post({action:"hreqCreate", inst:state.who, date:ds, text:full, orig:orig}).then(function(j){
-      if(!(j&&j.ok)){ b.disabled=false; b.textContent="שלח לרכז"; toast("לא נשלח: "+((j&&j.error)||"נסו שוב")); return; }
-      (state.hreqs=state.hreqs||[]).push({id:j.id, inst:state.who, date:ds, text:full, origAct:orig?orig.act:"", origStart:orig?orig.start:"", status:"ממתין"});
-      f.remove(); toast("הבקשה נשלחה ✓ הסטטוס יופיע כאן", "ok"); renderHoursCal();
-    }).catch(function(){ b.disabled=false; b.textContent="שלח לרכז"; toast("אין חיבור"); });
-  };
+// (רון 17/12) מדריך מוסיף עבודה מתוך היום ביומן: מה + שעות + "הוסף". היום כתום עד שרכז מאשר, אדום אם לא אושר, ובצבע הרגיל אחרי אישור.
+// הבקשה נשמרת בשרת כטקסט קבוע ("ריכוז 10:00–14:00"), והרכז מקבל אותה כבר מלאה. (קודם, טל 30/11: כתבו לרכז במילים והוא מילא)
+var RQ_DEL_="למחוק את העבודה הזו";
+function rqParse_(q){
+  var t=norm(q && q.text); if(t===RQ_DEL_) return {del:true, act:norm(q.origAct), start:toHHMM(q.origStart), end:"", total:0};
+  var m=/^(.{1,80}?) (\d{1,2}:\d{2}) ?[–-] ?(\d{1,2}:\d{2})$/.exec(t);
+  if(m){ var s0=toHHMM(m[2]), e0=toHHMM(m[3]), n=hmDiff_(s0, e0); if(n>0) return {act:norm(m[1]), start:s0, end:e0, total:n}; }
+  return hLeave_(t) ? {act:t, start:"", end:"", total:0, leave:true} : null;   // טקסט חופשי (בקשות ישנות)
+}
+// אותה עבודה באותה שעת התחלה כבר רשומה אצלי ביום הזה, או כבר מחכה לאישור (o = העבודה שמשנים עכשיו)
+function rqDup_(ds, act, start, o){
+  var me=norm(state.who), rows=calRows_(monthOf(ds)); if(o && sameJob_(o, act, start)) return false;
+  return (Array.isArray(rows) ? rows : []).some(function(r){ return norm(r.inst)===me && r.date===ds && !r.proj && sameJob_(r, act, start); }) ||
+    hreqMine_(ds).some(function(q){ var p=rqWait_(q) && rqParse_(q); return !!p && !p.del && sameJob_(p, act, start); });
+}
+function rqLbl_(act){ var a=norm(act), g=groupsOfInst(state.who).filter(function(x){ return a===norm(schedActFor(x, norm(state.who))) || a.indexOf(norm(schedAct(x)))===0; })[0]; return g ? (groupType(g)||BRN[g.branch]||g.branch) : act; }   // אותו שם כמו בשורה של העבודה עצמה
+function rqNew_(ds){ return {date:ds, act:"", start:"", end:"", slot:"", rq:1}; }
+function rqOpen_(a){ hstate.add=a; renderHoursCal(); var f=$("rq_form"); if(f) try{ f.scrollIntoView({behavior:"smooth", block:"center"}); }catch(e){} }
+// בקשה שלא אושרה: אדום עד שהמדריך מסיר אותה מהיומן (נזכר במכשיר), או עד שיש בקשה חדשה לאותו יום
+function rqHid_(){ try{ var v=JSON.parse(localStorage.getItem("att_hqhide")||"[]"); return Array.isArray(v) ? v : []; }catch(e){ return []; } }
+function rqHide_(id){ try{ var v=rqHid_(); if(v.indexOf(id)<0){ v.push(id); localStorage.setItem("att_hqhide", JSON.stringify(v.slice(-80))); } }catch(e){} }
+function rqWait_(q){ return q.status==="ממתין" || q.status==="בטיפול"; }
+function rqDay_(ds){
+  var L=hreqMine_(ds), hid=rqHid_(), w=L.filter(rqWait_), n=[];
+  L.forEach(function(q, i){ if(q.status==="נדחה" && hid.indexOf(q.id)<0 && !L.slice(i+1).some(function(x){ return x.status!=="נדחה"; })) n.push(q); });
+  return {w:w, n:n};
+}
+function rqSum_(L){ var o={hrs:0, act:"", edit:false}; L.forEach(function(q){ var p=rqParse_(q); if(q.origAct) o.edit=true; else if(p){ o.hrs+=p.total; if(p.leave) o.act=p.act; } }); o.hrs=Math.round(o.hrs*100)/100; return o; }
+var RQ_IC_={ w:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/></svg>',
+  n:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' };
+function rqSend_(a, del){
+  var act=norm(a.act), lv=addLeave_(a), text=del ? RQ_DEL_ : act+(lv ? "" : " "+a.start+"–"+a.end), orig=a.orig ? {act:a.orig.act, start:toHHMM(a.orig.start)} : null;
+  var btn=$(del ? "af_del" : "af_save"), lbl=btn.textContent, all=function(x){ document.querySelectorAll("#rq_form button").forEach(function(b){ b.disabled=x; }); };
+  all(true); busyOn_(btn, "שולח…");
+  post({action:"hreqCreate", inst:state.who, date:a.date, text:text, orig:orig}).then(function(j){
+    if(!(j&&j.ok)){ all(false); btn.textContent=lbl; errTo_("af_err", "לא נשלח: "+((j&&j.error)||"נסו שוב")); return; }
+    (state.hreqs=state.hreqs||[]).push({id:j.id, inst:state.who, month:monthOf(a.date), date:a.date, text:text, origAct:orig?orig.act:"", origStart:orig?orig.start:"", status:"ממתין"});
+    if(hstate.add===a) hstate.add=null; toast("✓ נשלח לאישור הרכז", "ok"); renderHomeHours();
+  }).catch(function(){ all(false); btn.textContent=lbl; errTo_("af_err", "אין חיבור. נסו שוב."); });
 }
 // ===================== (טל 1/12) קבוצה חדשה מסידור העבודה =====================
 // סניף · מדריך · שם (לא חובה) · חניכים: חיפוש בכל החניכים הרשומים (שני הסניפים), או חניך חדש. נפתח בלוק חדש בגיליון של היום.
@@ -2911,7 +2937,7 @@ function loadHreqs_(){
   if(!state.who) return Promise.resolve();
   return api({action:"hreqList", inst: hreqAdmin_() ? "" : state.who}).then(function(j){
     if(!(j&&j.ok)) return; state.hreqs=j.rows||[];
-    renderSubUI(); if($("hh_cal") && hstate.calSel) renderHoursCal();
+    renderSubUI(); var ae=document.activeElement; if($("hh_cal") && !(ae && ae.closest && ae.closest("#rq_form"))) renderHoursCal();   // גם בלי יום פתוח: הצבעים של הבקשות
   }).catch(function(){});
 }
 function hreqMine_(ds){ return (state.hreqs||[]).filter(function(q){ return (!ds || q.date===ds) && nameIs_(q.inst, state.who) && q.status!=="בוטל"; }); }
@@ -2919,7 +2945,7 @@ function hreqPending_(){ return (state.hreqs||[]).filter(function(q){ return q.s
 function hreqChip_(q){
   if(q.status==="אושר") return '<span class="cchip ok">✓ עודכן'+(q.act&&q.act!=="(נמחק)"?' · '+esc(q.act)+(q.start&&q.end?' ⁦'+esc(q.start)+'–'+esc(q.end)+'⁩':''):q.act==="(נמחק)"?' · נמחק':'')+'</span>';
   if(q.status==="נדחה") return '<span class="cchip bad">✕ לא אושר'+(q.reply?' · '+esc(q.reply):'')+'</span>';
-  return '<span class="cchip warn">⏳ ממתין לרכז</span>';
+  return '<span class="cchip warn">⏳ מחכה לאישור</span>';
 }
 // ירדן / טל: כל הבקשות הממתינות — קובעים את השעות ומאשרים (נרשם + התראה למדריך), או דוחים
 function hreqInbox_(){
@@ -2937,6 +2963,15 @@ function hreqInbox_(){
       var dd=toDate_(q.date), rows=(state.hmCache[q.month||monthOf(q.date)]||[]).filter(function(x){ return nameIs_(x.inst, q.inst) && x.date===q.date; });
       var o=q.origAct ? (rows.filter(function(x){ return norm(x.act)===norm(q.origAct) && toHHMM(x.start)===toHHMM(q.origStart); })[0] || rows.filter(function(x){ return norm(x.act)===norm(q.origAct); })[0]) : null;
       var sc=!o ? (hstate.sched||[]).filter(function(x){ return nameIs_(x.inst, q.inst) && String(x.dow)===String(dd.getDay()); })[0] : null;
+      var pq=rqParse_(q), al=rows.filter(function(x){ return x!==o; });   // (רון 17/12) הבקשה כבר מלאה: רק לאשר או לדחות
+      if(pq){ H+='<div class="hqi hqk" data-id="'+esc(q.id)+'"'+(pq.del ? ' data-del="1"' : '')+'><div class="hqh"><b>'+esc(cleanInst(q.inst))+'</b><span>יום '+esc(HDAY[dd.getDay()])+' '+esc(q.date.replace(/\/\d+$/,""))+'</span></div>'+
+        '<div class="hqt">'+(pq.del ? 'למחוק: ' : '')+esc(pq.act)+(pq.start&&pq.end ? ' · \u2066'+esc(pq.start)+'–'+esc(pq.end)+'\u2069 · '+pq.total+' שע׳' : '')+'</div>'+
+        (!pq.del && q.origAct ? '<div class="hqo">במקום: '+esc(norm((o||{}).act||q.origAct))+(o&&o.start&&o.end ? ' \u2066'+esc(toHHMM(o.start))+'–'+esc(toHHMM(o.end))+'\u2069' : '')+'</div>' : '')+
+        (al.length ? '<div class="hqo">כבר רשום ביום הזה: '+al.map(function(x){ return esc(norm(x.act))+(x.start&&x.end ? ' \u2066'+esc(toHHMM(x.start))+'–'+esc(toHHMM(x.end))+'\u2069' : ''); }).join(', ')+'</div>' : '')+
+        '<div class="hqf" hidden><input class="asin hq_a" list="hq_acts" maxlength="60" aria-label="איזו עבודה" value="'+esc(pq.act)+'"><div class="hqtm"><input class="asin hq_s" type="time" value="'+esc(pq.start)+'" aria-label="התחלה"><span>–</span><input class="asin hq_e" type="time" value="'+esc(pq.end)+'" aria-label="סיום"></div></div>'+
+        '<input class="asin hq_r" maxlength="120" placeholder="למה לא? (לא חובה)" aria-label="סיבה למדריך" hidden>'+
+        '<div class="hqb"><button type="button" class="asin pri hq_ok">'+(pq.del ? '✓ אישור המחיקה' : '✓ אישור')+'</button><button type="button" class="asin hq_no">דחייה</button></div>'+
+        (pq.del ? '' : '<button type="button" class="linkbtn hq_ed">✏️ שינוי לפני האישור</button>')+'</div>'; return; }
       var a0=o ? norm(o.act) : sc ? norm(sc.act) : "", s0=o ? toHHMM(o.start) : sc ? toHHMM(sc.start) : "", e0=o ? toHHMM(o.end) : sc ? toHHMM(sc.end) : "";
       H+='<div class="hqi" data-id="'+esc(q.id)+'"><div class="hqh"><b>'+esc(cleanInst(q.inst))+'</b><span>יום '+esc(HDAY[dd.getDay()])+' '+esc(q.date.replace(/\/\d+$/,""))+'</span></div>'+
         (o ? '<div class="hqo">רשום: '+esc(norm(o.act))+(o.start&&o.end?' ⁦'+esc(toHHMM(o.start))+'–'+esc(toHHMM(o.end))+'⁩':'')+'</div>' : q.origAct ? '<div class="hqo">רשום: '+esc(q.origAct)+'</div>' : '<div class="hqo">עבודה חדשה</div>')+
@@ -2954,20 +2989,21 @@ function hreqInbox_(){
       var send=function(ok, del, btn){
         var a=norm(el.querySelector(".hq_a").value), st=el.querySelector(".hq_s").value, en=el.querySelector(".hq_e").value, rp=norm(el.querySelector(".hq_r").value);
         if(ok && !del){ if(!a){ toast("כתבו מה הוא עשה"); return; } if(!!st!==!!en || (st && !hmDiff_(st, en))){ toast("שעות לא תקינות"); return; } }
-        if(del && !confirm("למחוק את העבודה הרשומה של "+cleanInst(q.inst)+" ב-"+q.date+"?")) return;
+        if(del && !el.dataset.del && !confirm("למחוק את העבודה הרשומה של "+cleanInst(q.inst)+" ב-"+q.date+"?")) return;
         var tot=st&&en ? String(hmDiff_(st, en)) : "";
         el.querySelectorAll("button").forEach(function(x){ x.disabled=true; }); busyOn_(btn, "שולח…");
         post({action:"hreqResolve", id:id, ok:ok, del:del, by:state.who, act:a, start:st, end:en, total:tot, reply:rp}).then(function(j){
           if(!(j&&j.ok)){ el.querySelectorAll("button").forEach(function(x){ x.disabled=false; }); btn.textContent="נסו שוב"; toast("לא נשמר: "+((j&&j.error)||"")); return; }
           q.status=ok?"אושר":"נדחה"; q.act=del?"(נמחק)":a; q.start=st; q.end=en; q.reply=rp;
           delete state.hmCache[q.month||monthOf(q.date)]; if(hstate.calRows) delete hstate.calRows[q.month||monthOf(q.date)];
-          el.innerHTML='<div class="hqdone">'+(ok?'✓ עודכן':'✕ נדחה')+' · '+esc(cleanInst(q.inst))+' '+esc(q.date.replace(/\/\d+$/,""))+(j.pushed?' · נשלחה התראה':'')+'</div>';
+          el.innerHTML='<div class="hqdone'+(ok?'':' no')+'">'+(ok?'✓ עודכן':'✕ נדחה')+' · '+esc(cleanInst(q.inst))+' '+esc(q.date.replace(/\/\d+$/,""))+(j.pushed?' · נשלחה התראה':'')+'</div>';
           if(!j.pushed){ var dd2=q.date.replace(/\/\d+$/,""); waOffer([{to:q.inst, text: ok ? "היי "+waFirst(q.inst)+" 👋\nהשעות שלך ל-"+dd2+" עודכנו"+(del?": העבודה נמחקה":": "+a+(st&&en?" "+st+"–"+en:""))+(rp?"\n"+rp:"")+"\n"+appLink_() : "היי "+waFirst(q.inst)+" 👋\nבקשת השעות ל-"+dd2+" לא אושרה"+(rp?": "+rp:"")}]); }
           renderSubUI(); if(typeof hoursReload==="function") try{ hoursReload(); }catch(e){}
         }).catch(function(){ el.querySelectorAll("button").forEach(function(x){ x.disabled=false; }); btn.textContent="נסו שוב"; toast("אין חיבור"); });
       };
-      el.querySelector(".hq_ok").onclick=function(){ send(true, false, this); };
-      el.querySelector(".hq_no").onclick=function(){ send(false, false, this); };
+      el.querySelector(".hq_ok").onclick=function(){ send(true, !!el.dataset.del, this); };
+      el.querySelector(".hq_no").onclick=function(){ var rs=el.querySelector(".hq_r"); if(rs.hidden){ rs.hidden=false; this.textContent="שליחת הדחייה"; el.classList.add("rej"); try{ rs.focus(); }catch(e){} return; } send(false, false, this); };   // לחיצה ראשונה: אפשר לכתוב למה. המדריך רואה את זה ביום האדום
+      if(el.querySelector(".hq_ed")) el.querySelector(".hq_ed").onclick=function(){ el.querySelector(".hqf").hidden=false; this.remove(); };
       if(el.querySelector(".hq_del")) el.querySelector(".hq_del").onclick=function(){ send(true, true, this); };
     });
   });
@@ -3085,8 +3121,13 @@ function calDayList_(ds, sl){
     out+=row('j'+i+'_'+ds, esc(act), rq ? reqChip_(rq, true) : '', acts, sub2(tm(s0, e0), hr_(hn(r))));
   });
   // (טל 1/12) בקשות השעות שלי ליום הזה — הסטטוס תמיד גלוי
+  var rqd=rqDay_(ds);
   hreqMine_(ds).forEach(function(q){
-    out+=row('q'+q.id, 'בקשה: '+esc(q.text.length>46 ? q.text.slice(0,44)+'…' : q.text), hreqChip_(q), q.status==="ממתין" ? '<button class="ab edit" data-hqx="'+esc(q.id)+'">✕ ביטול הבקשה</button>' : '');
+    var p=rqParse_(q), w=rqWait_(q);
+    if(!w && rqd.n.indexOf(q)<0 && (q.status!=="אושר" || q.act==="(נמחק)" || (sl||[]).some(function(r){ return norm(r.act)===norm(q.act); }))) return;   // אושר: העבודה עצמה כבר ברשימה
+    out+=row('q'+q.id, p ? (p.del ? 'מחיקה: ' : q.origAct ? 'שינוי: ' : '')+esc(rqLbl_(p.act)) : 'בקשה: '+esc(q.text.length>46 ? q.text.slice(0,44)+'…' : q.text), hreqChip_(q),
+      w ? '<button class="ab edit" data-hqx="'+esc(q.id)+'">✕ ביטול הבקשה</button>' : q.status==="נדחה" ? '<button class="ab edit" data-hqh="'+esc(q.id)+'">✕ הסרה מהיומן</button>' : '',
+      p && !p.del ? sub2(tm(p.start, p.end), hr_(p.total)) : '');
   });
   return out ? '<div class="abox">'+out+'</div>' : '';
 }
@@ -3229,14 +3270,19 @@ function calBind_(el, mk, by){
     else { if(hstate.calSel) hstate.calAnchor=hstate.calSel; else if(from==="month") hstate.calAnchor=""; hcAnchor_(); if(to==="week" && from==="day") hstate.calSel=""; }
     hstate.calView=to; try{ localStorage.setItem("att_hc_view", to); }catch(e){} if(window.sfx) sfx("tap"); renderHoursCal(); }; });
   el.querySelectorAll("[data-cd]").forEach(function(b){ b.onclick=function(){
-    hstate.calSel = hstate.calSel===b.dataset.cd ? "" : b.dataset.cd; renderHoursCal();
+    hstate.calSel = hstate.calSel===b.dataset.cd ? "" : b.dataset.cd;
+    if(!hoursAdmin()) hstate.add = (hstate.calSel && by && !(by[hstate.calSel]||[]).length && !calDayList_(hstate.calSel, [])) ? rqNew_(hstate.calSel) : null;   // (רון 17/12) יום ריק: הטופס כבר פתוח
+    renderHoursCal();
     var d=el.querySelector(".hcalR .hcdet"); if(d && window.innerWidth<900) d.scrollIntoView({behavior:"smooth",block:"nearest"});
   }; });
-  if($("hc_add")) $("hc_add").onclick=function(){ if(!hoursAdmin()) return hoursReqForm_(hstate.calSel, null); calAddFor_(hstate.calSel, null); };   // (טל 30/11) מדריך: בקשה לרכז, לא שינוי ישיר
+  if($("rq_form")) renderAddForm();
+  if($("hc_add")) $("hc_add").onclick=function(){ if(hoursAdmin()) return calAddFor_(hstate.calSel, null);   // (טל 30/11) מדריך: בקשה לרכז, לא שינוי ישיר
+    if(hstate.add && hstate.add.rq && !hstate.add.orig && $("rq_form")){ hstate.add=null; renderHoursCal(); } else rqOpen_(rqNew_(hstate.calSel)); };
+  el.querySelectorAll("[data-hqh]").forEach(function(b){ b.onclick=function(){ rqHide_(b.dataset.hqh); renderHoursCal(); }; });
   el.querySelectorAll("[data-hqx]").forEach(function(b){ b.onclick=function(){   // (טל 1/12) ביטול בקשת שעות שעוד ממתינה
-    b.disabled=true; post({action:"hreqCancel", id:b.dataset.hqx, inst:state.who}).then(function(j){ if(j&&j.ok){ var q=(state.hreqs||[]).filter(function(x){ return x.id===b.dataset.hqx; })[0]; if(q) q.status="בוטל"; toast("הבקשה בוטלה", "ok"); renderHoursCal(); } else { b.disabled=false; toast("לא בוטל: "+((j&&j.error)||"")); } }).catch(function(){ b.disabled=false; toast("אין חיבור"); }); }; });
-  el.querySelectorAll("[data-cn]").forEach(function(b){ b.onclick=function(){ var x=(hstate.calNew||[])[+b.dataset.cn]; if(!x) return; if(!hoursAdmin()) return hoursReqForm_(hstate.calSel, x); calAddFor_(hstate.calSel, x, true); }; });
-  el.querySelectorAll("[data-ce]").forEach(function(b){ b.onclick=function(){ var r=(by[hstate.calSel]||[])[+b.dataset.ce]; if(!hoursAdmin()) return hoursReqForm_(hstate.calSel, r); calAddFor_(hstate.calSel, r); }; });
+    b.disabled=true; post({action:"hreqCancel", id:b.dataset.hqx, inst:state.who}).then(function(j){ if(j&&j.ok){ var q=(state.hreqs||[]).filter(function(x){ return x.id===b.dataset.hqx; })[0]; if(q) q.status="בוטל"; toast("הבקשה בוטלה", "ok"); renderHomeHours(); } else { b.disabled=false; toast("לא בוטל: "+((j&&j.error)||"")); } }).catch(function(){ b.disabled=false; toast("אין חיבור"); }); }; });
+  el.querySelectorAll("[data-cn]").forEach(function(b){ b.onclick=function(){ var x=(hstate.calNew||[])[+b.dataset.cn]; if(!x) return; if(!hoursAdmin()) return rqOpen_(addFill_(rqNew_(hstate.calSel), x, true)); calAddFor_(hstate.calSel, x, true); }; });
+  el.querySelectorAll("[data-ce]").forEach(function(b){ b.onclick=function(){ var r=(by[hstate.calSel]||[])[+b.dataset.ce]; if(!hoursAdmin()) return rqOpen_(addFill_(rqNew_(hstate.calSel), r)); calAddFor_(hstate.calSel, r); }; });
   el.querySelectorAll("[data-datt]").forEach(function(b){ b.onclick=function(){ openAttOn_(+b.dataset.datt, hstate.calSel); }; });
   el.querySelectorAll("[data-satt]").forEach(function(b){ b.onclick=function(){   // (טל 30/11) נוכחות בקבוצה שאני מחליף בה — גם ביום שכבר עבר
     var act=b.dataset.satt, g=(state.all||[]).filter(function(x){ return subAct(x)===act; })[0]; if(!g) return;
@@ -3260,7 +3306,7 @@ function calAddFor_(ds, r, asNew){
 }
 // ממלא את הטופס מעבודה שכבר רשומה. asNew = קבוצה שעוד אין לה שעות ביום הזה — נרשמת כחדשה
 function addFill_(a, r, asNew){
-  if(!asNew) a.orig={act:r.act, start:r.start};   // עורכים את העבודה הזו בדיוק (יכולות להיות כמה ביום)
+  if(!asNew){ a.orig={act:r.act, start:r.start}; a.end0=toHHMM(r.end); }   // עורכים את העבודה הזו בדיוק (יכולות להיות כמה ביום)
   a.act=norm(r.act); a.start=toHHMM(r.start); a.end=toHHMM(r.end);
   a.slot = (a.start===SLOT_AM.start&&a.end===SLOT_AM.end)?"am":(a.start===SLOT_PM.start&&a.end===SLOT_PM.end)?"pm":(a.start&&a.end?"other":"");
   var known=schedListFor(a.date, a.inst).map(function(x){ return norm(x.act); }).concat(HACTS.map(function(x){ return norm(hActLabel(x)); })).concat(HLEAVE);
@@ -3271,6 +3317,7 @@ function addFill_(a, r, asNew){
 function addInst_(a){ return norm((a && a.inst) || state.who); }
 function addClose_(){
   var a=hstate.add; hstate.add=null;
+  if(a && a.rq){ renderHoursCal(); return; }
   if(a && a.ov){ var f=$("ho_form"); if(f) f.remove(); document.querySelectorAll("#hlist .hcard.sel").forEach(function(c){ c.classList.remove("sel"); }); }
   else renderHomeHours();
 }
@@ -3284,9 +3331,10 @@ function hLeaveRow_(r){ return !!r && hLeave_(r.act) && !(parseFloat(r.total)>0)
 function addPick_(id){ var e=$(id); if(!e) return; try{ e.focus(); }catch(x){} try{ if(e.showPicker) e.showPicker(); }catch(x){} }   // (טל 3/12 21:01) פותח את השעון של השדה בלי שנוגעים בו (אם הדפדפן לא מרשה — השדה לפחות מסומן)
 function addLeave_(a){ return !!a && !a.otherAct && hLeave_(a.act) && a.slot==="none"; }
 function renderAddForm(){
-  var a=hstate.add, el=a && $(a.ov?"ho_form":"hh_form"); if(!el||!a) return;
-  var ed=!!a.orig;
-  var scs = a.date ? schedListFor(a.date, a.inst) : [];
+  var a=hstate.add, el=a && $(a.ov?"ho_form":a.rq?"rq_form":"hh_form"); if(!el||!a) return;
+  var ed=!!a.orig, rq=!!a.rq, sh=ed || rq;   // rq = בקשה של מדריך, בתוך היום ביומן (התאריך כבר בכותרת)
+  var scs = a.date ? schedListFor(a.date, a.inst || (rq ? state.who : "")) : [];
+  if(rq && !ed) scs=scs.filter(function(x){ return !rqDup_(a.date, x.act, x.start); });
   var acts = scs.filter(function(x){ return x.act; }).map(function(x){ return norm(x.act); }).concat(HACTS.map(function(x){ return norm(hActLabel(x)); })).concat(HLEAVE);
   if(!a.otherAct && norm(a.act) && acts.indexOf(norm(a.act))<0) acts.unshift(norm(a.act));
   acts=acts.filter(function(x, i){ return x && acts.indexOf(x)===i; });   // (טל 1/12) בלי כפילות (למשל "ריכוז" קבוע + "ריכוז")
@@ -3295,16 +3343,16 @@ function renderAddForm(){
   var known=!a.otherAct && acts.indexOf(norm(a.act))>-1;
   var opt=function(v, l, on){ return '<option value="'+esc(v)+'"'+(on?' selected':'')+'>'+esc(l)+'</option>'; };
   // (טל 1/12) שינוי של עבודה רשומה — מצומצם: התאריך נעול (בכותרת), ומתחתיו שני התפריטים
-  var dd=ed ? toDate_(a.date) : null, ttl = ed ? '✏️ יום '+esc(HDAY[dd.getDay()])+' '+dd.getDate()+'/'+(dd.getMonth()+1) : (a.ov ? '➕ הוספת עבודה ל'+esc(cleanInst(a.inst).split(" ")[0]) : '➕ הוספת עבודה');
-  var H='<div class="addf'+(ed?' aed':'')+'"><div class="addh"><b>'+ttl+'</b><button class="linkbtn" id="af_x">ביטול</button></div>';
-  if(!ed) H+='<label class="addstep" for="af_date">1. מתי?</label><input id="af_date" class="asin" type="date" value="'+isoOf(a.date)+'">';
-  H+=(ed?'':'<label class="addstep" for="af_actsel">2. מה עשית?</label>')+'<select id="af_actsel" class="asin" aria-label="מה עשית">'+
-     ((known || a.otherAct) ? '' : opt("", "בחרו מה עשית", true))+
+  var dd=ed ? toDate_(a.date) : null, ttl = rq ? (ed ? 'שינוי העבודה' : 'הוספת עבודה') : ed ? '✏️ יום '+esc(HDAY[dd.getDay()])+' '+dd.getDate()+'/'+(dd.getMonth()+1) : (a.ov ? '➕ הוספת עבודה ל'+esc(cleanInst(a.inst).split(" ")[0]) : '➕ הוספת עבודה');
+  var H='<div class="addf'+(ed?' aed':'')+(rq?' arq':'')+'"><div class="addh"><b>'+ttl+'</b><button class="linkbtn" id="af_x">ביטול</button></div>';
+  if(!sh) H+='<label class="addstep" for="af_date">1. מתי?</label><input id="af_date" class="asin" type="date" value="'+isoOf(a.date)+'">';
+  H+=(sh?'':'<label class="addstep" for="af_actsel">2. מה עשית?</label>')+'<select id="af_actsel" class="asin" aria-label="'+(rq?'איזו עבודה':'מה עשית')+'">'+
+     ((known || a.otherAct) ? '' : opt("", rq ? "איזו עבודה?" : "בחרו מה עשית", true))+
      acts.map(function(x){ return opt(x, x, known && norm(a.act)===x); }).join('')+
      opt("__other", "משהו אחר…", !!a.otherAct)+'</select>';
-  if(a.otherAct) H+='<input id="af_act" class="asin" placeholder="כתבו מה עשית" aria-label="מה עשית, בכתב" value="'+esc(a.act||"")+'">';
-  H+=(ed?'':'<label class="addstep" for="af_slot">3. באילו שעות?</label>')+'<select id="af_slot" class="asin" aria-label="באילו שעות">'+
-     (a.slot ? '' : opt("", "בחרו שעות", true))+
+  if(a.otherAct) H+='<input id="af_act" class="asin" placeholder="'+(rq?'כתבו איזו עבודה':'כתבו מה עשית')+'" maxlength="60" aria-label="'+(rq?'איזו עבודה, בכתב':'מה עשית, בכתב')+'" value="'+esc(a.act||"")+'">';
+  H+=(sh?'':'<label class="addstep" for="af_slot">3. באילו שעות?</label>')+'<select id="af_slot" class="asin" aria-label="באילו שעות">'+
+     (a.slot ? '' : opt("", rq ? "באילו שעות?" : "בחרו שעות", true))+
      (lv ? opt("none", "יום שלם, בלי שעות", a.slot==="none") : '')+
      opt("am", "בוקר ⁦10–14⁩", a.slot==="am")+
      opt("pm", "צהריים ⁦14–18⁩", a.slot==="pm")+
@@ -3347,6 +3395,16 @@ function renderAddBottom(){
   var me=addInst_(a), ed=!!a.orig, others = (a.date && !ed) ? (hstate.rows||[]).filter(function(r){ return norm(r.inst)===me && r.date===a.date && !r.proj; }) : [];
   var dup = !a.orig && others.filter(function(r){ return sameJob_(r, a.act, a.start); })[0];
   var H='';
+  if(a.rq){   // (רון 17/12) בקשה של מדריך
+    if(!miss && !lv0 && !hmDiff_(a.start, a.end)) miss="שעת הסיום לפני ההתחלה";
+    if(!miss && rqDup_(a.date, a.act, a.start, a.orig)) miss="העבודה הזו כבר רשומה";
+    if(!miss && ed && sameJob_(a.orig, a.act, a.start) && a.end===a.end0) miss="עוד לא שיניתם כלום";
+    if(!norm(a.act)) miss=(tot || lv0) ? "בוחרים עבודה" : "בוחרים עבודה ושעות"; else if(!tot && !lv0) miss="בוחרים שעות";
+    el.innerHTML='<div id="af_err" class="adderr" role="alert"></div><button type="button" id="af_save" class="addsave"'+(miss?' disabled':'')+'>'+(miss ? esc(miss) : (ed ? 'שליחת השינוי' : 'הוסף')+(tot ? ' · '+tot+' שע׳' : ''))+'</button>'+
+      '<div class="rqnote"><i></i>היום כתום עד שרכז מאשר</div>'+(ed ? '<button type="button" id="af_del" class="linkbtn afdel">🗑 לבקש מחיקה</button>' : '');
+    $("af_save").onclick=function(){ rqSend_(a, false); }; if($("af_del")) $("af_del").onclick=function(){ rqSend_(a, true); };
+    return;
+  }
   var lk=a.ov?'':' לך';
   if(!miss && !ed) H+='<div class="addsum">יום '+esc(HDAY[toDate_(a.date).getDay()])+' '+esc(a.date)+' · '+esc(norm(a.act))+' · '+(lv0 ? 'יום שלם' : '<span dir="ltr" style="white-space:nowrap">'+esc(a.start)+'–'+esc(a.end)+'</span> ('+tot+' שע׳)')+'</div>';
   if(dup) H+='<div class="addwarn">⚠️ העבודה הזו כבר רשומה'+lk+' ב־'+esc(a.date)+'. שמירה תעדכן אותה.</div>';
