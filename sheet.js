@@ -35,10 +35,12 @@
     "i.shshade{position:absolute!important;z-index:-1;pointer-events:none;margin:0}" +
     ".sh-s:not([hidden]){animation:shDim .32s ease-out!important}" +
     ".sh-s:not(.sh-m):not([hidden])>.sh-c{animation:shUp " + OPEN + "ms " + SOFT + "!important}" +
+    ".mvlite .sh-s:not(.sh-m):not([hidden])>.sh-c{animation-duration:.32s!important}" +
     ".sh-d:not([hidden]){animation:shDim .26s ease-out!important}" +
     ".sh-d:not(.sh-m):not([hidden])>.sh-c{animation:shPop .4s " + SOFT + "!important}");
   (D.head || R).appendChild(css);
 
+  function light(){ return !!(window.MV && MV.lite); }   // (טל 17/12) טלפון שקשה לו: החלון עולה ונמוג בלי חיתוך שמצויר מחדש בכל תמונה (motion.js)
   function cardOf(ov){ for(var c = ov.firstElementChild; c; c = c.nextElementSibling){ if(c.tagName === "DIV" && !c.classList.contains("grab")) return c; } return null; }
   function isSheet(ov){ try{ return /end/.test(getComputedStyle(ov).alignItems || ""); }catch(e){ return false; } }   // צמוד לתחתית = גיליון; במרכז = חלון
   function usable(b){ return !!b && !b.disabled && !b.hidden && !(b.closest && b.closest("[hidden]")); }   // כפתור שהוסתר במראה בלבד (הידית מחליפה אותו) עדיין סוגר
@@ -153,7 +155,7 @@
   function rest(ov, c){ ov.__shEnd = null; ov.__op = null; stop(ov); stop(c); kstop(c); [].forEach.call(c.querySelectorAll("*"), function(k){ if(k.__shr) stop(k); }); extras(ov, c); ov.classList.remove("shx", "sh-m"); unsrc(ov); try{ ov.inert = false; }catch(e){}
     c.style.transform = ""; c.style.transition = ""; c.style.animation = ""; c.style.willChange = ""; ov.style.backgroundColor = ""; ov.style.animation = ""; under(); }
   function enter(ov){ var c = tag(ov); if(!c) return; if(ov.__shEnd || ov.classList.contains("shx")) rest(ov, c);
-    if(calm) return; var s = fromOf(ov); if(s) bloom(ov, c, s); }
+    if(calm || light()) return; var s = fromOf(ov); if(s) bloom(ov, c, s); }
 
   // מסך פנימי (iframe שקוף): באנדרואיד הזכוכית מטשטשת רק את מה שבתוך המסך עצמו, והטקסט נשאר חד דרכה. כל עוד חלון פתוח — אותו רקע בדיוק, באותו מקום, גם בתוך המסך הפנימי
   function under(){ if(!R.classList.contains("embed")) return; var on = !!D.querySelector(".ov:not([hidden]),.ov.shx");

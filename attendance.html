@@ -11,8 +11,8 @@
 <script src="segpill.js?v=7" defer></script>
 <script src="gender.js?v=3" defer></script>
 <script src="xbtn.js?v=4" defer></script>
-<script src="motion.js?v=1"></script>
-<script src="sheet.js?v=2" defer></script>
+<script src="motion.js?v=2"></script>
+<script src="sheet.js?v=3" defer></script>
 <script src="openstack.js?v=1"></script>
 <script src="corners.js?v=1" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -7675,7 +7675,7 @@ boot();
     var ro=new ResizeObserver(function(es){ es.forEach(function(e){ var el=e.target;
       if(!el._lgw || !el.matches(".pick>div,.ov .box")){ lens(el); return; }
       if(el._lgw===el.offsetWidth && el._lgh===el.offsetHeight) return; el.style.removeProperty("--lgf"); clearTimeout(el._lzR); el._lzR=setTimeout(function(){ lens(el); if(el._lgid && !(el._matUntil>Date.now())) setF(el,1); }, 220); }); });   // (רון 17/12) חלון שמשנה גובה: העדשה מחושבת פעם אחת, אחרי שהוא נעצר
-    function scan(){ LENS.forEach(function(L){ document.querySelectorAll(L[0]).forEach(function(el){ if(el._lgb) return; el._lgb=[L[1],L[2],L[3]]; ro.observe(el); }); }); }
+    function scan(){ LENS.forEach(function(L){ if(R.classList.contains("mvlite") && /pick|ov/.test(L[0])) return;   /* טלפון אנדרואיד: בלי עדשה בחלונות, רק טשטוש */ document.querySelectorAll(L[0]).forEach(function(el){ if(el._lgb) return; el._lgb=[L[1],L[2],L[3]]; ro.observe(el); }); }); }
     scan(); setTimeout(scan, 1500);
   });
 })();

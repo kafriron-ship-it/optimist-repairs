@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261217-1925">
+<meta name="build" content="20261217-2032">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=9"></script>
@@ -12,8 +12,8 @@
 <script src="segpill.js?v=7" defer></script>
 <script src="gender.js?v=3" defer></script>
 <script src="xbtn.js?v=4" defer></script>
-<script src="motion.js?v=1" defer></script>
-<script src="sheet.js?v=2" defer></script>
+<script src="motion.js?v=2" defer></script>
+<script src="sheet.js?v=3" defer></script>
 <script src="openstack.js?v=1"></script>
 <script src="corners.js?v=1" defer></script>
 <link rel="manifest" href="manifest.json">
@@ -4146,7 +4146,7 @@ if(API.startsWith("http")){
     var ro=new ResizeObserver(function(es){ es.forEach(function(e){ var el=e.target;
       if(!el._lgw || !el.matches(".pick>div")){ lens(el); return; }
       if(el._lgw===el.offsetWidth && el._lgh===el.offsetHeight) return; el.style.removeProperty("--lgf"); clearTimeout(el._lzR); el._lzR=setTimeout(function(){ lens(el); if(el._lgid && !(el._matUntil>Date.now())) setF(el,1); }, 220); }); });   // (רון 17/12) חלון שמשנה גובה: העדשה מחושבת פעם אחת, אחרי שהוא נעצר
-    function scan(){ LENS.forEach(function(L){ document.querySelectorAll(L[0]).forEach(function(el){ if(el._lgb) return; el._lgb=[L[1],L[2],L[3]]; ro.observe(el); }); }); }
+    function scan(){ LENS.forEach(function(L){ if(R.classList.contains("mvlite") && /pick|ov/.test(L[0])) return;   /* טלפון אנדרואיד: בלי עדשה בחלונות, רק טשטוש */ document.querySelectorAll(L[0]).forEach(function(el){ if(el._lgb) return; el._lgb=[L[1],L[2],L[3]]; ro.observe(el); }); }); }
     scan(); setTimeout(scan, 1500);
   });
 })();
