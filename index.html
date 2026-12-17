@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261217-2117">
+<meta name="build" content="20261217-2118">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=9"></script>
@@ -1753,7 +1753,7 @@ function formBusy_(){
 function checkUpdate_(onResume){
   if(!BUILD || navigator.onLine===false) return;
   fetch(location.pathname+"?u="+Date.now(), {cache:"no-store"}).then(r=>r.ok ? r.text() : "").then(t=>{
-    const m=/<meta name="build" content="20261217-2117"]+)"/.exec(t||""); if(!m || m[1]===BUILD) return;
+    const m=/<meta name="build" content="([^"]+)"/.exec(t||""); if(!m || m[1]===BUILD) return;
     if(formBusy_()) return;   // באמצע דיווח / טופס — לא מרעננים. הגרסה תיטען בפתיחה הבאה
     try{ if(sessionStorage.getItem("upd_to")===m[1]) return; sessionStorage.setItem("upd_to", m[1]); sessionStorage.setItem("splSkip", String(Date.now())); }catch(e){}
     const go=()=>{ try{ if(window.__gAuto && !$("gPick").hidden) localStorage.removeItem("g_ask"); }catch(e){}   // הכרטיס של Google קפץ ומיד התחלפה גרסה — שיקפוץ שוב אחרי הטעינה
