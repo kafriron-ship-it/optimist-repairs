@@ -1379,7 +1379,7 @@ button.tmav{cursor:pointer;padding:0;overflow:hidden}.tmav img{width:100%;height
   var src = /[?&]hours=1/.test(location.search) ? "שעות" : "נוכחות";
   function send(m, w){ try{ window.parent.postMessage({type:"appErr", msg:String(m||"").slice(0,200), where:w||"", src:src}, location.origin); }catch(e){} }
   window.addEventListener("error", function(e){ if(e.filename && e.filename.indexOf(location.origin)!==0) return; send(e.message, String(e.filename||"").split("/").pop().split("?")[0]+":"+(e.lineno||"")); });
-  window.addEventListener("unhandledrejection", function(e){ var r=e.reason; if(r instanceof Error && /^(TypeError|ReferenceError|RangeError|SyntaxError)$/.test(r.name) && !/fetch|network|load failed/i.test(r.message)) send(r.name+": "+r.message, "promise"); });
+  window.addEventListener("unhandledrejection", function(e){ var r=e.reason; if(r instanceof Error && /^(TypeError|ReferenceError|RangeError|SyntaxError)$/.test(r.name) && !/fetch|network|load failed/i.test(r.message)) send(r.name+": "+r.message, ("promise "+((String(r.stack||"").match(/\.(?:html|js)[^\s)]*?:(\d+):\d+/)||["",""])[1])).trim()); });
 })();
 // כתובת השרת קבועה בקוד (מעורפלת, כמו במסך הראשי). לא מתקבלת מקישור ולא מהזיכרון של הטלפון.
 // (רון 17/12) פתיחה וסגירה של לשוניות, טפסים וימים ביומן: motion.js — גדלים במקום, ומה שמתחת זז יחד איתם (קודם: "עולים מלמטה").
@@ -1976,7 +1976,7 @@ function kiBind_(kids){
   $("ki_save").onclick=function(){ keep(); var f=state.kiF, b=this; b.disabled=true;
     seaPost_({action:"kidInfoSet", sphone:norm(f.phone||""), email:norm(f.email||""), dob:f.dob||"", shirt:f.shirt||""}).then(function(j){
       if(j && j.ok){ state.ki=j.info||{}; state.kiOpen=false; state.kiF=null; toast("✓ הפרטים נשמרו", "ok"); renderParentHome_(kids); }
-      else { b.disabled=false; $("ki_err").textContent=KI_ERR_[j&&j.error] || "לא נשמר. נסו שוב."; } }).catch(function(){ b.disabled=false; $("ki_err").textContent="אין חיבור. נסו שוב."; }); };
+      else { b.disabled=false; errTo_("ki_err", KI_ERR_[j&&j.error] || "לא נשמר. נסו שוב."); } }).catch(function(){ b.disabled=false; errTo_("ki_err", "אין חיבור. נסו שוב."); }); };
 }
 function seaLoad_(kids){
   kiLoad_(kids);
@@ -2355,6 +2355,8 @@ function toast(msg, kind){
   clearTimeout(toast._t); toast._t=setTimeout(function(){ t.classList.remove("on"); }, kind==="bad" ? 5000 : 3000);
   buzz(kind==="bad" ? [30,60,30] : 15); if(window.sfx) sfx(kind==="bad" ? "err" : "ok");
 }
+// תשובה מהשרת שהגיעה אחרי שהטופס כבר נסגר: ההודעה מופיעה למטה, שלא יחשבו שזה נשמר
+function errTo_(id, m){ var e=$(id); if(e) e.textContent=m; else if(m) toast(/^לא /.test(m) ? m : "לא נשמר. "+m, "bad"); }
 function buzz(p){ try{ var ua=navigator.userActivation; if(navigator.vibrate && (!ua || ua.hasBeenActive)) navigator.vibrate(p); }catch(e){} }   // רק אחרי שנגעו במסך (אחרת הדפדפן חוסם)
 // כרטיסים אפורים בזמן טעינה (במקום "טוען…")
 function skel(n){ var h=''; for(var i=0;i<n;i++) h+='<div class="sk"><i class="h"></i><i style="width:'+[78,64,70][i%3]+'%"></i><i style="width:'+[52,58,40][i%3]+'%"></i></div>'; return h; }
@@ -2878,10 +2880,10 @@ function newGroupForm_(ds){
     var b=$("ng_go"); b.disabled=true; b.textContent="פותח…";
     var studs=f.sel.map(function(x){ return {name:x.name, phone:x.phone||"", parent:x.parent||"", age:x.age||"", dob:x.dob||"", gender:x.gender||"", shirt:x.shirt||""}; });
     post({action:"createGroup", branch:f.branch, day:day, inst:f.inst, students:studs}).then(function(j){
-      if(!(j&&j.ok)){ b.disabled=false; b.textContent="פתיחת הקבוצה"; $("ng_err").textContent="לא נפתחה: "+ngErr_(j&&j.error); return; }
+      if(!(j&&j.ok)){ b.disabled=false; b.textContent="פתיחת הקבוצה"; errTo_("ng_err", "לא נפתחה: "+ngErr_(j&&j.error)); return; }
       var done=function(){ state.ngOpen=""; state.ng=null; state.homeMsg="הקבוצה נפתחה ✓ "+day+" · "+(BRN[f.branch]||f.branch); state.homeMsgT=Date.now()+6000; state.touched=false; load(); };
       if(f.type && j.head) post({action:"groupInfoSet", branch:f.branch, day:day, head:j.head, inst:f.inst, type:norm(f.type)}).then(function(){ (state.ginfo=state.ginfo||[]).push({key:f.branch+"|"+day+"|"+j.head, branch:f.branch, day:day, head:String(j.head), inst:f.inst, type:norm(f.type)}); state.ginfoOk=true; done(); }).catch(done); else done();
-    }).catch(function(){ b.disabled=false; b.textContent="פתיחת הקבוצה"; $("ng_err").textContent="אין חיבור"; });
+    }).catch(function(){ b.disabled=false; b.textContent="פתיחת הקבוצה"; errTo_("ng_err", "אין חיבור"); });
   };
 }
 // ===================== (טל 1/12) בקשות שעות: ירדן וטל מטפלים, המדריך רואה סטטוס =====================
@@ -3376,8 +3378,8 @@ function saveAdd(){
       if(hstate.cal){ hstate.calMonth=monthOf(a.date); hstate.calSel=a.date; }
       hstate.add=null; hstate.addMsg=okMsg; hstate.addMsgT=Date.now()+6000;
       renderHomeHours(); state.hh=0; loadHomeHours();
-    } else { btn.disabled=false; btn.textContent=lbl; $("af_err").textContent="לא נשמר: "+((j&&j.error)||"נסו שוב"); }
-  }).catch(function(){ btn.disabled=false; btn.textContent=lbl; $("af_err").textContent="אין חיבור — נסו שוב"; });
+    } else { btn.disabled=false; btn.textContent=lbl; errTo_("af_err", "לא נשמר: "+((j&&j.error)||"נסו שוב")); }
+  }).catch(function(){ btn.disabled=false; btn.textContent=lbl; errTo_("af_err", "אין חיבור — נסו שוב"); });
 }
 function delAdd(){
   var a=hstate.add; if(!a||!a.orig) return;
@@ -3394,8 +3396,8 @@ function delAdd(){
       if(hstate.calRows) delete hstate.calRows[monthOf(a.date)];
       hstate.add=null; hstate.addMsg="🗑 נמחק: "+a.date+" · "+norm(a.orig.act); hstate.addMsgT=Date.now()+6000;
       renderHomeHours(); state.hh=0; loadHomeHours();
-    } else { btn.disabled=false; btn.textContent="🗑 מחיקה"; $("af_err").textContent="לא נמחק: "+((j&&j.error)||"נסו שוב"); }
-  }).catch(function(){ btn.disabled=false; btn.textContent="🗑 מחיקה"; $("af_err").textContent="אין חיבור — נסו שוב"; });
+    } else { btn.disabled=false; btn.textContent="🗑 מחיקה"; errTo_("af_err", "לא נמחק: "+((j&&j.error)||"נסו שוב")); }
+  }).catch(function(){ btn.disabled=false; btn.textContent="🗑 מחיקה"; errTo_("af_err", "אין חיבור — נסו שוב"); });
 }
 // מרענן את השעות במקום שפתוח עכשיו: הפירוט (אם פתוח) או הכרטיס במסך המשולב
 function hoursReload(){ if(!$("hov").hidden) loadHours(); else { state.hh=0; loadHomeHours(); } }
@@ -4173,8 +4175,8 @@ function addStudent(){
     parent:norm($("as_parent").value), phone:norm($("as_phone").value), shirt:norm($("as_shirt").value), age:norm($("as_age").value)
   }).then(function(j){
     if(j&&j.ok){ try{localStorage.removeItem("att_cache");}catch(e){} state.touched=false; load(); }
-    else { btn.disabled=false; btn.textContent=old; $("as_err").textContent="לא נשמר: "+rosErr_(j&&j.error); }
-  }).catch(function(){ btn.disabled=false; btn.textContent=old; $("as_err").textContent="אין חיבור"; });
+    else { btn.disabled=false; btn.textContent=old; errTo_("as_err", "לא נשמר: "+rosErr_(j&&j.error)); }
+  }).catch(function(){ btn.disabled=false; btn.textContent=old; errTo_("as_err", "אין חיבור"); });
 }
 function doSearch(q){
   var box=$("sres"); if(!box) return; q=norm(q);
@@ -4291,8 +4293,8 @@ function addDobForm(s, cur){
     var p=iso.split("-"), dob=(+p[2])+"/"+(+p[1])+"/"+p[0].slice(2), btn=this; btn.disabled=true; busyOn_(btn, "שומר…");
     post({action:"setStudentDob", branch:cur.branch, day:cur.day, row:s.row, name:norm(s.name), dob:dob}).then(function(j){
       if(j&&j.ok){ s.dob=dob; try{ localStorage.removeItem("att_cache"); }catch(e){} openCard(s, cur); if($("stlist")) renderStudents(); }
-      else { btn.disabled=false; btn.textContent="שמור"; $("dob_err").textContent = /changed/.test((j&&j.error)||"") ? "הגיליון השתנה — רעננו ונסו שוב" : /no dob column/.test((j&&j.error)||"") ? "בגיליון של הקבוצה אין עמודת תאריך לידה" : "לא נשמר: "+((j&&j.error)||"נסו שוב"); }
-    }).catch(function(){ btn.disabled=false; btn.textContent="שמור"; $("dob_err").textContent="אין חיבור"; });
+      else { btn.disabled=false; btn.textContent="שמור"; errTo_("dob_err", /changed/.test((j&&j.error)||"") ? "הגיליון השתנה — רעננו ונסו שוב" : /no dob column/.test((j&&j.error)||"") ? "בגיליון של הקבוצה אין עמודת תאריך לידה" : "לא נשמר: "+((j&&j.error)||"נסו שוב")); }
+    }).catch(function(){ btn.disabled=false; btn.textContent="שמור"; errTo_("dob_err", "אין חיבור"); });
   };
 }
 // (טל 9a8d) העברת חניך לקבוצה אחרת (רכזים). בלי שינוי בשרת: נוסף לקבוצה החדשה עם כל הפרטים שלו,
@@ -4319,7 +4321,7 @@ function moveForm(s, cur){
     if(Object.keys(MQ.pend).length || MQ.busy){ $("mv_err").textContent="רגע — עוד שומרים סימוני נוכחות. נסו שוב בעוד כמה שניות"; return; }
     if(!confirm("להעביר את "+nm+" לקבוצה של "+toLbl+"?")) return;
     var btn=this; btn.disabled=true; btn.textContent="מעביר…"; $("mv_err").textContent="";
-    var hist=attHist_(s), fail=function(m){ btn.disabled=false; btn.textContent="העבר"; $("mv_err").textContent=m; };
+    var hist=attHist_(s), fail=function(m){ btn.disabled=false; btn.textContent="העבר"; errTo_("mv_err", m); };
     var ok=function(j){ if(!j||!j.ok) throw new Error((j&&j.error)||"שגיאה"); return j; }, stage="add";
     post({action:"addStudent", branch:to.branch, day:to.day, group:to.instructor, head:to.head, name:nm,
       parent:norm(s.parent), phone:norm(s.phone), shirt:norm(s.shirt), age:norm(s.age), gender:norm(s.gender), dob:norm(s.dob)}).then(ok).then(function(){
@@ -4337,7 +4339,7 @@ function moveForm(s, cur){
       if(stage==="add") return fail("לא הועבר"+why+". נסו שוב.");
       try{ localStorage.removeItem("att_cache"); }catch(err){}
       btn.textContent="נוסף לקבוצה החדשה";   // לא לאפשר לחיצה שנייה — הייתה מוסיפה אותו פעמיים
-      $("mv_err").textContent=(stage==="note" ? "נוסף לקבוצה החדשה, אבל ההיסטוריה לא נשמרה — לכן לא נמחק מהקבוצה הישנה"+why+". אפשר להסיר אותו משם ידנית."
+      var mvE=$("mv_err"); if(mvE) mvE.textContent=(stage==="note" ? "נוסף לקבוצה החדשה, אבל ההיסטוריה לא נשמרה — לכן לא נמחק מהקבוצה הישנה"+why+". אפשר להסיר אותו משם ידנית."
                          : "נוסף לקבוצה החדשה, אבל לא נמחק מהישנה"+why+". הסירו אותו משם ידנית.");
       state.touched=false; load();
     });
@@ -4362,8 +4364,8 @@ function rmForm_(s, cur){
     all(true); busyOn_(bt); $("rm_err").textContent="";
     post({action:"removeStudent", branch:cur.branch, day:cur.day, group:cur.instructor, head:cur.head, name:nm, to:to, who:state.who}).then(function(j){
       if(j && j.ok){ try{ localStorage.removeItem("att_cache"); }catch(e){} state.touched=false; closeCard(); toast("✓ "+nm+(to==="quit" ? " ברשימת הפורשים" : ' ב"חניכים ללא קבוצה"'), "ok"); state.poolOpen=state.quitOpen=false; v67Load_(); load(); }
-      else { all(false); $("rm_err").textContent="לא הוסר: "+rosErr_(j && j.error); }
-    }).catch(function(){ all(false); $("rm_err").textContent="אין חיבור. נסו שוב."; }); }; });
+      else { all(false); errTo_("rm_err", "לא הוסר: "+rosErr_(j && j.error)); }
+    }).catch(function(){ all(false); errTo_("rm_err", "אין חיבור. נסו שוב."); }); }; });
   try{ b.scrollIntoView({block:"nearest", behavior:"smooth"}); }catch(e){}
 }
 function removeStudent(s, cur){
@@ -4601,8 +4603,8 @@ function submitReq(){
   var btn=$("rq_send"); btn.disabled=true; busyOn_(btn, "שולח…");
   post({action:"subReqCreate", requester:me, month:hstate.month, date:date, act:r.act, start:r.start, end:r.end, total:r.total, proposed:proposed}).then(function(j){
     if(j&&j.ok){ $("reqbox").innerHTML='<div style="color:#22c55e;font-weight:800">הבקשה נשלחה ✓ הרכז יקבל אותה לאישור.</div>'; loadHours(); }
-    else { btn.disabled=false; btn.textContent="שלח בקשה"; $("rq_err").textContent="לא נשלח: "+((j&&j.error)||"נסו שוב"); }
-  }).catch(function(){ btn.disabled=false; btn.textContent="שלח בקשה"; $("rq_err").textContent="אין חיבור"; });
+    else { btn.disabled=false; btn.textContent="שלח בקשה"; errTo_("rq_err", "לא נשלח: "+((j&&j.error)||"נסו שוב")); }
+  }).catch(function(){ btn.disabled=false; btn.textContent="שלח בקשה"; errTo_("rq_err", "אין חיבור"); });
 }
 // ----- מדריך שהוצע — רואה הצעות ומאשר שהוא מוכן לקחת -----
 function openOffers(){
@@ -4928,7 +4930,7 @@ function toggleSummary(){
     var txt="שעות עבודה — "+monthLabel(hstate.month)+"\n";
     list.forEach(function(x){ txt+=cleanInst(x.inst)+": "+r2(x.total)+" שע׳ ("+x.days+" ימים)\n"; });
     txt+="סה״כ: "+r2(grand)+" שע׳";
-    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ $("sumcopy").textContent="הועתק ✓"; setTimeout(function(){ if($("sumcopy")) $("sumcopy").textContent="📋 העתק"; },1500); }); }
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ if($("sumcopy")) $("sumcopy").textContent="הועתק ✓"; setTimeout(function(){ if($("sumcopy")) $("sumcopy").textContent="📋 העתק"; },1500); }); }
     else { prompt("העתק:", txt); }
   };
   $("sumxls").onclick=function(){ exportHoursXls(list, grand); };
@@ -6126,7 +6128,7 @@ function mbLogBind_(){
     btn.disabled=true;
     post({action:"mbLogSet", who:state.who, boat:id, date:f.date, kind:norm(f.kind||""), desc:norm(f.desc||""), parts:norm(f.parts||""), inv:norm(f.inv||""), cost:norm(f.cost||""), hours:norm(f.hours||""), status:norm(f.status||"")}).then(function(j){
       if(j && j.ok){ state.mbLogs[id]=j.log||[]; state.mbLogF=null; if(j.mb && j.mb.ok){ state.mb=mbTake_(j.mb); if(state.mbForm && j.mb.boats){ var nb=j.mb.boats.filter(function(x){ return x.id===id; })[0]; if(nb) state.mbForm.service=nb.service; } } toast("✓ נוסף לספר הסירה", "ok"); render(); }
-      else { btn.disabled=false; $("mbl_err").textContent=MB_ERR_[j&&j.error] || "לא נשמר. נסו שוב."; } }).catch(function(){ btn.disabled=false; $("mbl_err").textContent="אין חיבור. נסו שוב."; }); };
+      else { btn.disabled=false; errTo_("mbl_err", MB_ERR_[j&&j.error] || "לא נשמר. נסו שוב."); } }).catch(function(){ btn.disabled=false; errTo_("mbl_err", "אין חיבור. נסו שוב."); }); };
 }
 function mbAllHTML_(){
   if(!state.isCoord) return ''; if(!state.mbOk) return wait_("mb"); if(!(state.mb||{}).edit) return '';
@@ -6178,7 +6180,7 @@ function mbAllBind_(){
   $("mb_off").onclick=function(){ keep(); state.mbForm.off=state.mbForm.off ? 0 : 1; render(); };
   $("mb_x").onclick=function(){ state.mbEdit=null; state.mbForm=null; render(); };
   var send=function(body, okMsg, btn){ btn.disabled=true; $("mb_err").textContent="";
-    post(body).then(function(j){ if(j && j.ok){ take(j); state.mbEdit=null; state.mbForm=null; toast(okMsg, "ok"); render(); } else { btn.disabled=false; $("mb_err").textContent=MB_ERR_[j&&j.error] || ("לא נשמר: "+((j&&j.error)||"נסו שוב")); } }).catch(function(){ btn.disabled=false; $("mb_err").textContent="אין חיבור. נסו שוב."; }); };
+    post(body).then(function(j){ if(j && j.ok){ take(j); state.mbEdit=null; state.mbForm=null; toast(okMsg, "ok"); render(); } else { btn.disabled=false; errTo_("mb_err", MB_ERR_[j&&j.error] || ("לא נשמר: "+((j&&j.error)||"נסו שוב"))); } }).catch(function(){ btn.disabled=false; errTo_("mb_err", "אין חיבור. נסו שוב."); }); };
   $("mb_save").onclick=function(){ keep(); var f=state.mbForm, id=state.mbEdit==="new" ? "" : state.mbEdit;
     if(!norm(f.name)){ $("mb_err").textContent=MB_ERR_["need name"]; return; }
     send({action:"mbSet", who:state.who, id:id, name:norm(f.name), num:norm(String(f.num||"")), rank:f.rank||"מרכז", cap:String(f.cap==null ? "" : f.cap).trim(), ins:f.ins||"", fit:f.fit||"", pyro:f.pyro||"", service:f.service||"", faults:norm(f.faults||""), off:f.off ? 1 : 0, lIns:norm(f.lIns||""), lFit:norm(f.lFit||""), lBook:norm(f.lBook||""), grade:f.grade||""}, "✓ נשמר", this); };
@@ -6526,11 +6528,11 @@ function gdForm_(g){
   try{ w.scrollIntoView({behavior:"smooth", block:"nearest"}); }catch(e){}
   $("gd_go").onclick=function(){ var b=this; b.disabled=true; busyOn_(b, "מוחק…"); $("gd_err").textContent="";
     post({action:"groupDel", who:state.who, branch:g.branch, day:g.day, head:g.head, inst:g.instructor||"", keep:keep ? 1 : 0}).then(function(j){
-      if(!(j && j.ok)){ b.disabled=false; b.textContent="מחיקת הקבוצה"; $("gd_err").textContent=GD_ERR_[j&&j.error] || ("לא נמחקה: "+((j&&j.error)||"נסו שוב")); return; }
+      if(!(j && j.ok)){ b.disabled=false; b.textContent="מחיקת הקבוצה"; errTo_("gd_err", GD_ERR_[j&&j.error] || ("לא נמחקה: "+((j&&j.error)||"נסו שוב"))); return; }
       var p=$("subpanel"); if(p) p.innerHTML="";
       state.gdLast={key:j.key, lbl:nm+", יום "+g.day, names:keep ? (g.students||[]).map(function(s){ return norm(s.name); }) : []}; state.wpSel=null; state.b1T=0;
       toast("✓ הקבוצה נמחקה"+(j.kept ? " · "+j.kept+" שייטים במאגר" : ""), "ok"); load();
-    }).catch(function(){ b.disabled=false; b.textContent="מחיקת הקבוצה"; $("gd_err").textContent="אין חיבור. נסו שוב."; }); };
+    }).catch(function(){ b.disabled=false; b.textContent="מחיקת הקבוצה"; errTo_("gd_err", "אין חיבור. נסו שוב."); }); };
 }
 // (טל 15/12 15:44) "צריך להיות אפשרויות שונות לחניכים ללא קבוצה / פורשים": שתי שורות נפרדות במסך הראשי, לכל אחת האפשרויות שלה
 function poolN_(n){ return n===1 ? 'שייט אחד' : n+' שייטים'; }
@@ -6722,7 +6724,7 @@ function lkBind_(){
   if($("lk_add")) $("lk_add").onclick=lkForm_;
   if($("phd_save")) $("phd_save").onclick=function(){ var u=String($("phd_in").value||"").trim(), b=this;
     if(u && !/^https:\/\/drive\.google\.com\//.test(u)){ $("phd_err").textContent="מדביקים קישור לתיקייה בגוגל דרייב (מתחיל ב-https://drive.google.com/)."; return; }
-    b.disabled=true; post({action:"photoDirSet", who:state.who, url:u}).then(function(j){ if(j && j.ok){ state.photoDir=j.dir||""; toast(u ? "✓ התיקייה נשמרה" : "✓ התיקייה הוסרה", "ok"); render(); } else { b.disabled=false; $("phd_err").textContent=j && j.error==="bad url" ? "הקישור לא התקבל." : "לא נשמר. נסו שוב."; } }).catch(function(){ b.disabled=false; $("phd_err").textContent="אין חיבור."; }); };
+    b.disabled=true; post({action:"photoDirSet", who:state.who, url:u}).then(function(j){ if(j && j.ok){ state.photoDir=j.dir||""; toast(u ? "✓ התיקייה נשמרה" : "✓ התיקייה הוסרה", "ok"); render(); } else { b.disabled=false; errTo_("phd_err", j && j.error==="bad url" ? "הקישור לא התקבל." : "לא נשמר. נסו שוב."); } }).catch(function(){ b.disabled=false; errTo_("phd_err", "אין חיבור."); }); };
 }
 function lkForm_(){
   var p=$("subpanel"), w=$("lkwrap"); if(!p || !w) return;
@@ -6926,8 +6928,8 @@ function happPanel_(){
   $("happ_ok").onclick=function(){ var b=this; b.disabled=true; $("happ_err").textContent="";
     post({action:"hoursApprove", month:mk, who:state.who}).then(function(j){
       if(j && j.ok){ state.happ.rows=(state.happ.rows||[]).concat([{inst:norm(state.who), at:j.at||""}]); p.innerHTML=""; toast("✓ דוח השעות אושר", "ok"); render(); }
-      else { b.disabled=false; $("happ_err").textContent="לא נשמר: "+((j&&j.error)||"נסו שוב"); }
-    }).catch(function(){ b.disabled=false; $("happ_err").textContent="אין חיבור. נסו שוב."; }); };
+      else { b.disabled=false; errTo_("happ_err", "לא נשמר: "+((j&&j.error)||"נסו שוב")); }
+    }).catch(function(){ b.disabled=false; errTo_("happ_err", "אין חיבור. נסו שוב."); }); };
 }
 function happBarHTML_(){
   var mk=state.isCoord ? happOn_() : ""; if(!mk) return '';
@@ -7337,7 +7339,7 @@ function attReqSubmit(g){
     if(res&&res.ok){ var rq={act:subAct(g), date:date, requester:owner, start:hr.start||"", end:hr.end||""};
       waOffer(coord ? (res.approved ? proposed.map(function(n){ return {to:n, text:waOfferText(n, rq)}; }) : []) : [{to:WA_COORD, text:waReqText("sub", rq.act, date, "", rq.start, rq.end, proposed)}]);
       afterSub(coord ? (res.approved ? "ההחלפה נפתחה למחליפים ✓" : "הבקשה נשלחה, אבל האישור לא נשמר — אשרו אותה מרשימת הבקשות") : "בקשת ההחלפה נשלחה ✓ הרכז יקבל אותה לאישור."); }
-    else if($("ar_send")){ btn.disabled=false; btn.textContent="שלח בקשה"; $("ar_err").textContent="לא נשלח: "+((res&&res.error)||"נסו שוב"); }
+    else if($("ar_send")){ btn.disabled=false; btn.textContent="שלח בקשה"; errTo_("ar_err", "לא נשלח: "+((res&&res.error)||"נסו שוב")); }
   }).catch(function(){ if($("ar_send")){ $("ar_send").disabled=false; $("ar_send").textContent="שלח בקשה"; } if($("ar_err")) $("ar_err").textContent="אין חיבור"; });
 }
 // בקשת ביטול פעילות (אין מחליף) — הולכת לאישור רכז, באישור השעות יורדות

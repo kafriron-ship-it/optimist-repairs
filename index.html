@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261217-0905">
+<meta name="build" content="20261217-1925">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=9"></script>
@@ -57,7 +57,7 @@ function errReport(msg, where, src){
 }
 function errCodeBug_(r){ return r instanceof Error && /^(TypeError|ReferenceError|RangeError|SyntaxError)$/.test(r.name) && !/fetch|network|load failed/i.test(r.message); }   // באג בקוד — לא ניתוק רשת
 window.addEventListener("error", function(e){ if(e.filename && e.filename.indexOf(location.origin)!==0) return; errReport(e.message, String(e.filename||"").split("/").pop().split("?")[0]+":"+(e.lineno||""), "ראשי"); });
-window.addEventListener("unhandledrejection", function(e){ if(errCodeBug_(e.reason)) errReport(e.reason.name+": "+e.reason.message, "promise", "ראשי"); });
+window.addEventListener("unhandledrejection", function(e){ if(errCodeBug_(e.reason)) errReport(e.reason.name+": "+e.reason.message, ("promise "+((String(e.reason.stack||"").match(/\.(?:html|js)[^\s)]*?:(\d+):\d+/)||["",""])[1])).trim(), "ראשי"); });
 window.addEventListener("message", function(e){ if(e.origin===location.origin && e.data && e.data.type==="appErr") errReport(e.data.msg, e.data.where, e.data.src||"נוכחות/שעות"); });
 </script>
 <link rel="apple-touch-icon" href="icon-v3-180.png">
@@ -2901,7 +2901,7 @@ $("reqCancel").addEventListener("click", ()=>{ $("reqPanel").hidden = true; $("r
 $("fbBtn").addEventListener("click", ()=>{ $("fbNudge").hidden=true; $("fbModal").hidden=false; $("fbText").focus(); });
 // (רון) שיתוף הקישור לאפליקציה — וואטסאפ / העתקה / שיתוף של הטלפון. הקישור הכללי בלבד (בלי פרטים אישיים).
 function appLink(){ return location.origin + location.pathname.replace(/index\.html$/,"") + (ORG && ORG!=="daniel" ? "?org="+encodeURIComponent(ORG) : ""); }
-function shareText(){ const club=($("clubName").textContent||"").trim(); return "האפליקציה של "+(club||"החוג")+" (דיווח תקלות בסירות):\n"+appLink(); }   // (רון 30/11) חניכים לא צריכים לדעת שיש נוכחות
+function shareText(){ const club=($("clubName").textContent||"").trim(); return "האפליקציה של "+(club||"החוג")+"\n"+appLink(); }   // (רון 30/11) חניכים לא צריכים לדעת שיש נוכחות
 $("shareBtn").addEventListener("click", ()=>{
   $("shareLink").textContent = appLink();
   $("shareWa").href = "https://wa.me/?text=" + encodeURIComponent(shareText());
