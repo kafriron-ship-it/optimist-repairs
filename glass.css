@@ -54,7 +54,7 @@
 .mesheet .grab{display:none!important}
 /* (רון 17/12) כל ההגדרות נגישות גם כשאין מקום במסך: השם, העיגול והמשוב נשארים במקום, ורשימת ההגדרות נגללת. שוליים רכים למטה = יש עוד (--mo: כמה, נקבע ב-meMore_) */
 .pick.mesheet>div>*{flex:none}
-.pick.mesheet>div>.megrp{flex:0 1 auto;min-height:148px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.pick.mesheet>div>.megrp{flex:0 1 auto;min-height:52px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
 .pick.mesheet>div>.megrp::-webkit-scrollbar{display:none}
 .pick.mesheet>div>.megrp.more{-webkit-mask-image:linear-gradient(#000 calc(100% - var(--mo,0px)),transparent);mask-image:linear-gradient(#000 calc(100% - var(--mo,0px)),transparent)}
 .mesheet .mehead{display:flex!important;align-items:flex-start!important;justify-content:space-between;gap:12px;padding:0 8px 4px 0!important}
