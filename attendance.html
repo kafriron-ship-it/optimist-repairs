@@ -750,7 +750,6 @@ header h1{font:800 var(--fs-title) var(--ff)!important}
   :where([data-glass]) .ov:not([hidden]) .box{animation:lgsheet2 .5s cubic-bezier(.22,1,.36,1)}
   @keyframes lgsheet2{0%{transform:translateY(60px);opacity:.2}45%{opacity:1}100%{opacity:1;transform:none}}
 }
-.hov1{margin:2px 0 10px;color:var(--muted);font-size:var(--fs-sub)}
 .hproj{margin:2px 0 10px;padding:9px 12px;border-radius:12px;background:color-mix(in srgb,var(--plan) 12%,transparent);color:var(--ink);font-size:var(--fs-sub);font-weight:600}
 /* (רון 30/11) כרטיס אחד: השעות שלי + הקבוצות שלי + הוספת עבודה */
 .hgroup #homehours .hhome,.hgroup #homehours .sk{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;margin:0!important}
@@ -2722,11 +2721,12 @@ function renderHomeHours(){
   rescueSub_(box);
   var me=norm(state.who), today0=new Date(); today0.setHours(0,0,0,0);
   var mine=(hstate.rows||[]).filter(function(r){ return norm(r.inst)===me; });
+  var hn=function(r){ var n=parseFloat(r.total); return isNaN(n)?0:n; }, r2=function(n){ return Math.round(n*100)/100; };
   var done=mine.filter(function(r){ return toDate_(r.date)<=today0; }), plan=mine.filter(function(r){ return toDate_(r.date)>today0; });
   var sug = (norm(hstate.inst)===me && hoursAdmin()) ? schedSuggestions() : [];   // (טל 30/11) מדריך לא משנה שעות
   // (טל) אפשר לצמצם את כל כרטיס השעות (נזכר בטלפון). פתוח: היומן תמיד פתוח, והסיכום שורה אחת בראש היומן
   if(hstate.hhClosed===undefined) hstate.hhClosed=true;   // (רון 30/11) בכל כניסה לאפליקציה: מצומצם (שני מספרים); היומן נפתח רק בלחיצה — לא זוכרים מפעם קודמת
-  var closed=hstate.hhClosed, sumD=hSum_(done), sumP=hSum_(plan);
+  var closed=hstate.hhClosed, sumD=r2(done.reduce(function(t,r){ return t+hn(r); },0)), sumP=r2(plan.reduce(function(t,r){ return t+hn(r); },0));
   var wait = !hstate.hhLoaded && !mine.length;   // השעות עוד בדרך מהשרת — לא להראות "0" בינתיים
   // (רון 12/12) "נעלם שם מספר שעות העבודה, זה חשוב לראות": השורה נשארת מצומצמת ברשימה (טל 10/12), ושני המספרים (עבדתי / מתוכנן) בקצה שלה
   var hv = (closed && !wait) ? '<span class="hhv"><span><b class="ok">'+sumD+'</b> עבדתי</span><span><b class="pl">'+sumP+'</b> מתוכנן</span></span>' : '';
@@ -2754,21 +2754,7 @@ function renderHomeHours(){
   if($("hsugbox2")) bindSug($("hsugbox2"), sug);
 }
 // ----- 📅 יומן השעות (רון): לחיצה על השעות פותחת יומן חודשי בתוך הכרטיס -----
-// (רון 17/12) שעה שבה שתי עבודות של אותו אדם חופפות נספרת פעם אחת בסיכומים. כל עבודה עצמה נשארת רשומה עם השעות שלה.
-function hSum_(rows){
-  var by={}, sum=0;
-  rows.forEach(function(r){ var n=parseFloat(r.total), k=norm(r.inst)+"|"+r.date; (by[k]=by[k]||[]).push({n:isNaN(n)?0:n, a:parseT(r.start), b:parseT(r.end)}); });
-  Object.keys(by).forEach(function(k){
-    var s=0, top=0, twice=0, end=-1;
-    by[k].forEach(function(x){ s+=x.n; top=Math.max(top, x.n); });
-    by[k].filter(function(x){ return x.n>0 && x.a!=null && x.b!=null && x.a!==x.b; }).map(function(x){ return [x.a, x.b<x.a ? x.b+1440 : x.b]; })
-      .sort(function(p,q){ return p[0]-q[0]; }).forEach(function(v){ twice+=Math.max(0, Math.min(v[1], end)-v[0]); end=Math.max(end, v[1]); });
-    sum+=twice ? Math.max(top, s-twice/60) : s;
-  });
-  return Math.round(sum*100)/100;
-}
-function hTwice_(rows){ return Math.round((rows.reduce(function(t,r){ return t+(parseFloat(r.total)||0); },0)-hSum_(rows))*100)/100; }   // כמה שעות חופפות ירדו מהסיכום
-function hTwiceTx_(n){ return n===1 ? "שעה חופפת אחת נספרה פעם אחת" : n+" שעות חופפות נספרו פעם אחת"; }
+// (טל 17/12) סיכום השעות: כל פעילות נספרת במלואה, גם כששתי פעילויות חופפות. לא לאחד שעות חופפות.
 function nDays_(rows){ var d={}; rows.forEach(function(r){ if(!hLeaveRow_(r)) d[r.date]=1; }); return Object.keys(d).length; }   // כמה ימים (יכולות להיות כמה עבודות ביום)
 function sameJob_(r, act, start){ return norm(r.act)===norm(act) && toHHMM(r.start)===toHHMM(start); }
 function pickJob_(rows, date, act, who){ who=norm(who||state.who); var d=rows.filter(function(r){ return norm(r.inst)===who && r.date===date; }); return d.filter(function(r){ return norm(r.act)===norm(act); })[0] || (d.length===1?d[0]:null); }
@@ -2811,14 +2797,14 @@ function renderHoursCal(){
     H += rows==="err" ? '<div class="hcalmsg">לא נטען (אין חיבור). <button class="linkbtn" id="hc_retry">נסו שוב</button></div>' : '<div class="hcalmsg"><span class="spin"></span></div>';
     el.innerHTML=H+'</div>'; calBind_(el, mk); return;
   }
-  var r2=function(n){ return Math.round(n*100)/100; };
+  var hn=function(r){ var n=parseFloat(r.total); return isNaN(n)?0:n; }, r2=function(n){ return Math.round(n*100)/100; };
   var by={}; rows.forEach(function(r){ if(norm(r.inst)===me && r.date) (by[r.date]=by[r.date]||[]).push(r); });
   var today0=new Date(); today0.setHours(0,0,0,0); var tdy=todayDmy();
   var first=view==="month" ? toDate_(days[0]).getDay() : 0, hDone=0, nDone=0, hPlan=0, nPlan=0, ric=calReqIcons_(), gone=calGone_(), myAv=avCodes_(state.who), anyAv=false, anyNo=false, anyW=false, anyN=false;
   var G='<div class="hcalgrid">'+["א","ב","ג","ד","ה","ו","ש"].map(function(x){ return '<div class="hcw">'+x+'</div>'; }).join('');
   for(var i=0;i<first;i++) G+='<div></div>';
   days.forEach(function(ds){
-    var list=by[ds]||[], hrs=hSum_(list), dt=toDate_(ds), fut=dt>today0, ic=ric[ds];
+    var list=by[ds]||[], hrs=r2(list.reduce(function(t,r){ return t+hn(r); },0)), dt=toDate_(ds), fut=dt>today0, ic=ric[ds];
     var lvo=list.length>0 && list.every(hLeaveRow_);   // (טל 3/12) יום חופש / מחלה: מילה במקום מספר, ולא נספר כיום עבודה
     if(list.length && !lvo){ if(fut){ hPlan+=hrs; nPlan++; } else { hDone+=hrs; nDone++; } }
     var gn=!list.length ? gone[ds] : null, gh=gn ? r2(gn.hrs) : 0;   // אין לי שעות ביום הזה כי הבקשה שלי אושרה — מוצג כמו פעילות, עם איקס
@@ -2844,7 +2830,7 @@ function renderHoursCal(){
     var sl=by[sel]||[];
     // (טל 30/11) רק התאריך + ＋ קטן להוספת עבודה, ומתחת שורה מינימליסטית לכל עבודה (בלי כפילות שעות, בלי "הקבוצות שלי ביום הזה")
     var dd=toDate_(sel);
-    D = '<div class="hcdet"><div class="hcdh"><b class="hcdt">יום '+esc(HDAY[dd.getDay()])+' '+dd.getDate()+'/'+(dd.getMonth()+1)+'</b><button type="button" class="hcplus" id="hc_add" aria-label="הוספת עבודה ביום הזה">+</button></div>'+calDayList_(sel, sl)+(hTwice_(sl)>0 ? '<div class="hov1">'+hTwiceTx_(hTwice_(sl))+'</div>' : '')+(hstate.add && hstate.add.rq && hstate.add.date===sel ? '<div id="rq_form"></div>' : '')+avDayHTML_(sel, sl)+'</div>';
+    D = '<div class="hcdet"><div class="hcdh"><b class="hcdt">יום '+esc(HDAY[dd.getDay()])+' '+dd.getDate()+'/'+(dd.getMonth()+1)+'</b><button type="button" class="hcplus" id="hc_add" aria-label="הוספת עבודה ביום הזה">+</button></div>'+calDayList_(sel, sl)+(hstate.add && hstate.add.rq && hstate.add.date===sel ? '<div id="rq_form"></div>' : '')+avDayHTML_(sel, sl)+'</div>';
   }
   el.innerHTML='<div class="hcal2'+(D?' two':'')+'">'+H+'</div>'+(D?'<div class="hcalR">'+D+'</div>':'')+'</div>';   // (מחשב) היומן משמאל, היום שנבחר מימין
   calBind_(el, mk, by);
@@ -3221,7 +3207,7 @@ function calGone_(){
     var post=r.status==="בוטל", sub=r.status==="הושלם" && !!r.chosen && !matchName(r.chosen, state.who);
     if(!post && !sub) return;
     var h=parseFloat(r.total); if(isNaN(h) || h<=0) h=hmDiff_(toHHMM(r.start), toHHMM(r.end));
-    var o=out[r.date]=out[r.date]||{hrs:0, rows:[], post:false, sub:false}; o.rows.push({inst:"", date:r.date, start:r.start, end:r.end, total:h||0}); o.hrs=hSum_(o.rows); if(post) o.post=true; else o.sub=true;
+    var o=out[r.date]=out[r.date]||{hrs:0, post:false, sub:false}; o.hrs+=h||0; if(post) o.post=true; else o.sub=true;
   });
   return out;
 }
@@ -4633,6 +4619,7 @@ function renderHours(){
   mine.sort(function(a,b){ return toDate_(a.date)-toDate_(b.date); });
   hstate.mine=mine;
   if(hstate.add && hstate.add.ov && norm(hstate.add.inst)!==norm(hstate.inst)) hstate.add=null;   // עברו למדריך אחר — הטופס הפתוח כבר לא שייך
+  var sum = mine.reduce(function(t,r){ var n=parseFloat(r.total); return t+(isNaN(n)?0:n); },0);
   var h = '<div class="top"><div><div class="nm">🕐 שעות עבודה</div></div><button class="x" id="hx">סגור</button></div>';
   h += '<div class="datebar"><button class="nav" id="hprev">‹</button><div class="dctr"><b>'+esc(monthLabel(hstate.month))+'</b></div><button class="nav" id="hnext">›</button></div>';
   if(hoursAdmin() && hstate.sumOnly){   // (טל 1/12 14:44) "השעות של כל המדריכים" — רק הרשימה. לחיצה על מדריך (גם על עצמי) פותחת את השעות שלו
@@ -4648,11 +4635,12 @@ function renderHours(){
   }
   // "השעות שלי": כמה עבדתי עד היום + מה מתוכנן, ורשימה מסודרת לפי תאריך
   var today0=new Date(); today0.setHours(0,0,0,0);
+  var hnum=function(r){ var n=parseFloat(r.total); return isNaN(n)?0:n; }, r2=function(n){ return Math.round(n*100)/100; };
   var done=mine.filter(function(r){ return toDate_(r.date)<=today0; }), plan=mine.filter(function(r){ return toDate_(r.date)>today0; });
-  var doneH=hSum_(done), planH=hSum_(plan), twice=hTwice_(mine);
+  var doneH=done.reduce(function(t,r){ return t+hnum(r); },0), planH=plan.reduce(function(t,r){ return t+hnum(r); },0);
   // (רון 30/11) בלי כותרת עם השם — הוא כבר כתוב בבחירת המדריך למעלה
-  h += '<div class="hsumc"><div class="c cd"><div class="k">עבדת החודש</div><div class="v">'+doneH+'<small>שע׳</small></div><div class="k">'+nDays_(done)+' ימים</div></div>'+
-       (plan.length?'<div class="c cp"><div class="k">מתוכנן עד סוף החודש</div><div class="v">'+planH+'<small>שע׳</small></div><div class="k">'+nDays_(plan)+' ימים</div></div>':'')+'</div>'+(twice>0 ? '<div class="hov1">'+hTwiceTx_(twice)+'</div>' : '');
+  h += '<div class="hsumc"><div class="c cd"><div class="k">עבדת החודש</div><div class="v">'+r2(doneH)+'<small>שע׳</small></div><div class="k">'+nDays_(done)+' ימים</div></div>'+
+       (plan.length?'<div class="c cp"><div class="k">מתוכנן עד סוף החודש</div><div class="v">'+r2(planH)+'<small>שע׳</small></div><div class="k">'+nDays_(plan)+' ימים</div></div>':'')+'</div>';
   var WD=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"];
   var card=function(r){ var i=mine.indexOf(r), d=toDate_(r.date), isPlan=d>today0;
     return '<div class="hcard'+(isPlan?' plan':'')+'" data-he="'+i+'"><div class="dt"><b>'+d.getDate()+'/'+(d.getMonth()+1)+'</b><span>יום '+WD[d.getDay()]+'</span></div>'+
@@ -5032,10 +5020,11 @@ function toggleSummary(){
   var agg={};
   hstate.rows.forEach(function(r){
     var n=norm(r.inst); if(!n) return;
-    if(!agg[n]) agg[n]={inst:n, total:0, days:0, seen:{}, rows:[]};
-    agg[n].rows.push(r); if(!hLeaveRow_(r) && !agg[n].seen[r.date]){ agg[n].seen[r.date]=1; agg[n].days++; }
+    var t=parseFloat(r.total); if(isNaN(t)) t=0;
+    if(!agg[n]) agg[n]={inst:n, total:0, days:0, seen:{}};
+    agg[n].total+=t; if(!hLeaveRow_(r) && !agg[n].seen[r.date]){ agg[n].seen[r.date]=1; agg[n].days++; }
   });
-  var list=Object.keys(agg).map(function(k){ var x=agg[k]; x.total=hSum_(x.rows); return x; }).sort(function(a,b){ return b.total-a.total; }), twice=hTwice_(hstate.rows.filter(function(r){ return norm(r.inst); }));
+  var list=Object.keys(agg).map(function(k){ return agg[k]; }).sort(function(a,b){ return b.total-a.total; });
   var grand=list.reduce(function(s,x){ return s+x.total; },0);
   if(!list.length){ box.innerHTML='<div style="color:var(--muted);font-size:.875rem">אין שעות החודש</div>'; return; }
   var r2=function(n){ return Math.round(n*100)/100; };
@@ -5043,7 +5032,7 @@ function toggleSummary(){
   list.forEach(function(x){
     H+='<button type="button" class="sumrow" data-sinst="'+esc(x.inst)+'"><span>'+esc(cleanInst(x.inst))+' <span style="color:var(--muted);font-size:.75rem">· '+x.days+' ימים</span></span><b>'+r2(x.total)+' שע׳</b></button>';   // (טל 1/12) לחיצה → הפירוט של המדריך
   });
-  H+='<div style="display:flex;justify-content:space-between;padding:9px 0 0;font-weight:800"><span>סה״כ</span><span>'+r2(grand)+' שע׳</span></div>'+(twice>0 ? '<div class="hov1">'+hTwiceTx_(twice)+'</div>' : '');
+  H+='<div style="display:flex;justify-content:space-between;padding:9px 0 0;font-weight:800"><span>סה״כ</span><span>'+r2(grand)+' שע׳</span></div>';
   box.innerHTML=H;
   $("sumcopy").onclick=function(){
     var txt="שעות עבודה — "+monthLabel(hstate.month)+"\n";
@@ -5150,8 +5139,8 @@ function exportHoursXls(list, grand){
       if(es.length){   // (טל 1/12) שתי פעילויות באותו יום — שורה אחת: שתיהן, מההתחלה הראשונה עד הסיום האחרון, סה"כ השעות
         var ss=es.map(function(r){ return toHHMM(r.start); }).filter(Boolean).sort(), ee=es.map(function(r){ return toHHMM(r.end); }).filter(Boolean).sort();
         var acts=[]; es.forEach(function(r){ var a=norm(r.act||""); if(a && acts.indexOf(a)<0) acts.push(a); });
-        var tot=hSum_(es);   // שעות חופפות נספרות פעם אחת
-        rows.push([{v:serial(d),s:2},{v:acts.join(" + "),s:3},tm(ss[0]||""),tm(ee[ee.length-1]||""),{v:tot,s:5}]); }
+        var tot=es.reduce(function(t,r){ return t+(parseFloat(r.total)||0); },0);
+        rows.push([{v:serial(d),s:2},{v:acts.join(" + "),s:3},tm(ss[0]||""),tm(ee[ee.length-1]||""),{v:Math.round(tot*100)/100,s:5}]); }
     }
     var last=rows.length; rows.push([{v:"סה\"כ",s:1},{v:x.days+" ימים",s:1},{v:"",s:1},{v:"",s:1},{f:"SUM(E2:E"+last+")",v:r2(x.total),s:6}]);
     sheets.push({name:sn, rows:rows, widths:[13,30,12,12,9], freeze:true});
