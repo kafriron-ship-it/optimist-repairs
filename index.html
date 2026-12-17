@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261217-2041">
+<meta name="build" content="20261217-2117">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=9"></script>
@@ -12,7 +12,7 @@
 <script src="segpill.js?v=7" defer></script>
 <script src="gender.js?v=3" defer></script>
 <script src="xbtn.js?v=4" defer></script>
-<script src="motion.js?v=3" defer></script>
+<script src="motion.js?v=4" defer></script>
 <script src="sheet.js?v=3" defer></script>
 <script src="openstack.js?v=1"></script>
 <script src="corners.js?v=1" defer></script>
@@ -1233,7 +1233,7 @@ button.isdone::after{content:""!important;position:absolute;inset:0;margin:auto;
 <section id="view-report">
   <div class="fuelnag" id="fuelNag1" hidden></div>
   <div class="install" id="install" hidden><span id="installText">להוסיף את האפליקציה למסך הבית?</span><span style="display:flex;gap:4px;align-items:center"><button type="button" class="ghost" id="installBtn">הוסף</button><button type="button" class="x" id="installX" aria-label="סגור">✕</button></span></div>
-  <div class="sentcard" id="sentCard" hidden role="status"><div class="sc-ic" id="sentIc">✓</div><b id="sentHead">הדיווח נשלח</b><span id="sentTxt"></span><button type="button" class="primary" id="sentMore">➕ דיווח נוסף</button></div>
+  <div class="sentcard" id="sentCard" hidden role="status"><div class="sc-ic" id="sentIc">✓</div><b id="sentHead">הדיווח נשלח</b><span id="sentTxt"></span><button type="button" class="primary" id="sentMore">➕ דיווח נוסף</button><button type="button" class="ghost" id="sentDrop" hidden>לא לשלוח</button></div>
   <div>
     <span class="label step">איזו סירה?</span>
     <div class="types" id="types" role="group" aria-label="סוג סירה"></div>
@@ -1742,11 +1742,19 @@ const AB_ON=/Android/i.test(navigator.userAgent||"");
 // (רון) אחרי עדכון באתר הטלפון שומר עותק ישן עד ~10 דקות. בפתיחה (ובחזרה לאפליקציה אחרי הפסקה) בודקים אם יש גרסה חדשה וטוענים אותה.
 const BUILD=(document.querySelector('meta[name="build"]')||{}).content||"";
 let hiddenAt_=0;
+// ממלאים עכשיו משהו? (כאן או במסך המדריכים / ההורים): שדה עם טקסט שהוקלד, חלקים שנבחרו, תמונה, חלון עבודה פתוח
+function formBusy_(){
+  const typed = d => [...d.querySelectorAll("input,textarea")].some(i=>!/^(checkbox|radio|hidden|file|search|button|submit)$/.test(i.type) && !i.readOnly && i.offsetParent && String(i.value||"").trim() && i.value!==i.defaultValue);
+  try{ if($("boat").value || selected.size || customs.length || photoData || typed(document)) return true; }catch(e){}
+  for(const id of ["hoursFrame","attFrame","parentFrame"]){ try{ const f=$(id), w=f && f.contentWindow, d=f && f.contentDocument; if(!d || !d.body) continue;
+    if((w.hstate && w.hstate.add) || [...d.querySelectorAll(".ov")].some(x=>!x.hidden && x.offsetHeight) || typed(d)) return true; }catch(e){} }
+  return false;
+}
 function checkUpdate_(onResume){
   if(!BUILD || navigator.onLine===false) return;
   fetch(location.pathname+"?u="+Date.now(), {cache:"no-store"}).then(r=>r.ok ? r.text() : "").then(t=>{
-    const m=/<meta name="build" content="([^"]+)"/.exec(t||""); if(!m || m[1]===BUILD) return;
-    if(onResume && ($("boat") && $("boat").value)) return;   // באמצע דיווח — לא מרעננים
+    const m=/<meta name="build" content="20261217-2117"]+)"/.exec(t||""); if(!m || m[1]===BUILD) return;
+    if(formBusy_()) return;   // באמצע דיווח / טופס — לא מרעננים. הגרסה תיטען בפתיחה הבאה
     try{ if(sessionStorage.getItem("upd_to")===m[1]) return; sessionStorage.setItem("upd_to", m[1]); sessionStorage.setItem("splSkip", String(Date.now())); }catch(e){}
     const go=()=>{ try{ if(window.__gAuto && !$("gPick").hidden) localStorage.removeItem("g_ask"); }catch(e){}   // הכרטיס של Google קפץ ומיד התחלפה גרסה — שיקפוץ שוב אחרי הטעינה
       location.replace(location.pathname+"?v="+encodeURIComponent(m[1])+location.hash); }, sp=document.getElementById("splash");
@@ -1755,7 +1763,7 @@ function checkUpdate_(onResume){
   }).catch(()=>{});
 }
 setTimeout(()=>checkUpdate_(false), 200);
-document.addEventListener("visibilitychange", ()=>{ if(document.hidden){ hiddenAt_=Date.now(); return; } if(hiddenAt_ && Date.now()-hiddenAt_>60000) checkUpdate_(true); });
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden){ hiddenAt_=Date.now(); return; } try{ if(showTab.cur) higTitle_(showTab.cur); }catch(e){} if(hiddenAt_ && Date.now()-hiddenAt_>60000) checkUpdate_(true); });
 // (רון) מסך ברירת מחדל: מדריכים → מרכז מדריכים (לפני ההשקה מי שעוד לא רואה אותו → נוכחות חניכים); כל השאר (חניכים) → דיווח כרגיל
 function homeTab(){ try{ if(isParent()) return "parent"; if(hoursTabAllowed() || sailorHome_()) return "hours"; if(!hoursLaunched() && attTabAllowed()) return "att"; }catch(e){} return "report"; }
 var tabPicked = false;
@@ -2014,6 +2022,7 @@ function stPost(body){ var api=stGet("att_api"); if(!api) return Promise.reject(
 function curWho(){ return ($("who").value||stGet("who")).replace(/\s+/g," ").trim(); }
 function stDrop(){ try{ ["att_tok","att_ok","att_cache","att_hcache","att_rows","att_roster"].forEach(function(k){ localStorage.removeItem(k); }); localStorage.setItem("att_open","0"); }catch(e){} }   // טוקן לא בתוקף — גם המידע השמור על החניכים נמחק מהטלפון
 function stRefresh(){ updateAttTab(); updateStatsTab(); updateHoursTab(); updCodeMenu(); ["attFrame","hoursFrame"].forEach(function(id){ var f=$(id); if(f) f.dataset.who=""; }); }   // המסכים המוטמעים ייטענו מחדש
+function stPaint_(){ updateAttTab(); updateStatsTab(); updateHoursTab(); updCodeMenu(); }   // הקוד בתוקף: רק הלשוניות והתפריט. המסך המוטמע לא נטען מחדש (היה מוחק טופס פתוח)
 function updCodeMenu(){ try{ $("mnCode").hidden = !(staffOK() && isCodeAdmin(curWho())); }catch(e){}
   try{ $("mnPass").hidden = !(pwOn_() && (pwNeed_() || accTokMine_())); $("mnAcc").hidden = !(pwOn_() && !!stTok() && isCodeAdmin(curWho())); $("mnDel").hidden = !(ent2On_() && !!accTokMine_()); }catch(e){} try{ $("mnG").hidden = !gCan_(); }catch(e){} try{ bioPaint(); }catch(e){} try{ $("mnPush").hidden = !pushWho_(); pushPaint_(); }catch(e){} }
 // בכל פתיחה (רק למי שנראה כמו איש צוות): האם הטוקן עדיין בתוקף
@@ -2023,10 +2032,10 @@ function stCheck(){
   fetch(api+"?action=chk&tok="+encodeURIComponent(had)+"&_="+Date.now()).then(function(r){ return r.json(); }).then(function(j){
     if(!j || !j.ok) return;
     srvKeep_(j);
-    if(j.open){ try{ localStorage.setItem("att_open","1"); }catch(e){} stRefresh(); return; }
+    if(j.open){ try{ localStorage.setItem("att_open","1"); }catch(e){} if(was==="1") stPaint_(); else stRefresh(); return; }
     try{ localStorage.setItem("att_open","0"); }catch(e){}
     if(!j.valid){ var mine=/^u1\./.test(had); if(mine) pwSeen_(); stDrop(); stRefresh(); if(mine && $("namePick").hidden) pwAgain_(true); else if((had || was!=="0") && looksStaff(who) && $("namePick").hidden) askName(true); }
-    else stRefresh();
+    else if(was==="0") stPaint_(); else stRefresh();
   }).catch(function(){});
 }
 // (טל) רכז הוסיף מדריך חדש בסידור העבודה → בקשה לרון להוסיף אותו לרשימת המדריכים (כדי שיוכל להיכנס עם הקוד)
@@ -2789,6 +2798,8 @@ function isTask(p){ return groups.some(g=>g.task && g.items.includes(p)); }
 function renderIssues(){
   let cs = []; try{ cs = customs; }catch(e){}
   const list = [...new Set([...selected, ...cs])].filter(p=>!isTask(p));
+  const key = JSON.stringify([list, issueOf, Object.keys(photoByPart)]), ae = document.activeElement;
+  if(ae && ae.dataset && ae.dataset.it && $("issues").contains(ae) && key===renderIssues.key) return; renderIssues.key = key;   // באמצע הקלדה ושום דבר לא השתנה: לא בונים מחדש (המקלדת נסגרת)
   $("issues").innerHTML = list.map(p=>`<div class="irow"><span>${esc(p)}</span><div class="seg">${ISSUES.map(s=>`<button type="button" data-ip="${esc(p)}" data-is="${s}" aria-pressed="${(issueOf[p]||"שבור")===s}">${s}</button>`).join("")}</div>${photoByPart[p]?`<span class="ithumb-wrap"><img class="ithumb" src="${photoByPart[p]}" alt=""><button type="button" class="ithx" data-iphx="${esc(p)}" aria-label="הסר תמונה">✕</button></span>`:`<button type="button" class="iph" data-iph="${esc(p)}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> תמונה</button>`}${issueOf[p]==="אחר"?`<input type="text" maxlength="80" data-it="${esc(p)}" placeholder="מה הבעיה?" value="${esc(issueText[p]||"")}">`:""}</div>`).join("");
 }
 let groups = groupsFor(curType);
@@ -2807,7 +2818,7 @@ function renderTypes(){
 $("types").addEventListener("click", e=>{
   const b = e.target.closest("[data-t]"); if(!b || b.dataset.t===curType) return;
   curType = b.dataset.t; store.set("type", curType);
-  $("boat").value = ""; $("psearch").value = ""; selected.clear(); customs = []; issueOf = {}; issueText = {};
+  $("boat").value = ""; $("psearch").value = ""; selected.clear(); customs = []; issueOf = {}; issueText = {}; photoByPart = {}; clearPhoto();
   groups = groupsFor(curType); $("editPanel").hidden = true; $("editParts").hidden = false;
   renderTypes(); renderCustoms(); render();
 });
@@ -2879,7 +2890,7 @@ $("issues").addEventListener("click", e=>{
 });
 $("itemPhoto").addEventListener("change", async e=>{
   const f = e.target.files && e.target.files[0]; const p = photoTarget; photoTarget = null; if(!f || !p) return;
-  try{ photoByPart[p] = await shrink(f); renderIssues(); }catch(err){ toast("לא הצלחתי לפתוח את התמונה. נסו תמונה אחרת.", true); }
+  try{ const d = await phShrink_(f); if(d){ photoByPart[p] = d; renderIssues(); } }catch(err){ toast("לא הצלחתי לפתוח את התמונה. נסו תמונה אחרת.", true); }
 });
 function renderAdmin(){
   $("adminBox").hidden = !pin; $("reqOpen").hidden = !!pin;
@@ -2940,14 +2951,14 @@ $("fbSend").addEventListener("click", ()=>{
   const text=$("fbText").value.trim(); if(!text){ $("fbText").focus(); return; }
   const by=($("who").value||localStorage.getItem("who")||"").trim();
   $("fbText").value=""; $("fbModal").hidden=true; FBN.sent(); toast("תודה! המשוב נשלח");
-  api("request",{text, by, type:(typeof curType!=="undefined"?curType:""), kind:"app"}).catch(e=> toast("המשוב לא נשלח, נסו שוב",true));
+  api("request",{text, by, type:(typeof curType!=="undefined"?curType:""), kind:"app"}).catch(e=>{ if(!$("fbText").value) $("fbText").value=text; toast("המשוב לא נשלח. הטקסט נשמר, נסו שוב",true); });
 });
 $("reqSend").addEventListener("click", ()=>{
   const text = $("reqText").value.trim(); if(!text) { $("reqText").focus(); return; }
   if(!db){ toast("אין חיבור",true); return; }
   const by=$("who").value.trim(), type=curType, kind=reqKind;
   $("reqText").value=""; $("reqPanel").hidden=true; $("reqOpen").hidden=false; toast("הבקשה נשלחה, תודה!");
-  api("request",{text, by, type, kind}).catch(e=> toast("הבקשה לא נשלחה, נסו שוב",true));
+  api("request",{text, by, type, kind}).catch(e=>{ if(!$("reqText").value) $("reqText").value=text; toast("הבקשה לא נשלחה. הטקסט נשמר, נסו שוב",true); });
 });
 $("pinGo").addEventListener("click", async ()=>{
   const p = $("pinIn").value.trim(); if(!p) return;
@@ -2976,7 +2987,7 @@ $("saveParts").addEventListener("click", ()=>{
   const type=curType, prevByType=partsByType[type], prevGroups=groups;
   partsByType[type]=next; groups=next; renderChips(); $("editPanel").hidden=true; toast("רשימת החלקים עודכנה");
   api("setParts",{type, groups:next, pin}).catch(e=>{
-    partsByType[type]=prevByType; if(curType===type) groups=prevGroups; renderChips();
+    partsByType[type]=prevByType; if(curType===type){ groups=prevGroups; $("editPanel").hidden=false; } renderChips();   // מה שהוקלד נשאר פתוח
     toast(e.message==="pin" ? "קוד העריכה לא תקף" : e.message==="pin_locked" ? "יותר מדי ניסיונות. נסו שוב בעוד 15 דקות" : "השמירה נכשלה, שוחזר",true);
   });
 });
@@ -3177,7 +3188,7 @@ function renderRecent(){
   if(booting && !knownBoats().length){ $("recent").innerHTML = '<span class="skelb"></span>'.repeat(8); return; }
   // a boat number that isn't on the list yet — say so, so a typo doesn't quietly become a new boat
   const hint = $("boatHint"), known = knownBoats(), isNew = !!cur && !booting && !known.includes(cur);
-  hint.textContent = isNew ? `⚠️ ${byName(curType) ? cur : "סירה "+cur} עוד לא ברשימה, והיא תתווסף כסירה חדשה. בדקו שזה נכון.` : (hint.dataset.def || hint.textContent);
+  hint.textContent = isNew ? `⚠️ ${byName(curType) ? cur : "סירה "+cur} עוד לא ברשימה, והיא תתווסף כסירה חדשה. בדקו שזה נכון.` : (hint.dataset.def || "");
   hint.style.color = isNew ? "var(--stop)" : "";
   // הרשימה מתקצרת לפי מה שהוקלד (מספרים: מתחיל ב…, שמות: מכיל)
   const q = $("boat").value.trim(), qn = byName(curType) ? q : (normBoat(q) || q);
@@ -3246,16 +3257,17 @@ $("fleetPanel").addEventListener("click", e=>{
 });
 
 /* ---------- photo ---------- */
-let photoData = null;
+let photoData = null, phN = 0, phWait = Promise.resolve();   // phN עולה בכל ניקוי: תמונה שעוד מתעבדת לא תיכנס לדיווח הבא. phWait = השליחה מחכה לה
 function shrink(file){ return new Promise((res,rej)=>{ const url=URL.createObjectURL(file); const im=new Image();
   im.onload=()=>{ const s=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight)); const c=document.createElement("canvas");
     c.width=Math.round(im.naturalWidth*s); c.height=Math.round(im.naturalHeight*s); c.getContext("2d").drawImage(im,0,0,c.width,c.height);
     URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg",0.72)); };
   im.onerror=()=>{ URL.revokeObjectURL(url); rej(new Error("bad image")); }; im.src=url; }); }
-function clearPhoto(){ photoData=null; $("photo").value=""; $("pv").hidden=true; $("pvImg").removeAttribute("src"); }
+function phShrink_(f){ const p = shrink(f), n = phN; phWait = Promise.race([p.catch(()=>{}), new Promise(r=>setTimeout(r, 6000))]); return p.then(d=>n===phN ? d : null); }
+function clearPhoto(){ phN++; photoData=null; $("photo").value=""; $("pv").hidden=true; $("pvImg").removeAttribute("src"); }
 $("photo").addEventListener("change", async e=>{
   const f = e.target.files && e.target.files[0]; if(!f) return;
-  try{ photoData = await shrink(f); $("pvImg").src = photoData; $("pv").hidden = false; }
+  try{ const d = await phShrink_(f); if(!d) return; photoData = d; $("pvImg").src = photoData; $("pv").hidden = false; }
   catch(err){ clearPhoto(); toast("לא הצלחתי לפתוח את התמונה. נסו תמונה אחרת.", true); }
 });
 $("pvX").addEventListener("click", clearPhoto);
@@ -3282,7 +3294,8 @@ function busyOk_(){ BUSY_.slice().forEach(function(b){ var on=document.contains(
 // שדה שגוי (קוד, שם): רועד, עם רטט קצר
 function shakeEl_(el){ if(!el) return; el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); setTimeout(function(){ el.classList.remove("shake"); }, 450);
   try{ var ua=navigator.userActivation; if(navigator.vibrate && (!ua || ua.hasBeenActive)) navigator.vibrate(40); }catch(e){} }
-function toast(msg, err){ if(!err) busyOk_(); if(err && window.sfx) sfx("err"); const t=$("toast"); t.textContent=msg; t.classList.toggle("err",!!err); clearTimeout(toast._t); toast._t=setTimeout(()=>t.textContent="",4000); }
+function toast(msg, err){ if(!err) busyOk_(); if(err && window.sfx) sfx("err"); if($("view-report").hidden){ if(err || $("snack").hidden || !snackUndo) snack(msg); return; }   // במסכים האחרים שורת ההודעות של הדיווח מוסתרת
+  const t=$("toast"); t.textContent=msg; t.classList.toggle("err",!!err); clearTimeout(toast._t); toast._t=setTimeout(()=>t.textContent="",4000); }
 
 $("send").addEventListener("click", async ()=>{
   if(!db) return;
@@ -3292,6 +3305,7 @@ $("send").addEventListener("click", async ()=>{
   if(!hasPart()){ $("needPart").hidden = false; miss.push($("needPart")); }
   if(!repBranch){ $("branches").classList.add("need"); $("needBranch").hidden = false; miss.push($("branchBox")); }
   if(miss.length){ miss[0].scrollIntoView({behavior:"smooth", block:"center"}); return; }
+  if($("send").dataset.w) return; $("send").dataset.w = "1"; await phWait; delete $("send").dataset.w; if(!hasBoat()) return;   // תמונה שעוד מתעבדת
   const boat = normBoat($("boat").value);
   const other = $("other").value;
   const all = [...new Set([...selected, ...customs, other].map(norm).filter(Boolean))];
@@ -3317,26 +3331,58 @@ $("send").addEventListener("click", async ()=>{
   selected.clear(); document.querySelectorAll("#partGroups .chip").forEach(c=>c.setAttribute("aria-pressed","false"));
   $("other").value=""; issueOf={}; issueText={}; photoByPart={}; photoTarget=null; customs=[]; renderCustoms(); $("note").value=""; $("stop").checked=false; $("boat").value=""; repBranch=""; renderBranchPick(); clearPhoto(); $("boat").blur();
   renderRecent(); renderChips(); validate();
-  api("add", payload).then(res=>{
-    if(res.photoError) toast("הדיווח נשמר, אבל התמונה לא נשמרה.", true);
-    load();
-  }).catch(e=>{
+  const u = {k:"u"+now, at:now, payload, txt:`${br} · ${byName(curType)?boat:curType+" "+boat} · ${parts.length===1?parts[0]:parts.length+" תקלות"}`};
+  unsentL.push(u); unsentSave_(); reportPost_(u, opt);
+});
+// דיווח שעוד לא הגיע לשרת שמור בטלפון (גם אם סוגרים את האפליקציה), ונשלח שוב בלחיצה או לבד כשהחיבור חוזר
+let unsentL = [], unsentBusy = false, unsentT = 0;
+try{ unsentL = (JSON.parse(store.get("unsent")||"[]")||[]).filter(u=>u && u.payload && Date.now()-u.at < 2*864e5).map(u=>({...u, failed:1})); }catch(e){ unsentL = []; }
+function unsentSave_(){
+  const put = L => localStorage.setItem(sk("unsent"), JSON.stringify(L));
+  try{ if(!unsentL.length) localStorage.removeItem(sk("unsent")); else put(unsentL); }
+  catch(e){ try{ put(unsentL.map(u=>({...u, payload:{...u.payload, photo:"", items:u.payload.items.map(i=>({...i, photo:""}))}}))); }catch(e2){} }   // אין מקום לתמונות: שומרים לפחות את הדיווח
+}
+function unsentDrop_(u){ unsentL = unsentL.filter(x=>x!==u); unsentSave_(); }
+function reportPost_(u, opt){
+  u.failed = 0;
+  return api("add", u.payload).then(res=>{
+    unsentDrop_(u); if(res.photoError) toast("הדיווח נשמר, אבל התמונה לא נשמרה.", true);
+    load(); return true;
+  }).catch(()=>{
     const ids = new Set(opt.map(o=>o.id));
     pending = pending.filter(p=>!ids.has(p.id));
     allReports = allReports.filter(r=>!ids.has(r.id));
-    applyView(); render();
-    toast("השליחה נכשלה. הדיווח לא נשמר, נסו שוב.", true);
-    showSent(false, "הדיווח לא נשמר. בדקו אינטרנט ונסו שוב.");
+    applyView(); render(); u.failed = 1; u.n = (u.n||0)+1; unsentSave_(); unsentT = Date.now(); unsentShow_(true); return false;
   });
-});
+}
+function unsentShow_(loud){
+  const L = unsentL.filter(u=>u.failed); if(!L.length) return;
+  showSent(false, (L.length===1 ? L[0].txt : L.length+" דיווחים")+". שמור בטלפון, ויישלח כשיהיה חיבור.");
+  if($("view-report").hidden) snack("הדיווח לא נשלח. הוא שמור בטלפון", ()=>unsentRetry_(true), "נסו שוב"); else if(loud && window.sfx) sfx("err");
+}
+async function unsentRetry_(tap){
+  const L = unsentL.filter(u=>u.failed && (tap || (u.n||0)<6)); if(!L.length || unsentBusy) return;
+  unsentBusy = true; const b = $("sentMore"); if(tap){ b.disabled = true; b.textContent = "שולח…"; }
+  try{
+    if(tap) await load();
+    const sent = [];
+    for(const u of L){ const p = u.payload, have = new Set(allReports.filter(r=>r.status==="open" && !/^tmp_/.test(r.id) && brOf(r)===p.branch && typeOf(r)===p.type && normBoat(r.boat)===p.boat).map(r=>norm(r.part)));
+      p.items = p.items.filter(i=>!have.has(norm(i.part)));   // מה שכן הגיע בפעם הקודמת לא נשלח פעמיים
+      if(!p.items.length){ unsentDrop_(u); if(tap) sent.push(u.txt); continue; }
+      if(!(await reportPost_(u, []))) break; sent.push(u.txt); }
+    if(sent.length && !unsentL.some(u=>u.failed)){ showSent(true, sent.length===1 ? sent[0] : sent.length+" דיווחים"); if($("view-report").hidden) snack("הדיווח שהיה שמור נשלח ✓"); }
+  }finally{ unsentBusy = false; b.disabled = false; if(b.textContent==="שולח…") b.textContent = "נסו שוב"; }
+}
 // אחרי שליחה: כרטיס "✓ נשלח" ברור בראש הטופס + "דיווח נוסף"
 function showSent(ok, txt){
   const c = $("sentCard"); c.classList.toggle("err", !ok);
   $("sentIc").textContent = ok ? "✓" : "!"; $("sentHead").textContent = ok ? "הדיווח נשלח" : "השליחה נכשלה";
-  $("sentTxt").textContent = txt; $("sentMore").textContent = ok ? "➕ דיווח נוסף" : "סגור";
-  c.hidden = false; window.scrollTo({top:0, behavior: calm() ? "auto" : "smooth"});
+  $("sentTxt").textContent = txt; $("sentMore").textContent = ok ? "➕ דיווח נוסף" : "נסו שוב"; $("sentDrop").hidden = ok;
+  c.hidden = false; if(!$("view-report").hidden) window.scrollTo({top:0, behavior: calm() ? "auto" : "smooth"});
 }
-$("sentMore").addEventListener("click", ()=>{ $("sentCard").hidden = true; });
+$("sentMore").addEventListener("click", ()=>{ if($("sentCard").classList.contains("err") && unsentL.some(u=>u.failed)){ unsentRetry_(true); return; } $("sentCard").hidden = true; });
+$("sentDrop").addEventListener("click", ()=>{ unsentL = unsentL.filter(u=>!u.failed); unsentSave_(); $("sentCard").hidden = true; });
+window.addEventListener("online", ()=>setTimeout(()=>unsentRetry_(false), 1500));
 $("view-report").addEventListener("click", e=>{   // מתחילים דיווח חדש → הכרטיס נסגר
   if(!$("sentCard").hidden && !e.target.closest("#sentCard,#send") && e.target.closest("button,input,label")) $("sentCard").hidden = true;
 });
@@ -3456,6 +3502,13 @@ function snack(msg, undo, label){
   clearTimeout(snack._t); snack._t = setTimeout(()=>{ $("snack").hidden = true; snackUndo = null; }, 5500);
 }
 $("snackUndo").addEventListener("click", ()=>{ const u = snackUndo; snackUndo = null; $("snack").hidden = true; if(u) u(); });
+// ביטול של "תוקן" / "תדלקתי": אחרי שהשמירה הראשונה הסתיימה (שלא יגיעו בסדר הפוך). אם לא נשמר — אומרים, ומציגים את המצב האמיתי
+async function undoFix_(r, prev, first){
+  Object.assign(r, prev); render(); let was = true; try{ await first; }catch(e){ was = false; }
+  if(!was) return;
+  Object.assign(r, prev); render();
+  try{ await api("update",{id:r.id, status:"open"}); }catch(e){ lastSig = ""; load(); snack(failMsg(e, "הביטול לא נשמר, בדקו את החיבור לאינטרנט")); }
+}
 async function commitDel(id){
   if(!pendingDel.has(id)) return; pendingDel.delete(id);
   try{ await api("delete",{id}); }catch(e){ snack(failMsg(e, "המחיקה נכשלה, בדקו את החיבור לאינטרנט")); lastSig = ""; load(); }
@@ -3470,16 +3523,19 @@ async function commitBoatDel(k){
     pendingBoat.delete(k); applyView(); render(); load();
   }catch(e){ pendingBoat.delete(k); applyView(); render(); snack(failMsg(e, "מחיקת הסירה נכשלה, בדקו את החיבור לאינטרנט")); load(); }
 }
-function flushDeletes(){ for(const [id,t] of [...pendingDel]){ clearTimeout(t); commitDel(id); } for(const [k,t] of [...pendingBoat]){ clearTimeout(t); commitBoatDel(k); } }
+function flushDeletes(){ if(pendingDel.size || pendingBoat.size){ snackUndo = null; $("snack").hidden = true; }   // נשלח עכשיו: כבר אין מה לבטל
+  for(const [id,t] of [...pendingDel]){ clearTimeout(t); commitDel(id); } for(const [k,t] of [...pendingBoat]){ clearTimeout(t); commitBoatDel(k); } }
 document.addEventListener("visibilitychange", ()=>{ if(document.hidden) flushDeletes(); });
+const comDraft = {};   // הערה שהוקלדה ועוד לא נשמרה
+$("boatsList").addEventListener("input", e=>{ const c = e.target.dataset && e.target.dataset.cin; if(c) comDraft[c] = e.target.value; });
 async function sendComment(id){
   const inp = [...$("boatsList").querySelectorAll("[data-cin]")].find(x=>x.dataset.cin===id);
   const text = inp ? inp.value.trim() : ""; if(!text) return;
   const r = reports.find(x=>x.id===id); if(!r) return;
   const by = $("who").value.trim();
-  r.comments = [...(r.comments||[]), {by, text, at:Date.now()}]; inp.blur(); renderBoats();
+  delete comDraft[id]; r.comments = [...(r.comments||[]), {by, text, at:Date.now()}]; inp.blur(); renderBoats();
   try{ const j = await api("comment",{id, text, by}); r.comments = j.comments || r.comments; renderBoats(); }
-  catch(e){ r.comments = r.comments.slice(0,-1); renderBoats(); snack(failMsg(e, "ההערה לא נשמרה, בדקו את החיבור לאינטרנט")); }
+  catch(e){ comDraft[id] = text; r.comments = r.comments.slice(0,-1); renderBoats(); snack(failMsg(e, "ההערה לא נשמרה, בדקו את החיבור לאינטרנט")); }
 }
 $("boatsList").addEventListener("click", e=>{ const b = e.target.closest && e.target.closest("[data-buy]"); if(b){ e.stopPropagation(); buySetCard(b.dataset.bkey, b.dataset.buy, b); } }, true);
 $("boatsList").addEventListener("keydown", e=>{ if(e.key==="Enter" && e.target.dataset.cin){ e.preventDefault(); sendComment(e.target.dataset.cin); } });
@@ -3496,7 +3552,7 @@ function itemRow(r, title){
       ${r.photo?`<img class="thumb phload" data-photo="${esc(r.id)}" alt="תמונה של התקלה" title="הגדל">`:""}
       ${(r.comments||[]).length?`<div class="cmts">${r.comments.map(c=>`<div class="cmt"><b>${esc(c.by||"ללא שם")}:</b> ${esc(c.text)}</div>`).join("")}</div>`:""}
       ${openMore.has(r.id)?`<div class="extra"><span>${repMay() ? `דווח ע"י ${esc(r.reporter||"ללא שם")} · ` : "דווח ב-"}${date}${done && r.fixedBy ? ` · תוקן ע"י ${esc(r.fixedBy)}` : ""}</span>${repOwn(r)?`<button class="del" data-del="${r.id}">מחק דיווח</button>`:""}
-        ${!repMay()?"":`<div class="addc"><input type="text" maxlength="200" placeholder="הוסף הערה, למשל: זה בעצם סירה 54" data-cin="${r.id}" aria-label="הערה"><button type="button" class="ghost" data-csend="${r.id}">שלח</button></div>`}</div>`:""}
+        ${!repMay()?"":`<div class="addc"><input type="text" maxlength="200" placeholder="הוסף הערה, למשל: זה בעצם סירה 54" data-cin="${r.id}" aria-label="הערה" value="${esc(comDraft[r.id]||"")}"><button type="button" class="ghost" data-csend="${r.id}">שלח</button></div>`}</div>`:""}
     </div>
     ${!repMay()?"":done?`<button class="undo" data-fix="${r.id}" data-st="open">החזר</button>`:`<button class="fixbtn" data-fix="${r.id}" data-st="fixed">סמן כתוקן ✓</button>`}
     <button class="dots" data-more="${r.id}" aria-label="פרטים נוספים" aria-expanded="${openMore.has(r.id)}">⋯</button>
@@ -3622,8 +3678,9 @@ $("boatsList").addEventListener("click", async e=>{
     const prev = {status:r.status, fixedAt:r.fixedAt, fixedBy:r.fixedBy};
     if(st==="fixed"){ buzz([15,40,15]); if(window.sfx) sfx("ok"); const row = fx.closest(".row"); if(row && boatFilter==="open" && !calm()){ row.classList.add("leaving"); await new Promise(res=>setTimeout(res,240)); } }
     r.status = st; r.fixedAt = st==="fixed" ? Date.now() : null; r.fixedBy = st==="fixed" ? by : ""; render();
-    if(st==="fixed") snack(`${r.part} סומן כתוקן`, async ()=>{ r.status="open"; r.fixedAt=null; render(); try{ await api("update",{id, status:"open"}); }catch(e){ load(); } });
-    try{ await api("update",{id, status:st, by}); }
+    const first = api("update",{id, status:st, by});
+    if(st==="fixed") snack(`${r.part} סומן כתוקן`, ()=>undoFix_(r, prev, first));
+    try{ await first; }
     catch(err){ Object.assign(r, prev); render(); snack(failMsg(err, "השמירה נכשלה, בדקו את החיבור לאינטרנט")); }
     return;
   }
@@ -3933,8 +3990,8 @@ document.addEventListener("click", async e=>{
   if(!by){ landShow_(); return; }
   const prev = {status:r.status, fixedAt:r.fixedAt, fixedBy:r.fixedBy};
   buzz([15,40,15]); if(window.sfx) sfx("ok"); r.status="fixed"; r.fixedAt=Date.now(); r.fixedBy=by; render();
-  snack(`${normBoat(r.boat)} תודלקה ✓`, async ()=>{ Object.assign(r, prev); render(); try{ await api("update",{id, status:"open"}); }catch(err){ load(); } });
-  try{ await api("update",{id, status:"fixed", by}); }
+  const first = api("update",{id, status:"fixed", by}); snack(`${normBoat(r.boat)} תודלקה ✓`, ()=>undoFix_(r, prev, first));
+  try{ await first; }
   catch(err){ Object.assign(r, prev); render(); snack(failMsg(err, "השמירה נכשלה, בדקו את החיבור לאינטרנט")); }
 });
 render();
@@ -3965,6 +4022,7 @@ async function load(){
     const j = await api("all"), role = typeof j.role==="string" ? j.role : null, roleCh = role !== repRole; repRole = role;
     // רענון כל 20 שניות: אם שום דבר לא השתנה — לא מציירים את המסך מחדש
     const sig = JSON.stringify([j.reports, j.requests, j.config]);
+    if(Date.now()-unsentT > 45e3 && unsentL.some(u=>u.failed)){ unsentT = Date.now(); setTimeout(()=>unsentRetry_(false), 300); }   // החיבור חזר
     if(db && sig === lastSig && !roleCh){ $("conn").textContent = ""; return; }
     lastSig = sig;
     try{ localStorage.setItem(skey("cache"), JSON.stringify({reports:j.reports, requests:j.requests, config:j.config})); }catch(e){}

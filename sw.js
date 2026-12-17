@@ -43,7 +43,7 @@ self.addEventListener("notificationclick", e => {
     let u = null; try{ u = new URL(go, self.registration.scope); }catch(_){}
     if(u && u.origin !== self.location.origin && u.protocol === "https:"){ e.waitUntil(self.clients.openWindow(u.href)); return; }   // (טל 8/12) הודעה להורים עם קישור חיצוני — נפתח בדפדפן, לא בתוך האפליקציה
     e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(cs => {
-      const c = cs.find(x => x.url.indexOf(self.registration.scope) === 0);
+      const c = cs.find(x => x.frameType !== "nested" && x.url.indexOf(self.registration.scope) === 0);   // החלון של האפליקציה, לא המסך המוטמע שבתוכו
       if(c){ c.navigate(new URL(go, self.registration.scope).href).catch(() => {}); return c.focus(); }
       return self.clients.openWindow(new URL(go, self.registration.scope).href);
     }));

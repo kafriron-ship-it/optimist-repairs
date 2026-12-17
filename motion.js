@@ -74,12 +74,12 @@
   function busy(){ return live.length > 0 || !!D.querySelector(".mvghost"); }
 
   // ----- המסכים נבנים מחדש אחרי כל לחיצה: משווים מה היה פתוח לפני הלחיצה ומה אחריה -----
-  var SEL = ".clubbody,.wgbody,.hcdet,#subpanel>.card,#asgpanel>.card,#waoffer,.wpact,#hh_cal,#hh_form,#rq_form,.rows,.asbox,.delboatrow,.buyrow",
-      GONE = ".clubbody,.wgbody,.rows,#subpanel>.card,.asbox",   // מה שמתכווץ כשנסגר
+  var SEL = ".clubbody,.wgbody,.hcdet,#subpanel>.card,#asgpanel>.card,#waoffer,.wpact,#hh_cal,#hh_form,#rq_form,.avbody,.afopt,.rows,.asbox,.delboatrow,.buyrow",
+      GONE = ".clubbody,.wgbody,.avbody,.afopt,.rows,#subpanel>.card,.asbox",   // מה שמתכווץ כשנסגר
       HID = ".tddet,#meSlot,#fpanel,#fleetPanel,.seainwa,.seawa,#entForgotNote,[data-fold]";   // מה שנפתח ונסגר עם hidden
   var tapT = 0, before = {}, was = [];
   function key(p){ if(!p) return ""; if(p.id) return p.id; var c = p.getAttribute && (p.getAttribute("data-card") || p.getAttribute("data-wpd")); return c || p.textContent.slice(0, 40); }
-  function sig(e){ if(/^(hh_cal|hh_form|rq_form|waoffer)$/.test(e.id)) return e.id; if(e.matches(".hcdet")) return "hcdet"; if(e.matches(".wpact")) return "wpact";
+  function sig(e){ if(/^(hh_cal|hh_form|rq_form|waoffer)$/.test(e.id)) return e.id; if(e.matches(".hcdet")) return "hcdet"; if(e.matches(".avbody")) return "avbody"; if(e.matches(".wpact")) return "wpact";
     var n = e.className.replace(/\b(vup|ain|stg)\b/g, "").trim(); return n + "|" + (e.matches(".clubbody,.wgbody,.rows,.delboatrow,.buyrow") ? key(e.previousElementSibling) : (e.id || e.textContent.slice(0, 60))); }
   function each(s, f){ try{ [].forEach.call(D.querySelectorAll(s), f); }catch(e){} }
   function anchor(e){ var p = e.previousElementSibling, q = e.parentElement;
