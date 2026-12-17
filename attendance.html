@@ -1532,7 +1532,7 @@ if(DEV){ (function(){ var F=window.fetch, last=0, SK="dev_sim", OK={ok:true}, RA
   function hours(mk, rows){ var R=(rows||[]).slice();
     J().forEach(function(o){ if(o.t!=="hours:"+mk) return; var b=o.b, i, v, x;
       if(o.op==="set"){ var inst=n(b.inst), date=n(b.date), og=b.orig||null;
-        if(og) i=hFind(R, inst, date, og.act, og.start, 2); else if(b.add) i=hFind(R, inst, date, b.act, b.start, 0);
+        if(og) i=hFind(R, inst, date, og.act, og.start, 0); else if(b.add) i=hFind(R, inst, date, b.act, b.start, 0);
         else { i=-1; for(x=0;x<R.length;x++){ if(n(R[x].inst)===inst && n(R[x].date)===date){ i=x; break; } } }
         v=hRow(b, inst); var empty=!v.act && !v.start && !v.end && !v.total;
         if(i>=0){ if(empty) R.splice(i,1); else R[i]=v; } else if(!empty) R.push(v); }
@@ -5227,7 +5227,7 @@ function swapStuckGo_(id, btn){
     return post({action:"subReqUndo", id:r.id}).then(function(u){ if(u && u.ok) state.reqs=(state.reqs||[]).filter(function(y){ return y.id!==r.id; }); });
   }).then(function(){
     if(!coord){ waOffer([{to:WA_COORD, text:waReqText("cancel", r.act, r.date, reason, r.start, r.end)}]); afterSub("בקשת הדחייה נשלחה לרכז ✓"); return; }
-    return post({action:"subReqCancelApprove", id:nid}).then(function(x){ if(x && x.ok) setReq(nid, {status:"בוטל"}); afterSub(x && x.ok ? "הפעילות נדחתה ✓ השעות של היום ירדו" : "הבקשה נשלחה, אבל האישור לא נשמר — אשרו אותה מרשימת הבקשות"); });
+    return post({action:"subReqCancelApprove", id:nid}).then(function(x){ if(x && x.ok) setReq(nid, {status:"בוטל"}); afterSub(x && x.ok && x.stay ? STAY_ : x && x.ok ? "הפעילות נדחתה ✓ השעות של היום ירדו" : "הבקשה נשלחה, אבל האישור לא נשמר — אשרו אותה מרשימת הבקשות"); });
   }).catch(function(e){ btn.disabled=false; toast("לא בוצע: "+((e && e.message && !/fetch|network|load failed/i.test(e.message)) ? e.message : "אין חיבור"), "bad"); });
 }
 function coordPending(){ return (state.reqs||[]).filter(function(r){ return r.status==="ממתין"||r.status==="ביטול ממתין"; }); }
@@ -7448,11 +7448,11 @@ function attReqSubmit(g){
     if(res&&res.ok&&res.id) addReq({id:res.id, requester:owner, act:subAct(g), date:date, start:hr.start||"", end:hr.end||"", status:"ממתין", proposed:proposed, accepted:[]});
     if(res&&res.ok&&coord&&res.id) return post({action:"subReqApprove", id:res.id, approved:proposed}).then(function(a){ if(a&&a.ok) setReq(res.id, {status:"פתוח", accepted:proposed});
       if(!(a&&a.ok) || !past) return {ok:true, approved:a&&a.ok};
-      return post({action:"subReqTake", id:res.id, inst:proposed[0]}).then(function(t){ if(t&&t.ok) setReq(res.id, {status:"הושלם", chosen:proposed[0]}); return {ok:true, approved:true, taken:!!(t&&t.ok)}; });   // (טל) בדיעבד — נרשם מיד
+      return post({action:"subReqTake", id:res.id, inst:proposed[0]}).then(function(t){ if(t&&t.ok) setReq(res.id, {status:"הושלם", chosen:proposed[0]}); return {ok:true, approved:true, taken:!!(t&&t.ok), stay:!!(t&&t.stay)}; });   // (טל) בדיעבד — נרשם מיד
     });
     return res;
   }).then(function(res){
-    if(res&&res.ok&&past){ afterSub(res.taken ? "ההחלפה נרשמה ✓ השעות של "+date+" עברו ל"+cleanInst(proposed[0]) : "ההחלפה נפתחה, אבל הרישום לא הושלם — נסו שוב מהבקשה"); return; }
+    if(res&&res.ok&&past){ afterSub(res.taken && res.stay ? "ההחלפה נרשמה, אבל "+STAY_.split(", אבל ")[1] : res.taken ? "ההחלפה נרשמה ✓ השעות של "+date+" עברו ל"+cleanInst(proposed[0]) : "ההחלפה נפתחה, אבל הרישום לא הושלם — נסו שוב מהבקשה"); return; }
     if(res&&res.ok){ var rq={act:subAct(g), date:date, requester:owner, start:hr.start||"", end:hr.end||""};
       waOffer(coord ? (res.approved ? proposed.map(function(n){ return {to:n, text:waOfferText(n, rq)}; }) : []) : [{to:WA_COORD, text:waReqText("sub", rq.act, date, "", rq.start, rq.end, proposed)}]);
       afterSub(coord ? (res.approved ? "ההחלפה נפתחה למחליפים ✓" : "הבקשה נשלחה, אבל האישור לא נשמר — אשרו אותה מרשימת הבקשות") : "בקשת ההחלפה נשלחה ✓ הרכז יקבל אותה לאישור."); }
@@ -7472,12 +7472,12 @@ function attCancelSubmit(g){
     return post({action:"subReqCancel", requester:owner, month:month, date:date, act:subAct(g), start:hr.start||"", end:hr.end||"", total:hr.total||"", reason:reason});
   }).then(function(res){
     if(res&&res.ok&&res.id) addReq({id:res.id, requester:owner, act:subAct(g), date:date, status:"ביטול ממתין", proposed:[], accepted:[], reason:reason});
-    if(res&&res.ok&&coord&&res.id) return post({action:"subReqCancelApprove", id:res.id}).then(function(a){ if(a&&a.ok) setReq(res.id, {status:"בוטל"}); return {ok:true, approved:a&&a.ok}; });
+    if(res&&res.ok&&coord&&res.id) return post({action:"subReqCancelApprove", id:res.id}).then(function(a){ if(a&&a.ok) setReq(res.id, {status:"בוטל"}); return {ok:true, approved:a&&a.ok, stay:!!(a&&a.stay)}; });
     return res;
   }).then(function(res){
     if(res&&res.ok){ if(!coord) waOffer([{to:WA_COORD, text:waReqText("cancel", subAct(g), date, reason, toHHMM(hrx.start), toHHMM(hrx.end))}]);
       else if(res.approved) waOffer([{to:owner, text:waPostponedText(owner, subAct(g), date, toHHMM(hrx.start), toHHMM(hrx.end), reason)}]);   // (טל 4/12 10:25) ההודעה להורים יוצאת מהמדריך של הקבוצה; הרכז מעדכן אותו
-      afterSub(coord ? (res.approved ? "הפעילות נדחתה ✓ השעות של התאריך ירדו" : "הבקשה נשלחה, אבל האישור לא נשמר — אשרו אותה מרשימת הבקשות") : "בקשת הדחייה נשלחה לרכז ✓"); }
+      afterSub(coord ? (res.approved && res.stay ? STAY_ : res.approved ? "הפעילות נדחתה ✓ השעות של התאריך ירדו" : "הבקשה נשלחה, אבל האישור לא נשמר — אשרו אותה מרשימת הבקשות") : "בקשת הדחייה נשלחה לרכז ✓"); }
     else if($("ar_kill")){ btn.disabled=false; btn.textContent="שלח בקשת דחייה"; toast("לא נשלח: "+((res&&res.error)||"")); }
   }).catch(function(){ if($("ar_kill")){ btn.disabled=false; btn.textContent="שלח בקשת דחייה"; } toast("אין חיבור"); });
 }
@@ -7500,10 +7500,11 @@ function attOffers(){
     try{ var sk=JSON.parse(localStorage.getItem("att_skipoff")||"[]"); sk.push(b.dataset.id); localStorage.setItem("att_skipoff", JSON.stringify(sk.slice(-60))); }catch(e){}
     renderSubUI(); attOffers(); if(!myOpenOffers().length){ p.innerHTML=""; toast("ההצעה הוסרה"); } }; });
 }
+var STAY_="אושר, אבל השעות של המדריך לא ירדו: העבודה רשומה ביומן בשם אחר. צריך למחוק אותה ב״שעות עבודה״";   // השרת (stay): יש לו עבודות ביום הזה ואף אחת לא זוהתה
 function attTake(id, btn){
   if(!confirm("להחליף בפעילות הזו? השעות יירשמו לך.")) return;
   btn.disabled=true;
-  post({action:"subReqTake", id:id, inst:norm(state.who)}).then(function(j){ if(j&&j.ok){ setReq(id, {status:"הושלם", chosen:norm(state.who)}); var r=reqById(id); if(r) waOffer([{to:r.requester, text:waTakeText(r)}]); afterSub("נרשמת להחלפה ✓"); } else { btn.disabled=false; toast("לא בוצע: "+reqErr(j)); } }).catch(function(){ btn.disabled=false; toast("אין חיבור"); });
+  post({action:"subReqTake", id:id, inst:norm(state.who)}).then(function(j){ if(j&&j.ok){ setReq(id, {status:"הושלם", chosen:norm(state.who)}); var r=reqById(id); if(r) waOffer([{to:r.requester, text:waTakeText(r)}]); afterSub(j.stay && r ? "נרשמת להחלפה ✓ השעות של "+cleanInst(r.requester)+" לא ירדו לבד, כדאי לעדכן רכז" : "נרשמת להחלפה ✓"); } else { btn.disabled=false; toast("לא בוצע: "+reqErr(j)); } }).catch(function(){ btn.disabled=false; toast("אין חיבור"); });
 }
 // רכז — בקשות ממתינות. "אשר" פותח אותן למחליפים שהוצעו.
 function attApprovals(){
@@ -7535,7 +7536,7 @@ function attApprovals(){
   document.querySelectorAll(".apx_cok").forEach(function(b){ b.onclick=function(){
     if(!confirm("לאשר את הדחייה? השעות של המדריך לתאריך הזה יירדו.")) return;
     b.disabled=true;
-    post({action:"subReqCancelApprove", id:b.dataset.id}).then(function(j){ if(j&&j.ok){ var r0=reqById(b.dataset.id); if(r0) waOffer([{to:r0.requester, text:waDecisionText(r0, true)}]); setReq(b.dataset.id, {status:"בוטל"}); afterSub("הדחייה אושרה ✓"); } else { b.disabled=false; toast("לא בוצע: "+reqErr(j)); } }).catch(function(){ b.disabled=false; toast("אין חיבור"); });
+    post({action:"subReqCancelApprove", id:b.dataset.id}).then(function(j){ if(j&&j.ok){ var r0=reqById(b.dataset.id); if(r0) waOffer([{to:r0.requester, text:waDecisionText(r0, true)}]); setReq(b.dataset.id, {status:"בוטל"}); afterSub(j.stay ? STAY_ : "הדחייה אושרה ✓"); } else { b.disabled=false; toast("לא בוצע: "+reqErr(j)); } }).catch(function(){ b.disabled=false; toast("אין חיבור"); });
   }; });
 }
 // (רון 6/12) בכרטיס האישור: רשימה של שאר המדריכים — הרכז יכול להוסיף מחליף שלא הוצע
@@ -7584,7 +7585,8 @@ var GROUP_SLOTS = [
 // בלי זה ההחלפה עברה למחליף עם 0 שעות.
 function hmDiff_(a, b){ var f=function(t){ var q=String(t||"").split(":"); return (+q[0]||0)*60+(+q[1]||0); }; var d=(f(b)-f(a))/60; return a&&b&&d>0 ? Math.round(d*100)/100 : 0; }
 function reqHrs_(rows, date, g, owner){
-  var r=pickJob_(rows, date, subAct(g), owner), d=defaultTimes(g);
+  var me=norm(owner||state.who), mine=g.__act ? [] : rows.filter(function(x){ return norm(x.inst)===me && x.date===date; }), by=function(a){ return mine.filter(function(x){ return norm(x.act)===norm(a); })[0]; };
+  var r=(!g.__act && (by(subAct(g)) || by(schedActFor(g, owner||state.who)) || by(schedAct(g)+" · "+cleanInst(g.instructor)) || by(schedAct(g)))) || pickJob_(rows, date, subAct(g), owner), d=defaultTimes(g);   // ביומן הקבוצה רשומה כ"יום · סניף"
   if(!d && !g.__act){ var t=groupSlot(g); if(t) d={start:t.start, end:t.end}; }
   d=d||{};
   var s0=(r&&toHHMM(r.start))||d.start||"", e0=(r&&toHHMM(r.end))||d.end||"", n=r ? parseFloat(r.total) : NaN;

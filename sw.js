@@ -28,9 +28,10 @@ async function onPush(){
         const m = msgs[msgs.length - 1], more = msgs.length > 1 ? " (+" + (msgs.length - 1) + ")" : "", sn = /[?&]sinel=1/.test(m.u || "");   // (טל 2/12) סוף העבודה: "להחתים יציאה" — לחיצה פותחת את סינל
         return self.registration.showNotification(m.t || "מרכז דניאל לחתירה", {
           body: (m.b || "") + more, icon: "icon-v3-192.png", badge: "icon-v3-192.png",
-          tag: sn ? "sinel" : "hreq", renotify: true, lang: "he", dir: "rtl", data: sn ? {} : { url: m.u || "./#hours" }
+          tag: sn ? "sinel" : "hreq", renotify: !j.again, lang: "he", dir: "rtl", data: sn ? {} : { url: m.u || "./#hours" }
         });
       }
+      if(j && j.q) return self.registration.showNotification("מרכז דניאל לחתירה", { body: "יש עדכון באפליקציה. לחיצה פותחת אותה.", icon: "icon-v3-192.png", badge: "icon-v3-192.png", tag: "hreq", renotify: false, lang: "he", dir: "rtl", data: { url: "./" } });   // אין הודעה שמחכה: לא מציגים בטעות את תזכורת סינל
     }
   }catch(_){}
   return sinel();
