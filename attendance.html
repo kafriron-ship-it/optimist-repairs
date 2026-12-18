@@ -2745,7 +2745,7 @@ function renderHomeHours(){
   box.innerHTML=h;
   if($("hh_more")) $("hh_more").onclick=function(){ hstate.sumOnly=1; openHours(); };   // (טל 1/12 14:44) רק רשימת המדריכים; השעות של מדריך (גם שלי) — רק אחרי לחיצה עליו
   //   // (טל 1/12) "…" → סיכום כל המדריכים לחודש; לחיצה על מדריך → הפירוט שלו
-  $("hh_tog").onclick=function(){ secToggle_("hh_tog", function(){ return !hstate.hhClosed; }, function(){ hstate.hhClosed=!hstate.hhClosed; try{ localStorage.setItem("att_hh_closed2", hstate.hhClosed?"1":"0"); }catch(e){} renderHomeHours(); }); };
+  $("hh_tog").onclick=function(){ secToggle_("hh_tog", function(){ return !hstate.hhClosed; }, function(){ hstate.hhClosed=!hstate.hhClosed; rqShut_(); try{ localStorage.setItem("att_hh_closed2", hstate.hhClosed?"1":"0"); }catch(e){} renderHomeHours(); }); };
   if($("hh_nums")) $("hh_nums").onclick=function(){ $("hh_tog").click(); };
   if($("hh_fill")) $("hh_fill").onclick=function(){ $("hh_tog").click(); };
   if($("hh_cal")) renderHoursCal();
@@ -2774,8 +2774,9 @@ function hcDays_(){
   var s0=new Date(d); s0.setDate(d.getDate()-d.getDay()); var out=[]; for(var i=0;i<7;i++){ var x=new Date(s0); x.setDate(s0.getDate()+i); out.push(dmy_(x)); } return out;
 }
 function hcViewSw_(){ var v=hcView_(); return '<div class="wpvw hcvw" role="group" aria-label="תצוגת השעות">'+[["day","יום"],["week","שבוע"],["month","חודש"]].map(function(o){ return '<button type="button" data-hcv="'+o[0]+'" aria-pressed="'+(v===o[0])+'">'+o[1]+'</button>'; }).join('')+'</div>'; }
+function rqShut_(){ if(hstate.add && hstate.add.rq && !hstate.add.busy) hstate.add=null; }   // (רון 18/12) טופס שלא נשלח לא חוזר לבד כשחוזרים ליום; פותחים אותו שוב בפלוס
 function calGo_(d){
-  var v=hcView_();
+  var v=hcView_(); rqShut_();
   if(v==="month"){ var p=(hstate.calMonth||hstate.month).split("-"); hstate.calMonth=monthKey(new Date(+p[0], +p[1]-1+d, 1)); hstate.calSel=""; hstate.calAnchor=""; }
   else { var a=toDate_(hcAnchor_()); a.setDate(a.getDate()+(v==="week" ? 7*d : d)); hstate.calAnchor=dmy_(a); hstate.calMonth=monthOf(hstate.calAnchor); hstate.calSel = v==="day" ? hstate.calAnchor : ""; }
   renderHoursCal();
@@ -3302,13 +3303,13 @@ function calBind_(el, mk, by){
   $("hc_prev").onclick=function(){ calGo_(-1); };
   $("hc_next").onclick=function(){ calGo_(1); };
   if($("hc_retry")) $("hc_retry").onclick=function(){ (hstate.calWant||[mk]).forEach(function(m){ if(hstate.calRows) delete hstate.calRows[m]; }); renderHoursCal(); };
-  el.querySelectorAll("[data-hcv]").forEach(function(b){ b.onclick=function(){ var to=b.dataset.hcv, from=hcView_(); if(to===from) return;
+  el.querySelectorAll("[data-hcv]").forEach(function(b){ b.onclick=function(){ var to=b.dataset.hcv, from=hcView_(); if(to===from) return; rqShut_();
     if(to==="month"){ hstate.calMonth=monthOf(hstate.calSel || hcAnchor_()); if(from==="day") hstate.calSel=""; }
     else { if(hstate.calSel) hstate.calAnchor=hstate.calSel; else if(from==="month") hstate.calAnchor=""; hcAnchor_(); if(to==="week" && from==="day") hstate.calSel=""; }
     hstate.calView=to; try{ localStorage.setItem("att_hc_view", to); }catch(e){} if(window.sfx) sfx("tap"); renderHoursCal(); }; });
   el.querySelectorAll("[data-cd]").forEach(function(b){ b.onclick=function(){
     hstate.calSel = hstate.calSel===b.dataset.cd ? "" : b.dataset.cd;
-    if(!hoursAdmin()) hstate.add = (hstate.calSel && by && !(by[hstate.calSel]||[]).length && !calDayList_(hstate.calSel, [])) ? rqNew_(hstate.calSel) : null;   // (רון 17/12) יום ריק: הטופס כבר פתוח
+    if(!hoursAdmin()) hstate.add = null;   // (רון 18/12) הטופס סגור בכל יום, גם ביום ריק, עד שלוחצים על הפלוס
     renderHoursCal();
     var d=el.querySelector(".hcalR .hcdet"); if(d && window.innerWidth<900) d.scrollIntoView({behavior:"smooth",block:"nearest"});
   }; });
