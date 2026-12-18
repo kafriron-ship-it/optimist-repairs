@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261218-2151">
+<meta name="build" content="20261218-2249">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=9"></script>
@@ -1073,7 +1073,10 @@ html.prole nav,html.prole #meBtn,html.prole #fbBtn{display:none!important}html.p
 /* ===== (רון 12/12) כניסה שמתחילה במייל: כיתוב קבוע מעל כל שדה, כפתור ראשי אחד במסך, "חזרה" ומספר השלב למעלה ===== */
 .pick.landing.wait .lopts,.pick.landing.wait .gsign{visibility:hidden}
 #entPick>div,#namePick.ent3>div{gap:14px!important;align-items:stretch;text-align:start;width:100%;margin:calc(4px + env(safe-area-inset-top,0px)) auto auto!important}
-#entPick .estep{display:flex;flex-direction:column;gap:14px}
+#entPick .estep{display:flex;flex-direction:column;gap:14px;margin:0}
+#entPick form.estep{padding-top:20px}   /* כמו section: אותו רווח מלמעלה */
+.uhid{display:none!important}   /* (רון 18/12) שם המשתמש (המייל) בשביל מנהל הסיסמאות; לא מוצג */
+.pwf{display:contents}
 #entPick .estep[hidden]{display:none}
 #entPick .lhead{margin:18px 0 2px}
 #entPick .llogo{width:min(46vw,170px)}
@@ -1301,7 +1304,7 @@ button.isdone::after{content:""!important;position:absolute;inset:0;margin:auto;
       <div class="seg" id="reqKind" role="group" aria-label="סוג הבקשה" style="align-self:stretch"><button type="button" data-rk="list" aria-pressed="true" style="flex:1">שינוי בחלקים / סירות</button><button type="button" data-rk="app" aria-pressed="false" style="flex:1">שיפור לאפליקציה</button></div>
       <textarea id="reqText" rows="3" maxlength="300" placeholder="מה לשנות? למשל: להוסיף חלק, או לכתוב אחרת שם של חלק"></textarea>
       <div style="display:flex;gap:8px"><button type="button" class="primary" id="reqSend" style="flex:1;padding:12px">שלח בקשה</button><button type="button" class="ghost" id="reqCancel">ביטול</button></div>
-      <div style="display:flex;gap:8px;align-items:center"><input id="pinIn" type="password" inputmode="numeric" placeholder="קוד עריכה" maxlength="12" style="flex:1;min-width:0" aria-label="קוד עריכה"><button type="button" class="ghost" id="pinGo" style="flex:none">כניסה לעריכה</button></div>
+      <div style="display:flex;gap:8px;align-items:center"><input id="pinIn" type="password" inputmode="numeric" autocomplete="one-time-code" placeholder="קוד עריכה" maxlength="12" style="flex:1;min-width:0" aria-label="קוד עריכה"><button type="button" class="ghost" id="pinGo" style="flex:none">כניסה לעריכה</button></div>
     </div>
     <div id="adminBox" hidden style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
       <div class="label" id="reqTitle">בקשות לשינוי</div>
@@ -1399,7 +1402,7 @@ button.isdone::after{content:""!important;position:absolute;inset:0;margin:auto;
   <input id="kidPhone" type="text" inputmode="tel" maxlength="20" placeholder="מספר הטלפון של אמא או אבא" autocomplete="tel" enterkeyhint="done" dir="ltr" style="text-align:right;margin-top:8px" hidden>
   <div class="needmsg" id="needName" hidden>צריך שם מלא: שם פרטי ושם משפחה</div>
   <p class="inote" id="kidStaff" style="margin:0" hidden>מדריך או רכז? לוחצים "חזרה" ובוחרים "צוות הדרכה".</p>
-  <div id="codeWrap" hidden><label class="elab" for="staffCode">קוד מדריכים</label><input id="staffCode" type="password" maxlength="20" placeholder="קוד מדריכים (מקבלים מהרכז)" autocomplete="off" enterkeyhint="done"><div class="needmsg" id="codeErr" hidden></div></div>
+  <div id="codeWrap" hidden><label class="elab" for="staffCode">קוד מדריכים</label><input id="staffCode" type="password" maxlength="20" placeholder="קוד מדריכים (מקבלים מהרכז)" autocomplete="one-time-code" enterkeyhint="done"><div class="needmsg" id="codeErr" hidden></div></div>
   <input id="nameMail" type="text" inputmode="email" maxlength="80" placeholder="המייל שלך" autocomplete="email" autocapitalize="off" spellcheck="false" enterkeyhint="done" dir="ltr" style="text-align:right;margin-top:8px" hidden>   <!-- (רון 10/12) -->
   <div class="needmsg" id="mailErr" hidden></div>
   <input id="namePass" type="password" maxlength="64" placeholder="בחרו סיסמה (6 תווים לפחות)" autocomplete="new-password" enterkeyhint="done" hidden>   <!-- (רון 10/12) סיסמה אישית -->
@@ -1466,35 +1469,37 @@ button.isdone::after{content:""!important;position:absolute;inset:0;margin:auto;
   </div>
 </div></div>
 <div class="pick landing" id="entPick" hidden role="dialog" aria-modal="true" aria-labelledby="entTitle"><div>   <!-- (רון 12/12) כניסה שמתחילה במייל: מייל → סיסמה (חשבון קיים) / סיסמה חדשה → מי נכנס → הפרטים. מופיע רק כשהשרת יודע (v72 + סיסמאות) -->
-  <section class="estep" id="entS1">
+  <form class="estep" id="entS1" novalidate>   <!-- (רון 18/12) כל שלב הוא טופס אמיתי, כדי שמנהל הסיסמאות של הטלפון (Google / Apple) יזהה מייל + סיסמה, יציע סיסמה חזקה וישמור -->
     <div class="lhead"><svg class="llogo" viewBox="2 7 36 26" role="img" aria-label="מרכז דניאל לחתירה"><g class="lo"><path d="M11.15 9h2.8l-1.1 6.5h-1z"/><path d="M16.15 9h2.8l-1.1 6.5h-1z"/><path d="M21.15 9h2.8l-1.1 6.5h-1z"/><path d="M26.15 9h2.8l-1.1 6.5h-1z"/><path d="M12.05 24.5h1l.8 6.5h-2.8z"/><path d="M17.05 24.5h1l.8 6.5h-2.8z"/><path d="M22.05 24.5h1l.8 6.5h-2.8z"/><path d="M27.05 24.5h1l.8 6.5h-2.8z"/></g><path class="lh" d="M3 20Q20 16.6 37 20Q20 23.4 3 20Z"/></svg></div>
     <h2 id="entTitle">כניסה</h2>
     <p class="elead">מתחילים עם המייל. חשבון אישי שומר שרק אתם רואים את המידע שלכם.</p>
-    <div class="ef"><label for="entMail">אימייל</label><input id="entMail" type="text" inputmode="email" maxlength="80" dir="ltr" autocomplete="username" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="name@example.com"></div>
+    <div class="ef"><label for="entMail">אימייל</label><input id="entMail" name="email" type="text" inputmode="email" maxlength="80" dir="ltr" autocomplete="username" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="name@example.com"></div>
     <div class="needmsg" id="entErr1" role="alert" hidden></div>
     <button type="button" class="primary" id="entGo1">המשך</button>
     <div class="gsign" id="gSign2" hidden><div class="gor" aria-hidden="true">או</div><div id="gBtn2"></div><p class="gnote" id="gNote2" role="status" hidden></p></div>
     <a class="elink" href="privacy.html">פרטיות ותנאי שימוש</a>
-  </section>
-  <section class="estep" id="entS2" hidden>
+  </form>
+  <form class="estep" id="entS2" novalidate hidden>
+    <input type="text" id="entU2" name="username" autocomplete="username" class="uhid" tabindex="-1" aria-hidden="true">
     <div class="enav"><button type="button" class="eback" data-eback="1" aria-label="חזרה למייל"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>
     <h2>הסיסמה שלך</h2>
     <p class="email" dir="ltr" data-email></p>
-    <div class="ef"><label for="entPass">סיסמה</label><div class="epw"><input id="entPass" type="password" maxlength="64" autocomplete="current-password" enterkeyhint="go"><button type="button" class="eeye" data-eye="entPass" aria-label="הצגת הסיסמה" aria-pressed="false"></button></div></div>
+    <div class="ef"><label for="entPass">סיסמה</label><div class="epw"><input id="entPass" name="password" type="password" maxlength="64" autocomplete="current-password" enterkeyhint="go"><button type="button" class="eeye" data-eye="entPass" aria-label="הצגת הסיסמה" aria-pressed="false"></button></div></div>
     <div class="needmsg" id="entErr2" role="alert" hidden></div>
     <button type="button" class="primary" id="entGo2">כניסה</button>
     <button type="button" class="ghost" id="entForgot" aria-expanded="false" aria-controls="entForgotNote">שכחתי סיסמה</button>
     <p class="inote" id="entForgotNote" hidden>פונים לרכז. הוא מאפס את החשבון, ואז נכנסים שוב עם אותו מייל ובוחרים סיסמה חדשה.</p>
-  </section>
-  <section class="estep" id="entS3" hidden>
+  </form>
+  <form class="estep" id="entS3" novalidate hidden>
+    <input type="text" id="entU3" name="username" autocomplete="username" class="uhid" tabindex="-1" aria-hidden="true">
     <div class="enav"><button type="button" class="eback" data-eback="1" aria-label="חזרה למייל"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><span class="esteps">שלב 1 מתוך 3</span></div>
     <h2>חשבון חדש</h2>
     <p class="email" dir="ltr" data-email></p>
     <p class="elead">בוחרים סיסמה אישית. עם המייל והסיסמה נכנסים מכל טלפון.</p>
-    <div class="ef"><label for="entNew">סיסמה חדשה</label><div class="epw"><input id="entNew" type="password" maxlength="64" autocomplete="new-password" enterkeyhint="go" aria-describedby="entNewHint"><button type="button" class="eeye" data-eye="entNew" aria-label="הצגת הסיסמה" aria-pressed="false"></button></div><span class="ehint" id="entNewHint">6 תווים לפחות.</span></div>
+    <div class="ef"><label for="entNew">סיסמה חדשה</label><div class="epw"><input id="entNew" name="new-password" type="password" maxlength="64" autocomplete="new-password" enterkeyhint="go" aria-describedby="entNewHint"><button type="button" class="eeye" data-eye="entNew" aria-label="הצגת הסיסמה" aria-pressed="false"></button></div><span class="ehint" id="entNewHint">6 תווים לפחות.</span></div>
     <div class="needmsg" id="entErr3" role="alert" hidden></div>
     <button type="button" class="primary" id="entGo3">המשך</button>
-  </section>
+  </form>
   <section class="estep" id="entS4" hidden>
     <div class="enav"><button type="button" class="eback" data-eback="3" aria-label="חזרה לסיסמה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><span class="esteps">שלב 2 מתוך 3</span></div>
     <h2 id="entWhoT">מי נכנס?</h2>
@@ -1514,14 +1519,17 @@ button.isdone::after{content:""!important;position:absolute;inset:0;margin:auto;
   <button type="button" class="ghost" id="gPickLater">לא עכשיו</button>
 </div></div>
 <div class="pick" id="pwPick" hidden role="dialog" aria-modal="true" aria-labelledby="pwTitle"><div>   <!-- (רון 10/12) סיסמה אישית: בחירה ראשונה למי שכבר בפנים · כניסה חוזרת · החלפה -->
+  <form class="pwf" id="pwForm" novalidate>
   <h2 id="pwTitle">בחרו סיסמה</h2>
   <p class="inote" style="margin:0" id="pwNote"></p>
-  <input id="pwMail" type="text" inputmode="email" maxlength="80" placeholder="המייל שלך" autocomplete="email" autocapitalize="off" spellcheck="false" enterkeyhint="next" dir="ltr" style="text-align:right" hidden>
-  <input id="pwOld" type="password" maxlength="64" placeholder="הסיסמה הנוכחית" autocomplete="current-password" enterkeyhint="next" hidden>
-  <input id="pwNew" type="password" maxlength="64" placeholder="בחרו סיסמה (6 תווים לפחות)" autocomplete="new-password" enterkeyhint="done">
+  <input type="text" id="pwUser" name="username" autocomplete="username" class="uhid" tabindex="-1" aria-hidden="true">
+  <input id="pwMail" name="email" type="text" inputmode="email" maxlength="80" placeholder="המייל שלך" autocomplete="username" autocapitalize="off" spellcheck="false" enterkeyhint="next" dir="ltr" style="text-align:right" hidden>
+  <input id="pwOld" name="password" type="password" maxlength="64" placeholder="הסיסמה הנוכחית" autocomplete="current-password" enterkeyhint="next" hidden>
+  <input id="pwNew" name="new-password" type="password" maxlength="64" placeholder="בחרו סיסמה (6 תווים לפחות)" autocomplete="new-password" enterkeyhint="done">
   <div class="needmsg" id="pwErr" hidden></div>
   <button type="button" class="primary" id="pwSave" style="padding:14px">שמירה</button>
   <button type="button" class="ghost" id="pwLater">לא עכשיו</button>
+  </form>
 </div></div>
 <div class="pick" id="accPick" hidden role="dialog" aria-modal="true" aria-labelledby="accTitle"><div>   <!-- (רון 10/12) רכז מאפס סיסמה למי ששכח -->
   <h2 id="accTitle">איפוס סיסמה</h2>
@@ -2207,6 +2215,12 @@ function accKeep_(j){ try{
   if(j.role==="parent"){ var mine=pKids(); (j.kids||[]).forEach(function(k, i){ var t=(j.phones||[])[i]; if(!t) return; pPhoneSet_(k, t); mine.forEach(function(m){ if(m!==k && accSame_(m, k)) pPhoneSet_(m, t); }); }); if(j.email) localStorage.setItem("pmail", j.email); }
   localStorage.removeItem("pk_cache");
 }catch(e){} try{ updCodeMenu(); }catch(e){} }
+// (רון 18/12) "גוגל שואל אם להציע סיסמה חזקה ואז שומר אותה": אחרי כניסה / בחירת סיסמה שהצליחה מבקשים מהדפדפן לשמור אותה במנהל הסיסמאות
+// (ב-Chrome: בחשבון Google). הדפדפן שואל את המשתמש; דפדפן שלא מכיר את הבקשה פשוט מדלג. הסיסמה לא נשמרת אצלנו בטלפון.
+function credKeep_(id, pass){ try{
+  id=String(id||"").trim(); pass=String(pass||""); if(!id || !pass || !window.PasswordCredential || !navigator.credentials || !navigator.credentials.store) return;
+  var p=navigator.credentials.store(new PasswordCredential({id:id, password:pass, name:String(curWho()||pName()||id)})); if(p && p.catch) p.catch(function(){});
+}catch(e){} }
 function accSame_(a, b){ var f=function(x){ return String(x||"").replace(/["'׳״`.,-]/g," ").replace(/\s+/g," ").trim().split(" ").filter(Boolean); }, x=f(a), y=f(b);
   return x.length>1 && y.length>1 && (x.every(function(w){ return y.indexOf(w)>-1; }) || y.every(function(w){ return x.indexOf(w)>-1; })); }
 // הורה שכבר יש לו חשבון, ואחד הילדים בטלפון עוד מאומת רק במספר (נוסף / אומת מחדש): מצרפים אותו לחשבון בשקט, בלי לשאול שוב סיסמה
@@ -2225,7 +2239,7 @@ function entIn_(role, id, passId, btn, show){
   var lb=btn.textContent, body={action:"accIn", role:role, pass:pass}; if(role==="parent") body.email=id; else body.name=id;
   btn.disabled=true; busyOn_(btn, "בודק…");
   stPost(body).then(function(j){ btn.disabled=false; btn.textContent=lb;
-    if(j && j.ok){ gLinkTry_(j.role==="staff" ? {role:"staff", name:j.name, tok:j.tok} : j.role==="kid" ? {role:"kid", name:j.name, phone:j.phone} : {role:"parent", name:j.name, kids:j.kids, phones:j.phones}); return accApply_(j); }
+    if(j && j.ok){ credKeep_(id, pass); gLinkTry_(j.role==="staff" ? {role:"staff", name:j.name, tok:j.tok} : j.role==="kid" ? {role:"kid", name:j.name, phone:j.phone} : {role:"parent", name:j.name, kids:j.kids, phones:j.phones}); return accApply_(j); }
     show(accErr_(j, role)); if(j && j.error==="badpass"){ shakeEl_($(passId)); try{ $(passId).select(); }catch(e){} }
   }).catch(function(){ btn.disabled=false; btn.textContent=lb; show("אין חיבור. נסו שוב"); });
 }
@@ -2270,9 +2284,12 @@ function pwOpen_(mode, note){
   $("pwOld").hidden = !(mode==="change" && !first); $("pwOld").value=""; $("pwOld").classList.remove("need");
   $("pwNew").value=""; $("pwNew").classList.remove("need"); $("pwNew").placeholder = mode==="in" ? "הסיסמה שלך" : mode==="change" && !first ? "סיסמה חדשה (6 תווים לפחות)" : "בחרו סיסמה (6 תווים לפחות)"; $("pwNew").autocomplete = mode==="in" ? "current-password" : "new-password";
   $("pwMail").hidden = !(mode!=="change" && (r==="parent" ? (mode==="in" || !stGet("pmail")) : (ent2On_() && mode==="set"))); $("pwMail").value = stGet("pmail"); $("pwMail").classList.remove("need");   // (רון 12/12) מייל לכולם
+  pwUserUpd_();
   $("pwErr").hidden=true; $("pwSave").disabled=false; $("pwSave").textContent = mode==="in" ? "כניסה" : "שמירה"; $("pwLater").textContent = mode==="change" ? "ביטול" : mode==="in" ? "התנתקות" : "לא עכשיו";
   $("pwPick").hidden=false; setTimeout(function(){ try{ (!$("pwMail").hidden && !$("pwMail").value ? $("pwMail") : !$("pwOld").hidden ? $("pwOld") : $("pwNew")).focus(); }catch(e){} }, 60);
 }
+// שם המשתמש בשביל מנהל הסיסמאות: המייל שמוקלד כאן, ואם השדה שלו לא מוצג — המייל שכבר ידוע (או השם, למי שנכנס עם שם)
+function pwUserUpd_(){ try{ var u=$("pwUser"), on=$("pwMail").hidden; u.value = on ? (stGet("pmail") || (pwRole_()==="parent" ? "" : curWho()) || "") : ""; u.autocomplete = on ? "username" : "off"; }catch(e){} }
 function pwSave_(){
   var r=pwRole_(), btn=$("pwSave"), show=function(m){ $("pwErr").textContent=m; $("pwErr").hidden=false; }, body;
   var em=mailCheck_("pwMail", true, show); if(em===null) return;
@@ -2286,10 +2303,10 @@ function pwSave_(){
     else { body.name=pName(); body.kids=pKids().slice(0,4); body.phones=pPhonesFor_(body.kids); body.email=stGet("pmail") || em; } }
   $("pwErr").hidden=true; btn.disabled=true; var lb=btn.textContent; busyOn_(btn, "בודק…");
   stPost(body).then(function(j){ btn.disabled=false; btn.textContent=lb;
-    if(j && j.ok){ if(em){ try{ localStorage.setItem("pmail", em); }catch(e){} } accKeep_(j); $("pwPick").hidden=true; try{ localStorage.removeItem("preg"); if(r==="parent") parentReg_(); }catch(e){}
+    if(j && j.ok){ if(em){ try{ localStorage.setItem("pmail", em); }catch(e){} } accKeep_(j); credKeep_(em || j.email || stGet("pmail") || (r==="parent" ? "" : curWho()), pass); $("pwPick").hidden=true; try{ localStorage.removeItem("preg"); if(r==="parent") parentReg_(); }catch(e){}
       toast(pwMode==="in" ? "נכנסת" : "הסיסמה נשמרה"); pwReload_(); return; }
     if(j && j.error==="exists" && pwMode==="set") return pwOpen_("in");
-    if(j && j.error==="need email" && pwMode==="set" && $("pwMail").hidden){ $("pwMail").hidden=false; $("pwMail").value=stGet("pmail"); $("pwNote").textContent="מעכשיו נכנסים עם מייל וסיסמה אישית, כדי שאף אחד אחר לא יוכל להיכנס בשם שלך. בוחרים פעם אחת."; show("צריך גם כתובת מייל"); try{ $("pwMail").focus(); }catch(e){} return; }
+    if(j && j.error==="need email" && pwMode==="set" && $("pwMail").hidden){ $("pwMail").hidden=false; $("pwMail").value=stGet("pmail"); pwUserUpd_(); $("pwNote").textContent="מעכשיו נכנסים עם מייל וסיסמה אישית, כדי שאף אחד אחר לא יוכל להיכנס בשם שלך. בוחרים פעם אחת."; show("צריך גם כתובת מייל"); try{ $("pwMail").focus(); }catch(e){} return; }
     show(pwMode==="change" && j && j.error==="badpass" ? "הסיסמה הנוכחית לא נכונה" : accErr_(j, r)); if(j && j.error==="badpass"){ var f=$("pwOld").hidden ? $("pwNew") : $("pwOld"); shakeEl_(f); try{ f.select(); }catch(e){} }
   }).catch(function(){ btn.disabled=false; btn.textContent=lb; show("אין חיבור. נסו שוב"); });
 }
@@ -2474,7 +2491,7 @@ function entGo1_(){ var btn=$("entGo1"), v=String($("entMail").value||"").trim()
   $("entMail").classList.remove("need"); entErr_(1, ""); var lb=btn.textContent; btn.disabled=true; busyOn_(btn, "בודק…");
   stPost({action:"accHas", email:v}).then(function(j){ btn.disabled=false; btn.textContent=lb;
     if(!j || !j.ok) return entErr_(1, j && j.error==="busy" ? ACC_ERR_.busy : j && j.error==="bad email" ? ACC_ERR_["bad email"] : "לא הצלחנו לבדוק כרגע. נסו שוב");
-    entEmail_=v; [].forEach.call(document.querySelectorAll("#entPick [data-email]"), function(x){ x.textContent=v; });
+    entEmail_=v; [].forEach.call(document.querySelectorAll("#entPick [data-email]"), function(x){ x.textContent=v; }); $("entU2").value=v; $("entU3").value=v;
     if(j.has){ $("entPass").value=""; entErr_(2, ""); return entShow_(2); }
     if(j.g && !$("gSign2").hidden) return entErr_(1, "למייל הזה יש חשבון שנכנסים אליו עם Google. לוחצים למטה על הכפתור של Google.");
     $("entNew").value=""; entErr_(3, ""); entShow_(3);
@@ -2484,7 +2501,7 @@ function entGo2_(){ var btn=$("entGo2"), pass=String($("entPass").value||"");
   if(!pass){ $("entPass").classList.add("need"); entErr_(2, "צריך להזין את הסיסמה"); try{ $("entPass").focus(); }catch(e){} return; }
   entErr_(2, ""); var lb=btn.textContent; btn.disabled=true; busyOn_(btn, "בודק…");
   stPost({action:"accIn", email:entEmail_, pass:pass}).then(function(j){ btn.disabled=false; btn.textContent=lb;
-    if(j && j.ok){ gLinkTry_(j.role==="staff" ? {role:"staff", name:j.name, tok:j.tok} : j.role==="kid" ? {role:"kid", name:j.name, phone:j.phone} : {role:"parent", name:j.name, kids:j.kids, phones:j.phones}); return accApply_(j); }
+    if(j && j.ok){ credKeep_(entEmail_, pass); gLinkTry_(j.role==="staff" ? {role:"staff", name:j.name, tok:j.tok} : j.role==="kid" ? {role:"kid", name:j.name, phone:j.phone} : {role:"parent", name:j.name, kids:j.kids, phones:j.phones}); return accApply_(j); }
     entErr_(2, j && j.error==="badpass" ? "הסיסמה לא נכונה. נסו שוב" : accErr_(j, "parent")); if(j && j.error==="badpass"){ shakeEl_($("entPass")); try{ $("entPass").select(); }catch(e){} }
   }).catch(function(){ btn.disabled=false; btn.textContent=lb; entErr_(2, "אין חיבור. נסו שוב"); });
 }
@@ -2505,6 +2522,7 @@ function ent3Paint_(){ var on=!!entCarry, np=$("namePick"), was=np.classList.con
   $("nameSave").textContent="סיום וכניסה"; $("pgSave").textContent="סיום וכניסה";
   ent3Lab_(); }
 $("entGo1").addEventListener("click", entGo1_); $("entGo2").addEventListener("click", entGo2_); $("entGo3").addEventListener("click", entGo3_);
+["entS1","entS2","entS3","pwForm"].forEach(function(id){ $(id).addEventListener("submit", function(e){ e.preventDefault(); }); });   // טפסים בשביל מנהל הסיסמאות בלבד: השליחה נשארת בכפתורים
 $("entMail").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); entGo1_(); } });
 $("entPass").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); entGo2_(); } });
 $("entNew").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); entGo3_(); } });
@@ -2633,7 +2651,7 @@ function pgSave_(){
     pgBusy_(btn, true, lbl); $("pgNeed").hidden=true;
     stPost(ub).then(function(j){ pgBusy_(btn, false, lbl);
       if(j && j.ok){ if(upAdd && (j.kids||[]).length<=ks0.length) return pgErr_("לא הצלחנו להוסיף. לילד הזה, עם המספר הזה, כבר יש חשבון הורה אחר. פנו לרכז.");
-        if(upNew) gLinkTry_({role:"parent", name:j.name, kids:j.kids, phones:j.phones});
+        if(upNew){ credKeep_(em || j.email || j.name, ppw); gLinkTry_({role:"parent", name:j.name, kids:j.kids, phones:j.phones}); }
         try{ if(localStorage.getItem("pk_push")==="1") setTimeout(function(){ parentPush_(true); }, 800); }catch(e){}
         return accApply_(j); }
       if(j && j.error==="exists"){ if(upAdd) return pgErr_("לילד הזה, עם המספר הזה, כבר יש חשבון הורה אחר. פנו לרכז.");
@@ -3072,7 +3090,7 @@ function saveName(){ const n=($("nameFirst").value+" "+$("nameLast").value).trim
     if(pwOn_()){   // (רון 10/12) הרשמה: השם + הטלפון הרשום + סיסמה חדשה. מאז נכנסים עם השם והסיסמה
       var kpw=pwCheck_("namePass", pwShow); if(kpw===null){ clearTimeout(slowK); btn.disabled=false; btn.textContent=lb; return; }
       stPost({action:"accUp", role:"kid", name:n, phone:ph, pass:kpw, email:em}).then(function(j){ clearTimeout(slowK);
-        if(j && j.ok){ btn.disabled=false; btn.textContent=lb; mailKeepKid_(j.name, j.phone, em); gLinkTry_({role:"kid", name:j.name, phone:j.phone}); return accApply_(j); }
+        if(j && j.ok){ btn.disabled=false; btn.textContent=lb; credKeep_(em || j.name, kpw); mailKeepKid_(j.name, j.phone, em); gLinkTry_({role:"kid", name:j.name, phone:j.phone}); return accApply_(j); }
         if(j && j.error==="nophone") return enter(n);   // לא רשום לו טלפון — נכנס עם השם, בלי חשבון
         if(j && j.error==="exists" && entCarry) return bad(ENT3_EXISTS_);
         if(j && j.error==="exists"){ btn.disabled=false; btn.textContent=lb; entMode="in"; mailFieldUpd_(); $("namePass").value=""; pwShow("לשם הזה כבר נבחרה סיסמה. הקלידו אותה כדי להיכנס."); try{ $("namePass").focus(); }catch(e){} return; }
@@ -3100,7 +3118,7 @@ function saveName(){ const n=($("nameFirst").value+" "+$("nameLast").value).trim
     var sb={action:"accUp", role:"staff", name:n, pass:spw, email:em}; if(code) sb.code=code; else sb.tok=stTok();
     btn.disabled=true; busyOn_(btn, "בודק…"); $("codeErr").hidden=true;
     stPost(sb).then(function(j){ btn.disabled=false; btn.textContent=nameLbl_();
-      if(j && j.ok){ accKeep_(j); mailKeepStaff_(j.name, em); gLinkTry_({role:"staff", name:j.name, tok:j.tok}); return accApply_(j); }
+      if(j && j.ok){ accKeep_(j); credKeep_(em || j.name, spw); mailKeepStaff_(j.name, em); gLinkTry_({role:"staff", name:j.name, tok:j.tok}); return accApply_(j); }
       if(j && j.error==="exists" && entCarry) return pwShow(ENT3_EXISTS_);
       if(j && j.error==="exists"){ entMode="in"; codeFieldUpd(); mailFieldUpd_(); $("namePass").value=""; pwShow("לשם הזה כבר נבחרה סיסמה. הקלידו אותה כדי להיכנס."); try{ $("namePass").focus(); }catch(e){} return; }
       if(j && (j.error==="badcode" || j.error==="locked" || j.error==="auth")){ if(j.error==="badcode"){ shakeEl_($("staffCode")); $("staffCode").classList.add("need"); }
@@ -3336,14 +3354,14 @@ $("send").addEventListener("click", async ()=>{
 });
 // דיווח שעוד לא הגיע לשרת שמור בטלפון (גם אם סוגרים את האפליקציה), ונשלח שוב בלחיצה או לבד כשהחיבור חוזר
 let unsentL = [], unsentBusy = false, unsentT = 0;
-try{ unsentL = (JSON.parse(store.get("unsent")||"[]")||[]).filter(u=>u && u.payload && Date.now()-u.at < 2*864e5).map(u=>({...u, failed:1})); }catch(e){ unsentL = []; }
+try{ unsentL = (JSON.parse(store.get("unsent")||"[]")||[]).filter(u=>u && u.payload && Date.now()-u.at < 2*864e5).map(u=>({...u, failed:1, n:0})); }catch(e){ unsentL = []; }   // פתיחה חדשה של האפליקציה = סבב ניסיונות חדש (אחרת דיווח שנכשל 6 פעמים נשאר תקוע בשקט)
 function unsentSave_(){
   const put = L => localStorage.setItem(sk("unsent"), JSON.stringify(L));
   try{ if(!unsentL.length) localStorage.removeItem(sk("unsent")); else put(unsentL); }
   catch(e){ try{ put(unsentL.map(u=>({...u, payload:{...u.payload, photo:"", items:u.payload.items.map(i=>({...i, photo:""}))}}))); }catch(e2){} }   // אין מקום לתמונות: שומרים לפחות את הדיווח
 }
 function unsentDrop_(u){ unsentL = unsentL.filter(x=>x!==u); unsentSave_(); }
-function reportPost_(u, opt){
+function reportPost_(u, opt, quiet){   // quiet = ניסיון חוזר ברקע: בלי קפיצה לראש המסך ובלי צליל, כדי לא להפריע לדיווח הבא
   u.failed = 0;
   return api("add", u.payload).then(res=>{
     unsentDrop_(u); if(res.photoError) toast("הדיווח נשמר, אבל התמונה לא נשמרה.", true);
@@ -3352,12 +3370,13 @@ function reportPost_(u, opt){
     const ids = new Set(opt.map(o=>o.id));
     pending = pending.filter(p=>!ids.has(p.id));
     allReports = allReports.filter(r=>!ids.has(r.id));
-    applyView(); render(); u.failed = 1; u.n = (u.n||0)+1; unsentSave_(); unsentT = Date.now(); unsentShow_(true); return false;
+    applyView(); render(); u.failed = 1; u.n = (u.n||0)+1; unsentSave_(); unsentT = Date.now(); unsentShow_(!quiet, quiet); return false;
   });
 }
-function unsentShow_(loud){
+function unsentShow_(loud, stay){
   const L = unsentL.filter(u=>u.failed); if(!L.length) return;
-  showSent(false, (L.length===1 ? L[0].txt : L.length+" דיווחים")+". שמור בטלפון, ויישלח כשיהיה חיבור.");
+  showSent(false, (L.length===1 ? L[0].txt : L.length+" דיווחים")+". שמור בטלפון, ויישלח כשיהיה חיבור.", stay);
+  if(stay) return;
   if($("view-report").hidden) snack("הדיווח לא נשלח. הוא שמור בטלפון", ()=>unsentRetry_(true), "נסו שוב"); else if(loud && window.sfx) sfx("err");
 }
 async function unsentRetry_(tap){
@@ -3369,16 +3388,16 @@ async function unsentRetry_(tap){
     for(const u of L){ const p = u.payload, have = new Set(allReports.filter(r=>r.status==="open" && !/^tmp_/.test(r.id) && brOf(r)===p.branch && typeOf(r)===p.type && normBoat(r.boat)===p.boat).map(r=>norm(r.part)));
       p.items = p.items.filter(i=>!have.has(norm(i.part)));   // מה שכן הגיע בפעם הקודמת לא נשלח פעמיים
       if(!p.items.length){ unsentDrop_(u); if(tap) sent.push(u.txt); continue; }
-      if(!(await reportPost_(u, []))) break; sent.push(u.txt); }
+      if(!(await reportPost_(u, [], !tap))) break; sent.push(u.txt); }
     if(sent.length && !unsentL.some(u=>u.failed)){ showSent(true, sent.length===1 ? sent[0] : sent.length+" דיווחים"); if($("view-report").hidden) snack("הדיווח שהיה שמור נשלח ✓"); }
   }finally{ unsentBusy = false; b.disabled = false; if(b.textContent==="שולח…") b.textContent = "נסו שוב"; }
 }
 // אחרי שליחה: כרטיס "✓ נשלח" ברור בראש הטופס + "דיווח נוסף"
-function showSent(ok, txt){
+function showSent(ok, txt, stay){
   const c = $("sentCard"); c.classList.toggle("err", !ok);
   $("sentIc").textContent = ok ? "✓" : "!"; $("sentHead").textContent = ok ? "הדיווח נשלח" : "השליחה נכשלה";
   $("sentTxt").textContent = txt; $("sentMore").textContent = ok ? "➕ דיווח נוסף" : "נסו שוב"; $("sentDrop").hidden = ok;
-  c.hidden = false; if(!$("view-report").hidden) window.scrollTo({top:0, behavior: calm() ? "auto" : "smooth"});
+  c.hidden = false; if(!stay && !$("view-report").hidden) window.scrollTo({top:0, behavior: calm() ? "auto" : "smooth"});
 }
 $("sentMore").addEventListener("click", ()=>{ if($("sentCard").classList.contains("err") && unsentL.some(u=>u.failed)){ unsentRetry_(true); return; } $("sentCard").hidden = true; });
 $("sentDrop").addEventListener("click", ()=>{ unsentL = unsentL.filter(u=>!u.failed); unsentSave_(); $("sentCard").hidden = true; });

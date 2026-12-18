@@ -834,7 +834,8 @@ header h1{font:800 var(--fs-title) var(--ff)!important}
 .hhome .hh .hhfill .hhv{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;column-gap:12px;row-gap:0;min-width:0;margin-inline-end:8px;font:600 var(--fs-sub)/1.25 var(--ff);color:var(--muted);text-align:end}   /* (רון 12/12) מספר השעות בקצה השורה המצומצמת; כשאין מקום — שתי שורות */
 .hhome .hh .hhfill .hhv{margin-inline-start:auto}.hhome .hh .hhfill .hhv+.cbc{margin-inline-start:0!important}   /* הערך צמוד לחץ, בקצה השורה (כמו ערך בשורת רשימה באייפון) */
 .hhome .hh .hhfill .hhv>span{white-space:nowrap}.hhome .hh .hhfill .hhv b{font:800 var(--fs-head)/1.2 var(--ff)}
-.hhome .hh .hhfill .hhv b.ok{color:var(--ok-ink)}.hhome .hh .hhfill .hhv b.pl{color:var(--plan)}
+.hhome .hh .hhfill .hhv b.ok{color:var(--ok-ink)}.hhome .hh .hhfill .hhv b.pl{color:var(--plan-ink,var(--plan))}.hhome .hh .hhfill .hhv b.rq{color:var(--warn-ink,var(--flag))}
+.hhome .hh .hhfill .hhv b.rq svg{width:20px;height:20px;vertical-align:-3px}
 /* (טל 30/11) סידור עבודה — כמו "היום במועדון": רק שמות, לחיצה פותחת */
 .arow.wpc{display:block;padding:0 12px}
 .arow.wpc .tdname{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;background:none;border:0;padding:6px 0;color:var(--ink);text-align:start;cursor:pointer}
@@ -849,9 +850,9 @@ header h1{font:800 var(--fs-title) var(--ff)!important}
 .arow.wpc .wpacts .pen{display:inline-flex!important;flex-basis:100%;justify-content:center;padding:6px;margin:0}
 @media (prefers-reduced-motion:no-preference){.arow.wpc.op .tddet{animation:tdin .32s cubic-bezier(.22,1,.36,1)}}
 /* ===== (רון 30/11) Apple HIG: יעד לחיצה 44×44, ניגודיות טקסט ===== */
-:root{--warn-ink:#a6520c;--ok-ink:#12634b}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--warn-ink:var(--flag);--ok-ink:var(--ok)}}
-:root[data-theme="dark"]{--warn-ink:var(--flag);--ok-ink:var(--ok)}
+:root{--warn-ink:#a6520c;--ok-ink:#12634b;--plan-ink:#5b2fc0}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--warn-ink:var(--flag);--ok-ink:var(--ok);--plan-ink:var(--plan)}}
+:root[data-theme="dark"]{--warn-ink:var(--flag);--ok-ink:var(--ok);--plan-ink:var(--plan)}
 .ab,.tdatt,.ghostbtn,.linkbtn,.hhtog,.bdtog,.bdx{min-height:44px}
 .linkbtn{display:inline-flex!important;align-items:center}
 .ab.more,.bdx{min-width:44px;min-height:44px!important}
@@ -893,8 +894,9 @@ input.asin,select.asin,textarea.asin,#nin{font-size:16px!important;min-height:44
 .bday,.tchip.bdc{border-color:color-mix(in srgb,var(--bd-ink) 55%,transparent)!important}
 .ov .box{--muted:color-mix(in srgb,var(--ink) 74%,transparent)}   /* חלון זכוכית: טקסט משני כהה יותר, כדי שייקרא */
 #hovbox .hcard .dt b,#hovbox .hcard .hrs,#hovbox .hcard.plan .hrs,#hovbox .hsec,#hovbox .hwho,#hovbox .hsumc .c .v{color:color-mix(in srgb,var(--navy) 55%,var(--ink))!important}
-/* (טל 30/11) יום ביומן מינימליסטי + בלי ⋯ */
-#hh_cal .hcaltot{display:none!important}
+/* (טל 30/11) יום ביומן מינימליסטי + בלי ⋯ ; (רון 18/12) הסיכום במילים (עבדתי / מתוכנן, שעות בלבד, בלי ימים) חוזר בפנים, מבחוץ נשארים רק המספרים */
+#hh_cal .hcaltot{margin:2px 0 10px}#hh_cal .hcaltot span{font:600 var(--fs-foot)/1.3 var(--ff);padding:4px 12px}#hh_cal .hcaltot span b{font:800 var(--fs-sub)/1.3 var(--ff)}
+#hh_cal .hcaltot .pp,#hh_cal .hcaltot .pp b{color:var(--plan-ink,var(--plan))!important}
 .hcdet .hcdh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 8px}
 .hcdet .hcdt{font:700 var(--fs-head) var(--ff);color:var(--ink)}
 .hcplus{width:44px;height:44px;flex:none;border:0;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--navy) 10%,transparent);color:var(--navy);font:300 30px/1 var(--ff);cursor:pointer;padding:0 0 3px}
@@ -910,7 +912,7 @@ input.asin,select.asin,textarea.asin,#nin{font-size:16px!important;min-height:44
 .arow.tapx.op .nm{order:0}
 .arow.tapx.op .abtns{order:2}
 /* (טל 30/11) בקשת שינוי שעות (מדריך) */
-.hqwait{margin:2px 2px 8px;font:700 var(--fs-sub) var(--ff);color:var(--warn-ink)}
+.hqwait{margin:2px 2px 8px;font:700 var(--fs-sub) var(--ff);color:var(--warn-ink);display:flex;align-items:center;gap:6px;flex-wrap:wrap}.hqwait svg{width:17px;height:17px;display:block}.hqwait b{font-weight:800}
 .hqbox .hqi{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}
 .hqbox .hqh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.hqbox .hqh span,.hqbox .hqo{color:var(--muted);font:600 var(--fs-sub) var(--ff)}
 .hqbox .hqt{font:600 var(--fs-body,1rem) var(--ff);color:var(--ink)}
@@ -2717,7 +2719,7 @@ function loadHomeHours(){
 }
 function renderHomeHours(){
   var box=$("homehours"); if(!box) return;
-  var ae=document.activeElement; if(ae && ae.id==="af_act" && box.contains(ae) && hstate.add){ clearTimeout(hstate.hhT); hstate.hhT=setTimeout(renderHomeHours, 1500); return; }   // באמצע הקלדה: לא מציירים מחדש (המקלדת נסגרת)
+  var ae=document.activeElement; if(ae && ae.id==="af_act" && box.contains(ae) && hstate.add && hstate.add===hstate.formOf){ clearTimeout(hstate.hhT); hstate.hhT=setTimeout(renderHomeHours, 1500); return; }   // באמצע הקלדה: לא מציירים מחדש (המקלדת נסגרת)
   rescueSub_(box);
   var me=norm(state.who), today0=new Date(); today0.setHours(0,0,0,0);
   var mine=(hstate.rows||[]).filter(function(r){ return norm(r.inst)===me; });
@@ -2729,12 +2731,14 @@ function renderHomeHours(){
   var closed=hstate.hhClosed, sumD=r2(done.reduce(function(t,r){ return t+hn(r); },0)), sumP=r2(plan.reduce(function(t,r){ return t+hn(r); },0));
   var wait = !hstate.hhLoaded && !mine.length;   // השעות עוד בדרך מהשרת — לא להראות "0" בינתיים
   // (רון 12/12) "נעלם שם מספר שעות העבודה, זה חשוב לראות": השורה נשארת מצומצמת ברשימה (טל 10/12), ושני המספרים (עבדתי / מתוכנן) בקצה שלה
-  var hv = (closed && !wait) ? '<span class="hhv"><span><b class="ok">'+sumD+'</b> עבדתי</span><span><b class="pl">'+sumP+'</b> מתוכנן</span></span>' : '';
-  var h='<div class="hhome'+(closed?' closed':'')+'"><div class="hh"><button class="hhtog" id="hh_tog" aria-expanded="'+(!closed)+'"'+(hv ? ' aria-label="השעות שלי: עבדתי '+sumD+', מתוכנן '+sumP+'"' : '')+'><span class="hht">השעות שלי</span></button>'+
+  // (רון 18/12) "מבחוץ רק המספרים של השעות בצבעים שלהם, ובפנים יותר מפורט. אותו דבר לשעות לאישור": ירוק = עבדתי, סגול = מתוכנן, כתום = מחכות לאישור רכז.
+  // מחכות לאישור = עבודות חדשות שביקשתי (שינוי / מחיקה של עבודה קיימת לא מוסיפים שעות; אז מופיע רק שעון)
+  var wq=hreqMine_().filter(rqWait_), wH=r2(wq.reduce(function(t,q){ var p=q.origAct ? null : rqParse_(q); return t+((p && !p.del) ? p.total : 0); },0)), wN=wq.length===1 ? 'בקשה אחת' : wq.length+' בקשות';
+  var hv = (closed && !wait) ? '<span class="hhv"><b class="ok">'+sumD+'</b><b class="pl">'+sumP+'</b>'+(wq.length ? '<b class="rq">'+(wH || RQ_IC_.w)+'</b>' : '')+'</span>' : '';
+  var h='<div class="hhome'+(closed?' closed':'')+'"><div class="hh"><button class="hhtog" id="hh_tog" aria-expanded="'+(!closed)+'"'+(hv ? ' aria-label="השעות שלי: עבדתי '+sumD+' שעות, מתוכנן '+sumP+' שעות'+(wq.length ? ', מחכות לאישור '+(wH ? wH+' שעות' : wN) : '')+'"' : '')+'><span class="hht">השעות שלי</span></button>'+
     (hoursAdmin()?'<button class="linkbtn hhmore" id="hh_more" aria-label="השעות של כל המדריכים" title="השעות של כל המדריכים"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button>':'')+   // (טל 1/12 22:07) שלוש הנקודות — בהמשך שם החודש
     '<button type="button" class="hhtog hhfill" id="hh_fill" aria-expanded="'+(!closed)+'" tabindex="-1" aria-hidden="true">'+hv+'<span class="cbc"></span></button></div>';   // (טל) "פירוט" — רק לרכזים
-  var hqn=hreqMine_().filter(function(q){ return q.status==="ממתין"; }).length;   // (טל 1/12) בקשות שעות שלי שמחכות
-  if(hqn) h += '<div class="hqwait">⏳ '+(hqn===1?'בקשת שעות אחת ממתינה':hqn+' בקשות שעות ממתינות')+' לרכז</div>';
+  if(wq.length && !closed) h += '<div class="hqwait"><span aria-hidden="true">'+RQ_IC_.w+'</span>מחכות לאישור הרכז: '+(wH ? '<b>'+wH+'</b> שע׳ · ' : '')+wN+'</div>';   // (טל 1/12) בקשות שעות שלי שמחכות; (רון 18/12) בפנים, עם מספר השעות
   if(hstate.flash){ toast(hstate.flash, "ok"); hstate.flash=""; }
   if(hstate.addMsg && Date.now()<hstate.addMsgT){ toast(hstate.addMsg, "ok"); hstate.addMsg=""; }
   if(!closed) h += avWkAskHTML_();   // (טל 7/12 20:28) פעם ראשונה ביומן: באילו ימים בדרך כלל אפשר להחליף
@@ -2824,7 +2828,7 @@ function renderHoursCal(){
   });
   G+='</div>';
   // (טל) סיכום קטן: שורה אחת במקום הריבועים
-  if(view!=="day") H += '<div class="hcaltot"><span class="pd">עבדתי <b>'+r2(hDone)+'</b> שע׳ · '+nDone+' ימים</span>'+(nPlan?'<span class="pp">מתוכנן <b>'+r2(hPlan)+'</b> שע׳ · '+nPlan+' ימים</span>':'')+'</div>'+G;
+  if(view!=="day") H += '<div class="hcaltot"><span class="pd">עבדתי <b>'+r2(hDone)+'</b> שע׳</span>'+(nPlan?'<span class="pp">מתוכנן <b>'+r2(hPlan)+'</b> שע׳</span>':'')+'</div>'+G;   // (רון 18/12) "לא מעניין כמה ימים עבדתי, מעניין רק השעות"
   if(view!=="day") H += '<div class="hclg"><span><i class="done"></i>עבדתי</span><span><i class="plan"></i>מתוכנן</span><span>המספר = שעות</span><span>🔄 החלפה</span><span>📆 דחייה</span>'+(anyAv ? '<span><i class="avk"></i>פנוי להחלפה</span>' : '')+(anyNo ? '<span><i class="avk no"></i>לא פנוי</span>' : '')+(anyW ? '<span><i class="rqw"></i>מחכה לאישור</span>' : '')+(anyN ? '<span><i class="rqn"></i>לא אושר</span>' : '')+'</div>';
   var sel=hstate.calSel, D='';
   if(sel && days.indexOf(sel)>-1){
@@ -3369,6 +3373,7 @@ function hLeaveRow_(r){ return !!r && hLeave_(r.act) && !(parseFloat(r.total)>0)
 function addLeave_(a){ return !!a && !a.otherAct && hLeave_(a.act) && a.slot==="none"; }
 function renderAddForm(){
   var a=hstate.add, el=a && $(a.ov?"ho_form":a.rq?"rq_form":"hh_form"); if(!el||!a) return;
+  hstate.formOf=a;   // הטופס שעל המסך שייך לעבודה הזו. נפתחה עבודה אחרת באמצע הקלדה (באייפון המיקוד נשאר בשדה) → מציירים מיד, כדי שלא יוצג טופס של עבודה אחת ויישמר אחר
   var ed=!!a.orig, rq=!!a.rq;   // rq = בקשה של מדריך, בתוך היום ביומן (התאריך כבר בכותרת)
   var scs = a.date ? schedListFor(a.date, a.inst || (rq ? state.who : "")) : [];
   if(rq && !ed) scs=scs.filter(function(x){ return !rqDup_(a.date, x.act, x.start); });
