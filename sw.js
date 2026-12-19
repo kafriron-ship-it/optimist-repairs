@@ -26,6 +26,7 @@ async function onPush(){
       const j = await r.json(), msgs = (j && j.msgs) || [];
       if(msgs.length){
         const m = msgs[msgs.length - 1], more = msgs.length > 1 ? " (+" + (msgs.length - 1) + ")" : "", sn = /[?&]sinel=1/.test(m.u || "");   // (טל 2/12) סוף העבודה: "להחתים יציאה" — לחיצה פותחת את סינל
+        if(!sn) try{ (await self.clients.matchAll({ type: "window", includeUncontrolled: true })).forEach(c => { try{ c.postMessage({ type: "appPush" }); }catch(_){} }); }catch(_){}   // (רון 19/12) האפליקציה פתוחה מקדימה: מתעדכנת מיד, בלי לצאת ולחזור
         return self.registration.showNotification(m.t || "מרכז דניאל לחתירה", {
           body: (m.b || "") + more, icon: "icon-v3-192.png", badge: "icon-v3-192.png",
           tag: sn ? "sinel" : "hreq", renotify: !j.again, lang: "he", dir: "rtl", data: sn ? {} : { url: m.u || "./#hours" }

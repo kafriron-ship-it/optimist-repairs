@@ -913,6 +913,9 @@ input.asin,select.asin,textarea.asin,#nin{font-size:16px!important;min-height:44
 .arow.tapx.op .abtns{order:2}
 /* (טל 30/11) בקשת שינוי שעות (מדריך) */
 .hqwait{margin:2px 2px 8px;font:700 var(--fs-sub) var(--ff);color:var(--warn-ink);display:flex;align-items:center;gap:6px;flex-wrap:wrap}.hqwait svg{width:17px;height:17px;display:block}.hqwait b{font-weight:800}
+.hqwait.okd{color:var(--ok-ink)}
+.cchip.rqkc{display:inline-flex;align-items:center;gap:4px}.cchip.rqkc svg{width:13px;height:13px;flex:none}
+.hcd .ric.rqki,.hclg .lgk{width:14px;height:14px;border-radius:50%;background:var(--ok-ink);color:var(--bg);align-items:center;justify-content:center;display:inline-flex;flex:none}.hcd .ric.rqki svg,.hclg .lgk svg{width:9px;height:9px}
 .hqbox .hqi{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}
 .hqbox .hqh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.hqbox .hqh span,.hqbox .hqo{color:var(--muted);font:600 var(--fs-sub) var(--ff)}
 .hqbox .hqt{font:600 var(--fs-body,1rem) var(--ff);color:var(--ink)}
@@ -2367,12 +2370,12 @@ function busyOk_(){ BUSY_.slice().forEach(function(b){ var on=document.contains(
 // שדה שגוי (קוד, שם): רועד, עם רטט קצר
 function shakeEl_(el){ if(!el) return; el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); setTimeout(function(){ el.classList.remove("shake"); }, 450);
   try{ var ua=navigator.userActivation; if(navigator.vibrate && (!ua || ua.hasBeenActive)) navigator.vibrate(40); }catch(e){} }
-function toast(msg, kind){
+function toast(msg, kind, ms){
   kind = kind || (!/✓/.test(msg) && /^(לא|אין|חלק מ)/.test(String(msg).trim()) ? "bad" : /✓|נשמר|נוסף|נשלח|אושר|שויך/.test(msg) ? "ok" : "bad");   // "לא נשמר" זו שגיאה, לא הצלחה
   if(kind==="ok") busyOk_();
   var t=$("toast"); if(!t){ t=document.createElement("div"); t.id="toast"; t.setAttribute("role","status"); t.setAttribute("aria-live","polite"); document.body.appendChild(t); }
   t.textContent=msg; t.className="toast "+kind; void t.offsetWidth; t.classList.add("on");
-  clearTimeout(toast._t); toast._t=setTimeout(function(){ t.classList.remove("on"); }, kind==="bad" ? 5000 : 3000);
+  clearTimeout(toast._t); toast._t=setTimeout(function(){ t.classList.remove("on"); }, ms || (kind==="bad" ? 5000 : 3000));
   buzz(kind==="bad" ? [30,60,30] : 15); if(window.sfx) sfx(kind==="bad" ? "err" : "ok");
 }
 // תשובה מהשרת שהגיעה אחרי שהטופס כבר נסגר: ההודעה מופיעה למטה, שלא יחשבו שזה נשמר
@@ -2556,17 +2559,23 @@ function collapseAll_(){
   if(state.rc) state.rc.open=false;
   state.wpOpen=false; try{ hstate.hhClosed=true; }catch(e){}
 }
-var hidAt_=0;
+var hidAt_=0, tickAt_=Date.now();   // tickAt_ (19/12): הטלפון הקפיא את האפליקציה בלי להודיע שהיא הוסתרה — מזהים לפי קפיצה בשעון
 // חזרה לאפליקציה (למשל מההתראה "השעות עודכנו"): הבקשות והצבעים ביומן מתעדכנים, אלא אם טופס או חלון פתוח
 function backFresh_(){
   if(!HOURS_MODE || PARENT_MODE || !state.who || !hoursOK() || hstate.add || !$("homehours") || !$("hov") || !$("hov").hidden) return;
   var a=document.activeElement, p=$("subpanel"); if((a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || (p && p.firstElementChild)) return;
+  if(!state.hh && !hstate.hhBusy){ hstate.hhTry=0; loadHomeHours(); }   // הטעינה האחרונה של השעות נכשלה
   loadHreqs_();
 }
+// (רון 19/12) האפליקציה פתוחה מקדימה ובקשה שלי מחכה לאישור: בודקים פעם בדקה, ומיד כשמגיעה התראה (עד עכשיו רק בחזרה לאפליקציה אחרי 20 שניות)
+setInterval(function(){ try{ if(!document.hidden && state.who && hreqMine_().some(rqWait_)) backFresh_(); }catch(e){} }, 60000);
+setInterval(function(){ if(document.hidden) return; var gap=Date.now()-tickAt_; tickAt_=Date.now(); if(gap>20000) setTimeout(backFresh_, 400); }, 3000);
+window.addEventListener("pageshow", function(e){ if(e.persisted) setTimeout(backFresh_, 400); });
+try{ if(navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", function(e){ if(e.data && e.data.type==="appPush") setTimeout(backFresh_, 600); }); }catch(e){}
 document.addEventListener("visibilitychange", function(){
   if(document.hidden){ hidAt_=Date.now(); return; }
-  var away=hidAt_ ? Date.now()-hidAt_ : 0; hidAt_=0;
-  if(away>20000) setTimeout(backFresh_, 400);
+  var away=Date.now()-(hidAt_ || tickAt_); hidAt_=0; tickAt_=Date.now();
+  if(away>4000) setTimeout(backFresh_, 400);
   if(!HOURS_MODE || PARENT_MODE || !state.isCoord || away<10*60000 || state.view!=="home") return;
   try{ var a=document.activeElement; if(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
     if([].some.call(document.querySelectorAll(".ov,.gate"), function(x){ return !x.hidden && getComputedStyle(x).display!=="none"; })) return;
@@ -2694,27 +2703,29 @@ function renderHome(groups){
 function loadHomeHours(){
   if(!hoursOK() || !$("homehours") || !$("hov").hidden) return;
   state.hh = Date.now();
+  hstate.hhBusy=(hstate.hhBusy||0)+1; var fin0=false, fin=function(){ if(fin0) return; fin0=true; hstate.hhBusy=Math.max(0, (hstate.hhBusy||1)-1); };   // (19/12) טעינה בדרך: לא מבקשים את השעות פעמיים
   hstate.month = monthKey(new Date()); hstate.inst = norm(state.who);
   // מציגים מיד את השעות שנשמרו בטלפון (רק שלי), והשרת מרענן ברקע
   if(!(hstate.rows||[]).length){ try{ var hc=JSON.parse(localStorage.getItem("att_hcache")||"null");
     if(hc && hc.m===hstate.month && hc.who===hstate.inst){ hstate.hhLoaded=true; hstate.rows=hc.rows||[]; hstate.sched=hc.sched||[]; if(hstate.sched.length) hstate.schedOk=true; renderHomeHours(); } }catch(e){} }
   Promise.all([ api({action:"hoursRead", month:hstate.month}), api({action:"schedRead"}) ]).then(function(res){
-    if(!$("hov").hidden) return;   // בינתיים נפתח הפירוט — לא לדרוס אותו
+    fin(); if(!$("hov").hidden) return;   // בינתיים נפתח הפירוט — לא לדרוס אותו
     var okS=!!(res[1] && res[1].rows);
     if(!(res[0] && res[0].ok && res[0].rows)) throw new Error("hours");   // שגיאה זמנית בשרת אינה "חודש ריק": נשארים עם מה שיש, ולא ממלאים את החודש מחדש
     hstate.hhTry=0; hstate.rows = res[0].rows; setTimeout(evAutoHours_, 1500);
-    hstate.hhLoaded = true;
+    hstate.hhLoaded = true; hstate.hhAt = Date.now();
     var hadSched=JSON.stringify(hstate.sched||[]);
     if(okS){ hstate.sched = res[1].rows; hstate.schedOk=true; }
     if(JSON.stringify(hstate.sched)!==hadSched) b1Refresh_();   // (טל 4/12 11:08) שעות הקבוצות הגיעו → "היום במועדון" והפעילות של היום מקבלות שעות, בוקר / צהריים ותחזית לפי שעת הפעילות (עד עכשיו רק אחרי ציור נוסף)
     try{ var me=hstate.inst, own=function(r){ return norm(r.inst)===me; };
       localStorage.setItem("att_hcache", JSON.stringify({m:hstate.month, who:me, rows:hstate.rows.filter(own), sched:hstate.sched.filter(own)})); }catch(e){}
     renderHomeHours();
+    try{ rqGapFix_(); rqOkNews_(); }catch(e){}   // (רון 19/12) בקשה שאושרה ממש עכשיו ועוד לא בשעות האלה; ההודעה "אושר" יחד עם המספר
     renderSchedule();
     renderWorkPlanInline();   // השעות (בוקר/צהריים) מגיעות מהפעילויות הקבועות — לצייר שוב כשהן נטענות
     if(okS) autoFillMonth();
     try{ if(happOn_()) b1Refresh_(); }catch(e){}   // (טל 2/12) סוף החודש: הבלון / הסטטוס של אישור השעות תלויים בשעות שנטענו עכשיו
-  }).catch(function(){ state.hh=0; var b=$("homehours"); if(b && b.querySelector(".sk")) b.innerHTML="";
+  }).catch(function(){ fin(); state.hh=0; var b=$("homehours"); if(b && b.querySelector(".sk")) b.innerHTML="";
     hstate.hhTry=(hstate.hhTry||0)+1; if(hstate.hhTry<3) setTimeout(function(){ if(!state.hh && !document.hidden) loadHomeHours(); }, 5000*hstate.hhTry); });
 }
 function renderHomeHours(){
@@ -2739,6 +2750,8 @@ function renderHomeHours(){
     (hoursAdmin()?'<button class="linkbtn hhmore" id="hh_more" aria-label="השעות של כל המדריכים" title="השעות של כל המדריכים"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button>':'')+   // (טל 1/12 22:07) שלוש הנקודות — בהמשך שם החודש
     '<button type="button" class="hhtog hhfill" id="hh_fill" aria-expanded="'+(!closed)+'" tabindex="-1" aria-hidden="true">'+hv+'<span class="cbc"></span></button></div>';   // (טל) "פירוט" — רק לרכזים
   if(wq.length && !closed) h += '<div class="hqwait"><span aria-hidden="true">'+RQ_IC_.w+'</span>מחכות לאישור הרכז: '+(wH ? '<b>'+wH+'</b> שע׳ · ' : '')+wN+'</div>';   // (טל 1/12) בקשות שעות שלי שמחכות; (רון 18/12) בפנים, עם מספר השעות
+  var okq=closed ? [] : hreqMine_().filter(rqOkNew_);   // (רון 19/12) אושרו בשבוע האחרון
+  if(okq.length) h += '<div class="hqwait okd"><span aria-hidden="true">'+RQ_IC_.k+'</span>'+rqOkLine_(okq)+'</div>';
   if(hstate.flash){ toast(hstate.flash, "ok"); hstate.flash=""; }
   if(hstate.addMsg && Date.now()<hstate.addMsgT){ toast(hstate.addMsg, "ok"); hstate.addMsg=""; }
   if(!closed) h += avWkAskHTML_();   // (טל 7/12 20:28) פעם ראשונה ביומן: באילו ימים בדרך כלל אפשר להחליף
@@ -2805,7 +2818,7 @@ function renderHoursCal(){
   var hn=function(r){ var n=parseFloat(r.total); return isNaN(n)?0:n; }, r2=function(n){ return Math.round(n*100)/100; };
   var by={}; rows.forEach(function(r){ if(norm(r.inst)===me && r.date) (by[r.date]=by[r.date]||[]).push(r); });
   var today0=new Date(); today0.setHours(0,0,0,0); var tdy=todayDmy();
-  var first=view==="month" ? toDate_(days[0]).getDay() : 0, hDone=0, nDone=0, hPlan=0, nPlan=0, ric=calReqIcons_(), gone=calGone_(), myAv=avCodes_(state.who), anyAv=false, anyNo=false, anyW=false, anyN=false;
+  var first=view==="month" ? toDate_(days[0]).getDay() : 0, hDone=0, nDone=0, hPlan=0, nPlan=0, ric=calReqIcons_(), gone=calGone_(), myAv=avCodes_(state.who), anyAv=false, anyNo=false, anyW=false, anyN=false, anyK=false;
   var G='<div class="hcalgrid">'+["א","ב","ג","ד","ה","ו","ש"].map(function(x){ return '<div class="hcw">'+x+'</div>'; }).join('');
   for(var i=0;i<first;i++) G+='<div></div>';
   days.forEach(function(ds){
@@ -2817,8 +2830,9 @@ function renderHoursCal(){
     var rqd=rqDay_(ds), rk=rqd.w.length ? "w" : rqd.n.length ? "n" : "", rs=rk ? rqSum_(rqd[rk]) : null, own=list.length>0 || !!gn; if(rk==="w") anyW=true; else if(rk) anyN=true;
     var hb=list.length && !lvo ? Math.max(12, Math.min(100, Math.round(hrs/8*100))) : 0, rp=rk && !(rs.edit && own) ? Math.max(22, Math.min(100, Math.round((rs.hrs||4)/8*100))) : 0; if(hb+rp>100){ hb=Math.round(hb*100/(hb+rp)); rp=100-hb; }
     var rlb=rk ? dt.getDate()+', '+(rk==="w" ? 'מחכה לאישור' : 'לא אושר')+(rs.hrs ? ', '+rs.hrs+' שעות' : '') : '';
-    var cls='hcd'+(lvo?' lv':list.length?(fut?' plan':' done'):'')+(gn?(fut?' plan':' done')+' gone':'')+(rk?(rk==="w"?' rqw':' rqn')+(own?(rs.edit&&rk==="w"?' rqe':''):' rqo'):'')+(ds===tdy?' today':'')+(hstate.calSel===ds?' sel':'')+(dt.getDay()===6?' sat':'');
-    G+='<button class="'+cls+'" data-cd="'+ds+'"'+(gn?' aria-label="'+dt.getDate()+' — '+(gn.post?'הפעילות נדחתה':'הוחלפה')+'" title="'+(gn.post?'הפעילות נדחתה':'הוחלפה')+'"':rk?' aria-label="'+rlb+'"':'')+'><span class="n">'+dt.getDate()+'</span>'+
+    var okd=!rk && !gn && !ic && !lvo && list.some(function(r){ return rqOkNew_(rqOkOf_(r)); }); if(okd){ anyK=true; rlb=dt.getDate()+', אושר על ידי הרכז'+(hrs ? ', '+hrs+' שעות' : ''); }   // (רון 19/12) אושר בשבוע האחרון: וי ירוק על היום
+    var cls='hcd'+(lvo?' lv':list.length?(fut?' plan':' done'):'')+(gn?(fut?' plan':' done')+' gone':'')+(rk?(rk==="w"?' rqw':' rqn')+(own?(rs.edit&&rk==="w"?' rqe':''):' rqo'):'')+(okd?' rqk':'')+(ds===tdy?' today':'')+(hstate.calSel===ds?' sel':'')+(dt.getDay()===6?' sat':'');
+    G+='<button class="'+cls+'" data-cd="'+ds+'"'+(gn?' aria-label="'+dt.getDate()+' — '+(gn.post?'הפעילות נדחתה':'הוחלפה')+'" title="'+(gn.post?'הפעילות נדחתה':'הוחלפה')+'"':(rk||okd)?' aria-label="'+rlb+'"':'')+'><span class="n">'+dt.getDate()+'</span>'+(okd ? '<span class="ric rqki">'+RQ_IC_.k+'</span>' : '')+
        (gn ? '<span class="fill" style="height:'+Math.max(12, Math.min(100, Math.round((gh||4)/8*100)))+'%"></span><span class="h">'+(gh||"")+'</span><span class="gx" aria-hidden="true"></span>' : '')+
        (list.length>1 ? '<span class="plus" title="כמה עבודות ביום">+</span>' : '')+
        ((myAv.length && dt>=today0 && avDot_(myAv, ds)) ? (avDot_(myAv, ds)==="free" ? (anyAv=true, '<span class="avd" title="פנוי להחלפה"></span>') : (anyNo=true, '<span class="avd no" title="לא פנוי להחלפה"></span>')) : '')+   // (רון 7/12)
@@ -2829,7 +2843,7 @@ function renderHoursCal(){
   G+='</div>';
   // (טל) סיכום קטן: שורה אחת במקום הריבועים
   if(view!=="day") H += '<div class="hcaltot"><span class="pd">עבדתי <b>'+r2(hDone)+'</b> שע׳</span>'+(nPlan?'<span class="pp">מתוכנן <b>'+r2(hPlan)+'</b> שע׳</span>':'')+'</div>'+G;   // (רון 18/12) "לא מעניין כמה ימים עבדתי, מעניין רק השעות"
-  if(view!=="day") H += '<div class="hclg"><span><i class="done"></i>עבדתי</span><span><i class="plan"></i>מתוכנן</span><span>המספר = שעות</span><span>🔄 החלפה</span><span>📆 דחייה</span>'+(anyAv ? '<span><i class="avk"></i>פנוי להחלפה</span>' : '')+(anyNo ? '<span><i class="avk no"></i>לא פנוי</span>' : '')+(anyW ? '<span><i class="rqw"></i>מחכה לאישור</span>' : '')+(anyN ? '<span><i class="rqn"></i>לא אושר</span>' : '')+'</div>';
+  if(view!=="day") H += '<div class="hclg"><span><i class="done"></i>עבדתי</span><span><i class="plan"></i>מתוכנן</span><span>המספר = שעות</span><span>🔄 החלפה</span><span>📆 דחייה</span>'+(anyAv ? '<span><i class="avk"></i>פנוי להחלפה</span>' : '')+(anyNo ? '<span><i class="avk no"></i>לא פנוי</span>' : '')+(anyW ? '<span><i class="rqw"></i>מחכה לאישור</span>' : '')+(anyN ? '<span><i class="rqn"></i>לא אושר</span>' : '')+(anyK ? '<span><span class="lgk" aria-hidden="true">'+RQ_IC_.k+'</span>אושר על ידי הרכז</span>' : '')+'</div>';
   var sel=hstate.calSel, D='';
   if(sel && days.indexOf(sel)>-1){
     var sl=by[sel]||[];
@@ -2869,7 +2883,43 @@ function rqDay_(ds){
 }
 function rqSum_(L){ var o={hrs:0, act:"", edit:false}; L.forEach(function(q){ var p=rqParse_(q); if(q.origAct) o.edit=true; else if(p){ o.hrs+=p.total; if(p.leave) o.act=p.act; } }); o.hrs=Math.round(o.hrs*100)/100; return o; }
 var RQ_IC_={ w:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/></svg>',
-  n:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' };
+  n:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  k:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7"/></svg>' };
+// (רון 19/12) "טל אישר לי שעות אבל זה לא התווסף לספירה, ושיהיה יותר ברור שהוא אישר":
+// בקשה שאושרה בשבוע האחרון מסומנת בירוק (הודעה פעם אחת, שורה בכרטיס, וי על היום ביומן), ולעבודה עצמה יש תמיד תווית "אושר".
+function rqDoneAt_(q){ var m=/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})(?: (\d{1,2}):(\d{2}))?/.exec(norm(q && q.doneAt)); return m ? new Date((m[3].length<3 ? 2000 : 0)+ +m[3], +m[2]-1, +m[1], +(m[4]||0), +(m[5]||0)) : null; }
+function rqOkNew_(q){ if(!q || q.status!=="אושר") return false; var t=rqDoneAt_(q), d=t ? Date.now()-t.getTime() : -1e12; return d>-86400000 && d<7*86400000; }
+function rqOkOf_(r){ if(!r || r.proj) return null; return hreqMine_(r.date).filter(function(q){ return q.status==="אושר" && q.act && q.act!=="(נמחק)" && norm(q.act)===norm(r.act) && (!q.start || toHHMM(q.start)===toHHMM(r.start)); })[0] || null; }   // העבודה שנוספה / שונתה בבקשה שאושרה
+function rqBy_(q){ return q && q.by ? norm(q.by).split(" ")[0] : ""; }
+function rqOkChip_(q){ var by=rqBy_(q); return '<span class="cchip ok rqkc">'+RQ_IC_.k+'אושר'+(by ? ' · '+esc(by) : '')+'</span>'; }
+function rqOkLine_(L){
+  var hrs=0, plain=true, ds={}; L.forEach(function(q){ var n=parseFloat(q.total); if(q.origAct || q.act==="(נמחק)" || isNaN(n)) plain=false; else hrs+=n; ds[q.date]=1; });
+  var dd=Object.keys(ds).sort(function(a,b){ return toDate_(a)-toDate_(b); }).map(function(d){ return d.replace(/\/\d+$/,""); });
+  return (plain && hrs ? 'אושרו על ידי הרכז: <b>'+Math.round(hrs*100)/100+'</b> שע׳' : 'אושר על ידי הרכז: '+(L.length===1 ? 'בקשה אחת' : L.length+' בקשות'))+' · '+dd.slice(0,3).join(', ')+(dd.length>3 ? ' ועוד' : '');
+}
+// בקשה שלי שאושרה, והשעות שנטענו עוד לא כוללות אותה (נטענו לפני האישור) → טוענים את השעות שוב. פעם אחת לכל בקשה: ייתכן שהעבודה שונתה אחר כך
+function rqGap_(q){
+  if(q.status!=="אושר") return false;
+  var rows=calRows_(q.month||monthOf(q.date)), me=norm(state.who); if(!Array.isArray(rows)) return false;
+  var has=function(a, st){ return rows.some(function(r){ return !r.proj && norm(r.inst)===me && r.date===q.date && norm(r.act)===norm(a) && (!st || toHHMM(r.start)===toHHMM(st)); }); };
+  return q.act==="(נמחק)" ? (!!q.origAct && has(q.origAct, q.origStart)) : (!!q.act && !has(q.act, q.start));
+}
+function rqGapFix_(){
+  if(hstate.hhBusy || !state.who) return;
+  var T=hstate.gapTried=hstate.gapTried||{}, cur=false, oth=false;
+  hreqMine_().forEach(function(q){ if(T[q.id] || !rqGap_(q)) return; var m=q.month||monthOf(q.date);
+    if(m===hstate.month){ cur=true; if(hstate.hhAt) T[q.id]=1; } else { T[q.id]=1; oth=true; if(hstate.calRows) delete hstate.calRows[m]; } });
+  if(cur && $("hov") && $("hov").hidden){ state.hh=0; loadHomeHours(); } else if(oth && $("hh_cal")) renderHoursCal();
+}
+// הודעה אחת לכל בקשה שאושרה (נזכר במכשיר)
+function rqOkNews_(){
+  var L=hreqMine_().filter(rqOkNew_); if(!L.length) return;
+  var seen=[]; try{ seen=JSON.parse(localStorage.getItem("att_hqok")||"[]"); if(!Array.isArray(seen)) seen=[]; }catch(e){ seen=[]; }
+  var mem=hstate.okSeen=hstate.okSeen||{}, T=hstate.gapTried||{}, nw=L.filter(function(q){ return seen.indexOf(q.id)<0 && !mem[q.id] && (T[q.id] || !rqGap_(q)); }); if(!nw.length) return;   // השעות עוד בדרך: ההודעה תגיע יחד עם המספר המעודכן
+  nw.forEach(function(q){ mem[q.id]=1; }); try{ localStorage.setItem("att_hqok", JSON.stringify(seen.concat(nw.map(function(q){ return q.id; })).slice(-80))); }catch(e){}
+  var q=nw[0], by=rqBy_(q), del=q.act==="(נמחק)", n=parseFloat(q.total);
+  toast(nw.length===1 ? 'אושר על ידי '+(by||'הרכז')+': '+(del ? 'מחיקת העבודה' : q.act)+' · '+q.date.replace(/\/\d+$/,"")+(!del && n ? ' · '+n+' שע׳' : '') : 'הרכז אישר '+nw.length+' בקשות שעות', "ok", 6000);
+}
 function rqSend_(a, del){
   var act=norm(a.act), lv=addLeave_(a), text=del ? RQ_DEL_ : act+(lv ? "" : " "+a.start+"–"+a.end), orig=a.orig ? {act:a.orig.act, start:toHHMM(a.orig.start)} : null;
   var btn=$(del ? "af_del" : "af_save"), lbl=btn.textContent, all=function(x){ document.querySelectorAll("#rq_form button").forEach(function(b){ b.disabled=x; }); };
@@ -2975,16 +3025,18 @@ function loadHreqs_(){
   if(!state.who) return Promise.resolve();
   return api({action:"hreqList", inst: hreqAdmin_() ? "" : state.who}).then(function(j){
     if(!(j&&j.ok)) return;
-    var was={}, now=false; (state.hreqs||[]).forEach(function(q){ if(rqWait_(q)) was[q.id]=1; }); state.hreqs=j.rows||[];
+    var was={}, now=false, old=JSON.stringify(state.hreqs||null); (state.hreqs||[]).forEach(function(q){ if(rqWait_(q)) was[q.id]=1; }); state.hreqs=j.rows||[];
     state.hreqs.forEach(function(q){ if(!was[q.id] || q.status!=="אושר") return; var m=monthOf(q.date); if(hstate.calRows) delete hstate.calRows[m]; if(m===hstate.month) now=true; });   // אושר בינתיים: השעות של החודש הזה השתנו
     if(now && $("hov") && $("hov").hidden){ state.hh=0; loadHomeHours(); }
+    try{ rqGapFix_(); rqOkNews_(); }catch(e){}   // (רון 19/12) אושר, והשעות שנטענו עוד בלי העבודה → טוענים שוב; והודעה אחת "אושר"
+    if(JSON.stringify(state.hreqs)===old) return;   // שום דבר לא השתנה: לא מציירים שוב (הרשימה נבדקת עכשיו גם פעם בדקה)
     renderSubUI(); var ae=document.activeElement; if($("hh_cal") && !(ae && ae.closest && ae.closest("#rq_form"))) renderHoursCal();   // גם בלי יום פתוח: הצבעים של הבקשות
   }).catch(function(){});
 }
 function hreqMine_(ds){ return (state.hreqs||[]).filter(function(q){ return (!ds || q.date===ds) && nameIs_(q.inst, state.who) && q.status!=="בוטל"; }); }
 function hreqPending_(){ return (state.hreqs||[]).filter(function(q){ return q.status==="ממתין"; }); }
 function hreqChip_(q){
-  if(q.status==="אושר") return '<span class="cchip ok">✓ עודכן'+(q.act&&q.act!=="(נמחק)"?' · '+esc(q.act)+(q.start&&q.end?' ⁦'+esc(q.start)+'–'+esc(q.end)+'⁩':''):q.act==="(נמחק)"?' · נמחק':'')+'</span>';
+  if(q.status==="אושר") return '<span class="cchip ok rqkc">'+RQ_IC_.k+'אושר'+(q.act&&q.act!=="(נמחק)"?' · '+esc(q.act)+(q.start&&q.end?' ⁦'+esc(q.start)+'–'+esc(q.end)+'⁩':''):q.act==="(נמחק)"?' · נמחק':'')+'</span>';
   if(q.status==="נדחה") return '<span class="cchip bad">✕ לא אושר'+(q.reply?' · '+esc(q.reply):'')+'</span>';
   return '<span class="cchip warn">⏳ מחכה לאישור</span>';
 }
@@ -3124,6 +3176,7 @@ function calDayList_(ds, sl){
   var tm=function(a,b){ return a&&b ? '<span class="dtm">\u2066'+esc(a)+'–'+esc(b)+'\u2069</span>' : ''; };
   var hr_=function(n){ return n ? '<span class="dtm">'+r2(n)+' שע׳</span>' : ''; };
   var sub2=function(){ return [].slice.call(arguments).filter(Boolean).join('<i class="dsep" aria-hidden="true">·</i>'); };
+  var okc=function(r){ var q=rqOkOf_(r); return q ? rqOkChip_(q) : ''; };   // (רון 19/12) העבודה נוספה / שונתה בבקשה שהרכז אישר
   var row=function(k, label, chips, acts, sub){ var op=!!(acts && state.wtOpen && state.wtOpen[k]);
     return '<div class="arow wpc'+(acts?'':' noact')+(op?' op':'')+'"><button type="button" class="tdname" data-wtk="'+esc(k)+'" aria-expanded="'+op+'"><span class="dl"><b>'+label+'</b>'+(sub?'<span class="dsub">'+sub+'</span>':'')+(chips?'<span class="cchips">'+chips+'</span>':'')+'</span></button>'+
       (acts?'<div class="tddet"'+(op?'':' hidden')+'><div class="wpacts">'+acts+'</div></div>':'')+'</div>'; };
@@ -3138,7 +3191,7 @@ function calDayList_(ds, sl){
     if(!r && !canReq && !rq) return;
     var nk=(!r && t) ? (hstate.calNew=hstate.calNew||[]).push({act:schedActFor(g, state.who), start:t.start, end:t.end, __new:1})-1 : -1;
     var acts=icos_((r && !r.proj ? hrsIco_('data-ce="'+hi+'"') : nk>-1 ? hrsIco_('data-cn="'+nk+'"') : '')+(canReq&&!rq ? subIco_('data-msub="'+gi+'"')+postIco_('data-mpost="'+gi+'"') : ''));   // (טל 1/12 19:50) "גם בשעות עבודה, רק אייקונים"   // (טל 30/11 23:54) תחזית — רק בקבוצות שלי
-    out+=row('m'+gi+'_'+ds, esc(groupType(g)||BRN[g.branch]||g.branch), rq ? reqChip_(rq, true) : '', acts, r ? sub2(tm(toHHMM(r.start), toHHMM(r.end)), hr_(hn(r))) : (t ? tm(t.start, t.end) : ''));
+    out+=row('m'+gi+'_'+ds, esc(groupType(g)||BRN[g.branch]||g.branch), (rq ? reqChip_(rq, true) : '')+okc(r), acts, r ? sub2(tm(toHHMM(r.start), toHHMM(r.end)), hr_(hn(r))) : (t ? tm(t.start, t.end) : ''));
   });
   hstate.calJobs=[];
   // (טל 30/11) מחליף = המדריך של הפעילות באותו יום: נוכחות, החלפה, דחייה ותחזית — כמו בקבוצה שלו
@@ -3160,7 +3213,7 @@ function calDayList_(ds, sl){
     var act=norm(r.act)||"עבודה", s0=toHHMM(r.start), e0=toHHMM(r.end), rq=rqOf(act);
     var k=hstate.calJobs.push({__act:act, __job:(s0&&e0?{start:s0, end:e0}:null), instructor:state.who, day:dn, branch:"", dateCols:[{date:ds}], students:[]})-1;
     var acts=icos_((!r.proj ? hrsIco_('data-ce="'+i+'"') : '')+(canReq&&!rq ? subIco_('data-jsub="'+k+'"')+postIco_('data-jpost="'+k+'"') : ''));
-    out+=row('j'+i+'_'+ds, esc(act), rq ? reqChip_(rq, true) : '', acts, sub2(tm(s0, e0), hr_(hn(r))));
+    out+=row('j'+i+'_'+ds, esc(act), (rq ? reqChip_(rq, true) : '')+okc(r), acts, sub2(tm(s0, e0), hr_(hn(r))));
   });
   // (טל 1/12) בקשות השעות שלי ליום הזה — הסטטוס תמיד גלוי
   var rqd=rqDay_(ds);
