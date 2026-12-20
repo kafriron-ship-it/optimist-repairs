@@ -1009,6 +1009,32 @@ a.ab.cam{text-decoration:none;align-items:center;gap:0;min-height:44px;font:inhe
 /* (טל 8/12) צוות — כמו אנשי קשר */
 .tmseg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .tmseg .hchip{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* (טל 20/12) חניכות וחניכים: הצעות בחיפוש וחלון הפרופיל */
+.kplist{display:flex;flex-direction:column}
+.kprow{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:6px 0;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);text-align:start;cursor:pointer;font:inherit}
+.kprow:last-child{border-bottom:0}
+.kprow .kpic,.kpic{flex:none;width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.kprow:focus-visible{outline:2px solid var(--navy);outline-offset:2px;border-radius:10px}
+.kps{margin:0 0 16px}
+.kph{margin:0 0 6px;font:800 var(--fs-head,1rem) var(--ff,'Assistant',sans-serif);color:var(--ink)}
+.kpy{margin:8px 0 2px;font:800 .8125rem var(--ff,'Assistant',sans-serif);color:var(--muted)}
+.kpr{display:flex;flex-direction:column;gap:1px;padding:8px 0;border-top:1px solid var(--line);line-height:1.35}
+.kph+.kpr,.kpy+.kpr,.kpnote+.kpr{border-top:0}
+.kpr b{font:800 .9375rem var(--ff,'Assistant',sans-serif);color:var(--ink);overflow-wrap:anywhere}
+.kpr span{font:600 .875rem var(--ff,'Assistant',sans-serif);color:var(--muted);overflow-wrap:anywhere}
+.kpnone,.kpnote{font:600 .875rem var(--ff,'Assistant',sans-serif);color:var(--muted);padding:4px 0}
+.kptot{margin-bottom:8px}
+.kpof{font-size:.75rem;color:var(--muted);font-weight:600}
+.kpg{padding:8px 0;border-top:1px solid var(--line)}
+.kpgl{display:flex;flex-direction:column;gap:1px;margin-bottom:6px}
+.kpgl b{font:800 .9375rem var(--ff,'Assistant',sans-serif);color:var(--ink)}
+.kpgl span{font:600 .875rem var(--ff,'Assistant',sans-serif);color:var(--muted)}
+.kpds{display:flex;flex-wrap:wrap;gap:6px}
+.kpd{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);font:700 .8125rem var(--ff,'Assistant',sans-serif);color:var(--ink);direction:rtl}
+.kpd.kv{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}.kpd.kv>span[aria-hidden]{color:var(--ok)}
+.kpd.kx{border-color:color-mix(in srgb,var(--stop) 55%,var(--line));border-style:dashed}.kpd.kx>span[aria-hidden]{color:var(--stop-ink,var(--stop))}
+.kpsr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#kp_card{margin-top:4px}
 .tmq{width:100%}
 .tmlist{display:flex;flex-direction:column}
 .tmrow{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 0;border-bottom:1px solid var(--line)}
@@ -1493,7 +1519,7 @@ if(DEV && DEV.kind==="staff") state.who = DEV.name || "טל הררי";   // מצ
 // מצב בדיקה (רון 4/12): קריאות עוברות לשרת כרגיל. שמירות לא יוצאות מהמכשיר: הן נרשמות כאן (dev_sim) ומוצגות מעל הנתונים האמיתיים,
 // עד שמנקים אותן בפס העליון. התשובות מחקות את השרת (אותם שדות והשגיאות העיקריות). התראות והגיליונות עצמם לא מושפעים.
 if(DEV){ (function(){ var F=window.fetch, last=0, SK="dev_sim", OK={ok:true}, RAW={},
-  READ={all:1,rosterAll:1,roster:1,hoursRead:1,schedRead:1,subReqList:1,groupInfoRead:1,staffRead:1,hreqList:1,trialList:1,regList:1,safetyList:1,linksList:1,asstList:1,eventList:1,absList:1,gwaList:1,hoursApproveList:1,seaReqList:1,seaReqMine:1,seaMateFind:1,mbList:1,kidFind:1,kidCheck:1,shokoList:1,pushKey:1,chk:1,poolList:1,photoList:1,photoGet:1,mbLog:1,kidInfoGet:1,kidInfoList:1},
+  READ={all:1,rosterAll:1,roster:1,hoursRead:1,schedRead:1,subReqList:1,groupInfoRead:1,staffRead:1,hreqList:1,trialList:1,regList:1,safetyList:1,linksList:1,asstList:1,eventList:1,absList:1,gwaList:1,hoursApproveList:1,seaReqList:1,seaReqMine:1,seaMateFind:1,mbList:1,kidFind:1,kidCheck:1,shokoList:1,pushKey:1,chk:1,poolList:1,photoList:1,photoGet:1,mbLog:1,kidInfoGet:1,kidInfoList:1,kidProfile:1},
   QUIET={parentReg:1,pushSub:1,pushSubP:1,pushUnsub:1,pushUnsubP:1,pushChk:1},
   ADM=["טל הררי","ירדן סדן","עידו חן","רון כפרי"];
   function n(s){ return String(s==null?"":s).trim().replace(/\s+/g," "); }
@@ -2562,7 +2588,7 @@ function byDay(list){
 var secBack_={};
 // (טל 9/12 21:26) לרכזים: כל הבלונים מצומצמים, שלא יהיה עמוס — בכניסה (גם במחשב), בלחיצה על כפתור הבית, ובחזרה לאפליקציה אחרי הפסקה
 function collapseAll_(){
-  ["clubOpen","bdOpen","evMineOpen","myOpen","mbOpen","gwaAllOpen","lkOpen","tmOpen","pmOpen","poolOpen","happOpen"].forEach(function(k){ state[k]=false; });
+  ["clubOpen","bdOpen","evMineOpen","myOpen","mbOpen","gwaAllOpen","lkOpen","tmOpen","kpOpen","pmOpen","poolOpen","happOpen"].forEach(function(k){ state[k]=false; });
   if(state.rc) state.rc.open=false;
   state.wpOpen=false; try{ hstate.hhClosed=true; }catch(e){}
 }
@@ -2664,6 +2690,7 @@ function renderHome(groups){
   if(state.isCoord) h += '<div id="wpinline">'+workPlanHTML()+'</div>';   // (טל) 🗓 סידור עבודה — רק לרכזים
   h += rcBarHTML_();   // (טל 2/12) גיוס חדש — רק לרכזים
   h += lkBarHTML_();   // (טל 2/12) חומרים למדריכים: קישורים שהרכז מוסיף
+  h += kpBarHTML_();   // (טל 20/12 22:33) רכז: חניכות וחניכים — חיפוש ופרופיל חניך
   h += tmBarHTML_();   // (טל 8/12) רכז: צוות — מדריכים ועוזרי מדריך, כמו אנשי קשר
   h += pmBarHTML_();   // (טל 8/12) רכז: הודעה להורים (התראה עם קישור)
   h += poolBarHTML_();   // (טל 8/12) רכז: חניכים ללא קבוצה
@@ -2702,7 +2729,7 @@ function renderHome(groups){
   document.querySelectorAll("[data-cpost]").forEach(function(b){ b.onclick=function(){ underRow(b); attPostOpen(state.groups[+b.dataset.cpost], true); }; });
   renderSubUI();
   rcBind_(); loadTrials_();   // (טל 2/12) גיוס חדש
-  actSrBind_(); lkBind_(); tmBind_(); pmBind_(); poolBind_(); gwaAllBind_(); mbAllBind_(); detBind_(); pushAskSBind_(); waitBind_(); loadB1_();   // (טל 2/12) קישורים · פרטי מדריך · רישום ובטיחות
+  actSrBind_(); lkBind_(); tmBind_(); kpBind_(); pmBind_(); poolBind_(); gwaAllBind_(); mbAllBind_(); detBind_(); pushAskSBind_(); waitBind_(); loadB1_();   // (טל 2/12) קישורים · פרטי מדריך · רישום ובטיחות
   happBind_(); loadHapp_();   // (טל 2/12) אישור דוח השעות בסוף החודש
   if(state.hh && Date.now()-state.hh < 60000) renderHomeHours(); else { loadHomeHours(); if(hoursOK() && $("homehours") && !$("homehours").firstChild) renderHomeHours(); }   // השורה המצומצמת מופיעה מיד, גם לפני שהשעות הגיעו
 }
@@ -3751,7 +3778,7 @@ function loadStaff(){
   if(!bdayOn() || state.staff!==undefined) return;
   state.staff=null;
   var fin=function(){ if(HOURS_MODE && state.view!=="att" && !($("subpanel") && $("subpanel").innerHTML)) smooth_(render); };
-  post({action:"staffRead", who:state.who}).then(function(j){ state.staff=(j&&j.ok&&j.rows)||[]; staffNamesUse_(); fin(); }).catch(function(){ state.staff=[]; fin(); });
+  post({action:"staffRead", who:state.who}).then(function(j){ state.staff=(j&&j.ok&&j.rows)||[]; state.accMail=!!(j && j.ok && j.accMail); staffNamesUse_(); fin(); }).catch(function(){ state.staff=[]; fin(); });
 }
 // (מדריך) פעם אחת: תאריך הלידה שלך. (טל 3/12 00:30) תאריך מלא: יום, חודש ושנה — את השנה השרת מחזיר רק לרכזים ולמדריך עצמו.
 // מי שכבר כתב יום וחודש נשאל פעם אחת על השנה. עד שהשרת החדש עולה (b1Off) — יום וחודש בלבד, כמו קודם.
@@ -5792,7 +5819,7 @@ function loadB1_(early){
   Promise.all([
     use(G("regList"), ["reg"], "", function(j){ var m={}; (j.reg||[]).forEach(function(k){ m[k]=1; }); state.reg=m; state.regOk=true; }),
     use(G("safetyList"), ["safety","safeWk"], "", function(j){ state.safety=j.rows||[]; state.safeOk=true; if(Array.isArray(j.weekly)){ state.safeWk=j.weekly; state.safeWkOk=true; } }),   // weekly: רק בשרת שתומך באחראי קבוע
-    use(G("linksList"), ["links"], "lk", function(j){ state.links=(j.links||[]).filter(function(l){ return /^https:\/\//.test(l.url||""); }); state.linksOk=true; state.lkTopics=!!j.topics; if("dir" in j){ state.v69=true; state.photoDir=j.dir||""; } state.v70=(+j.v||0)>=70; state.v73=(+j.v||0)>=73; state.v75=(+j.v||0)>=75; state.v76=(+j.v||0)>=76; state.v79=(+j.v||0)>=79; }),
+    use(G("linksList"), ["links"], "lk", function(j){ state.links=(j.links||[]).filter(function(l){ return /^https:\/\//.test(l.url||""); }); state.linksOk=true; state.lkTopics=!!j.topics; if("dir" in j){ state.v69=true; state.photoDir=j.dir||""; } state.v70=(+j.v||0)>=70; state.v73=(+j.v||0)>=73; state.v75=(+j.v||0)>=75; state.v76=(+j.v||0)>=76; state.v79=(+j.v||0)>=79; state.v80=(+j.v||0)>=80; }),
     use(P("asstList"), ["asst"], "", function(j){ state.asst=j.rows||[]; state.asstOk=true; }),   // (טל 3/12 12:46) עוזרי מדריך; שרת ישן — השורה לא מופיעה
     use(P("eventList"), ["events"], "ev", function(j){ state.events=j.events||[]; state.evOk=true; state.evEditOk=!!j.edit; state.v67=!!j.x; }),   // x = השרת החדש (8/12): הודעה מוכנה, נשלח, משימות, הודעה להורים, מחיקת קבוצה, תמונות   // (טל 3/12 12:47) אירועים; שרת ישן — לא מופיע
     use(G("absList"), ["abs"], "", function(j){ state.abs=j.rows||[]; state.absOk=true; }),   // (טל 3/12 22:01) הודעות מראש על היעדרות; שרת ישן — לא מופיע
@@ -6752,6 +6779,136 @@ function gdForm_(g){
       toast("✓ הקבוצה נמחקה"+(j.kept ? " · "+j.kept+" שייטים במאגר" : ""), "ok"); load();
     }).catch(function(){ b.disabled=false; b.textContent="מחיקת הקבוצה"; errTo_("gd_err", "אין חיבור. נסו שוב."); }); };
 }
+// ===================== (טל 20/12 22:33) "חניכות וחניכים": פרופיל חניך =====================
+// "צריך לייצר פרופיל חניך שבו מתועדת היסטוריית נוכחות, מי הדריך אותו ומתי, מי היו איתו בקבוצה, אם השתתף במחנות / אירועים מיוחדים,
+//  אם היה עוזר מדריך, מתי ועם איזה מדריך, אם ביקש לצאת לאימון אישי... מקלידים שם או חלק משם, וקופצות הצעות, בלחיצה נפתח חלון חדש".
+// לרכזים בלבד. מציג רק מה שכבר נשמר באפליקציה. שרת 80 מוסיף אירועים שכבר עברו, בקשות ישנות לאימון אישי, וממתי השייט עוזר מדריך.
+var KP_IC_='<svg class="kpic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
+function kpPeople_(){   // שורה אחת לכל שם: הקבוצות שלו, או הרשימה שהוא נמצא בה
+  var m={}, L=[];
+  var put=function(name){ var f=sFold_(name); if(!f) return null; if(!m[f]){ m[f]={f:f, name:norm(name), gs:[], pool:null, quit:null}; L.push(m[f]); } return m[f]; };
+  (state.all||[]).forEach(function(g){ (g.students||[]).forEach(function(s){ var o=put(s.name); if(o) o.gs.push({g:g, s:s}); }); });
+  (state.pool||[]).forEach(function(x){ var o=x && put(x.name); if(o) o.pool=x; });
+  (state.quit||[]).forEach(function(x){ var o=x && put(x.name); if(o) o.quit=x; });
+  return L.sort(function(a,b){ return a.name.localeCompare(b.name, "he"); });
+}
+function kpGrp_(g){ return g.day+' · '+(cleanInst(g.instructor)||"קבוצה")+' · '+(BRN[g.branch]||g.branch||""); }
+function kpWhere_(o){
+  if(o.gs.length) return o.gs.slice(0,2).map(function(x){ return x.g.day+' · '+(cleanInst(x.g.instructor)||"קבוצה"); }).join(" ; ")+(o.gs.length>2 ? ' ; ועוד '+(o.gs.length-2) : '');
+  return o.pool ? 'ללא קבוצה' : 'ברשימת הפורשים';
+}
+function kpInit_(n){ return norm(n).split(" ").slice(0,2).map(function(w){ return w[0]; }).join(""); }
+function kpBarHTML_(){
+  if(!state.isCoord || !HOURS_MODE || !Array.isArray(state.all)) return '';
+  var op=!!state.kpOpen, n=kpPeople_().length;
+  var bar='<button class="clubbar" id="kpbar" aria-expanded="'+op+'"><span class="cbl">חניכות וחניכים</span><span class="cbs">'+n+' שמות</span><span class="cbc">'+(op?'▴':'▾')+'</span></button>';
+  if(!op) return '<div class="clubwrap" id="kpwrap">'+bar+'</div>';
+  return '<div class="clubwrap" id="kpwrap">'+bar+'<div class="clubbody">'+
+    '<input id="kp_q" class="asin tmq" type="search" autocomplete="off" enterkeyhint="search" placeholder="שם או חלק משם" aria-label="חיפוש חניך: שם או חלק משם" value="'+esc(state.kpQ||"")+'">'+
+    '<div class="kplist" id="kp_res"></div></div></div>';
+}
+function kpFind_(q){ q=sFold_(q); if(q.length<2) return null; var ws=q.split(" "); return kpPeople_().filter(function(o){ return ws.every(function(w){ return o.f.indexOf(w)>-1; }); }); }
+function kpResults_(){
+  var box=$("kp_res"), inp=$("kp_q"); if(!box || !inp) return;
+  state.kpQ=inp.value||"";
+  var L=kpFind_(state.kpQ);
+  if(!L){ box.innerHTML='<div class="tmnone">מקלידים שתי אותיות או יותר, ובוחרים מההצעות.</div>'; return; }
+  if(!L.length){ box.innerHTML='<div class="tmnone">לא נמצא שם כזה.</div>'; return; }
+  box.innerHTML=L.slice(0,8).map(function(o){
+    return '<button type="button" class="kprow" data-kp="'+esc(o.f)+'"><span class="tmav" aria-hidden="true">'+esc(kpInit_(o.name))+'</span><span class="tmtx"><b>'+esc(o.name)+'</b><span>'+esc(kpWhere_(o))+'</span></span>'+KP_IC_+'</button>';
+  }).join('')+(L.length>8 ? '<div class="tmnone">ועוד '+(L.length-8)+'. ממשיכים להקליד כדי לצמצם.</div>' : '');
+  box.querySelectorAll("[data-kp]").forEach(function(b){ b.onclick=function(){ kpOpen_(b.dataset.kp); }; });
+}
+function kpBind_(){
+  if($("kpbar")) $("kpbar").onclick=function(){ secToggle_("kpbar", function(){ return state.kpOpen; }, function(){ state.kpOpen=!state.kpOpen; if(!state.kpOpen) state.kpQ=""; render(); }); };
+  if($("kp_q")){ $("kp_q").oninput=kpResults_; kpResults_(); }
+}
+// ----- מה מוצג בפרופיל -----
+function kpDay_(d){ return String(d||"").split("/").slice(0,2).join("/"); }
+function kpTime_(d){ var p=String(d||"").split("/"); return p.length===3 && +p[0] && +p[1] ? toDate_(String(d)).getTime() : 0; }
+function kpYear_(d){ var p=String(d||"").split("/"), y=2000+ +p[2], m=+p[1]; if(p.length!==3 || !m) return ""; if(m<9) y--; return y+"–"+String(y+1).slice(2); }   // שנת פעילות: ספטמבר עד אוגוסט
+function kpMarks_(x){ var a=x.s.attendance||{}; return Object.keys(a).filter(function(d){ return a[d]==="v" || a[d]==="x"; }).sort(function(p,q){ return kpTime_(p)-kpTime_(q); }).map(function(d){ return {d:d, v:a[d]}; }); }
+function kpSec_(title, body, id){ return '<section class="kps"'+(id ? ' id="'+id+'"' : '')+'><h3 class="kph">'+esc(title)+'</h3>'+body+'</section>'; }
+function kpNone_(t){ return '<div class="kpnone">'+esc(t)+'</div>'; }
+function kpAttHTML_(o){
+  var tv=0, tx=0, H='';
+  o.gs.forEach(function(x){
+    var M=kpMarks_(x), v=M.filter(function(k){ return k.v==="v"; }).length; tv+=v; tx+=M.length-v;
+    H+='<div class="kpg"><div class="kpgl"><b>'+esc(kpGrp_(x.g))+'</b><span>'+(M.length ? 'נוכח '+v+' מתוך '+M.length : 'עוד לא סומנה נוכחות')+'</span></div>'+
+      (M.length ? '<div class="kpds">'+M.slice().reverse().map(function(k){ return '<span class="kpd k'+k.v+'"><span aria-hidden="true">'+(k.v==="v" ? '✓' : '✕')+'</span> '+esc(kpDay_(k.d))+'<span class="kpsr">: '+(k.v==="v" ? 'נוכח' : 'נעדר')+'</span></span>'; }).join('')+'</div>' : '')+'</div>';
+  });
+  if(!o.gs.length) return kpSec_("היסטוריית נוכחות", kpNone_("לא רשום כרגע בקבוצה, ולכן אין סימוני נוכחות להציג."));
+  return kpSec_("היסטוריית נוכחות", '<div class="grid kptot"><div class="cell"><div class="k">נוכח</div><div class="v" style="color:var(--ok)">'+tv+' <span class="kpof">מתוך '+(tv+tx)+'</span></div></div>'+
+    '<div class="cell"><div class="k">נעדר</div><div class="v" style="color:var(--stop-ink,var(--stop))">'+tx+' <span class="kpof">פעמים</span></div></div></div>'+H);
+}
+function kpInstHTML_(o){
+  var by={}, ys=[], H='';
+  o.gs.forEach(function(x){
+    var M=kpMarks_(x), all=(x.g.dateCols||[]).map(function(c){ return c.date; }).filter(kpTime_), y=kpYear_(M.length ? M[0].d : all[0]) || "השנה";
+    if(!by[y]){ by[y]=[]; ys.push(y); }
+    by[y].push('<div class="kpr"><b>'+esc(cleanInst(x.g.instructor)||"קבוצה")+'</b><span>יום '+esc(x.g.day)+' · '+esc(BRN[x.g.branch]||x.g.branch||"")+'</span><span>'+
+      (M.length ? (M.length===1 ? 'מפגש אחד, ב-'+esc(M[0].d) : 'מ-'+esc(M[0].d)+' עד '+esc(M[M.length-1].d)+' · '+M.length+' מפגשים') : 'עוד לא סומנה נוכחות')+'</span></div>');
+  });
+  ys.sort().reverse().forEach(function(y){ H+='<div class="kpy">'+(/^\d/.test(y) ? 'שנת הפעילות <bdi dir="ltr">'+esc(y)+'</bdi>' : esc(y))+'</div>'+by[y].join(''); });
+  if(o.quit) H+='<div class="kpr"><b>ברשימת הפורשים</b>'+(o.quit.from ? '<span>קבוצה קודמת: '+esc(o.quit.from)+'</span>' : '')+(o.quit.last ? '<span>פעילות אחרונה: '+esc(o.quit.last)+'</span>' : '')+'</div>';
+  else if(o.pool && !o.gs.length) H+='<div class="kpr"><b>ללא קבוצה</b>'+(o.pool.from ? '<span>קבוצה קודמת: '+esc(o.pool.from)+'</span>' : '')+'</div>';
+  return kpSec_("מי הדריך ומתי", H || kpNone_("אין קבוצה רשומה."));
+}
+function kpMatesHTML_(o){
+  var H=o.gs.map(function(x){
+    var L=(x.g.students||[]).filter(function(s){ return sFold_(s.name)!==o.f; }).map(function(s){ return norm(s.name); });
+    return '<div class="kpr"><b>'+esc(x.g.day+' · '+(cleanInst(x.g.instructor)||"קבוצה"))+'</b><span>'+(L.length ? esc(L.join(", ")) : 'לבד בקבוצה')+'</span></div>';
+  }).join('');
+  return kpSec_("מי בקבוצה", H || kpNone_("לא רשום כרגע בקבוצה."));
+}
+function kpEvents_(o){   // בלי שרת 80: רק מה שהמסך כבר מחזיק, כלומר אירועים שעוד לא עברו
+  var keys={}; o.gs.forEach(function(x){ keys[x.g.branch+"|"+x.g.day+"|"+x.g.head]=1; });
+  return (state.events||[]).filter(function(e){ return e && e.status!=="בוטל"; }).map(function(e){
+    var byName=(e.sailors||[]).some(function(n){ return sFold_(n)===o.f; }), byGrp=(e.groups||[]).some(function(k){ return keys[k]; });
+    return (byName || byGrp) ? {title:e.title, date:e.date, place:e.place, via:byName ? "name" : "group"} : null; }).filter(Boolean);
+}
+function kpEvHTML_(o, srv){
+  var L=(srv ? (srv.events||[]) : kpEvents_(o)).slice().sort(function(a,b){ return kpTime_(b.date)-kpTime_(a.date); });
+  var t0=new Date(); t0.setHours(0,0,0,0);
+  var H=L.map(function(e){ var past=kpTime_(e.date) && kpTime_(e.date)<t0.getTime();
+    return '<div class="kpr"><b>'+esc(e.title||"אירוע")+'</b><span>'+esc(e.date||"")+(e.place ? ' · '+esc(e.place) : '')+'</span><span>'+(past ? 'התקיים' : 'מתוכנן')+' · '+(e.via==="name" ? 'שויך בשם' : 'דרך הקבוצה')+'</span></div>'; }).join('');
+  return kpSec_(srv ? "מחנות ואירועים" : "אירועים קרובים", H || kpNone_(srv ? "לא שויך לאף אירוע." : "לא משויך לאירוע קרוב."), "kp_ev");
+}
+function kpAsstHTML_(o, srv){
+  var R=srv ? (srv.asst||[]) : (state.asst||[]).filter(function(r){ return sFold_(r.name)===o.f; });
+  var H=R.map(function(r){ var g=tmGrp_(r), at=String(r.at||"").split(" ")[0];
+    return '<div class="kpr"><b>'+(g ? 'עם '+esc(cleanInst(g.instructor)||"קבוצה") : 'עוזר מדריך, בלי קבוצה קבועה')+'</b>'+(g ? '<span>יום '+esc(g.day)+' · '+esc(BRN[g.branch]||g.branch||"")+'</span>' : (r.day ? '<span>יום '+esc(r.day)+'</span>' : ''))+(at ? '<span>מאז '+esc(at)+'</span>' : '')+'</div>'; }).join('');
+  return kpSec_("עוזר מדריך", H || kpNone_("לא רשום כעוזר מדריך."), "kp_as");
+}
+function kpSeaHTML_(o, srv){
+  var R=srv ? (srv.sea||[]) : (state.seaAll||[]).filter(function(r){ return sFold_(r.name)===o.f || seaMateList_(r.mate).some(function(n){ return sFold_(n)===o.f; }); });
+  R=R.slice().sort(function(a,b){ return kpTime_(b.date)-kpTime_(a.date); });
+  var H=R.map(function(r){ var own=sFold_(r.name)===o.f, others=(own ? [] : [norm(r.name)]).concat(seaMateList_(r.mate).filter(function(n){ return sFold_(n)!==o.f; }));
+    return '<div class="kpr"><b>'+esc(r.date||"")+(r.slot ? ' · '+esc(r.slot) : '')+'</b><span>'+esc(r.status||"")+(r.by && /^(אושר|לא אושר)$/.test(r.status||"") ? ' · '+esc(r.by) : '')+'</span>'+(own ? '' : '<span>צורף לבקשה של '+esc(norm(r.name))+'</span>')+(own && others.length ? '<span>עם '+esc(others.join(", "))+'</span>' : '')+'</div>'; }).join('');
+  if(!srv && !Array.isArray(state.seaAll)) return kpSec_("אימון אישי", kpNone_("רשימת הבקשות עוד לא נטענה."), "kp_sea");
+  return kpSec_("אימון אישי", (srv ? '' : '<div class="kpnote">מוצגות בקשות מהשבוע האחרון ואילך.</div>')+(H || kpNone_(srv ? "לא ביקש אימון אישי." : "אין בקשה בתקופה הזו.")), "kp_sea");
+}
+function kpOpen_(f){
+  var o=kpPeople_().filter(function(x){ return x.f===f; })[0]; if(!o) return;
+  var fem=o.gs.some(function(x){ return norm(x.s.gender)==="בת"; }) || norm((o.pool||o.quit||{}).gender)==="בת";
+  var st=o.gs.length ? (o.gs.length===1 ? 'קבוצה אחת' : o.gs.length+' קבוצות') : kpWhere_(o);
+  var h='<div class="top" id="kp_top" data-f="'+esc(o.f)+'"><div class="av '+(fem?"f":"")+'">'+esc(kpInit_(o.name))+'</div><div><div class="nm">'+esc(o.name)+'</div><div class="sub">פרופיל חניך · '+esc(st)+'</div></div><button class="x" id="ovx">סגור</button></div>'+
+    kpAttHTML_(o)+kpInstHTML_(o)+kpMatesHTML_(o)+kpEvHTML_(o, null)+kpAsstHTML_(o, null)+kpSeaHTML_(o, null)+
+    (state.v80 ? '<div class="kpnote" id="kp_load" role="status">טוען אירועים שעברו ובקשות קודמות…</div>' : '')+
+    (o.gs.length ? '<button type="button" class="rmst mvst" id="kp_card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.4 1.700-2 3-2s2.400.6 3 2M14.500 10h3.500M14.500 13.500h3.500"/></svg>כרטיס השייט: פרטי קשר והערות</button>' : '');
+  $("ovbox").innerHTML=h; $("ov").hidden=false; $("ovbox").scrollTop=0;
+  $("ovx").onclick=closeCard;
+  if($("kp_card")) $("kp_card").onclick=function(){ openCard(o.gs[0].s, o.gs[0].g); };
+  if(!state.v80) return;
+  var same=function(){ var t=$("kp_top"); return !$("ov").hidden && t && t.dataset.f===o.f; };
+  var done=function(msg){ var l=$("kp_load"); if(l){ if(msg) l.textContent=msg; else l.remove(); } };
+  post({action:"kidProfile", who:state.who, name:o.name}).then(function(j){
+    if(!same()) return;
+    if(!(j && j.ok)) return done("האירועים שעברו והבקשות הקודמות לא נטענו. מוצג מה שיש במכשיר.");
+    [["kp_ev", kpEvHTML_], ["kp_as", kpAsstHTML_], ["kp_sea", kpSeaHTML_]].forEach(function(p){ var el=$(p[0]); if(el) el.outerHTML=p[1](o, j); });
+    done("");
+  }).catch(function(){ if(same()) done("אין חיבור. מוצג מה שיש במכשיר."); });
+}
 // (טל 15/12 15:44) "צריך להיות אפשרויות שונות לחניכים ללא קבוצה / פורשים": שתי שורות נפרדות במסך הראשי, לכל אחת האפשרויות שלה
 function poolN_(n){ return n===1 ? 'שייט אחד' : n+' שייטים'; }
 function poolBarHTML_(){
@@ -7065,9 +7222,10 @@ function avToggle_(kind, ds, k){
   }).catch(function(){ if(tk!==avToggle_.n) return; r.av=prev; renderHoursCal(); toast("אין חיבור", "bad"); });
 }
 document.addEventListener("click", function(e){ var b=e.target.closest && e.target.closest("[data-avt]"); if(!b) return; var q=b.dataset.avt.split("|"); avOpen_=q[1]; avToggle_(q[0], q[1], q[2]); });
+function accMail_(){ if(state.accMail) return true; try{ return localStorage.getItem("acc_mail")==="1"; }catch(e){ return false; } }   // לחשבון שאיתו נכנסו יש מייל (סימון בלבד)
 function detAskHTML_(){
   if(!state.linksOk || !Array.isArray(state.staff) || !staffLike_(state.who)) return '';   // linksOk = השרת כבר מכיר את השמירה של מייל
-  var r=myStaffRow_(), hasPh=!!(r && String(r.phone||"").replace(/\D/g,"").length>=9), hasEm=!!(r && (r.email || r.hasEmail));
+  var r=myStaffRow_(), hasPh=!!(r && String(r.phone||"").replace(/\D/g,"").length>=9), hasEm=!!(r && (r.email || r.hasEmail)) || accMail_();   // (רון 20/12) מי שנכנס עם מייל לא נשאל שוב על המייל
   var det=!(hasPh && hasEm), ask=!genAsked_(), gen=ask || (det && !!state.detGen);   // (טל 3/12 08:43) "איך לפנות אליך?" — פעם אחת, כאן, יחד עם הטלפון והמייל (לא בחלון הכניסה)
   if(!det && !ask) return '';
   if(!ask){ try{ var sk=+localStorage.getItem("att_det_skip")||0; if(Date.now()-sk < 30*864e5) return ''; }catch(e){} }

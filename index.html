@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261220-2226">
+<meta name="build" content="20261220-2303">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=9"></script>
@@ -2306,7 +2306,7 @@ function pwSave_(){
     else { body.name=pName(); body.kids=pKids().slice(0,4); body.phones=pPhonesFor_(body.kids); body.email=stGet("pmail") || em; } }
   $("pwErr").hidden=true; btn.disabled=true; var lb=btn.textContent; busyOn_(btn, "בודק…");
   stPost(body).then(function(j){ btn.disabled=false; btn.textContent=lb;
-    if(j && j.ok){ if(em){ try{ localStorage.setItem("pmail", em); }catch(e){} } accKeep_(j); credKeep_(em || j.email || stGet("pmail") || (r==="parent" ? "" : curWho()), pass); $("pwPick").hidden=true; try{ localStorage.removeItem("preg"); if(r==="parent") parentReg_(); }catch(e){}
+    if(j && j.ok){ if(em){ try{ localStorage.setItem("pmail", em); }catch(e){} } if(r==="staff" && (em || j.email)){ try{ localStorage.setItem("acc_mail","1"); }catch(e){} } accKeep_(j); credKeep_(em || j.email || stGet("pmail") || (r==="parent" ? "" : curWho()), pass); $("pwPick").hidden=true; try{ localStorage.removeItem("preg"); if(r==="parent") parentReg_(); }catch(e){}
       toast(pwMode==="in" ? "נכנסת" : "הסיסמה נשמרה"); pwReload_(); return; }
     if(j && j.error==="exists" && pwMode==="set") return pwOpen_("in");
     if(j && j.error==="need email" && pwMode==="set" && $("pwMail").hidden){ $("pwMail").hidden=false; $("pwMail").value=stGet("pmail"); pwUserUpd_(); $("pwNote").textContent="מעכשיו נכנסים עם מייל וסיסמה אישית, כדי שאף אחד אחר לא יוכל להיכנס בשם שלך. בוחרים פעם אחת."; show("צריך גם כתובת מייל"); try{ $("pwMail").focus(); }catch(e){} return; }
@@ -2443,7 +2443,7 @@ function gCred_(resp){
 }
 // חשבון מקושר: הטלפון מקבל בדיוק את מה שהיה נשמר בו אחרי כניסה רגילה
 function gApply_(j){
-  try{ if("pw" in j) localStorage.setItem("acc_pw", j.pw ? "1" : "0"); localStorage.setItem("g_linked","1"); localStorage.setItem("g_ask","1"); }catch(e){}
+  try{ if("pw" in j) localStorage.setItem("acc_pw", j.pw ? "1" : "0"); localStorage.setItem("g_linked","1"); localStorage.setItem("g_ask","1"); if(j.role==="staff" && j.email) localStorage.setItem("acc_mail","1"); }catch(e){}   // acc_mail (רון 20/12): לחשבון יש מייל, אז מסך הבית לא שואל עליו שוב. סימון בלבד, לא הכתובת
   if(j.role==="staff" && j.tok){ landHide_(); try{ localStorage.setItem("att_tok", j.tok); localStorage.setItem("att_open","0"); }catch(e){} entryKind="staff"; return finishName(j.name, true); }
   if(j.role==="kid" && j.name){ landHide_(); pPhoneSet_(j.name, j.phone); try{ localStorage.removeItem("pk_cache"); }catch(e){} entryKind="kid"; return finishName(j.name, false); }
   if(j.role==="parent" && j.name && (j.kids||[]).length){ var pn=j.name, ks=j.kids.slice(0,4);
@@ -2565,7 +2565,7 @@ function logoutAsk_(){
 function logoutDo_(){
   var done=false, btn=$("outYes"); btn.disabled=true;
   var fin=function(){ if(done) return; done=true;
-    try{ ["who","att_who","role","pkids","pphones","pname","pmail","acc_pw","pw_later","g_ask","g_linked","preg","pk_cache","pk_push","att_tok","att_ok","att_cache","att_hcache","att_rows","att_roster","att_gender","att_fem","gen_ask","push_on","push_ep","push_chk","push_no_s","push_no_p","push_auto_s","push_auto_p","bioOn","bioId","sinel_work","sinel_day","dev_view","dev_sim"].forEach(function(k){ localStorage.removeItem(k); }); store.set("who",""); store.set("pin",""); localStorage.setItem("att_open","0"); }catch(e){}   // att_open="0": בלי קוד מדריכים — אין מסכי צוות (טל 1/12 20:32)
+    try{ ["who","att_who","role","pkids","pphones","pname","pmail","acc_pw","acc_mail","pw_later","g_ask","g_linked","preg","pk_cache","pk_push","att_tok","att_ok","att_cache","att_hcache","att_rows","att_roster","att_gender","att_fem","gen_ask","push_on","push_ep","push_chk","push_no_s","push_no_p","push_auto_s","push_auto_p","bioOn","bioId","sinel_work","sinel_day","dev_view","dev_sim"].forEach(function(k){ localStorage.removeItem(k); }); store.set("who",""); store.set("pin",""); localStorage.setItem("att_open","0"); }catch(e){}   // att_open="0": בלי קוד מדריכים — אין מסכי צוות (טל 1/12 20:32)
     try{ history.replaceState(null, "", location.pathname+location.search); }catch(e){}
     location.reload();
   };
@@ -3121,7 +3121,7 @@ function saveName(){ const n=($("nameFirst").value+" "+$("nameLast").value).trim
     var sb={action:"accUp", role:"staff", name:n, pass:spw, email:em}; if(code) sb.code=code; else sb.tok=stTok();
     btn.disabled=true; busyOn_(btn, "בודק…"); $("codeErr").hidden=true;
     stPost(sb).then(function(j){ btn.disabled=false; btn.textContent=nameLbl_();
-      if(j && j.ok){ accKeep_(j); credKeep_(em || j.name, spw); mailKeepStaff_(j.name, em); gLinkTry_({role:"staff", name:j.name, tok:j.tok}); return accApply_(j); }
+      if(j && j.ok){ accKeep_(j); credKeep_(em || j.name, spw); mailKeepStaff_(j.name, em); if(em){ try{ localStorage.setItem("acc_mail","1"); }catch(e){} } gLinkTry_({role:"staff", name:j.name, tok:j.tok}); return accApply_(j); }
       if(j && j.error==="exists" && entCarry) return pwShow(ENT3_EXISTS_);
       if(j && j.error==="exists"){ entMode="in"; codeFieldUpd(); mailFieldUpd_(); $("namePass").value=""; pwShow("לשם הזה כבר נבחרה סיסמה. הקלידו אותה כדי להיכנס."); try{ $("namePass").focus(); }catch(e){} return; }
       if(j && (j.error==="badcode" || j.error==="locked" || j.error==="auth")){ if(j.error==="badcode"){ shakeEl_($("staffCode")); $("staffCode").classList.add("need"); }
