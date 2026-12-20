@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261219-2152">
+<meta name="build" content="20261220-2058">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=9"></script>
@@ -1083,7 +1083,7 @@ html.prole nav,html.prole #meBtn,html.prole #fbBtn{display:none!important}html.p
 #entPick h2,#namePick.ent3 h2{margin:0;font:800 1.75rem/1.15 var(--body);letter-spacing:-.01em;color:var(--ink);text-align:start}
 #entS1 h2,#entS1 .elead{text-align:center}
 #entPick .elead,#namePick.ent3 .inote{margin:-6px 0 2px!important;color:var(--muted);font:600 1rem/1.45 var(--body)}
-#entPick .email{margin:-8px 0 0;font:700 1rem var(--body);color:var(--navy);text-align:right;overflow-wrap:anywhere}
+#entPick .email{margin:-8px 0 0;font:700 1rem var(--body);color:color-mix(in srgb,var(--navy) 60%,var(--ink));text-align:right;overflow-wrap:anywhere}   /* (20/12) 4.5:1 גם מול ההילה הבהירה של הרקע */
 #entPick .email+.elead{margin-top:-4px!important}
 .ef{display:flex;flex-direction:column;gap:6px}
 .ef label,.elab{font:700 .9375rem var(--body);color:var(--ink)}
@@ -1101,13 +1101,15 @@ html.prole nav,html.prole #meBtn,html.prole #fbBtn{display:none!important}html.p
 #entPick .epw input{padding-inline-end:54px}
 #entPick .eeye{position:absolute;inset-inline-end:4px;top:4px;width:44px;height:44px;min-height:0;padding:0;display:inline-flex;align-items:center;justify-content:center;border:0!important;background:none!important;box-shadow:none!important;border-radius:12px;color:var(--muted)}
 .eeye svg{width:22px;height:22px}
-#entPick .needmsg,#namePick.ent3 .needmsg{margin:0;font:700 .875rem/1.35 var(--body);color:color-mix(in srgb,var(--stop-ink) 74%,var(--ink))!important}   /* על הרקע הצבעוני: ניגודיות 4.5:1 גם בכהה */
+#entPick .needmsg,#namePick.ent3 .needmsg{margin:0;font:700 .875rem/1.35 var(--body);color:color-mix(in srgb,var(--stop-ink) 74%,var(--ink))!important;color:light-dark(color-mix(in srgb,var(--stop-ink) 74%,var(--ink)),color-mix(in srgb,var(--stop-ink) 45%,var(--ink)))!important}   /* על הרקע הצבעוני: ניגודיות 4.5:1 גם בכהה. (20/12) בכהה בהיר יותר, מאז ההילה של עיצוב הזכוכית; דפדפן ישן נשאר עם השורה הראשונה */
 #entPick .primary,#namePick.ent3 .primary{width:100%;min-height:52px;padding:12px!important;border-radius:16px;font:800 1.0625rem var(--body)}
 #entPick .primary{background:var(--flag)!important;color:var(--flag-ink)!important;border:0!important;box-shadow:0 6px 16px color-mix(in srgb,var(--flag) 35%,transparent)!important}
 :where([data-glass]) #entPick .primary{background:linear-gradient(180deg,color-mix(in srgb,var(--flag) 82%,#fff),var(--flag))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 20px color-mix(in srgb,var(--flag) 38%,transparent)!important}
 #namePick.ent3 .grab,#namePick.ent3 .inote a{display:none!important}
-#entPick .ghost,#entPick .elink{align-self:center;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid color-mix(in srgb,var(--navy) 30%,transparent)!important;background:color-mix(in srgb,var(--navy) 7%,transparent)!important;color:color-mix(in srgb,var(--navy) 60%,var(--ink))!important;font:700 .875rem var(--body);text-decoration:none;box-shadow:none}
-#entPick #entForgotNote{margin:0!important;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--navy) 9%,transparent);color:var(--ink);font:600 .9375rem/1.45 var(--body)}
+#entPick .ghost,#entPick .elink{align-self:center;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid color-mix(in srgb,var(--navy) 30%,transparent)!important;background:color-mix(in srgb,var(--navy) 7%,transparent)!important;color:color-mix(in srgb,var(--navy) 45%,var(--ink))!important;font:700 .875rem var(--body);text-decoration:none;box-shadow:none}
+#entPick #entForgotNote{margin:0!important;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--navy) 9%,transparent);color:var(--ink)!important;font:600 .9375rem/1.45 var(--body)}
+#entPick .eagree{margin:0;text-align:center;color:var(--muted);font:600 .875rem/1.45 var(--body);text-wrap:balance}
+#entPick .elinks{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .enav{display:flex;align-items:center;gap:8px;min-height:44px;margin-bottom:-4px}
 .enav[hidden]{display:none}
 .pick .enav .eback{width:44px;height:44px;min-height:0;flex:none;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid color-mix(in srgb,var(--ink) 16%,transparent)!important;background:var(--surface)!important;color:var(--ink);box-shadow:var(--sh)}
@@ -1319,7 +1321,7 @@ button.isdone::after{content:""!important;position:absolute;inset:0;margin:auto;
   </div>
   <div class="toast" id="toast" role="status"></div>
   <div class="status" id="conn"></div>
-  <p class="status legal"><a href="privacy.html">פרטיות ותנאי שימוש</a></p>
+  <p class="status legal"><a href="privacy.html">פרטיות ותנאי שימוש</a><a href="accessibility.html">נגישות</a></p>
 </section>
 
 
@@ -1477,7 +1479,8 @@ button.isdone::after{content:""!important;position:absolute;inset:0;margin:auto;
     <div class="needmsg" id="entErr1" role="alert" hidden></div>
     <button type="button" class="primary" id="entGo1">המשך</button>
     <div class="gsign" id="gSign2" hidden><div class="gor" aria-hidden="true">או</div><div id="gBtn2"></div><p class="gnote" id="gNote2" role="status" hidden></p></div>
-    <a class="elink" href="privacy.html">פרטיות ותנאי שימוש</a>
+    <p class="eagree">בהמשך אתם מאשרים את תנאי השימוש ואת מדיניות הפרטיות.</p>   <!-- (רון 20/12) אישור התנאים בכניסה ובהרשמה, כולל כניסה עם Google -->
+    <div class="elinks"><a class="elink" href="privacy.html">פרטיות ותנאי שימוש</a><a class="elink" href="accessibility.html">נגישות</a></div>
   </form>
   <form class="estep" id="entS2" novalidate hidden>
     <input type="text" id="entU2" name="username" autocomplete="username" class="uhid" tabindex="-1" aria-hidden="true">

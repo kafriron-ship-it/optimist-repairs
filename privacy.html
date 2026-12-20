@@ -22,7 +22,7 @@ html{background:var(--bg);color:var(--ink)}
 html::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--mesh);pointer-events:none}
 body{margin:0;font:16px/1.6 "Assistant",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
 .top{max-width:680px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) 18px 4px}
-.back{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;text-decoration:none;color:var(--navy);font-weight:700;font-size:.9375rem;
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;box-sizing:border-box;padding:8px 14px;border-radius:999px;text-decoration:none;color:var(--navy);font-weight:700;font-size:.9375rem;
   background:var(--gl);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 4px 14px rgba(20,40,80,.12)}
 h1{font:800 2.125rem/1.12 "Assistant",sans-serif;margin:16px 0 2px;letter-spacing:-.01em}
 .top p{margin:0;color:var(--muted);font-weight:600;font-size:.9375rem}
@@ -35,6 +35,7 @@ p,li{max-width:68ch}
 ul{padding-inline-start:20px}
 li{margin:4px 0}
 .muted{color:var(--muted);font-size:.875rem;text-align:center;margin:8px 0 0}
+.more{text-align:center;margin:6px 0 0;max-width:none}
 a{color:var(--navy)}
 </style>
 </head>
@@ -47,7 +48,7 @@ a{color:var(--navy)}
 <main>
 
 <div class="box">
-  <strong>בקצרה:</strong> האפליקציה עוזרת למועדון לנהל את הפעילות: נוכחות, קבוצות, שעות עבודה של הצוות ותקלות בסירות. היא שומרת רק את מה שצריך בשביל זה. אין פרסומות, אין מעקב, והמידע לא נמכר ולא מועבר לאף גורם אחר. ההחלטה אם סירה בטוחה לצאת למים היא תמיד של המדריך והמועדון, לא של האפליקציה.
+  <strong>בקצרה:</strong> האפליקציה עוזרת למועדון לנהל את הפעילות: נוכחות, קבוצות, שעות עבודה של הצוות ותקלות בסירות. היא שומרת רק את מה שצריך בשביל זה. אין פרסומות, אין מעקב, והמידע לא נמכר. הוא מגיע רק לשירותים שמפורטים בעמוד הזה, ורק כדי שהאפליקציה תעבוד. ההחלטה אם סירה בטוחה לצאת למים היא תמיד של המדריך והמועדון, לא של האפליקציה.
 </div>
 
 <section class="card">
@@ -123,6 +124,10 @@ a{color:var(--navy)}
 <p>השירותים האלה מקבלים מידע טכני רגיל, כמו כתובת IP, לפי מדיניות הפרטיות שלהם. קישורים שיוצאים מהאפליקציה, למשל ל־WhatsApp או למצלמת חוף, נפתחים רק כשלוחצים עליהם.</p>
 </section>
 <section class="card">
+<h2>פיתוח ותחזוקה</h2>
+<p>האפליקציה נבנית ומתוחזקת בעזרת Claude, כלי בינה מלאכותית של חברת Anthropic. בזמן בדיקות ותיקונים הכלי עשוי לקרוא מידע של המועדון, כמו שמות, נוכחות ושעות עבודה. המפעיל משתמש בו רק כדי לבנות, לבדוק ולתקן את האפליקציה. המידע מעובד לפי מדיניות הפרטיות של Anthropic, ותוצרי הבדיקות נשמרים במחשב של המפעיל.</p>
+</section>
+<section class="card">
 <h2>ילדים ובני נוער</h2>
 <p>רוב השייטים הם מתחת לגיל 18. המידע עליהם מגיע מההרשמה למועדון, שההורים עושים. הורה יכול לבקש בכל זמן לראות, לתקן או למחוק את המידע על הילד שלו. המועדון אחראי לוודא שהשימוש באפליקציה מתאים לנהלים שלו.</p>
 </section>
@@ -137,6 +142,7 @@ a{color:var(--navy)}
 <section class="card">
 <h2>תנאי שימוש</h2>
 <ul>
+  <li><strong>הסכמה.</strong> מי שנכנס לאפליקציה ומשתמש בה מאשר את התנאים האלה ואת מדיניות הפרטיות שבעמוד הזה.</li>
   <li><strong>כלי עזר, לא בדיקת בטיחות.</strong> האפליקציה עוזרת לעקוב אחרי תקלות ופעילות. היא לא מחליפה בדיקה של הסירה לפני יציאה למים. האחריות לבטיחות היא של המדריך והמועדון.</li>
   <li><strong>כניסה אישית.</strong> נכנסים רק בשם שלכם, ולא מעבירים לאחרים את קוד המדריכים או את הסיסמה.</li>
   <li><strong>זמינות.</strong> האפליקציה ניתנת כמו שהיא. אנחנו משתדלים שתעבוד תמיד, אבל ייתכנו תקלות או הפסקות, למשל בשירותי Google.</li>
@@ -146,7 +152,8 @@ a{color:var(--navy)}
 </ul>
 </section>
 
-<p class="muted">עדכון אחרון: 10 בדצמבר 2026</p>
+<p class="more"><a class="back" href="accessibility.html">הצהרת נגישות</a></p>
+<p class="muted">עדכון אחרון: 20 בדצמבר 2026</p>
 </main>
 </body>
 </html>

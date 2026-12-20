@@ -299,7 +299,7 @@ button.micell{position:relative;display:block;width:100%;min-height:60px;text-al
 .dstat{font:700 var(--fs-foot,.8125rem) var(--ff,'Assistant',sans-serif);color:var(--navy)}
 .asin{background:var(--chip);border:1px solid var(--line);border-radius:10px;color:var(--ink);font:600 .9375rem 'Assistant',system-ui,sans-serif;padding:11px 12px;width:100%}
 .asin::placeholder{color:var(--muted)}
-.rem.tap{cursor:pointer}
+.rem.tap{cursor:pointer}.rem.tap:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
 .gsel{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .gsel button{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font:600 .8125rem 'Assistant',system-ui,sans-serif;color:var(--muted)}
 .gsel button.on{background:#214a7d;border-color:#3e6fa8;color:#fff}
@@ -2297,6 +2297,8 @@ function startHoursOnly(){
 function openGate(){ $("gate").hidden=false; var p=nameWords(state.who||""); $("gfirst").value=p[0]||""; $("glast").value=p.slice(1).join(" "); setTimeout(function(){$("gfirst").focus();},100); }
 $("gsave").addEventListener("click", saveName);
 ["gfirst","glast"].forEach(function(id){ $(id).addEventListener("keydown", function(e){ if(e.key==="Enter") saveName(); }); });
+// (רון 20/12, נגישות) שורות התזכורת שלוחצים עליהן הן כפתורים גם לקורא מסך ולמקלדת: role=button + tabindex, ו-Enter / רווח לוחצים
+document.addEventListener("keydown", function(e){ var t=e.target; if((e.key==="Enter" || e.key===" ") && t && t.classList && t.classList.contains("rem") && t.classList.contains("tap")){ e.preventDefault(); t.click(); } });
 function saveName(){
   var f = norm($("gfirst").value), l = norm($("glast").value);
   if(!f || !l){ $("gerr").textContent = "צריך שם פרטי וגם שם משפחה"; return; }
@@ -2463,7 +2465,7 @@ function missGroupHTML_(g, shown){
 }
 function missAttHTML(mine){
   var L=missAttList_(mine); if(!L.length) return '';
-  return L.slice(0,3).map(function(x){ return '<div class="rem tap" data-hmiss="'+x.gi+'|'+esc(x.ds)+'">⏰ לא סימנת נוכחות · '+esc(x.g.day)+' '+esc(x.ds.replace(/\/\d+$/,''))+' — לחצו לסימון</div>'; }).join('')+
+  return L.slice(0,3).map(function(x){ return '<div role="button" tabindex="0" class="rem tap" data-hmiss="'+x.gi+'|'+esc(x.ds)+'">⏰ לא סימנת נוכחות · '+esc(x.g.day)+' '+esc(x.ds.replace(/\/\d+$/,''))+' — לחצו לסימון</div>'; }).join('')+
     (L.length>3 ? '<div class="hinfo" style="margin:-8px 0 14px">ועוד '+(L.length-3)+' פעילויות שלא סומנו</div>' : '');
 }
 function homeRow(g, k, full){
@@ -3614,7 +3616,7 @@ function render(){
   // תזכורת: פעילויות שהתקיימו בשבועיים האחרונים ולא מולאו כלל
   var unfilled = unfilledRecent(cur);
   if(unfilled.length){
-    h += '<div class="rem tap" id="rembanner">⏰ '+(unfilled.length===1
+    h += '<div role="button" tabindex="0" class="rem tap" id="rembanner">⏰ '+(unfilled.length===1
       ? 'פעילות '+esc(unfilled[0])+' התקיימה ועדיין לא מולאה'
       : unfilled.length+' פעילויות מהשבועיים האחרונים לא מולאו')+' — לחצו למעבר</div>';
   }
@@ -4381,7 +4383,7 @@ function openCard(s, cur){
     (nc.length ? '<div class="rchint minc">בגיליון של הקבוצה אין עמודה ל: '+esc(miNames_(nc))+'.</div>' : '')+
     '<div id="dob_box"></div>';
   h += '<div class="notes"><div class="h"><span class="k">הערות</span></div><div id="nlist">'+notesHtml(s)+'</div>'+
-    '<div class="naddrow"><input id="nin" placeholder="הוסף הערה…"><button id="nadd">הוסף</button></div></div>';
+    '<div class="naddrow"><input id="nin" placeholder="הוסף הערה…" aria-label="הוסף הערה"><button id="nadd">הוסף</button></div></div>';
   if(state.isCoord) h += '<button class="rmst mvst" id="mvst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4"/></svg>העבר לקבוצה אחרת</button><div id="mv_box"></div>'+
     '<button class="rmst" id="rmst">🗑️ הסר שייט מהקבוצה</button><div id="rm_box"></div>';   // רכזים בלבד
   $("ovbox").innerHTML = h;
@@ -5576,20 +5578,20 @@ function renderSubUI(){
   var offers=myOpenOffers(), pend=coordPending();
   // רק התראות (הצעות / אישורים). הכפתורים "החלפה" ו"דחייה" נמצאים ליד כל קבוצה ברשימה.
   var h='';
-  if(offers.length) h += '<div class="rem tap" id="sb_offers">🔔 '+offers.length+' הצעת החלפה פתוחה עבורך — לחצו</div>';
+  if(offers.length) h += '<div role="button" tabindex="0" class="rem tap" id="sb_offers">🔔 '+offers.length+' הצעת החלפה פתוחה עבורך — לחצו</div>';
   swapStuck_().forEach(function(r){ h += '<div class="card stuck"><b>עוד לא נמצא מחליף להיום</b><span>'+esc(waLines_(r.act, r.date, r.start, r.end).join(" · ").replace(/• /g,""))+'</span><span>ביקשת החלפה ולא נמצא מדריך פנוי. לדחות את הפעילות ולעדכן את ההורים?</span>'+
     '<div class="gnamef"><button type="button" class="asin pri" data-stuckgo="'+esc(r.id)+'">לדחות את הפעילות</button><button type="button" class="asin" data-stuckno="'+esc(r.id)+'">להמשיך לחכות</button></div></div>'; });
   loadSea_();
   var seaP=state.isCoord ? (state.seaAll||[]).filter(function(r){ return r.status==="ממתין"; }).length : 0;   // (רון 2/12) שייטים שמבקשים לצאת לים לבד
-  if(seaP) h += '<div class="rem tap urgent" id="sb_sea">⛵ '+(seaP===1 ? 'בקשה אחת לאימון אישי מחכה' : seaP+' בקשות לאימון אישי מחכות')+' לאישור שלך — לחצו</div>';
+  if(seaP) h += '<div role="button" tabindex="0" class="rem tap urgent" id="sb_sea">⛵ '+(seaP===1 ? 'בקשה אחת לאימון אישי מחכה' : seaP+' בקשות לאימון אישי מחכות')+' לאישור שלך — לחצו</div>';
   var hqp=hreqAdmin_() ? hreqPending_().length : 0;   // (טל 1/12) בקשות שעות — רק ירדן וטל
-  if(hqp) h += '<div class="rem tap urgent" id="sb_hreq">🕐 '+(hqp===1 ? 'בקשת שעות אחת מחכה' : hqp+' בקשות שעות מחכות')+' לך — לחצו</div>';
-  if((state.isCoord || hoursAdmin()) && pend.length) h += '<div class="rem tap urgent" id="sb_appr">📥 '+(pend.length===1 ? 'בקשת החלפה / דחייה אחת מחכה' : pend.length+' בקשות החלפה / דחייה מחכות')+' לאישור שלך — לחצו</div>';   // (טל) רכז: למעלה ובאדום
+  if(hqp) h += '<div role="button" tabindex="0" class="rem tap urgent" id="sb_hreq">🕐 '+(hqp===1 ? 'בקשת שעות אחת מחכה' : hqp+' בקשות שעות מחכות')+' לך — לחצו</div>';
+  if((state.isCoord || hoursAdmin()) && pend.length) h += '<div role="button" tabindex="0" class="rem tap urgent" id="sb_appr">📥 '+(pend.length===1 ? 'בקשת החלפה / דחייה אחת מחכה' : pend.length+' בקשות החלפה / דחייה מחכות')+' לאישור שלך — לחצו</div>';   // (טל) רכז: למעלה ובאדום
   // (טל 2/12) אחרי פעילות ניסיון: למדריך — לכתוב להורה; לרכז — לדבר עם המדריך
   var trI=rcDueInst_(), trC=rcDueCoord_();
   h += happBalloonHTML_();   // (טל 2/12) סוף החודש: לאשר את דוח השעות
-  if(trI.length) h += '<div class="rem tap" id="sb_tri">💬 '+(trI.length===1 ? 'לכתוב להורים של '+esc(trI[0].name)+': איך היה בניסיון?' : trI.length+' שייטים היו בניסיון. לכתוב להורים')+'</div>';
-  if(trC.length) h += '<div class="rem tap" id="sb_trc">💬 '+(trC.length===1 ? 'לדבר עם '+esc(rcInstFirst_(trC[0]))+' על '+esc(trC[0].name)+' (היה בניסיון)' : trC.length+' שייטים היו בניסיון. לדבר עם המדריכים')+'</div>';
+  if(trI.length) h += '<div role="button" tabindex="0" class="rem tap" id="sb_tri">💬 '+(trI.length===1 ? 'לכתוב להורים של '+esc(trI[0].name)+': איך היה בניסיון?' : trI.length+' שייטים היו בניסיון. לכתוב להורים')+'</div>';
+  if(trC.length) h += '<div role="button" tabindex="0" class="rem tap" id="sb_trc">💬 '+(trC.length===1 ? 'לדבר עם '+esc(rcInstFirst_(trC[0]))+' על '+esc(trC[0].name)+' (היה בניסיון)' : trC.length+' שייטים היו בניסיון. לדבר עם המדריכים')+'</div>';
   box.innerHTML=h;
   function toTop(){ var sp=$("subpanel"); if(sp && box.nextSibling!==sp) box.parentNode.insertBefore(sp, box.nextSibling); }
   // (עידו 4/12 12:38) לחיצה שנייה על הבלון סוגרת את החלון שלו — לא רק הכפתור "סגור". מזהים את החלון לפי כפתור הסגירה שלו, או לפי סימון על התוכן שנפתח
@@ -7089,7 +7091,7 @@ function happSum_(rows){ var h=0, days={}; rows.forEach(function(r){ var x=parse
 function happOn_(){ var mk=state.happOk ? happTarget_() : ""; return (mk && state.happ && state.happ.month===mk && hstate.month===mk) ? mk : ""; }   // השעות שעל המסך הן של החודש שמאשרים
 function happBalloonHTML_(){
   var mk=happOn_(); if(!mk || !happRowsOf_(state.who).length || happDone_(state.who)) return '';
-  return '<div class="rem tap" id="sb_happ">🕐 לאשר את דוח השעות של '+esc(happMonthName_(mk))+'</div>';
+  return '<div role="button" tabindex="0" class="rem tap" id="sb_happ">🕐 לאשר את דוח השעות של '+esc(happMonthName_(mk))+'</div>';
 }
 function happPanel_(){
   var p=$("subpanel"), mk=happOn_(); if(!p || !mk) return;
