@@ -12,6 +12,8 @@
   var lite = false; try{ lite = /Android/i.test(navigator.userAgent || "") || localStorage.getItem("mv_lite") === "1"; }catch(e){}
   function setLite(){ lite = true; D.documentElement.classList.add("mvlite"); if(window.MV) MV.lite = true; }
   if(lite) setLite();
+  // (רון 20/12) ספארי / אייפון: הדפדפן לא יודע לשבור אור דרך הזכוכית כמו כרום. הסימון lgwk מדליק ב-glass.css "שפה עבה": בשוליים רואים את התוכן חד ובהיר, ובאמצע הוא מטושטש
+  try{ if(!navigator.userAgentData && /AppleWebKit/.test(navigator.userAgent || "") && !/Android/i.test(navigator.userAgent || "")) D.documentElement.classList.add("lgwk"); }catch(e){}
   var slow = 0;
   function watch(ms){ var t0 = performance.now(), n = 0; (function f(){ n++; var t = performance.now() - t0; if(t < ms){ requestAnimationFrame(f); return; }
     if(!D.hidden && t < ms * 4 && n < ms * .024 && ++slow >= 3 && !lite){ setLite(); try{ localStorage.setItem("mv_lite", "1"); }catch(e){} } })(); }

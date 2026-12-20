@@ -45,7 +45,7 @@
 [data-glass] .pick:not(.landing):not(.lightbox):not(#_),[data-glass] .ov:not(#_),[data-glass] #fbModal:not(#_),[data-glass] #shareModal:not(#_){background:var(--dim);-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 [data-glass] .pick:not(.landing):not(.lightbox)>div,[data-glass] .ov>.box,[data-glass] #fbModal .fbcard,[data-glass] #shareModal .fbcard{
   background:var(--wing) padding-box,linear-gradient(var(--win),var(--win)) padding-box,var(--winr) border-box!important;border:1.25px solid transparent!important;
-  -webkit-backdrop-filter:blur(34px) saturate(190%)!important;backdrop-filter:var(--lgf,blur(34px) saturate(190%))!important;box-shadow:var(--winsh)!important}
+  -webkit-backdrop-filter:blur(34px) saturate(190%)!important;backdrop-filter:var(--lgf,blur(34px) saturate(190%))!important;box-shadow:var(--winin),var(--winsh)!important}
 @media (prefers-reduced-transparency:reduce){[data-glass] .pick>div,[data-glass] .ov>.box,[data-glass] .fbcard{background:var(--surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 
 /* ----- חלון הפרופיל: נפתח מתוך העיגול, והעיגול נשאר במקום ----- */
@@ -114,3 +114,53 @@ html.embed .ov>.box{--winsh:0 14px 16px -10px rgba(8,18,40,.34),0 2px 6px rgba(8
 .boatin{margin-bottom:10px}
 /* מחשב: סרגל הצד — זכוכית אחידה, בלי קרן אור באמצע */
 @media (min-width:900px){[data-glass] nav[role=tablist]{background:var(--win)!important;border:0!important;box-shadow:inset 1px 0 0 rgba(255,255,255,.10),-18px 0 44px -22px rgba(8,18,40,.45)!important}}
+
+/* ===== (רון 20/12) "הזכוכית של אפל נראית הרבה יותר טוב": גרסה 4 =====
+   מה שחסר היה בעיקר באייפון: ספארי לא יודע לשבור אור דרך זכוכית (כרום באנדרואיד כן, ושם זה כבר עובד).
+   1. שפה עבה (lgwk, רק בספארי): בשולי הסרגל ועיגול הפרופיל רואים את התוכן חד, בהיר ורווי, ובאמצע מטושטש. ככה זכוכית עבה נראית מהצד.
+   2. מצב בהיר: הסרגל היה כמעט לבן אטום. עכשיו הוא צלול, והתוכן נראה דרכו.
+   3. חלונות: פס אור דק בפנים לאורך השפה, וקו דק מבחוץ שמפריד את הזכוכית מהרקע.
+   4. חלון השעות וחלון הסידור: היו מלבן חד שהקצה העליון שלו נחתך. עכשיו גיליון זכוכית שלם כמו שאר החלונות.
+   5. מי שהדליק במכשיר "הגברת ניגודיות": משטחים אטומים עם מסגרת, בלי זכוכית (באייפון זו הדרך היחידה שהדפדפן מדווח עליה).
+   שחזור: git tag pre-glass4-20261220 */
+:root,:root[data-theme="light"]{
+  --winin:inset 0 1px 0 rgba(255,255,255,.85),inset 0 0 0 .5px rgba(255,255,255,.45),inset 0 0 20px rgba(255,255,255,.22),inset 0 -16px 24px -20px rgba(255,255,255,.55),0 0 0 .5px rgba(16,36,80,.16);
+  --lg-t1:rgba(226,233,246,.52);--lg-t2:rgba(208,218,236,.30);--lg-t3:rgba(222,230,244,.44);
+  --lg-in:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.55),inset 0 -7px 12px -9px rgba(40,70,130,.16),inset 0 0 0 .5px rgba(255,255,255,.5);
+  --lg-out:0 14px 34px rgba(15,35,75,.20),0 2px 6px rgba(15,35,75,.12),0 0 0 .5px rgba(15,35,75,.20);
+  --lg-cap:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,255,255,.74));
+  --lgeb:blur(1.5px) saturate(220%) brightness(.96)}
+:root[data-theme="dark"]{--winin:inset 0 1px 0 rgba(255,255,255,.26),inset 0 0 0 .5px rgba(255,255,255,.09),inset 0 0 20px rgba(160,195,255,.06),inset 0 -16px 24px -20px rgba(160,195,255,.16),0 0 0 .5px rgba(0,0,0,.55);--lgeb:blur(1.5px) saturate(165%) brightness(1.12)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-theme="dark"]){--winin:inset 0 1px 0 rgba(255,255,255,.26),inset 0 0 0 .5px rgba(255,255,255,.09),inset 0 0 20px rgba(160,195,255,.06),inset 0 -16px 24px -20px rgba(160,195,255,.16),0 0 0 .5px rgba(0,0,0,.55);--lgeb:blur(1.5px) saturate(165%) brightness(1.12)}}
+
+/* 1. שפה עבה בספארי. המסכה היא עיגול עם שוליים רכים שנמתח לכל גודל (קפסולה, עיגול), כך שהמעבר בין השוליים לאמצע עוקב אחרי הצורה */
+html.lgwk{--lgfe:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3CradialGradient id='g'%3E%3Cstop offset='.78'/%3E%3Cstop offset='.97' stop-opacity='0'/%3E%3C/radialGradient%3E%3Crect width='96' height='96' fill='url(%23g)'/%3E%3C/svg%3E")}
+@media (max-width:899px){
+  html.lgwk nav[role=tablist]{background:linear-gradient(transparent,transparent) padding-box,
+      conic-gradient(from var(--ra,200deg),var(--hl,rgba(255,255,255,.98)),var(--hm,rgba(255,255,255,.22)) 22%,var(--hd,rgba(255,255,255,.06)) 48%,var(--hm,rgba(255,255,255,.22)) 74%,var(--hl,rgba(255,255,255,.98))) border-box!important;
+    -webkit-backdrop-filter:var(--lgeb)!important;backdrop-filter:var(--lgeb)!important}
+  html.lgwk nav[role=tablist]::before,html.lgwk #meBtn::before{content:""!important;display:block!important;position:absolute;inset:0;z-index:-1;padding:0!important;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(180deg,var(--lg-t1),var(--lg-t2) 46%,var(--lg-t3));
+    -webkit-backdrop-filter:blur(11px) saturate(180%);backdrop-filter:blur(11px) saturate(180%);
+    -webkit-mask-box-image:var(--lgfe) 47 fill / 48px stretch}
+  html.lgwk #meBtn{background:linear-gradient(transparent,transparent) padding-box,
+      conic-gradient(from var(--ra,200deg),var(--hl,rgba(255,255,255,.98)),var(--hm,rgba(255,255,255,.22)) 22%,var(--hd,rgba(255,255,255,.06)) 48%,var(--hm,rgba(255,255,255,.22)) 74%,var(--hl,rgba(255,255,255,.98))) border-box!important;
+    -webkit-backdrop-filter:var(--lgeb);backdrop-filter:var(--lgeb)}
+}
+
+/* 4. חלון השעות וחלון הסידור */
+[data-glass] #hov .box,[data-glass] #wpov .box{border-radius:32px;padding-top:16px;
+  height:calc(100vh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));height:calc(100dvh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  max-height:calc(100vh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+
+/* 5. הגברת ניגודיות */
+@media (prefers-contrast:more){
+  [data-glass] .pick:not(.landing):not(.lightbox)>div,[data-glass] .ov>.box,[data-glass] #fbModal .fbcard,[data-glass] #shareModal .fbcard{background:var(--surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1.5px solid color-mix(in srgb,var(--ink) 60%,transparent)!important;box-shadow:var(--winsh)!important}
+  [data-glass] .hlist,[data-glass] #main>.clubwrap,[data-glass] #main>.card,[data-glass] .bdmine,[data-glass] .bdask,[data-glass] .psask,[data-glass] .rem,[data-glass] .call,[data-glass] #waoffer,[data-glass] .pmcard,
+  [data-glass] .bc,[data-glass] .tile,[data-glass] .hero,[data-glass] .bars,[data-glass] .boatcard,[data-glass] .fpanel{background:var(--surface)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 40%,transparent)!important}
+  @media (max-width:899px){
+    nav[role=tablist]:not(#_),#meBtn:not(#_){background:var(--surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1.5px solid color-mix(in srgb,var(--ink) 60%,transparent)!important;box-shadow:none!important}
+    html.lgwk nav[role=tablist]::before,html.lgwk #meBtn::before,nav::after,#meBtn::after{display:none!important}
+    html::after{-webkit-backdrop-filter:none;backdrop-filter:none}
+  }
+}
