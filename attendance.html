@@ -1034,7 +1034,19 @@ a.ab.cam{text-decoration:none;align-items:center;gap:0;min-height:44px;font:inhe
 .kpd.kv{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}.kpd.kv>span[aria-hidden]{color:var(--ok)}
 .kpd.kx{border-color:color-mix(in srgb,var(--stop) 55%,var(--line));border-style:dashed}.kpd.kx>span[aria-hidden]{color:var(--stop-ink,var(--stop))}
 .kpsr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#kp_card{margin-top:4px}
+.kphd{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}.kphd .kph{margin:0}.kphd+.kpr{border-top:0}
+.kpname{display:flex;align-items:center;gap:12px;flex:1 1 auto;min-width:0;min-height:50px;margin:0;padding:0;background:none;border:0;color:inherit;font:inherit;text-align:start}
+button.kpname{cursor:pointer;border-radius:14px;-webkit-tap-highlight-color:transparent}button.kpname:focus-visible{outline:2px solid var(--navy);outline-offset:3px}
+.kpname .kpnt{flex:0 1 auto;min-width:0;display:flex;flex-direction:column}.kpname .kpic{margin-inline-end:auto}.kpname .nm,.kpname .sub{display:block;overflow-wrap:anywhere}
+.kpplus{color:var(--navy)}.kpplus .mip,.kptb .mip{position:static;flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.kpaf{padding:8px 0 10px}.kpedit{padding:4px 0 2px}.kprf{padding:0 0 14px}
+.kpme{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.kpme .kpmt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;line-height:1.35}
+.kpme .kpmt b{font:800 .9375rem var(--ff,'Assistant',sans-serif);color:var(--ink);overflow-wrap:anywhere}.kpme .kpmt span{font:600 .875rem var(--ff,'Assistant',sans-serif);color:var(--muted);overflow-wrap:anywhere}
+.kpme.on .kpmt b{color:var(--navy)}.ov .nmed.kpdel{color:var(--stop-ink,var(--stop))}
+.ov .nmed.kped{background:none;border-color:transparent;box-shadow:none;color:var(--muted)}.ov .nmed.kped[aria-expanded="true"]{color:var(--navy);border-color:var(--navy)}
+.kptools{display:flex;gap:8px;margin:0 0 14px}.kptools .kptb{display:flex;align-items:center;justify-content:center;gap:6px;flex:1 1 0;width:auto;min-width:0;margin:0;padding-inline:8px;font-size:.875rem;white-space:nowrap}
+.kptools .kpgone{color:var(--stop-ink,var(--stop))}
 .tmq{width:100%}
 .tmlist{display:flex;flex-direction:column}
 .tmrow{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 0;border-bottom:1px solid var(--line)}
@@ -1519,7 +1531,7 @@ if(DEV && DEV.kind==="staff") state.who = DEV.name || "טל הררי";   // מצ
 // מצב בדיקה (רון 4/12): קריאות עוברות לשרת כרגיל. שמירות לא יוצאות מהמכשיר: הן נרשמות כאן (dev_sim) ומוצגות מעל הנתונים האמיתיים,
 // עד שמנקים אותן בפס העליון. התשובות מחקות את השרת (אותם שדות והשגיאות העיקריות). התראות והגיליונות עצמם לא מושפעים.
 if(DEV){ (function(){ var F=window.fetch, last=0, SK="dev_sim", OK={ok:true}, RAW={},
-  READ={all:1,rosterAll:1,roster:1,hoursRead:1,schedRead:1,subReqList:1,groupInfoRead:1,staffRead:1,hreqList:1,trialList:1,regList:1,safetyList:1,linksList:1,asstList:1,eventList:1,absList:1,gwaList:1,hoursApproveList:1,seaReqList:1,seaReqMine:1,seaMateFind:1,mbList:1,kidFind:1,kidCheck:1,shokoList:1,pushKey:1,chk:1,poolList:1,photoList:1,photoGet:1,mbLog:1,kidInfoGet:1,kidInfoList:1,kidProfile:1},
+  READ={all:1,rosterAll:1,roster:1,hoursRead:1,schedRead:1,subReqList:1,groupInfoRead:1,staffRead:1,hreqList:1,trialList:1,regList:1,safetyList:1,linksList:1,asstList:1,eventList:1,absList:1,gwaList:1,hoursApproveList:1,seaReqList:1,seaReqMine:1,seaMateFind:1,mbList:1,kidFind:1,kidCheck:1,shokoList:1,pushKey:1,chk:1,poolList:1,photoList:1,photoGet:1,mbLog:1,kidInfoGet:1,kidInfoList:1,kidProfile:1,kidRecNames:1},
   QUIET={parentReg:1,pushSub:1,pushSubP:1,pushUnsub:1,pushUnsubP:1,pushChk:1},
   ADM=["טל הררי","ירדן סדן","עידו חן","רון כפרי"];
   function n(s){ return String(s==null?"":s).trim().replace(/\s+/g," "); }
@@ -5819,7 +5831,7 @@ function loadB1_(early){
   Promise.all([
     use(G("regList"), ["reg"], "", function(j){ var m={}; (j.reg||[]).forEach(function(k){ m[k]=1; }); state.reg=m; state.regOk=true; }),
     use(G("safetyList"), ["safety","safeWk"], "", function(j){ state.safety=j.rows||[]; state.safeOk=true; if(Array.isArray(j.weekly)){ state.safeWk=j.weekly; state.safeWkOk=true; } }),   // weekly: רק בשרת שתומך באחראי קבוע
-    use(G("linksList"), ["links"], "lk", function(j){ state.links=(j.links||[]).filter(function(l){ return /^https:\/\//.test(l.url||""); }); state.linksOk=true; state.lkTopics=!!j.topics; if("dir" in j){ state.v69=true; state.photoDir=j.dir||""; } state.v70=(+j.v||0)>=70; state.v73=(+j.v||0)>=73; state.v75=(+j.v||0)>=75; state.v76=(+j.v||0)>=76; state.v79=(+j.v||0)>=79; state.v80=(+j.v||0)>=80; }),
+    use(G("linksList"), ["links"], "lk", function(j){ state.links=(j.links||[]).filter(function(l){ return /^https:\/\//.test(l.url||""); }); state.linksOk=true; state.lkTopics=!!j.topics; if("dir" in j){ state.v69=true; state.photoDir=j.dir||""; } state.v70=(+j.v||0)>=70; state.v73=(+j.v||0)>=73; state.v75=(+j.v||0)>=75; state.v76=(+j.v||0)>=76; state.v79=(+j.v||0)>=79; state.v80=(+j.v||0)>=80; state.v81=(+j.v||0)>=81; }),
     use(P("asstList"), ["asst"], "", function(j){ state.asst=j.rows||[]; state.asstOk=true; }),   // (טל 3/12 12:46) עוזרי מדריך; שרת ישן — השורה לא מופיעה
     use(P("eventList"), ["events"], "ev", function(j){ state.events=j.events||[]; state.evOk=true; state.evEditOk=!!j.edit; state.v67=!!j.x; }),   // x = השרת החדש (8/12): הודעה מוכנה, נשלח, משימות, הודעה להורים, מחיקת קבוצה, תמונות   // (טל 3/12 12:47) אירועים; שרת ישן — לא מופיע
     use(G("absList"), ["abs"], "", function(j){ state.abs=j.rows||[]; state.absOk=true; }),   // (טל 3/12 22:01) הודעות מראש על היעדרות; שרת ישן — לא מופיע
@@ -6790,12 +6802,16 @@ function kpPeople_(){   // שורה אחת לכל שם: הקבוצות שלו, �
   (state.all||[]).forEach(function(g){ (g.students||[]).forEach(function(s){ var o=put(s.name); if(o) o.gs.push({g:g, s:s}); }); });
   (state.pool||[]).forEach(function(x){ var o=x && put(x.name); if(o) o.pool=x; });
   (state.quit||[]).forEach(function(x){ var o=x && put(x.name); if(o) o.quit=x; });
+  (state.kpRec||[]).forEach(function(x){ var o=x && put(x.name); if(o) o.rec=x; });   // (שרת 81) שמות שיש להם רשומות ידניות — גם מי שכבר לא באף רשימה
+  L.forEach(function(o){ o.arch=!o.gs.length && !o.pool && !o.quit; });
   return L.sort(function(a,b){ return a.name.localeCompare(b.name, "he"); });
 }
 function kpGrp_(g){ return g.day+' · '+(cleanInst(g.instructor)||"קבוצה")+' · '+(BRN[g.branch]||g.branch||""); }
 function kpWhere_(o){
   if(o.gs.length) return o.gs.slice(0,2).map(function(x){ return x.g.day+' · '+(cleanInst(x.g.instructor)||"קבוצה"); }).join(" ; ")+(o.gs.length>2 ? ' ; ועוד '+(o.gs.length-2) : '');
-  return o.pool ? 'ללא קבוצה' : 'ברשימת הפורשים';
+  if(o.pool) return 'ללא קבוצה';
+  if(o.quit) return 'ברשימת הפורשים';
+  return o.rec && o.rec.add ? 'נוסף ידנית' : 'לא רשום כרגע';
 }
 function kpInit_(n){ return norm(n).split(" ").slice(0,2).map(function(w){ return w[0]; }).join(""); }
 function kpBarHTML_(){
@@ -6810,26 +6826,90 @@ function kpBarHTML_(){
 function kpFind_(q){ q=sFold_(q); if(q.length<2) return null; var ws=q.split(" "); return kpPeople_().filter(function(o){ return ws.every(function(w){ return o.f.indexOf(w)>-1; }); }); }
 function kpResults_(){
   var box=$("kp_res"), inp=$("kp_q"); if(!box || !inp) return;
+  if(state.kpQ!==(inp.value||"")){ state.kpAdd=false; state.kpAddName=null; }   // טקסט החיפוש השתנה: טופס ההוספה נסגר
   state.kpQ=inp.value||"";
   var L=kpFind_(state.kpQ);
   if(!L){ box.innerHTML='<div class="tmnone">מקלידים שתי אותיות או יותר, ובוחרים מההצעות.</div>'; return; }
-  if(!L.length){ box.innerHTML='<div class="tmnone">לא נמצא שם כזה.</div>'; return; }
-  box.innerHTML=L.slice(0,8).map(function(o){
+  box.innerHTML=(L.length ? L.slice(0,8).map(function(o){
     return '<button type="button" class="kprow" data-kp="'+esc(o.f)+'"><span class="tmav" aria-hidden="true">'+esc(kpInit_(o.name))+'</span><span class="tmtx"><b>'+esc(o.name)+'</b><span>'+esc(kpWhere_(o))+'</span></span>'+KP_IC_+'</button>';
-  }).join('')+(L.length>8 ? '<div class="tmnone">ועוד '+(L.length-8)+'. ממשיכים להקליד כדי לצמצם.</div>' : '');
+  }).join('')+(L.length>8 ? '<div class="tmnone">ועוד '+(L.length-8)+'. ממשיכים להקליד כדי לצמצם.</div>' : '') : '<div class="tmnone">לא נמצא שם כזה.</div>')+(state.v81 ? kpAddHTML_() : '');
   box.querySelectorAll("[data-kp]").forEach(function(b){ b.onclick=function(){ kpOpen_(b.dataset.kp); }; });
+  kpAddBind_();
 }
+// (טל 20/12 23:15) "חניך לא מופיע בחיפוש תעשה + קטן במקום שבו היה אמור להופיע השם שלו ... ואז אפשר להזין אותו. לדוגמה, השלמה לחניך עבר". שרת 81.
+var KP_ERR_={ "need text":"צריך לכתוב לפחות שתי אותיות.", "bad year":"השנה לא תקינה.", "limit":"לשייט הזה כבר יש הרבה רשומות. מוחקים רשומה ישנה לפני שמוסיפים.", "full":"הרשימה מלאה.", "not found":"הרשומה כבר לא קיימת. סוגרים את החלון ופותחים שוב.", "exists":"השם הזה כבר רשום.", "need full name":"צריך שם פרטי ושם משפחה.", "bad name":"שם לא תקין: בלי סימנים מיוחדים.", "unknown sailor":"השייט לא נמצא ברשימות.", "bad section":"הסעיף לא מוכר. רעננו את המסך.", "רק רכז":"רק רכז יכול לערוך." };
+var KP_TR_='<svg class="mip" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+function kpErr_(j){ var x=String((j && j.error)||""); return KP_ERR_[x] || ("לא נשמר: "+(x||"נסו שוב")); }
+function kpNameBad_(nm){ if(nm.split(" ").filter(String).length<2) return KP_ERR_["need full name"]; if(NM_BAD_.test(nm) || nm.replace(/[^A-Za-z\u05D0-\u05EA\u0600-\u06FF\u0400-\u04FF]/g,"").length<2) return KP_ERR_["bad name"]; return ""; }
+function kpAddHTML_(){
+  var op=!!state.kpAdd, nm=state.kpAddName!=null ? state.kpAddName : norm(state.kpQ);
+  return '<button type="button" class="kprow" id="kp_add" aria-expanded="'+op+'"><span class="tmav kpplus" aria-hidden="true">'+MI_ADD_+'</span><span class="tmtx"><b>הוספת חניך שלא ברשימה</b><span>למשל חניך עבר, כדי לשמור את הרקורד שלו</span></span></button>'+
+    (op ? '<div class="mied kpaf" id="kp_af"><label class="mieh" for="kp_an">שם מלא של החניך</label><input id="kp_an" class="asin" maxlength="60" autocomplete="off" enterkeyhint="done" value="'+esc(nm)+'"><div class="rcerr" id="kp_ae" role="alert"></div><div class="rcrow"><button type="button" class="asin pri" id="kp_ago">הוספה</button><button type="button" class="asin" id="kp_ax">ביטול</button></div></div>' : '');
+}
+function kpSee_(el){ try{ var r=el.getBoundingClientRect(), vh=window.innerHeight, pad=document.documentElement.classList.contains("embed") ? 112 : 16; if(r.bottom>vh-pad) window.scrollBy({top:Math.round(r.bottom-(vh-pad)), behavior:(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) ? "auto" : "smooth"}); }catch(e){} }   // הטופס נגמר מעל סרגל הלשוניות
+function kpAddBind_(){
+  var b=$("kp_add"); if(!b) return;
+  b.onclick=function(){ state.kpAdd=!state.kpAdd; state.kpAddName=null; if(window.sfx) sfx(state.kpAdd ? "open" : "close"); kpResults_(); var x=$("kp_an"); if(x){ try{ x.focus({preventScroll:true}); }catch(e){} kpSee_($("kp_af")); } else { try{ $("kp_add").focus({preventScroll:true}); }catch(e){} } };
+  var f=$("kp_an"); if(!f) return;
+  f.oninput=function(){ state.kpAddName=f.value; $("kp_ae").textContent=""; };
+  f.onkeydown=function(ev){ if(ev.key==="Enter"){ ev.preventDefault(); $("kp_ago").click(); } };
+  $("kp_ax").onclick=function(){ state.kpAdd=false; state.kpAddName=null; kpResults_(); try{ $("kp_add").focus({preventScroll:true}); }catch(e){} };
+  $("kp_ago").onclick=function(){
+    var btn=this, er=$("kp_ae"), nm=norm(f.value), fo=sFold_(nm), bad=kpNameBad_(nm);
+    if(bad){ er.textContent=bad; return; }
+    if(kpPeople_().some(function(o){ return o.f===fo; })){ er.textContent="השם הזה כבר ברשימה. בוחרים אותו מההצעות."; return; }
+    btn.disabled=true; busyOn_(btn); er.textContent="";
+    post({action:"kidRecSet", who:state.who, sec:"new", name:nm}).then(function(j){
+      if(!(j && j.ok)){ btn.disabled=false; er.textContent=kpErr_(j); return; }
+      if(Array.isArray(j.names)) state.kpRec=j.names;
+      state.kpAdd=false; state.kpAddName=null; busyOk_(); toast("✓ השם נוסף לרשימה", "ok"); kpNamesShow_(); kpOpen_(sFold_(j.name||nm));
+    }).catch(function(){ btn.disabled=false; er.textContent="אין חיבור. נסו שוב."; });
+  };
+}
+// השמות שיש להם רשומות ידניות נטענים כשפותחים את השורה (פעם אחת; אחרי כישלון — לא לפני שעברה חצי דקה)
+function kpNamesLoad_(){
+  if(!state.v81 || !state.isCoord || state.kpRecBusy || Array.isArray(state.kpRec) || (state.kpRecT && Date.now()-state.kpRecT<30000)) return;
+  state.kpRecBusy=true; state.kpRecT=Date.now();
+  post({action:"kidRecNames", who:state.who}).then(function(j){ state.kpRecBusy=false; if(j && j.ok && Array.isArray(j.names)){ state.kpRec=j.names; kpNamesShow_(); } }).catch(function(){ state.kpRecBusy=false; });
+}
+function kpNamesShow_(){ var c=document.querySelector("#kpbar .cbs"); if(c) c.textContent=kpPeople_().length+' שמות'; kpResults_(); }
 function kpBind_(){
   if($("kpbar")) $("kpbar").onclick=function(){ secToggle_("kpbar", function(){ return state.kpOpen; }, function(){ state.kpOpen=!state.kpOpen; if(!state.kpOpen) state.kpQ=""; render(); }); };
-  if($("kp_q")){ $("kp_q").oninput=kpResults_; kpResults_(); }
+  if($("kp_q")){ $("kp_q").oninput=kpResults_; kpResults_(); kpNamesLoad_(); }
 }
 // ----- מה מוצג בפרופיל -----
 function kpDay_(d){ return String(d||"").split("/").slice(0,2).join("/"); }
 function kpTime_(d){ var p=String(d||"").split("/"); return p.length===3 && +p[0] && +p[1] ? toDate_(String(d)).getTime() : 0; }
 function kpYear_(d){ var p=String(d||"").split("/"), y=2000+ +p[2], m=+p[1]; if(p.length!==3 || !m) return ""; if(m<9) y--; return y+"–"+String(y+1).slice(2); }   // שנת פעילות: ספטמבר עד אוגוסט
 function kpMarks_(x){ var a=x.s.attendance||{}; return Object.keys(a).filter(function(d){ return a[d]==="v" || a[d]==="x"; }).sort(function(p,q){ return kpTime_(p)-kpTime_(q); }).map(function(d){ return {d:d, v:a[d]}; }); }
-function kpSec_(title, body, id){ return '<section class="kps"'+(id ? ' id="'+id+'"' : '')+'><h3 class="kph">'+esc(title)+'</h3>'+body+'</section>'; }
 function kpNone_(t){ return '<div class="kpnone">'+esc(t)+'</div>'; }
+// (טל 20/12 23:15) "למשתמש רכז תעשה אפשרות לעריכה לכל סעיף": בכל סעיף עיפרון; הרכז מוסיף, מתקן ומוחק רשומות ידניות (שנת פעילות + טקסט). מה שהאפליקציה יודעת בעצמה נשאר כמו שהוא.
+var KP_HINT_={ att:"למשל: נכח ברוב המפגשים", inst:"שם המדריך, יום וסניף", mates:"מי היו בקבוצה", ev:"שם המחנה או האירוע", asst:"עם איזה מדריך", sea:"מתי, ועם מי" };
+function kpCanEdit_(){ var c=state.kpCur; return !!(state.v81 && state.isCoord && c && c.srv && Array.isArray(c.srv.recs)); }
+function kpRecs_(sec){ var c=state.kpCur, R=(c && c.srv && c.srv.recs)||[]; return R.filter(function(r){ return r.sec===sec; }).sort(function(a,b){ return (+b.year||0)-(+a.year||0); }); }
+function kpYearLbl_(y){ y=+y; return y ? y+"–"+String(y+1).slice(2) : ""; }
+function kpManSub_(r){ return (r.year ? 'שנת הפעילות <bdi dir="ltr">'+esc(kpYearLbl_(r.year))+'</bdi> · ' : '')+'נרשם ידנית'+(r.by ? ' · '+esc(r.by) : ''); }
+function kpSec_(sec, title, pre, rows, none, id){
+  var c=state.kpCur||{}, R=kpRecs_(sec), ed=kpCanEdit_(), op=ed && !!c.ed && c.ed.sec===sec;
+  var man=op ? '' : R.map(function(r){ return '<div class="kpr kpm"><b>'+esc(r.text)+'</b><span>'+kpManSub_(r)+'</span></div>'; }).join('');
+  return '<section class="kps" data-sec="'+sec+'"'+(id ? ' id="'+id+'"' : '')+'><div class="kphd"><h3 class="kph">'+esc(title)+'</h3>'+
+    (ed ? '<button type="button" class="nmed kped" data-kpe="'+sec+'" aria-expanded="'+op+'" aria-label="'+esc('עריכת הסעיף '+title)+'">'+MI_PEN_+'</button>' : '')+'</div>'+
+    (pre||'')+(rows || (R.length ? '' : kpNone_(none)))+man+(op ? kpEditHTML_(sec, R) : '')+'</section>';
+}
+function kpEditHTML_(sec, R){
+  var e=state.kpCur.ed, cur=e.id ? R.filter(function(r){ return r.id===e.id; })[0] : null, d=new Date(), y0=d.getMonth()<8 ? d.getFullYear()-1 : d.getFullYear(), ys='';
+  for(var y=y0; y>=y0-25; y--) ys+='<option value="'+y+'"'+(cur && +cur.year===y ? ' selected' : '')+'>'+kpYearLbl_(y)+'</option>';
+  if(cur && cur.year && (+cur.year>y0 || +cur.year<y0-25)) ys='<option value="'+esc(cur.year)+'" selected>'+esc(kpYearLbl_(cur.year))+'</option>'+ys;
+  return '<div class="mied kpedit" id="kp_edit">'+
+    R.map(function(r){ return '<div class="kpme'+(cur && cur.id===r.id ? ' on' : '')+'"><div class="kpmt"><b>'+esc(r.text)+'</b><span>'+kpManSub_(r)+'</span></div>'+
+      '<button type="button" class="nmed" data-kre="'+esc(r.id)+'" aria-pressed="'+!!(cur && cur.id===r.id)+'" aria-label="'+esc('תיקון הרשומה: '+r.text)+'">'+MI_PEN_+'</button>'+
+      '<button type="button" class="nmed kpdel" data-krd="'+esc(r.id)+'" aria-label="'+esc('מחיקת הרשומה: '+r.text)+'">'+KP_TR_+'</button></div>'; }).join('')+
+    '<label class="mieh" for="kr_t">'+(cur ? 'תיקון הרשומה' : 'רשומה חדשה')+'</label>'+
+    '<input id="kr_t" class="asin" maxlength="300" autocomplete="off" enterkeyhint="done" placeholder="'+esc(KP_HINT_[sec]||"")+'" value="'+esc(cur ? cur.text : "")+'">'+
+    '<label class="mieh" for="kr_y">שנת פעילות</label><select id="kr_y" class="asin"><option value="">בלי שנה</option>'+ys+'</select>'+
+    '<div class="rcerr" id="kr_e" role="alert"></div>'+
+    '<div class="rcrow"><button type="button" class="asin pri" id="kr_s">שמירה</button><button type="button" class="asin" id="kr_x">סגירה</button></div></div>';
+}
 function kpAttHTML_(o){
   var tv=0, tx=0, H='';
   o.gs.forEach(function(x){
@@ -6837,9 +6917,9 @@ function kpAttHTML_(o){
     H+='<div class="kpg"><div class="kpgl"><b>'+esc(kpGrp_(x.g))+'</b><span>'+(M.length ? 'נוכח '+v+' מתוך '+M.length : 'עוד לא סומנה נוכחות')+'</span></div>'+
       (M.length ? '<div class="kpds">'+M.slice().reverse().map(function(k){ return '<span class="kpd k'+k.v+'"><span aria-hidden="true">'+(k.v==="v" ? '✓' : '✕')+'</span> '+esc(kpDay_(k.d))+'<span class="kpsr">: '+(k.v==="v" ? 'נוכח' : 'נעדר')+'</span></span>'; }).join('')+'</div>' : '')+'</div>';
   });
-  if(!o.gs.length) return kpSec_("היסטוריית נוכחות", kpNone_("לא רשום כרגע בקבוצה, ולכן אין סימוני נוכחות להציג."));
-  return kpSec_("היסטוריית נוכחות", '<div class="grid kptot"><div class="cell"><div class="k">נוכח</div><div class="v" style="color:var(--ok)">'+tv+' <span class="kpof">מתוך '+(tv+tx)+'</span></div></div>'+
-    '<div class="cell"><div class="k">נעדר</div><div class="v" style="color:var(--stop-ink,var(--stop))">'+tx+' <span class="kpof">פעמים</span></div></div></div>'+H);
+  if(!o.gs.length) return kpSec_("att", "היסטוריית נוכחות", '', '', "לא רשום כרגע בקבוצה, ולכן אין סימוני נוכחות להציג.");
+  return kpSec_("att", "היסטוריית נוכחות", '', '<div class="grid kptot"><div class="cell"><div class="k">נוכח</div><div class="v" style="color:var(--ok)">'+tv+' <span class="kpof">מתוך '+(tv+tx)+'</span></div></div>'+
+    '<div class="cell"><div class="k">נעדר</div><div class="v" style="color:var(--stop-ink,var(--stop))">'+tx+' <span class="kpof">פעמים</span></div></div></div>'+H, '');
 }
 function kpInstHTML_(o){
   var by={}, ys=[], H='';
@@ -6852,14 +6932,14 @@ function kpInstHTML_(o){
   ys.sort().reverse().forEach(function(y){ H+='<div class="kpy">'+(/^\d/.test(y) ? 'שנת הפעילות <bdi dir="ltr">'+esc(y)+'</bdi>' : esc(y))+'</div>'+by[y].join(''); });
   if(o.quit) H+='<div class="kpr"><b>ברשימת הפורשים</b>'+(o.quit.from ? '<span>קבוצה קודמת: '+esc(o.quit.from)+'</span>' : '')+(o.quit.last ? '<span>פעילות אחרונה: '+esc(o.quit.last)+'</span>' : '')+'</div>';
   else if(o.pool && !o.gs.length) H+='<div class="kpr"><b>ללא קבוצה</b>'+(o.pool.from ? '<span>קבוצה קודמת: '+esc(o.pool.from)+'</span>' : '')+'</div>';
-  return kpSec_("מי הדריך ומתי", H || kpNone_("אין קבוצה רשומה."));
+  return kpSec_("inst", "מי הדריך ומתי", '', H, "אין קבוצה רשומה.");
 }
 function kpMatesHTML_(o){
   var H=o.gs.map(function(x){
     var L=(x.g.students||[]).filter(function(s){ return sFold_(s.name)!==o.f; }).map(function(s){ return norm(s.name); });
     return '<div class="kpr"><b>'+esc(x.g.day+' · '+(cleanInst(x.g.instructor)||"קבוצה"))+'</b><span>'+(L.length ? esc(L.join(", ")) : 'לבד בקבוצה')+'</span></div>';
   }).join('');
-  return kpSec_("מי בקבוצה", H || kpNone_("לא רשום כרגע בקבוצה."));
+  return kpSec_("mates", "מי בקבוצה", '', H, "לא רשום כרגע בקבוצה.");
 }
 function kpEvents_(o){   // בלי שרת 80: רק מה שהמסך כבר מחזיק, כלומר אירועים שעוד לא עברו
   var keys={}; o.gs.forEach(function(x){ keys[x.g.branch+"|"+x.g.day+"|"+x.g.head]=1; });
@@ -6872,41 +6952,109 @@ function kpEvHTML_(o, srv){
   var t0=new Date(); t0.setHours(0,0,0,0);
   var H=L.map(function(e){ var past=kpTime_(e.date) && kpTime_(e.date)<t0.getTime();
     return '<div class="kpr"><b>'+esc(e.title||"אירוע")+'</b><span>'+esc(e.date||"")+(e.place ? ' · '+esc(e.place) : '')+'</span><span>'+(past ? 'התקיים' : 'מתוכנן')+' · '+(e.via==="name" ? 'שויך בשם' : 'דרך הקבוצה')+'</span></div>'; }).join('');
-  return kpSec_(srv ? "מחנות ואירועים" : "אירועים קרובים", H || kpNone_(srv ? "לא שויך לאף אירוע." : "לא משויך לאירוע קרוב."), "kp_ev");
+  return kpSec_("ev", srv ? "מחנות ואירועים" : "אירועים קרובים", '', H, srv ? "לא שויך לאף אירוע." : "לא משויך לאירוע קרוב.", "kp_ev");
 }
 function kpAsstHTML_(o, srv){
   var R=srv ? (srv.asst||[]) : (state.asst||[]).filter(function(r){ return sFold_(r.name)===o.f; });
   var H=R.map(function(r){ var g=tmGrp_(r), at=String(r.at||"").split(" ")[0];
     return '<div class="kpr"><b>'+(g ? 'עם '+esc(cleanInst(g.instructor)||"קבוצה") : 'עוזר מדריך, בלי קבוצה קבועה')+'</b>'+(g ? '<span>יום '+esc(g.day)+' · '+esc(BRN[g.branch]||g.branch||"")+'</span>' : (r.day ? '<span>יום '+esc(r.day)+'</span>' : ''))+(at ? '<span>מאז '+esc(at)+'</span>' : '')+'</div>'; }).join('');
-  return kpSec_("עוזר מדריך", H || kpNone_("לא רשום כעוזר מדריך."), "kp_as");
+  return kpSec_("asst", "עוזר מדריך", '', H, "לא רשום כעוזר מדריך.", "kp_as");
 }
 function kpSeaHTML_(o, srv){
   var R=srv ? (srv.sea||[]) : (state.seaAll||[]).filter(function(r){ return sFold_(r.name)===o.f || seaMateList_(r.mate).some(function(n){ return sFold_(n)===o.f; }); });
   R=R.slice().sort(function(a,b){ return kpTime_(b.date)-kpTime_(a.date); });
   var H=R.map(function(r){ var own=sFold_(r.name)===o.f, others=(own ? [] : [norm(r.name)]).concat(seaMateList_(r.mate).filter(function(n){ return sFold_(n)!==o.f; }));
     return '<div class="kpr"><b>'+esc(r.date||"")+(r.slot ? ' · '+esc(r.slot) : '')+'</b><span>'+esc(r.status||"")+(r.by && /^(אושר|לא אושר)$/.test(r.status||"") ? ' · '+esc(r.by) : '')+'</span>'+(own ? '' : '<span>צורף לבקשה של '+esc(norm(r.name))+'</span>')+(own && others.length ? '<span>עם '+esc(others.join(", "))+'</span>' : '')+'</div>'; }).join('');
-  if(!srv && !Array.isArray(state.seaAll)) return kpSec_("אימון אישי", kpNone_("רשימת הבקשות עוד לא נטענה."), "kp_sea");
-  return kpSec_("אימון אישי", (srv ? '' : '<div class="kpnote">מוצגות בקשות מהשבוע האחרון ואילך.</div>')+(H || kpNone_(srv ? "לא ביקש אימון אישי." : "אין בקשה בתקופה הזו.")), "kp_sea");
+  if(!srv && !Array.isArray(state.seaAll)) return kpSec_("sea", "אימון אישי", '', '', "רשימת הבקשות עוד לא נטענה.", "kp_sea");
+  return kpSec_("sea", "אימון אישי", srv ? '' : '<div class="kpnote">מוצגות בקשות מהשבוע האחרון ואילך.</div>', H, srv ? "לא ביקש אימון אישי." : "אין בקשה בתקופה הזו.", "kp_sea");
+}
+function kpSecsHTML_(o){ var srv=(state.kpCur||{}).srv||null; return kpAttHTML_(o)+kpInstHTML_(o)+kpMatesHTML_(o)+kpEvHTML_(o, srv)+kpAsstHTML_(o, srv)+kpSeaHTML_(o, srv); }
+function kpCurO_(){ var c=state.kpCur; return c ? kpPeople_().filter(function(x){ return x.f===c.f; })[0] : null; }
+// שייט שנוסף ידנית: תיקון השם שלו, והורדה שלו מהרשימה (עם הרשומות). לשייט רשום השם מתוקן בכרטיס השייט.
+function kpToolsHTML_(o){
+  var c=state.kpCur||{}; if(!(kpCanEdit_() && c.srv.added)) return '';
+  return '<div class="kptools"><button type="button" class="asin kptb" id="kp_ren" aria-expanded="'+(c.tool==="ren")+'">'+MI_PEN_+'תיקון השם</button><button type="button" class="asin kptb kpgone" id="kp_gone">'+KP_TR_+'הסרה מהרשימה</button></div>'+
+    (c.tool==="ren" ? '<div class="mied kprf" id="kp_rf"><label class="mieh" for="kp_rn">שם מלא של החניך</label><input id="kp_rn" class="asin" maxlength="60" autocomplete="off" enterkeyhint="done" value="'+esc(o.name)+'"><div class="rcerr" id="kp_re" role="alert"></div><div class="rcrow"><button type="button" class="asin pri" id="kp_rs">שמירה</button><button type="button" class="asin" id="kp_rx">ביטול</button></div></div>' : '');
+}
+function kpSecsDraw_(){
+  var o=kpCurO_(), box=$("kp_secs"); if(!o || !box) return;
+  box.innerHTML=kpSecsHTML_(o); if($("kp_tools")) $("kp_tools").innerHTML=kpToolsHTML_(o);
+  kpSecsBind_(o);
+}
+function kpSend_(body, btn, okMsg){   // כתיבה של רשומה: התשובה מחזירה את כל הרשומות של השייט
+  var c=state.kpCur, f=c.f, fail=function(t){ btn.disabled=false; var er=$("kr_e"); if(er) er.textContent=t; else toast(t, "bad"); };
+  body.action="kidRecSet"; body.who=state.who;
+  post(body).then(function(j){
+    if(state.kpCur!==c || !$("kp_top") || $("kp_top").dataset.f!==f) return;
+    if(!(j && j.ok)) return fail(kpErr_(j));
+    c.srv.recs=j.recs||[]; if(Array.isArray(j.names)) state.kpRec=j.names; if(c.ed) c.ed.id="";
+    busyOk_(); toast(okMsg, "ok"); kpSecsDraw_(); kpNamesShow_();
+  }).catch(function(){ fail("אין חיבור. נסו שוב."); });
+}
+function kpSecsBind_(o){
+  var c=state.kpCur, box=$("kp_secs"), pen=function(sec){ var b=box.querySelector('[data-kpe="'+sec+'"]'); if(b){ try{ b.focus({preventScroll:true}); }catch(e){} } };
+  box.querySelectorAll("[data-kpe]").forEach(function(b){ b.onclick=function(){
+    var sec=b.dataset.kpe; c.ed=(c.ed && c.ed.sec===sec) ? null : {sec:sec, id:""}; if(window.sfx) sfx(c.ed ? "open" : "close");
+    kpSecsDraw_(); var e=$("kp_edit"); if(e){ try{ e.scrollIntoView({block:"nearest"}); }catch(x){} } pen(sec); }; });
+  var ed=$("kp_edit");
+  if(ed){
+    var t=$("kr_t"), y=$("kr_y"), er=$("kr_e"), sec=c.ed.sec;
+    ed.oninput=function(){ er.textContent=""; };
+    t.onkeydown=function(ev){ if(ev.key==="Enter"){ ev.preventDefault(); $("kr_s").click(); } };
+    $("kr_x").onclick=function(){ c.ed=null; if(window.sfx) sfx("close"); kpSecsDraw_(); pen(sec); };
+    ed.querySelectorAll("[data-kre]").forEach(function(b){ b.onclick=function(){ c.ed.id=(c.ed.id===b.dataset.kre) ? "" : b.dataset.kre; kpSecsDraw_(); var x=$("kr_t"); if(x){ try{ x.focus({preventScroll:true}); x.scrollIntoView({block:"nearest"}); }catch(e){} } }; });
+    ed.querySelectorAll("[data-krd]").forEach(function(b){ b.onclick=function(){ if(!confirm("למחוק את הרשומה?")) return; b.disabled=true; busyOn_(b); kpSend_({id:b.dataset.krd, del:1}, b, "✓ הרשומה נמחקה"); }; });
+    $("kr_s").onclick=function(){
+      var txt=norm(t.value); if(txt.length<2){ er.textContent=KP_ERR_["need text"]; return; }
+      this.disabled=true; busyOn_(this); er.textContent="";
+      kpSend_(c.ed.id ? {id:c.ed.id, text:txt, year:y.value} : {name:o.name, sec:sec, text:txt, year:y.value}, this, c.ed.id ? "✓ הרשומה תוקנה" : "✓ נרשם");
+    };
+  }
+  if($("kp_ren")) $("kp_ren").onclick=function(){ c.tool=c.tool==="ren" ? "" : "ren"; if(window.sfx) sfx(c.tool ? "open" : "close"); kpSecsDraw_(); var x=$("kp_rn"); if(x){ try{ x.focus({preventScroll:true}); }catch(e){} } else { try{ $("kp_ren").focus({preventScroll:true}); }catch(e){} } };
+  if($("kp_rx")) $("kp_rx").onclick=function(){ c.tool=""; kpSecsDraw_(); try{ $("kp_ren").focus({preventScroll:true}); }catch(e){} };
+  if($("kp_rn")){ $("kp_rn").oninput=function(){ $("kp_re").textContent=""; }; $("kp_rn").onkeydown=function(ev){ if(ev.key==="Enter"){ ev.preventDefault(); $("kp_rs").click(); } }; }
+  if($("kp_rs")) $("kp_rs").onclick=function(){
+    var btn=this, er=$("kp_re"), nn=norm($("kp_rn").value), bad=kpNameBad_(nn), nf=sFold_(nn);
+    if(bad){ er.textContent=bad; return; }
+    if(nn===o.name){ er.textContent="לא שיניתם כלום."; return; }
+    if(nf!==o.f && kpPeople_().some(function(x){ return x.f===nf; })){ er.textContent=KP_ERR_.exists; return; }
+    btn.disabled=true; busyOn_(btn); er.textContent="";
+    post({action:"kidRecSet", who:state.who, name:o.name, newName:nn}).then(function(j){
+      if(!(j && j.ok)){ btn.disabled=false; er.textContent=kpErr_(j); return; }
+      if(Array.isArray(j.names)) state.kpRec=j.names;
+      busyOk_(); toast("✓ השם תוקן", "ok"); kpNamesShow_(); kpOpen_(sFold_(j.renamed||nn));
+    }).catch(function(){ btn.disabled=false; er.textContent="אין חיבור. נסו שוב."; });
+  };
+  if($("kp_gone")) $("kp_gone").onclick=function(){
+    var btn=this; if(!confirm("להסיר את "+o.name+" מהרשימה? כל הרשומות שנכתבו בפרופיל יימחקו.")) return;
+    btn.disabled=true; busyOn_(btn);
+    post({action:"kidRecSet", who:state.who, name:o.name, gone:1}).then(function(j){
+      if(!(j && j.ok)){ btn.disabled=false; toast(kpErr_(j), "bad"); return; }
+      if(Array.isArray(j.names)) state.kpRec=j.names;
+      busyOk_(); toast("✓ הוסר מהרשימה", "ok"); closeCard(); kpNamesShow_();
+    }).catch(function(){ btn.disabled=false; toast("אין חיבור. נסו שוב.", "bad"); });
+  };
 }
 function kpOpen_(f){
   var o=kpPeople_().filter(function(x){ return x.f===f; })[0]; if(!o) return;
+  var c=state.kpCur={f:f, srv:null, ed:null, tool:""};
   var fem=o.gs.some(function(x){ return norm(x.s.gender)==="בת"; }) || norm((o.pool||o.quit||{}).gender)==="בת";
   var st=o.gs.length ? (o.gs.length===1 ? 'קבוצה אחת' : o.gs.length+' קבוצות') : kpWhere_(o);
-  var h='<div class="top" id="kp_top" data-f="'+esc(o.f)+'"><div class="av '+(fem?"f":"")+'">'+esc(kpInit_(o.name))+'</div><div><div class="nm">'+esc(o.name)+'</div><div class="sub">פרופיל חניך · '+esc(st)+'</div></div><button class="x" id="ovx">סגור</button></div>'+
-    kpAttHTML_(o)+kpInstHTML_(o)+kpMatesHTML_(o)+kpEvHTML_(o, null)+kpAsstHTML_(o, null)+kpSeaHTML_(o, null)+
-    (state.v80 ? '<div class="kpnote" id="kp_load" role="status">טוען אירועים שעברו ובקשות קודמות…</div>' : '')+
-    (o.gs.length ? '<button type="button" class="rmst mvst" id="kp_card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.4 1.700-2 3-2s2.400.6 3 2M14.500 10h3.500M14.500 13.500h3.500"/></svg>כרטיס השייט: פרטי קשר והערות</button>' : '');
+  var who='<span class="av '+(fem?"f":"")+'" aria-hidden="true">'+esc(kpInit_(o.name))+'</span><span class="kpnt"><span class="nm">'+esc(o.name)+'</span><span class="sub">פרופיל חניך · '+esc(st)+'</span></span>';
+  // (טל 20/12 23:16) "כפתור כרטיס שייט ופרטי קשר שנמצא למטה, מיותר, תעשה שבלחיצה על שם השייט יפתח החלון עם הפרטים האלו"
+  var h='<div class="top" id="kp_top" data-f="'+esc(o.f)+'">'+(o.gs.length ? '<button type="button" class="kpname" id="kp_name" aria-label="'+esc(o.name+'. כרטיס השייט: פרטי קשר והערות')+'">'+who+KP_IC_+'</button>' : '<div class="kpname">'+who+'</div>')+'<button class="x" id="ovx">סגור</button></div>'+
+    '<div id="kp_tools"></div><div id="kp_secs">'+kpSecsHTML_(o)+'</div>'+
+    (state.v80 ? '<div class="kpnote" id="kp_load" role="status">'+(state.v81 ? 'טוען אירועים שעברו, בקשות קודמות ורשומות…' : 'טוען אירועים שעברו ובקשות קודמות…')+'</div>' : '');
   $("ovbox").innerHTML=h; $("ov").hidden=false; $("ovbox").scrollTop=0;
   $("ovx").onclick=closeCard;
-  if($("kp_card")) $("kp_card").onclick=function(){ openCard(o.gs[0].s, o.gs[0].g); };
+  if($("kp_name")) $("kp_name").onclick=function(){ openCard(o.gs[0].s, o.gs[0].g); };
   if(!state.v80) return;
-  var same=function(){ var t=$("kp_top"); return !$("ov").hidden && t && t.dataset.f===o.f; };
+  var same=function(){ var t=$("kp_top"); return state.kpCur===c && !$("ov").hidden && t && t.dataset.f===o.f; };
   var done=function(msg){ var l=$("kp_load"); if(l){ if(msg) l.textContent=msg; else l.remove(); } };
   post({action:"kidProfile", who:state.who, name:o.name}).then(function(j){
     if(!same()) return;
     if(!(j && j.ok)) return done("האירועים שעברו והבקשות הקודמות לא נטענו. מוצג מה שיש במכשיר.");
-    [["kp_ev", kpEvHTML_], ["kp_as", kpAsstHTML_], ["kp_sea", kpSeaHTML_]].forEach(function(p){ var el=$(p[0]); if(el) el.outerHTML=p[1](o, j); });
-    done("");
+    c.srv=j; kpSecsDraw_(); done("");
   }).catch(function(){ if(same()) done("אין חיבור. מוצג מה שיש במכשיר."); });
 }
 // (טל 15/12 15:44) "צריך להיות אפשרויות שונות לחניכים ללא קבוצה / פורשים": שתי שורות נפרדות במסך הראשי, לכל אחת האפשרויות שלה
