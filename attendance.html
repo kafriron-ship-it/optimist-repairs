@@ -1069,6 +1069,7 @@ button.kpname{cursor:pointer;border-radius:14px;-webkit-tap-highlight-color:tran
 .tmnone{color:var(--muted);font:600 .875rem 'Assistant',sans-serif;padding:8px 0}
 .tmrole{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .lka{flex:1;min-width:0;color:var(--navy);font:700 var(--fs-head,1rem) var(--ff,'Assistant',sans-serif);text-decoration:none;overflow-wrap:anywhere;padding:10px 0}
+.lka .lkn{display:block;font:600 var(--fs-foot,.8125rem) var(--ff,'Assistant',sans-serif);color:var(--muted);margin-top:1px}
 .lkx{flex:none;min-width:44px;min-height:44px;background:none;border:0;color:var(--muted);font-size:1rem;cursor:pointer}
 .lkbody .ghostbtn{margin-top:10px;align-self:flex-start}.lkbody .rchint{padding:8px 0}
 .detrow{display:flex;flex-direction:column;gap:8px;margin-top:10px}.detrow[hidden]{display:none}
@@ -1400,6 +1401,11 @@ button.tmav{cursor:pointer;padding:0;overflow:hidden}.tmav img{width:100%;height
 .hcd .fill.rqf,.hcd.rqe .fill{background:var(--flag);opacity:.4}.hcd.rqn .fill.rqf{background:var(--stop);opacity:.34}
 .hcd.rqo .n{color:var(--ink)}.hcd.rqw.rqo .h,.hcd.rqe .h{color:var(--warn-ink,var(--flag))}.hcd.rqn.rqo .h{color:var(--stop-ink,var(--stop))}.hcd.rqo .h.lvh{font-size:.625rem!important;font-weight:800}
 .hcd .ric.rqi{color:var(--warn-ink,var(--flag))}.hcd.rqn .ric.rqi{color:var(--stop-ink,var(--stop))}
+.ghostbtn.hclgb{display:flex;width:fit-content;margin:10px auto 0}.hclgb svg{width:16px;height:16px;flex:none}
+.hcd .pq{position:absolute;left:0;right:0;top:19px;text-align:center;font:800 .75rem 'Assistant',sans-serif;line-height:1;z-index:2;pointer-events:none;color:var(--warn-ink,var(--flag))}
+.hcd.rqw{box-shadow:inset 0 0 0 2px var(--flag)}:where([data-glass]) .hcd.rqw{box-shadow:inset 0 0 0 2px var(--flag),var(--gh)}
+.hcd.rqw .ric.rqi,.hclg .lgw{width:15px;height:15px;border-radius:50%;background:var(--warn-ink,var(--flag));color:var(--bg);align-items:center;justify-content:center;display:inline-flex;flex:none}.hcd.rqw .ric.rqi svg,.hclg .lgw svg{width:10px;height:10px}
+.hcd .ric.low{top:19px}
 .hclg i.rqw,.rqnote i{background:var(--flag);opacity:.75}.hclg i.rqn{background:var(--stop);opacity:.7}
 .afrow{border-radius:14px;background:color-mix(in srgb,var(--navy) 6%,transparent)}
 .aftog{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 14px;background:none;border:0;color:var(--ink);font:600 var(--fs-call,1rem) var(--ff);text-align:start;cursor:pointer}
@@ -2877,19 +2883,23 @@ function renderHoursCal(){
     var hb=list.length && !lvo ? Math.max(12, Math.min(100, Math.round(hrs/8*100))) : 0, rp=rk && !(rs.edit && own) ? Math.max(22, Math.min(100, Math.round((rs.hrs||4)/8*100))) : 0; if(hb+rp>100){ hb=Math.round(hb*100/(hb+rp)); rp=100-hb; }
     var rlb=rk ? dt.getDate()+', '+(rk==="w" ? 'מחכה לאישור' : 'לא אושר')+(rs.hrs ? ', '+rs.hrs+' שעות' : '') : '';
     var okd=!rk && !gn && !ic && !lvo && list.some(function(r){ return rqOkNew_(rqOkOf_(r)); }); if(okd){ anyK=true; rlb=dt.getDate()+', אושר על ידי הרכז'+(hrs ? ', '+hrs+' שעות' : ''); }   // (רון 19/12) אושר בשבוע האחרון: וי ירוק על היום
+    // (רון 28/12) "לראות ברור ביומן איפה ביקשתי להוסיף שעות": השעות שביקשתי מופיעות כ"+N" כתום עם שעון. אחרי אישור היום נראה כמו כל יום עם שתי עבודות (אותו "+")
+    var wP=rk==="w" ? rs.hrs : 0, many=list.length>1, low=many && !rk;   // low = ליד התאריך יש "+", אז הסמל שבפינה יורד שורה ולא נדחס אליו
     var cls='hcd'+(lvo?' lv':list.length?(fut?' plan':' done'):'')+(gn?(fut?' plan':' done')+' gone':'')+(rk?(rk==="w"?' rqw':' rqn')+(own?(rs.edit&&rk==="w"?' rqe':''):' rqo'):'')+(okd?' rqk':'')+(ds===tdy?' today':'')+(hstate.calSel===ds?' sel':'')+(dt.getDay()===6?' sat':'');
-    G+='<button class="'+cls+'" data-cd="'+ds+'"'+(gn?' aria-label="'+dt.getDate()+' — '+(gn.post?'הפעילות נדחתה':'הוחלפה')+'" title="'+(gn.post?'הפעילות נדחתה':'הוחלפה')+'"':(rk||okd)?' aria-label="'+rlb+'"':'')+'><span class="n">'+dt.getDate()+'</span>'+(okd ? '<span class="ric rqki">'+RQ_IC_.k+'</span>' : '')+
+    G+='<button class="'+cls+'" data-cd="'+ds+'"'+(gn?' aria-label="'+dt.getDate()+' — '+(gn.post?'הפעילות נדחתה':'הוחלפה')+'" title="'+(gn.post?'הפעילות נדחתה':'הוחלפה')+'"':(rk||okd)?' aria-label="'+rlb+'"':'')+'><span class="n">'+dt.getDate()+'</span>'+(okd ? '<span class="ric rqki'+(low?' low':'')+'">'+RQ_IC_.k+'</span>' : '')+((wP && own) ? '<span class="pq" dir="ltr">+'+wP+'</span>' : '')+
        (gn ? '<span class="fill" style="height:'+Math.max(12, Math.min(100, Math.round((gh||4)/8*100)))+'%"></span><span class="h">'+(gh||"")+'</span><span class="gx" aria-hidden="true"></span>' : '')+
-       (list.length>1 ? '<span class="plus" title="כמה עבודות ביום">+</span>' : '')+
+       (many ? '<span class="plus" title="כמה עבודות ביום">+</span>' : '')+
        ((myAv.length && dt>=today0 && avDot_(myAv, ds)) ? (avDot_(myAv, ds)==="free" ? (anyAv=true, '<span class="avd" title="פנוי להחלפה"></span>') : (anyNo=true, '<span class="avd no" title="לא פנוי להחלפה"></span>')) : '')+   // (רון 7/12)
-       (rk ? '<span class="ric rqi">'+RQ_IC_[rk]+'</span>'+(rp ? '<span class="fill rqf" style="bottom:'+hb+'%;height:'+rp+'%"></span>' : '')+(!own ? '<span class="h'+(rs.act?' lvh':'')+'">'+(rs.act ? esc(rs.act) : rs.hrs||'')+'</span>' : '') : '')+
-       (ic && !gn && !rk ? '<span class="ric" title="'+(ic.sub?'החלפה':'')+(ic.sub&&ic.post?' + ':'')+(ic.post?'דחייה':'')+'">'+(ic.sub?'🔄':'')+(ic.post?'📆':'')+'</span>' : '')+   // (טל 1/12 21:33) יום עם איקס — בלי הסמל הקטן בצד ("לא צריך פעמיים")
+       (rk ? '<span class="ric rqi">'+RQ_IC_[rk]+'</span>'+(rp ? '<span class="fill rqf" style="bottom:'+hb+'%;height:'+rp+'%"></span>' : '')+(!own ? '<span class="h'+(rs.act?' lvh':'')+'"'+(rs.act ? '' : ' dir="ltr"')+'>'+(rs.act ? esc(rs.act) : rs.hrs ? (rk==="w" ? '+' : '')+rs.hrs : '')+'</span>' : '') : '')+
+       (ic && !gn && !rk ? '<span class="ric'+(low?' low':'')+'" title="'+(ic.sub?'החלפה':'')+(ic.sub&&ic.post?' + ':'')+(ic.post?'דחייה':'')+'">'+(ic.sub?'🔄':'')+(ic.post?'📆':'')+'</span>' : '')+   // (טל 1/12 21:33) יום עם איקס — בלי הסמל הקטן בצד ("לא צריך פעמיים")
        (lvo ? '<span class="h lvh">'+esc(norm(list[0].act))+'</span>' : list.length ? '<span class="fill" style="height:'+hb+'%"></span><span class="h">'+(hrs||"✓")+'</span>' : '')+'</button>';
   });
   G+='</div>';
   // (טל) סיכום קטן: שורה אחת במקום הריבועים
   if(view!=="day") H += '<div class="hcaltot"><span class="pd">עבדתי <b>'+r2(hDone)+'</b> שע׳</span>'+(nPlan?'<span class="pp">מתוכנן <b>'+r2(hPlan)+'</b> שע׳</span>':'')+'</div>'+G;   // (רון 18/12) "לא מעניין כמה ימים עבדתי, מעניין רק השעות"
-  if(view!=="day") H += '<div class="hclg"><span><i class="done"></i>עבדתי</span><span><i class="plan"></i>מתוכנן</span><span>המספר = שעות</span><span>🔄 החלפה</span><span>📆 דחייה</span>'+(anyAv ? '<span><i class="avk"></i>פנוי להחלפה</span>' : '')+(anyNo ? '<span><i class="avk no"></i>לא פנוי</span>' : '')+(anyW ? '<span><i class="rqw"></i>מחכה לאישור</span>' : '')+(anyN ? '<span><i class="rqn"></i>לא אושר</span>' : '')+(anyK ? '<span><span class="lgk" aria-hidden="true">'+RQ_IC_.k+'</span>אושר על ידי הרכז</span>' : '')+'</div>';
+  // (רון 28/12) "התפריט של מה שכל סימן אומר צריך להיות מוסתר": המקרא סגור, ונפתח מכפתור קטן מתחת ליומן
+  if(view!=="day") H += '<button type="button" class="ghostbtn hclgb" id="hc_lg" aria-expanded="'+(!!hstate.lgOpen)+'">'+HC_LG_IC_+'<span>מה הסימנים אומרים</span></button>';
+  if(view!=="day" && hstate.lgOpen) H += '<div class="hclg"><span><i class="done"></i>עבדתי</span><span><i class="plan"></i>מתוכנן</span><span>המספר = שעות</span><span>🔄 החלפה</span><span>📆 דחייה</span>'+(anyAv ? '<span><i class="avk"></i>פנוי להחלפה</span>' : '')+(anyNo ? '<span><i class="avk no"></i>לא פנוי</span>' : '')+(anyW ? '<span><span class="lgw" aria-hidden="true">'+RQ_IC_.w+'</span>מחכה לאישור</span>' : '')+(anyN ? '<span><i class="rqn"></i>לא אושר</span>' : '')+(anyK ? '<span><span class="lgk" aria-hidden="true">'+RQ_IC_.k+'</span>אושר על ידי הרכז</span>' : '')+'</div>';
   var sel=hstate.calSel, D='';
   if(sel && days.indexOf(sel)>-1){
     var sl=by[sel]||[];
@@ -2902,6 +2912,7 @@ function renderHoursCal(){
 }
 // (רון 17/12) מדריך מוסיף עבודה מתוך היום ביומן: מה + שעות + "הוסף". היום כתום עד שרכז מאשר, אדום אם לא אושר, ובצבע הרגיל אחרי אישור.
 // הבקשה נשמרת בשרת כטקסט קבוע ("ריכוז 10:00–14:00"), והרכז מקבל אותה כבר מלאה. (קודם, טל 30/11: כתבו לרכז במילים והוא מילא)
+var HC_LG_IC_='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.500v.200"/></svg>';
 var RQ_DEL_="למחוק את העבודה הזו";
 function rqParse_(q){
   var t=norm(q && q.text); if(t===RQ_DEL_) return {del:true, act:norm(q.origAct), start:toHHMM(q.origStart), end:"", total:0};
@@ -3417,6 +3428,7 @@ function calBind_(el, mk, by){
     var d=el.querySelector(".hcalR .hcdet"); if(d && window.innerWidth<900) d.scrollIntoView({behavior:"smooth",block:"nearest"});
   }; });
   if($("rq_form")) renderAddForm();
+  if($("hc_lg")) $("hc_lg").onclick=function(){ hstate.lgOpen=!hstate.lgOpen; renderHoursCal(); var b=$("hc_lg"); if(b) try{ b.focus({preventScroll:true}); }catch(e){} };
   if($("hc_add")) $("hc_add").onclick=function(){ if(hoursAdmin()) return calAddFor_(hstate.calSel, null);   // (טל 30/11) מדריך: בקשה לרכז, לא שינוי ישיר
     if(hstate.add && hstate.add.rq && !hstate.add.orig && $("rq_form")){ hstate.add=null; renderHoursCal(); } else rqOpen_(rqNew_(hstate.calSel)); };
   el.querySelectorAll("[data-hqh]").forEach(function(b){ b.onclick=function(){ rqHide_(b.dataset.hqh); renderHoursCal(); }; });
@@ -6474,18 +6486,21 @@ function phDirHTML_(){
   if(!state.isCoord) return state.photoDir ? '<div class="lkrow"><a class="lka" href="'+esc(state.photoDir)+'" target="_blank" rel="noopener noreferrer">תיקיית התמונות בדרייב</a></div>' : '';
   return '<div class="phdir"><div class="aday">תיקיית תמונות בדרייב</div><div class="gnamef"><input class="asin" id="phd_in" type="url" inputmode="url" dir="ltr" maxlength="300" autocomplete="off" placeholder="https://drive.google.com/…" aria-label="קישור לתיקיית התמונות בדרייב" value="'+esc(state.photoDir||"")+'"><button type="button" class="asin" id="phd_save">שמור</button></div><div class="rcerr" id="phd_err" role="alert"></div></div>';
 }
+// (רון 28/12) חומרים שבאים עם האפליקציה: דף באתר של האפליקציה, לא קישור שרכז הוסיף, ולכן בלי מחיקה. נפתח באותו חלון, ובראש הדף יש "חזרה לאפליקציה"
+var LK_OWN_=[{ own:true, id:"own-rose", title:"שושנת הרוחות", note:"משחק: מצבי רוח ומפנים", url:"compass-rose.html", topic:"משחקים" }];
+function lkAll_(){ return LK_OWN_.concat(state.links||[]); }
 function lkBarHTML_(){
-  var n=(state.links||[]).length;
+  var n=lkAll_().length;
   if(!state.linksOk) return wait_("lk");   // (טל 3/12 11:56) הכפתור מופיע גם למדריך, וגם כשעוד אין חומר
   var op=!!state.lkOpen;
   var bar='<button class="clubbar" id="lkbar" aria-expanded="'+op+'"><span class="cbl">חומרים למדריכים</span><span class="cbs">'+(n===1 ? 'קישור אחד' : n ? n+' קישורים' : 'עוד אין קישורים')+'</span><span class="cbc">'+(op?'▴':'▾')+'</span></button>';
   if(!op) return '<div class="clubwrap" id="lkwrap">'+bar+'</div>';
   var tps=lkTopics_(), ft=tps.indexOf(state.lkFt||"")>-1 ? state.lkFt : "", lastT=null;   // (טל 8/12) נושאים: סינון, וכותרת לכל נושא
-  var LL=(state.links||[]).filter(function(l){ return !ft || norm(l.topic)===ft; });
+  var LL=lkAll_().filter(function(l){ return !ft || norm(l.topic)===ft; });
   if(tps.length && !ft) LL=LL.slice().sort(function(a, b){ var ti=function(l){ var t=norm(l.topic); return t ? tps.indexOf(t) : tps.length; }; return ti(a)-ti(b); });   // בלי נושא — בסוף, תחת "כללי"
   var rows=(tps.length ? '<select class="asin lkft" id="lk_ft" aria-label="סינון לפי נושא"><option value="">כל הנושאים</option>'+tps.map(function(t){ return '<option value="'+esc(t)+'"'+(t===ft ? ' selected' : '')+'>'+esc(t)+'</option>'; }).join('')+'</select>' : '')+
-    LL.map(function(l){ var tp=norm(l.topic), hd=(tps.length && !ft && tp!==lastT) ? '<div class="aday">'+esc(tp || 'כללי')+'</div>' : ''; lastT=tp; return hd+'<div class="lkrow"><a class="lka" href="'+esc(l.url)+'" target="_blank" rel="noopener noreferrer">'+esc(l.title)+'</a>'+(state.isCoord ? '<button type="button" class="lkx" data-lkx="'+esc(l.id)+'" aria-label="מחיקת הקישור '+esc(l.title)+'">✕</button>' : '')+'</div>'; }).join('');
-  return '<div class="clubwrap" id="lkwrap">'+bar+'<div class="clubbody lkbody">'+(rows || '<div class="rchint">'+(state.isCoord ? 'כאן יופיעו קישורים לכל המדריכים, למשל תיק חפיפה ומאגר פעילויות.' : 'עוד אין כאן חומרים. הרכז מוסיף לכאן קישורים, למשל תיק חפיפה ומאגר פעילויות.')+'</div>')+(state.isCoord ? '<button type="button" class="ghostbtn" id="lk_add">קישור חדש</button>' : '')+phDirHTML_()+'</div></div>';
+    LL.map(function(l){ var tp=norm(l.topic), hd=(tps.length && !ft && tp!==lastT) ? '<div class="aday">'+esc(tp || 'כללי')+'</div>' : ''; lastT=tp; return hd+'<div class="lkrow">'+(l.own ? '<a class="lka" href="'+esc(l.url)+'" target="_top">'+esc(l.title)+'<span class="lkn">'+esc(l.note)+'</span></a>' : '<a class="lka" href="'+esc(l.url)+'" target="_blank" rel="noopener noreferrer">'+esc(l.title)+'</a>')+((state.isCoord && !l.own) ? '<button type="button" class="lkx" data-lkx="'+esc(l.id)+'" aria-label="מחיקת הקישור '+esc(l.title)+'">✕</button>' : '')+'</div>'; }).join('');
+  return '<div class="clubwrap" id="lkwrap">'+bar+'<div class="clubbody lkbody">'+rows+((state.links||[]).length ? '' : '<div class="rchint">'+(state.isCoord ? 'כאן יופיעו גם קישורים לכל המדריכים, למשל תיק חפיפה ומאגר פעילויות.' : 'הרכז מוסיף לכאן קישורים, למשל תיק חפיפה ומאגר פעילויות.')+'</div>')+(state.isCoord ? '<button type="button" class="ghostbtn" id="lk_add">קישור חדש</button>' : '')+phDirHTML_()+'</div></div>';
 }
 // ----- (טל 8/12, רון) צוות: הרכז רואה את כל המדריכים ואת כל עוזרי המדריך, מתקשר / שולח וואטסאפ, ומוסיף מדריך או עוזר -----
 var TM_DAYS_=[0,1,2,3,4,5,6].map(function(i){ return DAYS[i]; });
@@ -7237,7 +7252,8 @@ function mbPhBind_(){
   document.querySelectorAll("[data-mbphd]").forEach(function(b){ b.onclick=function(){ var ref=b.dataset.mbphd; if(!confirm("למחוק את הצילום?")) return; b.disabled=true;
     post({action:"photoSet", kind:"mb", ref:ref, del:1, who:state.who}).then(function(j){ if(j && j.ok){ state.phMb=(state.phMb||[]).filter(function(p){ return p.ref!==ref; }); toast("✓ הצילום נמחק", "ok"); render(); } else { b.disabled=false; toast("לא נמחק. נסו שוב", "bad"); } }).catch(function(){ b.disabled=false; toast("אין חיבור", "bad"); }); }; });
 }
-function lkTopics_(){ var m=[]; (state.links||[]).forEach(function(l){ var t=norm(l.topic); if(t && m.indexOf(t)<0) m.push(t); }); return m.sort(function(a, b){ return a.localeCompare(b, "he"); }); }
+function lkTopics_(){ var m=[]; (state.links||[]).forEach(function(l){ var t=norm(l.topic); if(t && m.indexOf(t)<0) m.push(t); }); if(m.length) LK_OWN_.forEach(function(l){ if(m.indexOf(l.topic)<0) m.push(l.topic); });   // כשיש נושאים, גם לחומרים של האפליקציה יש נושא
+  return m.sort(function(a, b){ return a.localeCompare(b, "he"); }); }
 function lkBind_(){
   if($("lk_ft")) $("lk_ft").onchange=function(){ state.lkFt=this.value; render(); };
   if($("lkbar")) $("lkbar").onclick=function(){ state.lkOpen=!state.lkOpen; if(window.sfx) sfx(state.lkOpen ? "open" : "close"); render(); };

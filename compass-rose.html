@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>שושנת הרוחות · מרכז דניאל לחתירה</title>
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#0a5ea8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#06325c">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--sea:light-dark(#0a5ea8,#06325c);--deep:light-dark(#084b88,#042545);--wave:light-dark(#0d6dbf,#083e70);--disc:light-dark(#fffdf6,#e9eef2);--sun:#ffd23f;--ink:#0b2540}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--sea);color:#fff;font:16px/1.5 Rubik,'Arial Hebrew',Arial,sans-serif;overflow-x:clip;position:relative}
+#waves{position:absolute;inset:auto 0 0;width:100%;height:32%;z-index:-1}
+body{isolation:isolate}
+main{max-width:1080px;margin:auto;padding:max(16px,env(safe-area-inset-top)) max(16px,3vw,env(safe-area-inset-left),env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom));display:grid;gap:12px 32px;grid-template-columns:minmax(0,1fr);grid-template-areas:'top' 'ask' 'rose' 'info'}
+#top{grid-area:top;display:grid;gap:12px}
+.back{justify-self:start;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 16px 8px 12px;border-radius:999px;background:var(--deep);color:#fff;font-weight:500;text-decoration:none}.back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.back:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;font-weight:800;margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-weight:500;min-height:44px;padding:8px 14px;border:0;border-radius:12px;background:var(--deep);color:#fff;cursor:pointer}
+button[aria-pressed=true]{background:#fff;color:var(--ink)}
+button.go{background:var(--sun);color:var(--ink);font-weight:700;padding-inline:24px}
+button:focus-visible,.hit:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+#ask{grid-area:ask;min-height:84px;align-self:end}
+#ask p{margin:0}
+#ask h2{font-size:clamp(23px,3.6vw,34px);line-height:1.2;font-weight:700;margin:2px 0 0;text-wrap:balance}
+#rose{grid-area:rose;width:100%;max-width:min(560px,74vh);min-width:min(100%,300px);margin:auto;display:block;overflow:visible;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#info{grid-area:info;min-height:120px}
+#info p{margin:0 0 10px;max-width:46ch}
+#info .big{font-size:20px;font-weight:700}
+#dots{display:flex;gap:6px;margin:10px 0 0;padding:0;list-style:none}
+#dots li{flex:1;max-width:32px;height:8px;border-radius:4px;background:var(--deep)}
+#dots .y{background:var(--sun)}#dots .n{background:#ff8b85}#dots .c{background:#fff}
+@media(min-width:680px){main{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:'top rose' 'ask rose' 'info rose';grid-template-rows:auto auto 1fr;padding-top:32px;gap:24px 32px}#ask{align-self:start}}
+.hit{fill:transparent;cursor:pointer;outline:none}
+.hit:hover{fill:#ffd23f55}.hit:focus-visible{stroke:#0b2540;stroke-width:3}
+.off .hit{cursor:default}.off .hit:hover{fill:transparent}
+#rose text{font-weight:700;fill:var(--ink);text-anchor:middle;pointer-events:none}
+#hull,#boom,#kid{transition:transform .9s cubic-bezier(.3,.7,.3,1)}
+#boom.luff #cloth{animation:luff .35s ease-in-out infinite alternate}
+@keyframes luff{from{transform:scaleX(1)}to{transform:scaleX(-1)}}
+.tk{display:inline-block;border-radius:8px;padding:2px 12px;font-weight:700;color:#fff;margin:6px 0!important}.tk.r{background:#12734a}.tk.l{background:#c92c36}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:420px;margin-bottom:12px}.two button{min-height:60px;font-size:19px;font-weight:700;background:#fff;color:var(--ink)}
+[hidden]{display:none!important}
+.tool{display:inline-flex;align-items:center;gap:8px}.tool svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gust{stroke-dasharray:14 9;animation:blow .7s linear infinite}
+@keyframes blow{to{stroke-dashoffset:-23}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg id="waves" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true">
+<path fill="var(--wave)" d="M0 70Q150 10 300 70T600 70T900 70T1200 70V300H0Z"/>
+<path fill="var(--deep)" d="M0 190Q100 140 200 190T400 190T600 190T800 190T1000 190T1200 190V300H0Z"/>
+</svg>
+<main>
+<div id="top">
+<a class="back" id="back" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>חזרה לאפליקציה</a>
+<h1>שושנת הרוחות</h1>
+<div class="row" role="group" aria-label="מצב"><button id="m-sail">מפליגים</button><button id="m-play">משחק</button></div>
+<div class="row" id="pick" role="group" aria-label="מה בוחרים"><button id="s-wind">בוחרים רוח</button><button id="s-boat">בוחרים כיוון לסירה</button></div>
+<div class="row" id="games" role="group" aria-label="איזה משחק"><button id="g-tack">ימני או שמאלי</button><button id="g-sail">מצבי רוח</button></div>
+</div>
+<section id="ask" aria-live="polite"></section>
+<svg id="rose" viewBox="-204 -204 408 408" role="group" aria-label="שושנת הרוחות">
+<circle r="202" fill="var(--deep)"/><circle r="194" fill="var(--disc)"/>
+<g id="turn"></g>
+<g id="ship" pointer-events="none"><g id="air"></g><g id="hull">
+<path id="wake" d="M-13 50Q-17 62-24 72M13 50Q17 62 24 72M0 52V68" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+<path d="M-9-46H9Q23-20 20 12L16 44H-16L-20 12Q-23-20-9-46Z" fill="#fff" stroke="#0b2540" stroke-width="3" stroke-linejoin="round"/>
+<path d="M-7-38H7Q17-16 15 10L12 37H-12L-15 10Q-17-16-7-38Z" fill="#f2c48d"/><path d="M-15-4H15V4H-15Z" fill="#c98d4e"/><path d="M0 44V56" stroke="#0b2540" stroke-width="4" stroke-linecap="round"/>
+<path id="edge" d="M9-46Q23-20 20 12L16 44" fill="none" stroke-width="7" stroke-linecap="round"/><g id="kid"><ellipse rx="9" ry="7" fill="#ff7a2f" stroke="#0b2540" stroke-width="2"/><circle r="5" fill="#0b2540"/></g>
+<g transform="translate(0 -30)"><g id="boom"><g id="cloth"><path id="sail" fill="#fff" stroke="#e5383b" stroke-width="3" stroke-linejoin="round"/></g><path d="M0 0V66" stroke="#0b2540" stroke-width="3.500" stroke-linecap="round"/></g><circle r="4" fill="#0b2540"/></g>
+</g></g>
+</svg>
+<section id="info" aria-live="polite"></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),DIRS=Array.from({length:16},(_,i)=>i),LEN=10,rnd=n=>Math.floor(Math.random()*n);
+let S={mode:'sail',game:'tack',wind:0,head:4,set:'wind',side:-1,hr:90,msg:'',qs:[],qi:0,ans:null,log:[],miss:[],t0:0,secs:0,done:false};
+let best={};try{best=JSON.parse(localStorage.getItem('rose-best'))||{}}catch{}
+const xy=(a,r)=>{const t=a*Math.PI/180;return [(r*Math.sin(t)).toFixed(1),(-r*Math.cos(t)).toFixed(1)]};
+const kinds=[
+{t:'מול הרוח',max:33.75,c:'#c92c36',f:'#fff',go:'החרטום פונה כמעט ישר אל הרוח. המפרש מתנפנף והסירה נעצרת.',how:'כדי להתקדם נגד הרוח מפליגים בזיגזג: רוח קדמית לצד אחד, מפנה, ורוח קדמית לצד השני.'},
+{t:'קדמית',max:78.75,c:'#2272b4',f:'#fff',go:'המפרש מתוח וקרוב לסירה.',how:'חרב כולה למטה, יושבים על הדופן ונשענים החוצה.'},
+{t:'צד',max:101.25,c:'#ffd23f',f:'#0b2540',go:'המפרש פתוח בערך עד החצי.',how:'חרב בערך חצי למטה. פותחים את המפרש עד שהוא מתחיל להתנפנף ומותחים קצת.'},
+{t:'גבית',max:146.25,c:'#9ed2f2',f:'#0b2540',go:'המפרש פתוח רחב.',how:'מרימים עוד מהחרב ומעבירים משקל אחורה.'},
+{t:'מלאה',max:181,c:'#0f4f8a',f:'#fff',go:'המפרש פתוח כמעט עד הסוף, לרוחב הסירה.',how:'חרב כמעט כולה למעלה. נזהרים ממעבר פתאומי של המנור לצד השני.'}];
+const relOf=(w,h)=>((w-h)*22.5%360+540)%360-180,kindOf=x=>kinds.findIndex(k=>Math.abs(x)<k.max);
+const full=k=>k?'רוח '+kinds[k].t:kinds[0].t;
+const kindQ=q=>kindOf(relOf(q.from,q.a)),good=(q,i)=>q.k==='tack'?i===q.side:Math.abs(relOf(q.from,i))===Math.abs(relOf(q.from,q.a));
+const boomOf=x=>{const a=Math.abs(x);if(a<33.75)return a;const T=[[33.75,10],[45,12],[90,42],[135,68],[180,86]],j=T.findIndex(t=>a<=t[0]);if(j<1)return 10;const [p,b]=T[j-1],[c,d]=T[j];return b+(d-b)*(a-p)/(c-p)};
+function setHead(h,turn){
+  const was=S.side,t=h*22.5;S.hr+=turn??(((t-S.hr)%360+540)%360-180);S.head=h;trim();return was!==S.side}
+function trim(){const x=relOf(S.wind,S.head);if(x&&x!==-180)S.side=Math.sign(x)}
+function tack(){
+  const x=relOf(S.wind,S.head),a=Math.abs(x);let bow=a<=90;
+  if(a===180){S.side=-S.side}
+  else if(!x){const d=S.side*2;setHead((S.wind+d+16)%16)}
+  else setHead(((S.head+Math.round(2*x/22.5))%16+16)%16,bow?2*x:2*x-Math.sign(x)*360);
+  S.msg=bow?'מפנה דרך הרוח: החרטום חצה את הרוח והמפרש עבר צד.':'מפנה כשהרוח מאחור: הירכתיים חצו את הרוח והמפרש עבר צד.';draw()}
+const ring=(a,b,r,R,x)=>`<path ${x} d="M${xy(a,r)}L${xy(a,R)}A${R} ${R} 0 0 1 ${xy(b,R)}L${xy(b,r)}A${r} ${r} 0 0 0 ${xy(a,r)}Z"/>`;
+const mark=(i,n,c)=>ring(i*22.5-180/n,i*22.5+180/n,170,194,`fill="${c}"`);
+function zones(w,on){
+  const o=w*22.5,e=[33.75,78.75,101.25,146.25],z=[[0,-e[0],e[0]],[1,e[0],e[1]],[2,e[1],e[2]],[3,e[2],e[3]],[4,e[3],360-e[3]],[3,-e[3],-e[2]],[2,-e[2],-e[1]],[1,-e[1],-e[0]]];
+  return z.map(([k,a,b])=>ring(o+a,o+b,91,170,`stroke="#fffdf6" stroke-width="3" fill="${on?kinds[k].c:'#d5e3ec'}"`)).join('')+(on?z.map(([k,a,b])=>{
+    const [x,y]=xy(o+(a+b)/2,132),l=k===0?['מול','הרוח']:[kinds[k].t];
+    return l.map((t,j)=>`<text x="${x}" y="${+y+6+(j-(l.length-1)/2)*20}" font-size="20" style="fill:${kinds[k].f}">${t}</text>`).join('')}).join(''):'');
+}
+const tackName=s=>'מפנה '+(s>0?'ימני':'שמאלי'),badge=s=>`<p class="tk ${s>0?'r':'l'}">${tackName(s)}</p>`;
+const whyTack=(x,s)=>Math.abs(x)===180?`הרוח בדיוק מאחור, אז קובעים לפי המפרש: הוא בצד ${s>0?'שמאל':'ימין'}, ולכן זה ${tackName(s)}.`:`כשמסתכלים אל החרטום, הרוח באה מצד ${s>0?'ימין':'שמאל'} והמפרש בצד ${s>0?'שמאל':'ימין'}. זה ${tackName(s)}.`;
+function ship(show){
+  const x=relOf(S.wind,S.head),k=kindOf(x),s=S.side,b=boomOf(x)*s;
+  $('air').innerHTML=`<circle r="91" fill="#3fa4e0"/><g transform="rotate(${S.wind*22.5})" fill="none" stroke="#0b2540" stroke-width="4" stroke-linecap="round"><path class="gust" d="M-16-86V-60M16-86V-60"/><path d="M-5-88H5V-70H13L0-53L-13-70H-5Z" fill="#ffd23f" stroke-width="2.500" stroke-linejoin="round"/></g>`;
+  $('edge').setAttribute('transform',`scale(${s} 1)`);$('edge').setAttribute('stroke',s>0?'#1fa864':'#e5383b');$('edge').style.opacity=show&&k?1:0;
+  $('hull').style.transform=`rotate(${S.hr}deg)`;$('boom').style.transform=`rotate(${b}deg)`;
+  $('boom').setAttribute('class',k?'':'luff');$('wake').style.opacity=k?1:0;
+  $('sail').setAttribute('d',k?`M0 0Q${-s*20} 26 0 66Z`:'M0 0Q9 16 0 33T0 66');
+  $('kid').style.transform=`translate(${s*(k===1?19:k===4?7:14)}px,${k>2?26:16}px)`;
+}
+function start(){
+  const qs=[],tk=S.game==='tack',sides=Array.from({length:LEN},(_,i)=>i%2?1:-1).sort(()=>Math.random()-.5);
+  while(tk&&qs.length<LEN){const side=sides[qs.length],d=qs.length%5===4?8:[2,3,4,5,6,7][rnd(6)],head=rnd(16);qs.push({k:'tack',side,head,from:(head+side*d+16)%16})}
+  while(qs.length<LEN){const a=rnd(8)*2,d=[4,2,8,6,0][qs.length%5]*(rnd(2)?1:-1);qs.push({k:'sail',a,from:(a+d+16)%16})}
+  Object.assign(S,{mode:'play',qs,qi:0,ans:null,log:[],miss:[],t0:Date.now(),done:false});draw()}
+const slot=()=>S.game==='tack'?5:4;
+function next(){
+  if(S.qi+1<LEN){S.qi++;S.ans=null}
+  else{S.done=true;S.secs=Math.round((Date.now()-S.t0)/1000);
+    const r=S.log.filter(x=>x).length,b=best[slot()];S.rec=r>0&&(!b||r>b[0]||r===b[0]&&S.secs<b[1]);
+    if(S.rec){best[slot()]=[r,S.secs];try{localStorage.setItem('rose-best',JSON.stringify(best))}catch{}}}
+  draw()}
+function tap(i){
+  if(S.mode==='sail'){S.msg='';if(S.set==='wind'){S.wind=i;trim()}else if(setHead(i))S.msg='המפרש עבר לצד השני.';return draw()}
+  if(S.done||S.ans!==null)return;
+  if(S.qs[S.qi].k==='tack')return;
+  const q=S.qs[S.qi],ok=good(q,i),m=full(kindQ(q));S.ans=i;S.log.push(ok);if(!ok&&!S.miss.includes(m))S.miss.push(m);
+  setHead(i);draw()}
+function answer(s){
+  const q=S.qs[S.qi];if(S.done||S.ans!==null||q.k!=='tack')return;
+  const ok=good(q,s),m=tackName(q.side);S.ans=s;S.log.push(ok);if(!ok&&!S.miss.includes(m))S.miss.push(m);draw()}
+const dots=()=>`<ul id="dots" aria-hidden="true">${Array.from({length:LEN},(_,i)=>`<li class="${i<S.log.length?S.log[i]?'y':'n':i===S.qi?'c':''}"></li>`).join('')}</ul>`;
+function draw(){
+  const sm=S.mode==='sail',q=!sm&&!S.done?S.qs[S.qi]:null,shown=q&&S.ans!==null,n=sm?16:8;
+  const tq=!!q&&q.k==='tack';
+  if(q&&!shown){S.wind=q.from;setHead(tq?q.head:q.from);if(tq)S.side=q.side}
+  ship(!q||shown);
+  $('m-sail').setAttribute('aria-pressed',sm);$('m-play').setAttribute('aria-pressed',!sm);
+  $('games').toggleAttribute('hidden',sm);$('g-tack').setAttribute('aria-pressed',S.game==='tack');$('g-sail').setAttribute('aria-pressed',S.game==='sail');
+  $('pick').toggleAttribute('hidden',!sm);
+  $('s-wind').setAttribute('aria-pressed',S.set==='wind');$('s-boat').setAttribute('aria-pressed',S.set==='boat');
+  let g=zones(S.wind,!q||shown);
+  if(sm)g+=mark(S.set==='wind'?S.wind:S.head,16,'#ff7a2f');
+  if(shown&&!tq){if(!good(q,S.ans))g+=mark(S.ans,8,'#f3b3ae');g+=DIRS.filter(i=>i%2===0&&good(q,i)).map(i=>mark(i,8,'#ff7a2f')).join('')}
+  if(!tq)g+=DIRS.filter(i=>n===16||i%2===0).map((i,j)=>ring(i*22.5-180/n,i*22.5+180/n,60,194,`class="hit" data-i="${i}" id="w${i}" role="button" tabindex="0" aria-label="נקודה ${j+1} מתוך ${n}, מלמעלה עם כיוון השעון"`)).join('');
+  const foc=document.activeElement&&document.activeElement.id;
+  $('turn').innerHTML=g;$('rose').classList.toggle('off',!sm&&(S.done||!!shown||tq));
+  if(sm){
+    const x=relOf(S.wind,S.head),k=kindOf(x),K=kinds[k];
+    $('ask').innerHTML=`<h2>${full(k)}</h2>${k?badge(S.side):''}<p style="margin-top:2px">${K.go}</p>`;
+    $('info').innerHTML=`<div class="row" style="margin-bottom:12px"><button class="tool" id="right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-6a5 5 0 0 1 5-5h9M15 4l4 4-4 4"/></svg>ימינה</button><button class="tool" id="left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 19v-6a5 5 0 0 0-5-5H5M9 4L5 8l4 4"/></svg>שמאלה</button><button class="tool" id="tack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10a7 7 0 0 1 14 0v10M15 16l4 4 4-4"/></svg>מפנה</button></div><p>${S.msg?`<b>${S.msg}</b> `:''}${k?whyTack(x,S.side)+' ':''}${K.how}</p><button class="go" id="go">להתחיל משחק</button>`;
+  }else if(S.done){
+    const r=S.log.filter(x=>x).length,b=best[slot()];
+    $('ask').innerHTML=`<h2>${r} מתוך ${LEN} נכונות</h2><p>${S.secs} שניות. ${S.rec?'שיא חדש.':b?`השיא: ${b[0]} מתוך ${LEN} ב־${b[1]} שניות.`:''}</p>${dots()}`;
+    $('info').innerHTML=`<p>${S.miss.length?`כדאי לחזור על: ${S.miss.join(', ')}.`:'בלי אף טעות.'}</p><button class="go" id="go">משחק נוסף</button>`;
+  }else if(tq){
+    $('ask').innerHTML=`<p>שאלה ${S.qi+1} מתוך ${LEN}</p><h2>באיזה מפנה הסירה?</h2>${dots()}`;
+    $('info').innerHTML=shown?`<p class="big">${good(q,S.ans)?'נכון!':'לא מדויק.'}</p>${badge(q.side)}<p>${whyTack(relOf(q.from,q.head),q.side)}</p>${S.qi%5===2?'<p>כששתי סירות נפגשות במפנים שונים, הסירה במפנה שמאלי מפנה את הדרך.</p>':''}<button class="go" id="next">${S.qi+1<LEN?'לשאלה הבאה':'לתוצאה'}</button>`:'<div class="two"><button id="a-right">ימני</button><button id="a-left">שמאלי</button></div><p>החץ הצהוב הוא הרוח. דמיינו שאתם יושבים בסירה ומסתכלים אל החרטום.</p>';
+  }else{
+    const k=kindQ(q),K=kinds[k];
+    $('ask').innerHTML=`<p>שאלה ${S.qi+1} מתוך ${LEN}</p><h2>${k?`לאן מפליגים כדי לקבל ${full(k)}?`:'לאיזה כיוון אי אפשר להפליג ישר?'}</h2>${dots()}`;
+    $('info').innerHTML=shown?`<p class="big">${good(q,S.ans)?'נכון!':`לא מדויק, כאן זה ${full(kindOf(relOf(q.from,S.ans)))}.`}</p><p>${full(k)}: ${K.go} ${K.how}</p><button class="go" id="next">${S.qi+1<LEN?'לשאלה הבאה':'לתוצאה'}</button>`:'<p>החץ הצהוב מראה מאיפה הרוח באה. געו בכיוון שאליו הסירה תפליג.</p>';
+  }
+  if(foc&&$(foc))$(foc).focus({preventScroll:true});
+}
+document.addEventListener('click',e=>{
+  const h=e.target.closest('.hit'),b=e.target.closest('button');
+  if(h)return tap(+h.dataset.i);if(!b)return;
+  if(b.id==='m-sail'){S.mode='sail';S.msg='';draw()}
+  else if(b.id==='s-wind'||b.id==='s-boat'){S.set=b.id.slice(2);draw()}
+  else if(b.id==='right'||b.id==='left'){S.msg=setHead((S.head+(b.id==='right'?1:15))%16)?'המפרש עבר לצד השני.':'';draw()}
+  else if(b.id==='tack')tack();
+  else if(b.id==='m-play'||b.id==='go')start();
+  else if(b.id==='g-tack'||b.id==='g-sail'){S.game=b.id.slice(2);start()}
+  else if(b.id==='a-right'||b.id==='a-left')answer(b.id==='a-right'?1:-1);
+  else if(b.id==='next')next();
+});
+document.addEventListener('keydown',e=>{const h=e.target.closest&&e.target.closest('.hit');if(h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tap(+h.dataset.i)}});
+$('back').addEventListener('click',e=>{try{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){e.preventDefault();history.back()}}catch{}});
+const boot=d=>{if(d&&d.mode)Object.assign(S,d);if(S.mode==='play'&&S.qs[0]&&/^(sail|tack)$/.test(S.qs[0].k))S.game=S.qs[0].k;else S.mode='sail';draw()};
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>S);
+if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
+}
+</script>
+</body>
+</html>
