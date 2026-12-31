@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eff8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1524">
-<meta name="build" content="20261228-1916">
+<meta name="build" content="20261231-1237">
 <script>/* (טל 30/11) זכוכית תמיד דולקת · בהיר/כהה = בחירה (בלי בחירה — לפי הטלפון) */document.documentElement.dataset.glass="1";try{var S=localStorage,R=document.documentElement,L=S.getItem("look");if((L==="light"||L==="dark")&&!S.getItem("theme"))S.setItem("theme",L);S.removeItem("look");S.removeItem("glass");var t=S.getItem("theme");if(t==="light"||t==="dark")R.dataset.theme=t}catch(e){}</script>
 <title>מרכז דניאל לחתירה</title>
 <script src="icons.js?v=9"></script>
@@ -1129,6 +1129,12 @@ html.prole nav,html.prole #meBtn,html.prole #fbBtn{display:none!important}html.p
 #entPick .gsign{margin-top:0}
 .landing #gBtn2{display:flex;align-items:center;justify-content:center;min-height:44px;min-width:248px;color-scheme:light}
 .landing #gBtn2>*{transform:scale(1.1);transform-origin:center}
+/* (רון 30/12) אייפון: כפתור "המשך באמצעות Google" משלנו, לפי כללי המיתוג של Google — לבן או כהה, מסגרת דקה, הסמל בצבעיו; גובה 44 */
+button.gown{display:inline-flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;width:248px;max-width:100%;height:44px;min-height:44px;margin:0;padding:0 16px;border:1px solid #747775;border-radius:22px;background:#fff;color:#1f1f1f;font:500 .875rem/1.25 var(--body);cursor:pointer;box-shadow:none;-webkit-tap-highlight-color:transparent}
+button.gown.dk{background:#131314;border-color:#8e918f;color:#e3e3e3}
+button.gown svg{width:18px;height:18px;flex:none}
+button.gown:active{opacity:.75}
+#gBtn>button.gown,#gBtn2>button.gown,#gPickBtn>button.gown{transform:none;font-weight:500!important}   /* משקל בינוני, כמו בכפתור של Google עצמו (הכלל הכללי של כפתורי החלונות מדגיש) */
 #namePick.ent3 #nameMail,#namePick.ent3 #namePass,#namePick.ent3 #pkMail,#namePick.ent3 #pkPass,#namePick.ent3 #nameHave,#namePick.ent3 #pgHave,#namePick.ent3 #nameBack,#namePick.ent3 #pgCancel,#namePick.ent3 #mailErr,#namePick.ent3 #roleSeg{display:none!important}
 #delPick #delYes{background:var(--stop);color:#fff;box-shadow:none}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #delPick #delYes{color:#0b1422}}
@@ -1560,6 +1566,10 @@ button.isdone::after{content:""!important;position:absolute;inset:0;margin:auto;
 <div class="snack" id="snack" role="status" hidden><span id="snackMsg"></span><button type="button" id="snackUndo">בטל</button></div>
 
 <script>
+// (רון 30/12) חזרה מהדף של Google באייפון: ההוכחה מגיעה בכתובת. מוציאים אותה מהכתובת מיד (שלא תישאר בהיסטוריה) ומחזיקים אותה בזיכרון הדף עד שדף הכניסה מוכן.
+var gBack_=null, gBackAt_=0; try{ (function(){ var h=String(location.hash||""); if(!/[#&](id_token|error)=/.test(h) || !/[#&]state=/.test(h)) return;
+  var q=new URLSearchParams(h.slice(1)); gBack_={ tok:q.get("id_token")||"", err:q.get("error")||"", st:q.get("state")||"" }; gBackAt_=Date.now();
+  history.replaceState(null, "", location.pathname+location.search); })(); }catch(e){}
 const PARTS = [
   {g:"משימות (לא נכנס לרשימת חלקים)", task:true, items:["להוציא מים"]},
   {g:"גוף וציוד", items:["פקק אחורי","גומי לפקק אחורי","טבעת גרירה אחורית","סדק / חור בגוף","רצועת רגליים","חבל חרטום"]},
@@ -1755,6 +1765,7 @@ const BUILD=(document.querySelector('meta[name="build"]')||{}).content||"";
 let hiddenAt_=0;
 // ממלאים עכשיו משהו? (כאן או במסך המדריכים / ההורים): שדה עם טקסט שהוקלד, חלקים שנבחרו, תמונה, חלון עבודה פתוח
 function formBusy_(){
+  if(gBackAt_ && Date.now()-gBackAt_<25000) return true;   // (30/12) חזרו עכשיו מהדף של Google — קודם מסיימים את הכניסה
   const typed = d => [...d.querySelectorAll("input,textarea")].some(i=>!/^(checkbox|radio|hidden|file|search|button|submit)$/.test(i.type) && !i.readOnly && i.offsetParent && String(i.value||"").trim() && i.value!==i.defaultValue);
   try{ if($("boat").value || selected.size || customs.length || photoData || typed(document)) return true; }catch(e){}
   for(const id of ["hoursFrame","attFrame","parentFrame"]){ try{ const f=$(id), w=f && f.contentWindow, d=f && f.contentDocument; if(!d || !d.body) continue;
@@ -2370,6 +2381,7 @@ function gShow_(){ try{
 }catch(e){} }
 // הסקריפט של Google נטען פעם אחת; מי שמחכה לו (דף הכניסה, החלון "לחבר חשבון") מקבל קריאה כשהוא מוכן או כשנכשל
 function gReady_(ok, bad){ try{
+  if(gRed_()) return ok();   // אייפון: בלי הסקריפט של Google (ראו gRed_)
   if(window.google && google.accounts && google.accounts.id) return ok();
   gWait_.push([ok, bad]); if(gLoad_) return; gLoad_=1;
   var sc=document.createElement("script"), fin=function(i){ return function(){ if(i) gLoad_=0; var a=gWait_; gWait_=[]; a.forEach(function(p){ try{ if(p[i]) p[i](); }catch(e){} }); }; };
@@ -2377,11 +2389,36 @@ function gReady_(ok, bad){ try{
 }catch(e){} }
 function gDraw_(el, cid){
   if(!cid || el.dataset.cid===cid) return;
-  if(gInitCid_!==cid){ google.accounts.id.initialize({ client_id:cid, callback:gCred_, auto_select:false, cancel_on_tap_outside:true }); gInitCid_=cid; }
   var t=document.documentElement.getAttribute("data-theme"), dark = t ? t==="dark" : !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+  if(gRed_()){ el.innerHTML='<button type="button" class="gown'+(dark ? " dk" : "")+'" data-ggo="1">'+G_LOGO_+'<span>המשך באמצעות Google</span></button>'; el.dataset.cid=cid; return; }
+  if(gInitCid_!==cid){ google.accounts.id.initialize({ client_id:cid, callback:gCred_, auto_select:false, cancel_on_tap_outside:true }); gInitCid_=cid; }
   el.textContent=""; google.accounts.id.renderButton(el, { type:"standard", theme:dark ? "filled_black" : "outline", size:"large", text:"continue_with", shape:"pill", logo_alignment:"center", width:226, locale:"he" });
   el.dataset.cid=cid;
 }
+// (רון 30/12 "יש כמה אנשים עם אייפון שלא מצליחים לעשות את הכניסה המהירה") הכפתור של Google פותח חלון נפרד שמחזיר את התשובה לדף שפתח אותו.
+// באייפון, ובמיוחד באפליקציה שעל מסך הבית, החלון הזה נפתח בנפרד ולא מצליח להחזיר אותה. לכן באייפון ובאייפד: כפתור משלנו (לפי כללי המיתוג של Google)
+// שעובר לדף של Google כדף שלם וחוזר לכאן עם אותה הוכחה בכתובת. השרת בודק אותה בדיוק כמו קודם.
+var G_LOGO_='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+function gRed_(){ try{ var u=navigator.userAgent||""; return /iphone|ipad|ipod/i.test(u) || (/macintosh/i.test(u) && navigator.maxTouchPoints>1); }catch(e){ return false; } }
+function gBackUrl_(){ return location.origin+location.pathname.replace(/[^\/]*$/, ""); }   // הכתובת של האפליקציה עצמה, בלי שם קובץ ובלי תוספות — זו הכתובת שרשומה אצל Google
+function gGo_(cx){ var cid=stGet("g_cid"), st="", no=""; if(!cid) return;
+  var rnd=function(){ var a=new Uint8Array(16); crypto.getRandomValues(a); return [].map.call(a, function(x){ return ("0"+x.toString(16)).slice(-2); }).join(""); };
+  try{ st=rnd(); no=rnd(); localStorage.setItem("g_rst", st); localStorage.setItem("g_rno", no); localStorage.setItem("g_rcx", cx); localStorage.setItem("g_rat", String(Date.now())); }
+  catch(e){ if(cx==="link") toast("אין חיבור ל-Google. נסו שוב", true); else gNote_(GNOWAY_); return; }   // שני מספרים אקראיים נשמרים בטלפון; רק תשובה שנושאת אותם מתקבלת
+  location.href="https://accounts.google.com/o/oauth2/v2/auth?client_id="+encodeURIComponent(cid)+"&redirect_uri="+encodeURIComponent(gBackUrl_())+"&response_type=id_token&scope=openid%20email%20profile&nonce="+no+"&state="+st+"&prompt=select_account&hl=he"; }
+document.addEventListener("click", function(e){ var b=e.target.closest && e.target.closest("[data-ggo]"); if(b) gGo_(b.closest("#gPickBtn") ? "link" : "in"); });
+function gBackRun_(){ var b=gBack_, st="", no="", cx="", at=0; gBack_=null; if(!b) return;
+  try{ st=localStorage.getItem("g_rst")||""; no=localStorage.getItem("g_rno")||""; cx=localStorage.getItem("g_rcx")||""; at=+localStorage.getItem("g_rat")||0; ["g_rst","g_rno","g_rcx","g_rat"].forEach(function(k){ localStorage.removeItem(k); }); }catch(e){}
+  if(!st || b.st!==st || !(Date.now()-at<15*60000)){ gBackAt_=0; return; }   // לא תשובה לבקשה שיצאה מהטלפון הזה ברבע השעה האחרונה — מתעלמים
+  var link=cx==="link", say=function(m){ gBackAt_=0; if(link) toast(m, true); else gNote_(m); };
+  if(link ? !gMine_() : ($("rolePick").hidden && $("entPick").hidden)){ gBackAt_=0; return; }   // בינתיים המצב השתנה (כבר בפנים / כבר בחוץ)
+  if(b.err || !b.tok) return say("הכניסה עם Google לא הושלמה. אפשר לנסות שוב"+(link ? "." : ", או להיכנס כרגיל."));
+  var pl=null; try{ pl=JSON.parse(atob(b.tok.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))); }catch(e){}
+  if(!pl || !no || pl.nonce!==no) return say(link ? "לא הצלחנו לחבר את החשבון. אפשר לנסות שוב." : GNOWAY_);
+  if(!link) return gCred_({ credential:b.tok });
+  $("gPickErr").hidden=true; $("gPickSt").hidden=true; $("gPick").hidden=false; try{ gDraw_($("gPickBtn"), stGet("g_cid")); }catch(e){}
+  gPickCred_(b.tok); }
+if(gBack_) setTimeout(function(){ try{ gBackRun_(); }catch(e){} }, 400);   // אחרי שהדף סיים להיפתח (דף הכניסה כבר על המסך)
 function gRender_(cid){ try{ gDraw_($($("entPick").hidden ? "gBtn" : "gBtn2"), cid); }catch(e){ try{ $("gSign").hidden=true; $("gSign2").hidden=true; }catch(x){} } }
 // (רון 10/12) מי שכבר בפנים: מחברים את חשבון Google עם מה שכבר שמור בטלפון מהכניסה הרגילה (אותה הוכחה שהשרת בודק בכניסה)
 function gMine_(){ try{
